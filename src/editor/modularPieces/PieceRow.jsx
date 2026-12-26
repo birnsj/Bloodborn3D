@@ -5,12 +5,7 @@ import {
   SHAPE_PARAM_FIELDS,
   shapeDimensionsEu,
 } from '../../geometry/modularPiece/shapes.js';
-import {
-  GRID_SPACINGS,
-  GRID_STYLES,
-  GRID_STYLE_LABELS,
-  TEXEL_DENSITIES,
-} from '../../materials/modularGridSpec.js';
+import { MEASURE_CHOICES } from '../../materials/modularGridSpec.js';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 import { rowErrors, rowName } from './draftStore.js';
@@ -113,6 +108,7 @@ function NameInput({ row, onRename }) {
     <input
       className="bb-input"
       aria-label="Name"
+      {...helpProps('modularPiece.name')}
       value={draft ?? rowName(row)}
       onChange={(e) => setDraft(e.target.value)}
       onBlur={() => {
@@ -131,7 +127,7 @@ function DimensionFields({ row, store }) {
   if (row.shape === 'custom') {
     const size = shapeDimensionsEu(row.shape, row.params);
     return (
-      <span className="bb-modpiece__readonly">
+      <span className="bb-modpiece__readonly" {...helpProps('modularPiece.customSize')}>
         {row.params.geometry ? `${size.x} × ${size.y} × ${size.z} eu` : 'No geometry captured'}
       </span>
     );
@@ -143,6 +139,7 @@ function DimensionFields({ row, store }) {
         <PieceMenuSelect
           value={row.params[field.key]}
           ariaLabel={field.title}
+          helpId="modularPiece.archType"
           options={field.choices.map((choice) => ({ value: choice, label: choice }))}
           onChange={(choice) => store.updateRows([row.id], { params: { [field.key]: choice } })}
         />
@@ -153,6 +150,7 @@ function DimensionFields({ row, store }) {
           min={field.min}
           max={field.max}
           aria-label={field.title}
+          {...helpProps('modularPiece.dimension')}
           onChange={(value) => store.previewRow(row.id, { params: { [field.key]: value } })}
           onCommit={() => store.commitPreview('Change dimension')}
           onCancel={() => store.cancelPreview()}
@@ -164,7 +162,6 @@ function DimensionFields({ row, store }) {
 
 function PieceRowImpl({ row, selected, store, renderer, onPickColor, onOpenPreview }) {
   const errors = rowErrors(row);
-  const solid = row.grid.style === 'solid';
   const update = (patch, label) => store.updateRows([row.id], patch, label);
 
   return (
@@ -179,6 +176,7 @@ function PieceRowImpl({ row, selected, store, renderer, onPickColor, onOpenPrevi
         aria-label={`Select ${rowName(row)}`}
         onChange={() => {}}
         onClick={(e) => store.select(row.id, { checked: e.currentTarget.checked, range: e.shiftKey })}
+        {...helpProps('modularPiece.select')}
       />
       <PieceThumbnail row={row} renderer={renderer} onOpenPreview={onOpenPreview} />
       <div className="bb-modpiece__body">
@@ -188,6 +186,7 @@ function PieceRowImpl({ row, selected, store, renderer, onPickColor, onOpenPrevi
             <PieceMenuSelect
               value={row.shape}
               ariaLabel="Shape"
+              helpId="modularPiece.shape"
               options={MODULAR_SHAPES.map((shape) => ({
                 value: shape,
                 label: SHAPE_LABELS[shape],
@@ -207,7 +206,7 @@ function PieceRowImpl({ row, selected, store, renderer, onPickColor, onOpenPrevi
               {row.autoName ? (
                 <span className="bb-modpiece__hint">Automatic</span>
               ) : (
-                <button type="button" className="bb-modpiece__link" onClick={() => update({ autoName: true }, 'Automatic name')}>
+                <button type="button" className="bb-modpiece__link" {...helpProps('modularPiece.autoName')} onClick={() => update({ autoName: true }, 'Automatic name')}>
                   Use automatic name
                 </button>
               )}
@@ -221,6 +220,7 @@ function PieceRowImpl({ row, selected, store, renderer, onPickColor, onOpenPrevi
               className="bb-modpiece__swatch"
               style={{ background: row.color }}
               aria-label={`Color ${row.color}`}
+              {...helpProps('modularPiece.color')}
               onClick={async () => {
                 const color = await onPickColor(row.color);
                 if (color) update({ color }, 'Change color');
@@ -230,30 +230,11 @@ function PieceRowImpl({ row, selected, store, renderer, onPickColor, onOpenPrevi
           <label className="bb-modpiece__field bb-modpiece__material">
             <span>Material</span>
             <PieceMenuSelect
-              value={row.grid.style}
+              value={row.grid.measure}
               ariaLabel="Grid material"
-              options={GRID_STYLES.map((style) => ({ value: style, label: GRID_STYLE_LABELS[style] }))}
-              onChange={(style) => update({ grid: { style } }, 'Change grid material')}
-            />
-          </label>
-          <label className="bb-modpiece__field bb-modpiece__spacing-field">
-            <span>Spacing</span>
-            <PieceMenuSelect
-              value={row.grid.spacingEu}
-              disabled={solid}
-              ariaLabel="Grid spacing"
-              options={GRID_SPACINGS.map((spacing) => ({ value: spacing, label: `${spacing} eu` }))}
-              onChange={(spacingEu) => update({ grid: { spacingEu } }, 'Change grid spacing')}
-            />
-          </label>
-          <label className="bb-modpiece__field bb-modpiece__density">
-            <span>Density</span>
-            <PieceMenuSelect
-              value={row.grid.texelsPerMeter}
-              disabled={solid}
-              ariaLabel="Texel density"
-              options={TEXEL_DENSITIES.map((density) => ({ value: density, label: `${density} px/m` }))}
-              onChange={(texelsPerMeter) => update({ grid: { texelsPerMeter } }, 'Change texel density')}
+              helpId="modularPiece.material"
+              options={MEASURE_CHOICES.map((choice) => ({ value: choice.id, label: choice.label }))}
+              onChange={(measure) => update({ grid: { measure } }, 'Change measuring texture')}
             />
           </label>
         </div>

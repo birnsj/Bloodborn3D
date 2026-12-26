@@ -6,13 +6,10 @@ import {
   __testInternals,
   __testResetAssetRoots,
   __testSetAssetRoots,
-  importTextureBuffer,
-  patchTextureAssetMeta,
 } from '../../vite-plugins/assetFileApi.js';
+import { writeRegistry } from '../../vite-plugins/assetRegistryCore.js';
 import {
-  createMaterialAsset,
   createPrefabAsset,
-  updateMaterialAsset,
   updatePrefabAsset,
 } from '../../vite-plugins/assetResourceOps.js';
 import { scanAssetReferences } from '../../vite-plugins/assetReferenceScan.js';
@@ -33,14 +30,40 @@ const PNG = Buffer.from(
 
 const api = {
   createFolder: (op) => __testInternals.applyFolderOpWithDisk(op),
-  importTexture: (file, options) => importTextureBuffer(file.buffer, file.name, options),
-  patchTextureMeta: patchTextureAssetMeta,
-  createMaterial: createMaterialAsset,
-  updateMaterial: updateMaterialAsset,
   createPrefab: createPrefabAsset,
   updatePrefab: updatePrefabAsset,
   bakeThumbnail: async () => null,
 };
+
+async function seedMeasureTextures(dir, readRegistry) {
+  const registry = await readRegistry();
+  for (const size of ['128', '256', '512', '1024', '2048', '4096']) {
+    const textureId = `tex_measure_${size}`;
+    const materialId = `mat_measure_${size}`;
+    const texturePath = `Engine Content/Modular Pieces/Textures/${textureId}.png`;
+    const materialPath = `Engine Content/Modular Pieces/Materials/${materialId}.json`;
+    fs.mkdirSync(path.join(dir, 'Engine Content', 'Modular Pieces', 'Textures'), { recursive: true });
+    fs.mkdirSync(path.join(dir, 'Engine Content', 'Modular Pieces', 'Materials'), { recursive: true });
+    fs.writeFileSync(path.join(dir, texturePath), PNG);
+    fs.writeFileSync(path.join(dir, materialPath), JSON.stringify({
+      schemaVersion: 1,
+      id: materialId,
+      name: `Measure ${size}`,
+      type: 'material',
+      baseColor: '#ffffff',
+      baseColorMapId: textureId,
+      uvScale: { x: 1, y: 1 },
+    }));
+    registry.assets.push(
+      { id: textureId, kind: 'texture', name: `Measure ${size}`, folder: 'Engine Content/Modular Pieces/Textures', path: texturePath, tags: ['measure'], meta: { width: Number(size), height: Number(size) } },
+      { id: materialId, kind: 'material', name: `Measure ${size}`, folder: 'Engine Content/Modular Pieces/Materials', path: materialPath, tags: [], meta: { hasBaseMap: true } },
+    );
+  }
+  for (const folder of ['Engine Content/Modular Pieces/Textures', 'Engine Content/Modular Pieces/Materials']) {
+    if (!registry.folders.includes(folder)) registry.folders.push(folder);
+  }
+  await writeRegistry(registry);
+}
 
 describe('modular piece export on disk', () => {
   let dir;
@@ -58,7 +81,6 @@ describe('modular piece export on disk', () => {
       destinations,
       registry,
       api,
-      renderTexture: async () => ({ buffer: PNG, name: 'grid.png' }),
     });
   }
 
@@ -69,6 +91,7 @@ describe('modular piece export on disk', () => {
     dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bb-modpiece-'));
     __testSetAssetRoots(dir);
     await readRegistry();
+    await seedMeasureTextures(dir, readRegistry);
     first = await exportRows(rows);
   });
 
@@ -77,15 +100,17 @@ describe('modular piece export on disk', () => {
     fs.rmSync(dir, { recursive: true, force: true });
   });
 
-  it('writes one shared texture and material and a prefab per piece in the chosen folders', async () => {
+  it('writes a prefab per piece and reuses the saved measuring maps', async () => {
     expect(first.failed).toEqual([]);
     expect(filesUnder(destinations.pieces)).toHaveLength(2);
-    expect(filesUnder(destinations.textures)).toHaveLength(1);
-    expect(filesUnder(`${destinations.pieces}/Materials`)).toHaveLength(1);
+    expect(filesUnder('Engine Content/Modular Pieces/Textures').filter((name) => name.startsWith('tex_measure_'))).toHaveLength(6);
     const registry = await readRegistry();
-    for (const folder of [destinations.textures, `${destinations.pieces}/Materials`]) {
-      expect(registry.folders).toContain(folder);
-    }
+    const prefab = registry.assets.find((asset) => asset.id === first.exported[0].prefabId);
+    const definition = JSON.parse(fs.readFileSync(path.join(dir, prefab.path), 'utf8'));
+    expect(definition.actors[0].components[0]).toMatchObject({
+      materialId: 'mat_measure_2048',
+      textureAssetId: 'tex_measure_2048',
+    });
   });
 
   it('adds nothing on a repeat export unless a conflict is resolved', async () => {
@@ -96,7 +121,7 @@ describe('modular piece export on disk', () => {
     const replaced = await exportRows(rows, { [rows[1].id]: 'overwrite' });
     expect(replaced.exported[0].prefabId).toBe(first.exported[1].prefabId);
     expect(filesUnder(destinations.pieces)).toHaveLength(3);
-    expect(filesUnder(destinations.textures)).toHaveLength(1);
+    expect(filesUnder('Engine Content/Modular Pieces/Textures').filter((name) => name.startsWith('tex_measure_'))).toHaveLength(6);
   });
 
   it('places, reopens and packages with its material and texture, without engine-to-project links', async () => {

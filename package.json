@@ -22,6 +22,7 @@
     "assets:rpicster-vfx": "node scripts/import-rpicster-vfx-textures.mjs",
     "assets:unity-labs-flipbooks": "node scripts/import-unity-labs-vfx-flipbooks.mjs",
     "assets:particle-samples": "node scripts/gen-particle-samples.mjs",
+    "assets:measure-textures": "node scripts/gen-measure-textures.mjs",
     "assets:modular-starters": "node scripts/gen-modular-piece-starters.mjs",
     "assets:particle-icon": "node scripts/generate-particle-icon.mjs",
     "package:game": "node scripts/package-game.mjs",

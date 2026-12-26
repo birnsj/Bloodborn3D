@@ -11,7 +11,8 @@ import {
   starterPieceErrors,
 } from '../geometry/modularPiece/starterPieces.js';
 import { createDraftStore, rowName } from '../editor/modularPieces/draftStore.js';
-import { gridMaterialId, gridTextureLayout } from '../materials/modularGridSpec.js';
+import { partialFromPrefab } from '../editor/modularPieces/existingPieces.js';
+import { measureAssets } from '../materials/modularGridSpec.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const ASSETS = path.join(ROOT, 'public', 'assets');
@@ -31,23 +32,20 @@ describe('modular piece starter kit', () => {
     expect(roman.params.height - roman.params.thickness).toBe(270);
   });
 
-  it('maps every starter to the shared 2048 px/m engine grid', () => {
+  it('maps every starter to Measure 2048', () => {
+    expect(STARTER_GRID.measure).toBe('2048');
     expect(STARTER_GRID.texelsPerMeter).toBe(2048);
-    const layout = gridTextureLayout(STARTER_GRID);
-    expect(layout.sizePx / (layout.periodEu / 100)).toBeCloseTo(2048, -1);
     // A 3 m wall face is three 1 m tiles. One 2048 map is not stretched across it.
     expect(300 / 100).toBe(3);
 
     const registry = JSON.parse(fs.readFileSync(path.join(ASSETS, 'registry.json'), 'utf8'));
-    const materialId = gridMaterialId(STARTER_GRID);
-    const material = registry.assets.find((asset) => asset.id === materialId);
-    expect(material?.folder).toBe(`${STARTER_PIECE_FOLDER}/Materials`);
-    const texture = registry.assets.find((asset) => asset.id === JSON.parse(
-      fs.readFileSync(path.join(ASSETS, material.path), 'utf8'),
-    ).baseColorMapId);
-    expect(texture?.folder).toBe(`${STARTER_PIECE_FOLDER}/Textures`);
-    expect(texture.meta.width).toBe(layout.sizePx);
-    expect(texture.meta.height).toBe(layout.sizePx);
+    const assets = measureAssets(STARTER_GRID);
+    const material = registry.assets.find((asset) => asset.id === assets.materialId);
+    expect(material?.folder).toBe('Engine Content/Modular Pieces/Materials');
+    const texture = registry.assets.find((asset) => asset.id === assets.textureId);
+    expect(texture?.folder).toBe('Engine Content/Modular Pieces/Textures');
+    expect(texture.meta.width).toBe(2048);
+    expect(texture.meta.height).toBe(2048);
 
     for (const entry of STARTER_PIECES) {
       const asset = registry.assets.find((item) => item.id === entry.id);
@@ -57,31 +55,47 @@ describe('modular piece starter kit', () => {
       instantiatePrefab(definition, world, { position: { x: 0, y: 0, z: 0 } });
       const piece = world.actors.map((actor) => actor.getComponent('ModularPiece')).find(Boolean);
       expect(piece.shape).toBe(entry.shape);
-      expect(piece.grid.texelsPerMeter).toBe(2048);
-      expect(piece.materialId).toBe(materialId);
-      expect(piece.textureAssetId).toBe(texture.id);
+      expect(piece.grid.measure).toBe('2048');
+      expect(piece.materialId).toBe(assets.materialId);
+      expect(piece.textureAssetId).toBe(assets.textureId);
     }
   });
 
-  it('opens the editor list with the starter pieces and can add any that are missing', () => {
+  it('reads the saved starter prefabs into the editor list', () => {
     const memory = new Map();
     const storage = {
       getItem: (key) => memory.get(key) ?? null,
       setItem: (key, value) => memory.set(key, value),
     };
-    const store = createDraftStore({ storage, key: 'draft', seedStarters: true });
+    const partials = STARTER_PIECES.map((entry) => {
+      const definition = JSON.parse(fs.readFileSync(
+        path.join(ASSETS, STARTER_PIECE_FOLDER, `${entry.id}.json`),
+        'utf8',
+      ));
+      return partialFromPrefab(definition, STARTER_PIECE_FOLDER);
+    });
+    expect(partials.every(Boolean)).toBe(true);
+
+    const store = createDraftStore({ storage, key: 'draft' });
+    expect(store.getSnapshot().rows).toHaveLength(0);
+    store.syncSavedPieces(partials);
     const names = store.getSnapshot().rows.map(rowName);
     expect(names).toEqual(STARTER_PIECES.map((entry) => entry.name));
     expect(store.getSnapshot().rows.every((row) => row.grid.texelsPerMeter === 2048)).toBe(true);
+    expect(store.getSnapshot().rows[0].exports[0].prefabId).toBe('prefab_starter_wall_1m');
 
-    store.select(store.getSnapshot().rows[0].id);
+    store.updateRows([store.getSnapshot().rows[0].id], { params: { width: 120 } });
+    store.select(store.getSnapshot().rows[1].id);
     store.deleteSelected();
-    expect(store.getSnapshot().rows).toHaveLength(STARTER_PIECES.length - 1);
+    store.addRow({ name: 'Loose Box', autoName: false });
+    expect(store.getSnapshot().rows).toHaveLength(STARTER_PIECES.length);
 
-    const reopened = createDraftStore({ storage, key: 'draft', seedStarters: true });
-    expect(reopened.getSnapshot().rows).toHaveLength(STARTER_PIECES.length - 1);
-    reopened.addStarterPieces();
-    expect(reopened.getSnapshot().rows.map(rowName)).toContain('Wall 1 m');
-    expect(reopened.getSnapshot().rows).toHaveLength(STARTER_PIECES.length);
+    store.syncSavedPieces(partials);
+    const again = store.getSnapshot().rows;
+    expect(again.map(rowName)).toContain('Wall 1 m');
+    expect(again.map(rowName)).toContain('Wall 2 m');
+    expect(again.map(rowName)).toContain('Loose Box');
+    expect(again.find((row) => rowName(row) === 'Wall 1 m').params.width).toBe(120);
+    expect(again).toHaveLength(STARTER_PIECES.length + 1);
   });
 });

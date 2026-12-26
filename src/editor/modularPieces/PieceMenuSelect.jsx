@@ -1,5 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 
 const MENU_GAP = 2;
 const VIEW_PAD = 8;
@@ -40,6 +41,8 @@ export function PieceMenuSelect({
   disabled = false,
   ariaLabel,
   placeholder = '',
+  helpId = null,
+  disabledReason = null,
 }) {
   const [open, setOpen] = useState(false);
   const buttonRef = useRef(null);
@@ -132,6 +135,7 @@ export function PieceMenuSelect({
         aria-expanded={open}
         aria-controls={open ? listId : undefined}
         disabled={disabled}
+        {...helpProps(helpId, disabled ? disabledReason : null)}
         onClick={() => setOpen((current) => !current)}
         onKeyDown={(event) => {
           if (disabled) return;

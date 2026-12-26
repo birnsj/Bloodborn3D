@@ -9,7 +9,7 @@ import { serializeLevel } from '../serialization/LevelSerializer.js';
 import { deserializeLevel } from '../serialization/LevelDeserializer.js';
 import { validateGeometryComponentPayload } from '../rules/geometryPayloadRules.js';
 import { measureActorContentBoundsLocalEu } from '../rules/pivotEdit.js';
-import { gridMaterialId } from '../materials/modularGridSpec.js';
+import { measureAssets } from '../materials/modularGridSpec.js';
 import { createModularPieceGeometry } from '../runtime/modularPieceGeometry.js';
 import { ModularPieceVisualMethods } from '../runtime/sceneView/modularPieceVisuals.js';
 import { PhysicsWorld } from '../runtime/PhysicsWorld.js';
@@ -33,7 +33,7 @@ describe('modular piece component', () => {
       shape: 'arch',
       params: { width: 256, height: 256, depth: 32 },
       color: '#336699',
-      grid: { style: 'labeled', spacingEu: 64, texelsPerMeter: 256 },
+      grid: { measure: '1024' },
       naming: { auto: false },
     }).toJSON();
     const data = json.components[0];
@@ -47,7 +47,7 @@ describe('modular piece component', () => {
       color: '#336699',
       naming: { auto: false },
     });
-    expect(data.grid).toMatchObject({ style: 'labeled', spacingEu: 64, texelsPerMeter: 256, labels: true });
+    expect(data.grid).toMatchObject({ style: 'measure', measure: '1024', spacingEu: 25, texelsPerMeter: 1024 });
     const again = createComponentFromJSON(data);
     expect(again).toBeInstanceOf(ModularPieceComponent);
     expect(again.toJSON()).toEqual(data);
@@ -123,7 +123,7 @@ describe('modular piece material assignment', () => {
 });
 
 describe('modular piece visuals', () => {
-  const materialId = gridMaterialId({ style: 'solid' });
+  const materialId = measureAssets({ measure: '2048' }).materialId;
 
   async function addVisual(comp, definition) {
     const group = new THREE.Group();

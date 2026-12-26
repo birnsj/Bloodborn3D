@@ -1,179 +1,103 @@
-import { describe, expect, it, vi } from 'vitest';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
 import {
-  GRID_SPACINGS,
-  MODULAR_GRID_SIGNATURE_KEY,
-  TEXEL_DENSITIES,
-  gridMaterialDefinition,
-  gridMaterialId,
-  gridSignature,
-  gridTextureLayout,
+  MEASURE_CELL_EU,
+  MEASURE_TEXTURE_FOLDER,
+  MEASURE_TEXTURES,
+  MEASURE_TILE_EU,
+  measureAssets,
+  measureMaterialDefinition,
+  measureTextureLabels,
   normalizeGridSettings,
+  resolveMeasureAssets,
 } from '../materials/modularGridSpec.js';
-import { drawGridTexture } from '../editor/modularPieces/gridTextureCanvas.js';
-import { ensureGridAssets, planGridAssets } from '../editor/modularPieces/gridAssets.js';
+import { createMeasureTextureCanvas } from '../editor/modularPieces/measureTextureCanvas.js';
 
-describe('modular grid layout', () => {
-  it('keeps spacing and texel density independent and physically exact', () => {
-    for (const spacingEu of GRID_SPACINGS) {
-      for (const texelsPerMeter of TEXEL_DENSITIES) {
-        const layout = gridTextureLayout({ spacingEu, texelsPerMeter });
-        expect(layout.periodEu % spacingEu).toBe(0);
-        // uvScale repeats the texture every periodEu over UVs measured in meters.
-        expect(layout.uvScale * (layout.periodEu / 100)).toBeCloseTo(1, 10);
-        expect(layout.sizePx / (layout.periodEu / 100)).toBeCloseTo(texelsPerMeter, -1);
-        expect(layout.densityErrorPercent).toBeLessThan(0.2);
-      }
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const ASSETS = path.join(ROOT, 'public', 'assets');
+
+function pngSize(file) {
+  const bytes = fs.readFileSync(file);
+  return { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) };
+}
+
+describe('modular measuring textures', () => {
+  it('keeps six saved 1 m maps at the chosen densities', () => {
+    expect(MEASURE_TEXTURES.map((entry) => entry.id)).toEqual(['128', '256', '512', '1024', '2048', '4096']);
+    expect(MEASURE_TILE_EU).toBe(100);
+    expect(MEASURE_CELL_EU).toBe(25);
+    const shades = MEASURE_TEXTURES.map((entry) => `${entry.shade.light}|${entry.shade.dark}`);
+    expect(new Set(shades).size).toBe(6);
+    for (const entry of MEASURE_TEXTURES) {
+      expect(entry.sizePx).toBe(entry.texelsPerMeter);
+      expect(entry.sizePx / (MEASURE_TILE_EU / 100)).toBe(entry.texelsPerMeter);
     }
-    expect(gridTextureLayout({ style: 'solid' })).toBeNull();
+    expect(normalizeGridSettings({ style: 'solid' })).toMatchObject({ style: 'solid', measure: 'solid' });
+    expect(normalizeGridSettings({ style: 'labeled', spacingEu: 64, texelsPerMeter: 256 }))
+      .toMatchObject({ style: 'measure', measure: '256' });
+    expect(normalizeGridSettings({ texelsPerMeter: 192 })).toMatchObject({ measure: '2048' });
+    expect(normalizeGridSettings({ texelsPerMeter: 4096 })).toMatchObject({ measure: '4096' });
   });
 
-  it('gives identical settings one signature and different settings another', () => {
-    const base = { style: 'measurement', spacingEu: 32, texelsPerMeter: 512 };
-    expect(gridSignature(base)).toBe(gridSignature({ ...base, colors: { background: '#D6D9DE' } }));
-    for (const patch of [
-      { style: 'labeled' },
-      { spacingEu: 64 },
-      { texelsPerMeter: 256 },
-      { colors: { line: '#000000' } },
-    ]) {
-      expect(gridSignature({ ...base, ...patch })).not.toBe(gridSignature(base));
-    }
-    // Line weights only apply to Custom Grid.
-    expect(gridSignature({ ...base, lineWidthEu: 8 })).toBe(gridSignature(base));
-    expect(gridSignature({ ...base, style: 'custom', lineWidthEu: 8 }))
-      .not.toBe(gridSignature({ ...base, style: 'custom' }));
-    expect(gridSignature({ style: 'solid', spacingEu: 8 })).toBe('solid');
-    expect(normalizeGridSettings({ spacingEu: 33 }).spacingEu).toBe(32);
-  });
-
-  it('describes a matte shared material with a physical repeat', () => {
-    const definition = gridMaterialDefinition({ spacingEu: 256 }, { textureId: 'tex_a' });
-    expect(definition).toMatchObject({
-      id: gridMaterialId({ spacingEu: 256 }),
-      baseColorMapId: 'tex_a',
-      uvScale: { x: 100 / 256, y: 100 / 256 },
+  it('describes a matte 1 m material that repeats the saved tile', () => {
+    const entry = MEASURE_TEXTURES.find((item) => item.id === '2048');
+    expect(measureMaterialDefinition(entry, { textureId: entry.textureId })).toMatchObject({
+      id: entry.materialId,
+      baseColorMapId: entry.textureId,
+      uvScale: { x: 1, y: 1 },
       envMapIntensity: 0,
     });
-    expect(gridMaterialDefinition({ style: 'solid' }).uvScale).toEqual({ x: 1, y: 1 });
+    expect(measureAssets({ style: 'solid' })).toEqual({ materialId: null, textureId: null, texture: null });
   });
-});
 
-describe('modular grid drawing', () => {
-  function record(settings) {
-    const rects = [];
+  it('draws a labeled 1 m tile on the preview', () => {
     const texts = [];
-    const ctx = {
-      fillRect: (...args) => rects.push(args),
-      fillText: (text) => texts.push(text),
-      save() {},
-      restore() {},
+    const canvas = {
+      width: 0,
+      height: 0,
+      getContext: () => ({
+        fillRect() {},
+        strokeRect() {},
+        fillText: (text) => texts.push(text),
+        set fillStyle(_value) {},
+        set strokeStyle(_value) {},
+        set lineWidth(_value) {},
+        set font(_value) {},
+        set textAlign(_value) {},
+        set textBaseline(_value) {},
+      }),
     };
-    const drawn = drawGridTexture(ctx, settings);
-    return { drawn, rects, texts };
-  }
+    createMeasureTextureCanvas({ measure: '2048' }, { createElement: () => canvas }, 400);
+    expect(canvas.width).toBe(400);
+    expect(texts).toEqual(measureTextureLabels(MEASURE_TEXTURES.find((entry) => entry.id === '2048')));
+    expect(texts[0]).toBe('2048 px');
+    expect(measureTextureLabels(MEASURE_TEXTURES.find((entry) => entry.id === '128'))[0]).toBe('128 px');
+    expect(measureTextureLabels(MEASURE_TEXTURES.find((entry) => entry.id === '4096'))[2]).toBe('4096 px/m');
+  });
 
-  it('draws cell lines at the chosen spacing and seamless tile edges', () => {
-    const { rects } = record({ spacingEu: 32, texelsPerMeter: 512 });
-    const { sizePx, cellPx } = gridTextureLayout({ spacingEu: 32, texelsPerMeter: 512 });
-    const vertical = rects.slice(1).filter(([, y, , h]) => y === 0 && h === sizePx);
-    const centers = vertical.map(([x, , w]) => x + w / 2);
-    for (let i = 1; i < 4; i += 1) {
-      expect(centers.some((center) => Math.abs(center - i * cellPx) <= 1)).toBe(true);
+  it('ships the six Engine Content textures and materials', () => {
+    const registry = JSON.parse(fs.readFileSync(path.join(ASSETS, 'registry.json'), 'utf8'));
+    for (const entry of MEASURE_TEXTURES) {
+      const texture = registry.assets.find((asset) => asset.id === entry.textureId);
+      const material = registry.assets.find((asset) => asset.id === entry.materialId);
+      expect(texture?.folder).toBe(MEASURE_TEXTURE_FOLDER);
+      expect(texture?.path).toBe(`${MEASURE_TEXTURE_FOLDER}/${entry.textureId}.png`);
+      expect(material?.folder).toBe('Engine Content/Modular Pieces/Materials');
+      expect(pngSize(path.join(ASSETS, texture.path))).toEqual({ width: entry.sizePx, height: entry.sizePx });
+      const definition = JSON.parse(fs.readFileSync(path.join(ASSETS, material.path), 'utf8'));
+      expect(definition.baseColorMapId).toBe(entry.textureId);
+      expect(definition.uvScale).toEqual({ x: 1, y: 1 });
     }
-    const left = vertical.find(([x]) => x === 0);
-    const right = vertical.find(([x, , w]) => x + w === sizePx);
-    expect(left[2]).toBe(right[2]);
+    expect(registry.assets.some((asset) => asset.id === 'tex_bb5206bed003')).toBe(false);
+    expect(registry.assets.some((asset) => asset.id === 'mat_modgrid_f75dd92a2086')).toBe(false);
   });
 
-  it('labels with the physical cell size and the density', () => {
-    expect(record({ style: 'labeled', spacingEu: 64 }).texts).toContain('64 eu');
-    expect(record({ style: 'labeled', spacingEu: 8, texelsPerMeter: 128 }).texts)
-      .toEqual(['8 eu grid']);
-    expect(record({ style: 'density', texelsPerMeter: 1024 }).texts).toContain('1024 px/m');
-    expect(record({ style: 'density', texelsPerMeter: 2048 }).texts).toContain('2048 px/m');
-    expect(normalizeGridSettings({ texelsPerMeter: 2048 }).texelsPerMeter).toBe(2048);
-    expect(record({ style: 'measurement' }).texts).toEqual([]);
-    expect(record({ style: 'solid' }).drawn).toBe(false);
-  });
-});
-
-describe('modular grid asset reuse', () => {
-  function fakeApi() {
-    const registry = { assets: [] };
-    let next = 0;
-    const api = {
-      importTexture: vi.fn(async (file, { name, folder }) => {
-        const asset = { id: `tex_${next += 1}`, kind: 'texture', name, folder, meta: {} };
-        registry.assets.push(asset);
-        return { asset, registry };
-      }),
-      patchTextureMeta: vi.fn(async (id, meta) => {
-        Object.assign(registry.assets.find((a) => a.id === id).meta, meta);
-        return { registry };
-      }),
-      createMaterial: vi.fn(async ({ id, name, folder }) => {
-        registry.assets.push({ id, kind: 'material', name, folder });
-        return { registry };
-      }),
-      updateMaterial: vi.fn(async () => ({ registry })),
-    };
-    return { registry, api };
-  }
-
-  const run = (state, scope, settings = {}) => ensureGridAssets({
-    settings,
-    registry: state.registry,
-    scope,
-    textureFolder: `${scope === 'engine' ? 'Engine' : 'Project'} Content/Modular Pieces/Textures`,
-    materialFolder: `${scope === 'engine' ? 'Engine' : 'Project'} Content/Modular Pieces/Materials`,
-    api: state.api,
-    renderTexture: async () => ({ name: 'grid.png' }),
-  });
-
-  it('writes one texture and material, then reuses them', async () => {
-    const state = fakeApi();
-    const first = await run(state, 'engine');
-    const second = await run(state, 'engine');
-    expect(first).toMatchObject({ createdTexture: true, createdMaterial: true });
-    expect(second).toMatchObject({
-      createdTexture: false,
-      createdMaterial: false,
-      textureId: first.textureId,
-      materialId: first.materialId,
-    });
-    expect(state.api.importTexture).toHaveBeenCalledTimes(1);
-    expect(state.registry.assets[0].meta[MODULAR_GRID_SIGNATURE_KEY]).toBe(gridSignature({}));
-  });
-
-  it('never lets an engine export reuse project assets', async () => {
-    const state = fakeApi();
-    const project = await run(state, 'project');
-    const engine = await run(state, 'engine');
-    expect(engine.createdTexture).toBe(true);
-    expect(engine.createdMaterial).toBe(true);
-    expect(engine.textureId).not.toBe(project.textureId);
-    expect(engine.materialId).toBe(`${project.materialId}_engine`);
-    // Project content may use what Engine Content provides.
-    expect(planGridAssets({ settings: {}, registry: state.registry, scope: 'project' }).texture)
-      .toBeTruthy();
-  });
-
-  it('repoints a material whose texture was deleted', async () => {
-    const state = fakeApi();
-    const first = await run(state, 'engine');
-    state.registry.assets.splice(state.registry.assets.findIndex((a) => a.id === first.textureId), 1);
-    const again = await run(state, 'engine');
-    expect(again.createdTexture).toBe(true);
-    expect(state.api.updateMaterial).toHaveBeenCalledWith(
-      first.materialId,
-      expect.objectContaining({ baseColorMapId: again.textureId }),
-    );
-  });
-
-  it('needs no texture for Solid Color', async () => {
-    const state = fakeApi();
-    const result = await run(state, 'engine', { style: 'solid' });
-    expect(result).toMatchObject({ textureId: null, materialId: 'mat_modgrid_solid' });
-    expect(state.api.importTexture).not.toHaveBeenCalled();
+  it('refuses export when a saved map is missing', () => {
+    expect(() => resolveMeasureAssets({ measure: '2048' }, { assets: [] }))
+      .toThrow(/Measure 2048 is missing/);
+    expect(resolveMeasureAssets({ style: 'solid' }, { assets: [] }))
+      .toMatchObject({ materialId: null, textureId: null });
   });
 });

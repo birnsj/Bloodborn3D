@@ -116,9 +116,9 @@ export function EncyclopediaDialog({ open, onClose, initialTermId = null }) {
                 <h3 className="bb-encyclopedia__detail-title">{selected.term}</h3>
                 <p className="bb-encyclopedia__category">{selected.category}</p>
                 <p className="bb-encyclopedia__body">{selected.body}</p>
-                {selected.diagram ? (
-                  <EncyclopediaDiagram diagramId={selected.diagram} />
-                ) : null}
+                {(selected.diagrams?.length ? selected.diagrams : (selected.diagram ? [selected.diagram] : [])).map((diagramId) => (
+                  <EncyclopediaDiagram key={diagramId} diagramId={diagramId} />
+                ))}
                 {selected.seeAlso?.length ? (
                   <div className="bb-encyclopedia__see-also">
                     <span className="bb-encyclopedia__see-also-label">See also</span>

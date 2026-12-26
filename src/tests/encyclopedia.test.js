@@ -152,12 +152,14 @@ describe('encyclopedia', () => {
   });
 
   it('resolves Metrics diagram ids to registered schematics', () => {
-    expect(listEncyclopediaDiagramIds().sort()).toEqual(['building-set', 'texture-tile'].sort());
+    expect(listEncyclopediaDiagramIds().sort()).toEqual(['building-set', 'texture-tile', 'texel-density'].sort());
     expect(getEncyclopediaTerm('building-set')?.diagram).toBe('building-set');
+    expect(getEncyclopediaTerm('building-set')?.diagrams).toEqual(['building-set', 'texture-tile', 'texel-density']);
     expect(getEncyclopediaTerm('texture-tile')?.diagram).toBe('texture-tile');
+    expect(getEncyclopediaTerm('texel-density')?.diagram).toBe('texel-density');
     for (const entry of ENCYCLOPEDIA_ENTRIES) {
-      if (!entry.diagram) continue;
-      expect(hasEncyclopediaDiagram(entry.diagram)).toBe(true);
+      const ids = entry.diagrams?.length ? entry.diagrams : (entry.diagram ? [entry.diagram] : []);
+      for (const id of ids) expect(hasEncyclopediaDiagram(id)).toBe(true);
     }
   });
 });

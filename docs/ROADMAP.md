@@ -39,7 +39,7 @@ Materials and AI Assets already received substantial implementation. World Map i
 
 ### Modular Piece Editor (2026-12-24, designer-directed) — done
 
-**Tools → Modular Piece Editor** builds dimensioned blockout pieces with grid materials and exports them as prefabs. The editor list opens with a building-set starter kit on a shared 2048 px/m grid, and the matching prefabs ship in Engine Content → Modular Pieces. AI generation or replacement of pieces is not part of it and has not been started. See `ACCEPTANCE_MODULAR_PIECES.md`.
+**Tools → Modular Piece Editor** builds dimensioned blockout pieces with saved labeled measuring textures and exports them as prefabs. The Material dropdown lists Solid Color, Measure 128, Measure 256, Measure 512, Measure 1024, Measure 2048, and Measure 4096. Those maps live in Engine Content → Modular Pieces → Textures, each with its own shade. The editor list reads the saved prefabs in Engine Content → Modular Pieces and Project Content → Modular Pieces. The building-set starter prefabs ship in Engine Content → Modular Pieces on Measure 2048. Controls show mouse-over help. AI generation or replacement of pieces is not part of it and has not been started. See `ACCEPTANCE_MODULAR_PIECES.md`.
 
 ### Content Browser two roots (2026-12-22)
 

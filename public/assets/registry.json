@@ -15704,53 +15704,6 @@
       "updatedAt": 1798174892353
     },
     {
-      "id": "tex_bb5206bed003",
-      "kind": "texture",
-      "name": "ModGrid_Measurement_32eu_2048ppm_f75dd9",
-      "folder": "Engine Content/Modular Pieces/Textures",
-      "path": "Engine Content/Modular Pieces/Textures/tex_bb5206bed003.png",
-      "originalName": "ModGrid_Measurement_32eu_2048ppm_f75dd9.png",
-      "tags": [
-        "modular-grid",
-        "starter"
-      ],
-      "meta": {
-        "format": "png",
-        "bytes": 48234,
-        "magic": "png",
-        "environmentMap": false,
-        "modularGridSignature": "f75dd92a2086",
-        "width": 2621,
-        "height": 2621
-      },
-      "createdAt": 1798176245399,
-      "updatedAt": 1798176245446
-    },
-    {
-      "id": "mat_modgrid_f75dd92a2086",
-      "kind": "material",
-      "name": "ModGrid_Measurement_32eu_2048ppm_f75dd9",
-      "folder": "Engine Content/Modular Pieces/Materials",
-      "path": "Engine Content/Modular Pieces/Materials/mat_modgrid_f75dd92a2086.json",
-      "originalName": "mat_modgrid_f75dd92a2086.json",
-      "tags": [],
-      "meta": {
-        "baseColor": "#ffffff",
-        "roughness": 0.85,
-        "metalness": 0.02,
-        "shadingModel": "standard",
-        "hasBaseMap": true,
-        "hasNormalMap": false,
-        "hasRoughnessMap": false,
-        "previewPath": "previews/mat_modgrid_f75dd92a2086_sphere.png",
-        "previewBytes": 37399,
-        "previewRenderer": "webgl",
-        "previewStyle": "sphere-fill"
-      },
-      "createdAt": 1798176245452,
-      "updatedAt": 1798176284863
-    },
-    {
       "id": "prefab_starter_wall_1m",
       "kind": "prefab",
       "name": "Wall 1 m",
@@ -15769,7 +15722,7 @@
         "previewBytes": 3080
       },
       "createdAt": 1798176245703,
-      "updatedAt": 1798176282657
+      "updatedAt": 1798254333422
     },
     {
       "id": "prefab_starter_wall_2m",
@@ -15790,7 +15743,7 @@
         "previewBytes": 3502
       },
       "createdAt": 1798176245723,
-      "updatedAt": 1798176284109
+      "updatedAt": 1798254336052
     },
     {
       "id": "prefab_starter_wall_3m",
@@ -15811,7 +15764,7 @@
         "previewBytes": 3885
       },
       "createdAt": 1798176245742,
-      "updatedAt": 1798176297031
+      "updatedAt": 1798254339345
     },
     {
       "id": "prefab_starter_wall_4m",
@@ -15832,7 +15785,7 @@
         "previewBytes": 3658
       },
       "createdAt": 1798176245761,
-      "updatedAt": 1798176335518
+      "updatedAt": 1798254352562
     },
     {
       "id": "prefab_starter_door_leaf",
@@ -15853,7 +15806,7 @@
         "previewBytes": 3292
       },
       "createdAt": 1798176245774,
-      "updatedAt": 1798176336663
+      "updatedAt": 1798254357714
     },
     {
       "id": "prefab_starter_doorway_roman",
@@ -15874,7 +15827,7 @@
         "previewBytes": 3867
       },
       "createdAt": 1798176245791,
-      "updatedAt": 1798176341579
+      "updatedAt": 1798254365956
     },
     {
       "id": "prefab_starter_doorway_gothic",
@@ -15895,7 +15848,7 @@
         "previewBytes": 3858
       },
       "createdAt": 1798176245806,
-      "updatedAt": 1798176342680
+      "updatedAt": 1798254368934
     },
     {
       "id": "prefab_starter_door_lintel",
@@ -15916,7 +15869,7 @@
         "previewBytes": 3824
       },
       "createdAt": 1798176245820,
-      "updatedAt": 1798176343820
+      "updatedAt": 1798254370043
     },
     {
       "id": "prefab_starter_window_jamb",
@@ -15937,7 +15890,7 @@
         "previewBytes": 2991
       },
       "createdAt": 1798176245835,
-      "updatedAt": 1798176345187
+      "updatedAt": 1798254371169
     },
     {
       "id": "prefab_starter_window_sill",
@@ -15958,7 +15911,7 @@
         "previewBytes": 3689
       },
       "createdAt": 1798176245851,
-      "updatedAt": 1798176360980
+      "updatedAt": 1798254372267
     },
     {
       "id": "prefab_starter_window_header",
@@ -15979,7 +15932,7 @@
         "previewBytes": 3689
       },
       "createdAt": 1798176245868,
-      "updatedAt": 1798176377848
+      "updatedAt": 1798254373383
     },
     {
       "id": "prefab_starter_post_square",
@@ -16000,7 +15953,7 @@
         "previewBytes": 2698
       },
       "createdAt": 1798176245885,
-      "updatedAt": 1798176392065
+      "updatedAt": 1798254374491
     },
     {
       "id": "prefab_starter_column_round",
@@ -16021,7 +15974,7 @@
         "previewBytes": 2895
       },
       "createdAt": 1798176245901,
-      "updatedAt": 1798176399708
+      "updatedAt": 1798254375594
     },
     {
       "id": "prefab_starter_floor_3m",
@@ -16042,7 +15995,7 @@
         "previewBytes": 5009
       },
       "createdAt": 1798176245916,
-      "updatedAt": 1798176409175
+      "updatedAt": 1798254376695
     },
     {
       "id": "prefab_starter_floor_4m",
@@ -16063,7 +16016,7 @@
         "previewBytes": 4959
       },
       "createdAt": 1798176245931,
-      "updatedAt": 1798176410386
+      "updatedAt": 1798254377798
     },
     {
       "id": "prefab_starter_ceiling_3m",
@@ -16084,7 +16037,7 @@
         "previewBytes": 5009
       },
       "createdAt": 1798176245947,
-      "updatedAt": 1798176411593
+      "updatedAt": 1798254378899
     },
     {
       "id": "prefab_starter_corner_3m",
@@ -16105,7 +16058,7 @@
         "previewBytes": 4811
       },
       "createdAt": 1798176245968,
-      "updatedAt": 1798176412777
+      "updatedAt": 1798254379988
     },
     {
       "id": "prefab_starter_beam_3m",
@@ -16126,7 +16079,7 @@
         "previewBytes": 3191
       },
       "createdAt": 1798176245984,
-      "updatedAt": 1798176414006
+      "updatedAt": 1798254381091
     },
     {
       "id": "prefab_starter_ramp_2m",
@@ -16147,7 +16100,7 @@
         "previewBytes": 3658
       },
       "createdAt": 1798176246000,
-      "updatedAt": 1798176415173
+      "updatedAt": 1798254382214
     },
     {
       "id": "prefab_starter_roof_wedge",
@@ -16168,7 +16121,277 @@
         "previewBytes": 4057
       },
       "createdAt": 1798176246016,
-      "updatedAt": 1798176416339
+      "updatedAt": 1798254383335
+    },
+    {
+      "id": "tex_measure_1024",
+      "kind": "texture",
+      "name": "Measure 1024",
+      "folder": "Engine Content/Modular Pieces/Textures",
+      "path": "Engine Content/Modular Pieces/Textures/tex_measure_1024.png",
+      "originalName": "tex_measure_1024.png",
+      "tags": [
+        "measure"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 34526,
+        "magic": "png",
+        "environmentMap": false,
+        "width": 1024,
+        "height": 1024
+      },
+      "createdAt": 1798254247554,
+      "updatedAt": 1798255024957
+    },
+    {
+      "id": "tex_measure_2048",
+      "kind": "texture",
+      "name": "Measure 2048",
+      "folder": "Engine Content/Modular Pieces/Textures",
+      "path": "Engine Content/Modular Pieces/Textures/tex_measure_2048.png",
+      "originalName": "tex_measure_2048.png",
+      "tags": [
+        "measure"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 89106,
+        "magic": "png",
+        "environmentMap": false,
+        "width": 2048,
+        "height": 2048
+      },
+      "createdAt": 1798254247726,
+      "updatedAt": 1798255025494
+    },
+    {
+      "id": "tex_measure_4096",
+      "kind": "texture",
+      "name": "Measure 4096",
+      "folder": "Engine Content/Modular Pieces/Textures",
+      "path": "Engine Content/Modular Pieces/Textures/tex_measure_4096.png",
+      "originalName": "tex_measure_4096.png",
+      "tags": [
+        "measure"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 223215,
+        "magic": "png",
+        "environmentMap": false,
+        "width": 4096,
+        "height": 4096
+      },
+      "createdAt": 1798254248053,
+      "updatedAt": 1798255026203
+    },
+    {
+      "id": "mat_measure_1024",
+      "kind": "material",
+      "name": "Measure 1024",
+      "folder": "Engine Content/Modular Pieces/Materials",
+      "path": "Engine Content/Modular Pieces/Materials/mat_measure_1024.json",
+      "originalName": "mat_measure_1024.json",
+      "tags": [],
+      "meta": {
+        "baseColor": "#ffffff",
+        "roughness": 0.85,
+        "metalness": 0.02,
+        "shadingModel": "standard",
+        "hasBaseMap": true,
+        "hasNormalMap": false,
+        "hasRoughnessMap": false,
+        "previewPath": "previews/mat_measure_1024_sphere.png",
+        "previewBytes": 53829,
+        "previewRenderer": "webgl",
+        "previewStyle": "sphere-fill"
+      },
+      "createdAt": 1798254350361,
+      "updatedAt": 1798255115880
+    },
+    {
+      "id": "mat_measure_2048",
+      "kind": "material",
+      "name": "Measure 2048",
+      "folder": "Engine Content/Modular Pieces/Materials",
+      "path": "Engine Content/Modular Pieces/Materials/mat_measure_2048.json",
+      "originalName": "mat_measure_2048.json",
+      "tags": [],
+      "meta": {
+        "baseColor": "#ffffff",
+        "roughness": 0.85,
+        "metalness": 0.02,
+        "shadingModel": "standard",
+        "hasBaseMap": true,
+        "hasNormalMap": false,
+        "hasRoughnessMap": false,
+        "previewPath": "previews/mat_measure_2048_sphere.png",
+        "previewBytes": 53277,
+        "previewRenderer": "webgl",
+        "previewStyle": "sphere-fill"
+      },
+      "createdAt": 1798254350679,
+      "updatedAt": 1798255938091
+    },
+    {
+      "id": "mat_measure_4096",
+      "kind": "material",
+      "name": "Measure 4096",
+      "folder": "Engine Content/Modular Pieces/Materials",
+      "path": "Engine Content/Modular Pieces/Materials/mat_measure_4096.json",
+      "originalName": "mat_measure_4096.json",
+      "tags": [],
+      "meta": {
+        "baseColor": "#ffffff",
+        "roughness": 0.85,
+        "metalness": 0.02,
+        "shadingModel": "standard",
+        "hasBaseMap": true,
+        "hasNormalMap": false,
+        "hasRoughnessMap": false,
+        "previewPath": "previews/mat_measure_4096_sphere.png",
+        "previewBytes": 54966,
+        "previewRenderer": "webgl",
+        "previewStyle": "sphere-fill"
+      },
+      "createdAt": 1798254351245,
+      "updatedAt": 1798255940732
+    },
+    {
+      "id": "tex_measure_128",
+      "kind": "texture",
+      "name": "Measure 128",
+      "folder": "Engine Content/Modular Pieces/Textures",
+      "path": "Engine Content/Modular Pieces/Textures/tex_measure_128.png",
+      "originalName": "tex_measure_128.png",
+      "tags": [
+        "measure"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 2228,
+        "magic": "png",
+        "environmentMap": false,
+        "width": 128,
+        "height": 128
+      },
+      "createdAt": 1798254966039,
+      "updatedAt": 1798255023459
+    },
+    {
+      "id": "mat_measure_128",
+      "kind": "material",
+      "name": "Measure 128",
+      "folder": "Engine Content/Modular Pieces/Materials",
+      "path": "Engine Content/Modular Pieces/Materials/mat_measure_128.json",
+      "originalName": "mat_measure_128.json",
+      "tags": [],
+      "meta": {
+        "baseColor": "#ffffff",
+        "roughness": 0.85,
+        "metalness": 0.02,
+        "shadingModel": "standard",
+        "hasBaseMap": true,
+        "hasNormalMap": false,
+        "hasRoughnessMap": false,
+        "previewPath": "previews/mat_measure_128_sphere.png",
+        "previewBytes": 64725,
+        "previewRenderer": "webgl",
+        "previewStyle": "sphere-fill"
+      },
+      "createdAt": 1798254966059,
+      "updatedAt": 1798255945476
+    },
+    {
+      "id": "tex_measure_256",
+      "kind": "texture",
+      "name": "Measure 256",
+      "folder": "Engine Content/Modular Pieces/Textures",
+      "path": "Engine Content/Modular Pieces/Textures/tex_measure_256.png",
+      "originalName": "tex_measure_256.png",
+      "tags": [
+        "measure"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 5609,
+        "magic": "png",
+        "environmentMap": false,
+        "width": 256,
+        "height": 256
+      },
+      "createdAt": 1798254966690,
+      "updatedAt": 1798255023967
+    },
+    {
+      "id": "mat_measure_256",
+      "kind": "material",
+      "name": "Measure 256",
+      "folder": "Engine Content/Modular Pieces/Materials",
+      "path": "Engine Content/Modular Pieces/Materials/mat_measure_256.json",
+      "originalName": "mat_measure_256.json",
+      "tags": [],
+      "meta": {
+        "baseColor": "#ffffff",
+        "roughness": 0.85,
+        "metalness": 0.02,
+        "shadingModel": "standard",
+        "hasBaseMap": true,
+        "hasNormalMap": false,
+        "hasRoughnessMap": false,
+        "previewPath": "previews/mat_measure_256_sphere.png",
+        "previewBytes": 61833,
+        "previewRenderer": "webgl",
+        "previewStyle": "sphere-fill"
+      },
+      "createdAt": 1798254966710,
+      "updatedAt": 1798255940138
+    },
+    {
+      "id": "tex_measure_512",
+      "kind": "texture",
+      "name": "Measure 512",
+      "folder": "Engine Content/Modular Pieces/Textures",
+      "path": "Engine Content/Modular Pieces/Textures/tex_measure_512.png",
+      "originalName": "tex_measure_512.png",
+      "tags": [
+        "measure"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 13120,
+        "magic": "png",
+        "environmentMap": false,
+        "width": 512,
+        "height": 512
+      },
+      "createdAt": 1798254967307,
+      "updatedAt": 1798255024456
+    },
+    {
+      "id": "mat_measure_512",
+      "kind": "material",
+      "name": "Measure 512",
+      "folder": "Engine Content/Modular Pieces/Materials",
+      "path": "Engine Content/Modular Pieces/Materials/mat_measure_512.json",
+      "originalName": "mat_measure_512.json",
+      "tags": [],
+      "meta": {
+        "baseColor": "#ffffff",
+        "roughness": 0.85,
+        "metalness": 0.02,
+        "shadingModel": "standard",
+        "hasBaseMap": true,
+        "hasNormalMap": false,
+        "hasRoughnessMap": false,
+        "previewPath": "previews/mat_measure_512_sphere.png",
+        "previewBytes": 53180,
+        "previewRenderer": "webgl",
+        "previewStyle": "sphere-fill"
+      },
+      "createdAt": 1798254967325,
+      "updatedAt": 1798255941758
     }
   ]
 }

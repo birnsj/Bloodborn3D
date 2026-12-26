@@ -1,11 +1,6 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { MODULAR_SHAPES, SHAPE_LABELS } from '../../geometry/modularPiece/shapes.js';
-import {
-  GRID_SPACINGS,
-  GRID_STYLES,
-  GRID_STYLE_LABELS,
-  TEXEL_DENSITIES,
-} from '../../materials/modularGridSpec.js';
+import { MEASURE_CHOICES } from '../../materials/modularGridSpec.js';
 import { fetchActiveProject } from '../../io/projectsClient.js';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
@@ -13,8 +8,8 @@ import { useFloatingWindowChrome } from '../../ui/useFloatingWindowChrome.js';
 import { WindowChromeButtons } from '../../ui/WindowChromeButtons.jsx';
 import { CaptureBrushButton } from './CaptureBrushButton.jsx';
 import { createDraftStore } from './draftStore.js';
+import { loadExistingModularPieces } from './existingPieces.js';
 import { ExportDialog } from './ExportDialog.jsx';
-import { GridColorsPanel } from './GridColorsPanel.jsx';
 import { PieceList } from './PieceList.jsx';
 import { PieceMenuSelect } from './PieceMenuSelect.jsx';
 import { PiecePreviewViewer } from './PiecePreviewViewer.jsx';
@@ -31,29 +26,25 @@ const isTextEntry = (element) => (
 );
 
 function BulkBar({ count, onApply, onPickColor }) {
-  const select = (label, options, toPatch) => (
-    <PieceMenuSelect
-      value=""
-      placeholder={`${label}…`}
-      ariaLabel={`${label} for selected`}
-      options={options.map(([value, text]) => ({ value, label: text }))}
-      onChange={(value) => {
-        if (value !== '') onApply(toPatch(value), `Set ${label.toLowerCase()}`);
-      }}
-    />
-  );
+  const apply = (label, toPatch) => (value) => {
+    if (value !== '') onApply(toPatch(value), `Set ${label.toLowerCase()}`);
+  };
 
   return (
     <div className="bb-modpiece__bulk" role="group" aria-label="Set on selected rows">
       <span>{count} selected:</span>
-      {select(
-        'Shape',
-        MODULAR_SHAPES.filter((shape) => shape !== 'custom').map((shape) => [shape, SHAPE_LABELS[shape]]),
-        (shape) => ({ shape }),
-      )}
+      <PieceMenuSelect
+        value=""
+        placeholder="Shape…"
+        ariaLabel="Shape for selected"
+        helpId="modularPiece.bulkShape"
+        options={MODULAR_SHAPES.filter((shape) => shape !== 'custom').map((shape) => ({ value: shape, label: SHAPE_LABELS[shape] }))}
+        onChange={apply('Shape', (shape) => ({ shape }))}
+      />
       <button
         type="button"
         className="bb-btn"
+        {...helpProps('modularPiece.bulkColor')}
         onClick={async () => {
           const color = await onPickColor('#8a9099');
           if (color) onApply({ color }, 'Set color');
@@ -61,23 +52,27 @@ function BulkBar({ count, onApply, onPickColor }) {
       >
         Color…
       </button>
-      {select('Grid material', GRID_STYLES.map((s) => [s, GRID_STYLE_LABELS[s]]), (style) => ({ grid: { style } }))}
-      {select('Spacing', GRID_SPACINGS.map((s) => [s, `${s} eu`]), (v) => ({ grid: { spacingEu: Number(v) } }))}
-      {select('Density', TEXEL_DENSITIES.map((d) => [d, `${d} px/m`]), (v) => ({ grid: { texelsPerMeter: Number(v) } }))}
+      <PieceMenuSelect
+        value=""
+        placeholder="Material…"
+        ariaLabel="Grid material for selected"
+        helpId="modularPiece.bulkMaterial"
+        options={MEASURE_CHOICES.map((choice) => ({ value: choice.id, label: choice.label }))}
+        onChange={apply('Material', (measure) => ({ grid: { measure } }))}
+      />
     </div>
   );
 }
 
 function PieceEditorBody({ storageKey }) {
-  const [store] = useState(() => createDraftStore({ storage: window.localStorage, key: storageKey, seedStarters: true }));
-  const { rows, selected, defaultGrid, canUndo, canRedo, persistError } = useSyncExternalStore(
+  const [store] = useState(() => createDraftStore({ storage: window.localStorage, key: storageKey }));
+  const { rows, selected, canUndo, canRedo, persistError } = useSyncExternalStore(
     store.subscribe,
     store.getSnapshot,
     store.getSnapshot,
   );
   const { pickColor } = useEditorDialogs();
   const rootRef = useRef(null);
-  const [colorsOpen, setColorsOpen] = useState(false);
   const [scrollToEndToken, setScrollToEndToken] = useState(0);
   const [status, setStatus] = useState('');
   const [renderer] = useState(() => createLazyThumbnailRenderer(
@@ -106,6 +101,32 @@ function PieceEditorBody({ storageKey }) {
   useEffect(() => {
     rootRef.current?.focus();
   }, []);
+
+  const applySavedPieces = useCallback(async ({ quiet = false } = {}) => {
+    try {
+      const { partials, failed } = await loadExistingModularPieces();
+      store.syncSavedPieces(partials);
+      if (failed.length) {
+        setStatus(`Could not read ${failed.length} saved piece${failed.length === 1 ? '' : 's'}.`);
+      } else if (!quiet) {
+        setStatus('');
+      }
+    } catch (error) {
+      setStatus(error?.message || 'Could not read the saved modular pieces.');
+    }
+  }, [store]);
+
+  useEffect(() => {
+    let cancelled = false;
+    loadExistingModularPieces()
+      .then(({ partials }) => {
+        if (!cancelled) store.syncSavedPieces(partials);
+      })
+      .catch((error) => {
+        if (!cancelled) setStatus(error?.message || 'Could not read the saved modular pieces.');
+      });
+    return () => { cancelled = true; };
+  }, [store]);
 
   const onPickColor = useCallback(
     (initialValue) => pickColor('Choose a color', { title: 'Color', initialValue }),
@@ -141,8 +162,8 @@ function PieceEditorBody({ storageKey }) {
     setScrollToEndToken((token) => token + 1);
   };
 
-  const button = (label, onClick, helpId, disabled = false) => (
-    <button type="button" className="bb-btn" disabled={disabled} onClick={onClick} {...helpProps(helpId)}>
+  const button = (label, onClick, help, disabled = false) => (
+    <button type="button" className="bb-btn" disabled={disabled} onClick={onClick} {...help}>
       {label}
     </button>
   );
@@ -163,41 +184,25 @@ function PieceEditorBody({ storageKey }) {
           <WindowChromeButtons {...chrome.chromeProps} closeTitle="Close Modular Piece Editor" onClose={close} />
         </header>
         <div className="bb-modpiece__toolbar">
-          {button('Add Piece', () => addPiece(), 'modularPiece.add')}
-          {button('Add Starters', () => {
-            store.addStarterPieces();
-            setStatus('');
+          {button('Add Piece', () => addPiece(), helpProps('modularPiece.add'))}
+          {button('Reload Pieces', () => {
+            applySavedPieces();
             setScrollToEndToken((token) => token + 1);
-          }, 'modularPiece.addStarters')}
+          }, helpProps('modularPiece.reloadPieces'))}
           <CaptureBrushButton onCapture={addPiece} onRefused={setStatus} />
-          {button('Duplicate Selected', () => store.duplicateSelected(), 'modularPiece.duplicate', !selected.size)}
-          {button('Delete Selected', () => store.deleteSelected(), 'modularPiece.delete', !selected.size)}
-          {button('Undo', () => store.undo(), 'modularPiece.undo', !canUndo)}
-          {button('Redo', () => store.redo(), 'modularPiece.undo', !canRedo)}
-          {button('Grid colors', () => setColorsOpen((value) => !value), 'modularPiece.gridColors')}
+          {button('Duplicate Selected', () => store.duplicateSelected(), helpProps('modularPiece.duplicate'), !selected.size)}
+          {button('Delete Selected', () => store.deleteSelected(), helpProps('modularPiece.delete'), !selected.size)}
+          {button('Undo', () => store.undo(), helpProps('modularPiece.undo'), !canUndo)}
+          {button('Redo', () => store.redo(), helpProps('modularPiece.undo'), !canRedo)}
           <span className="bb-modpiece__spacing" />
           {button(
             'Export Selected',
             () => setExportRows(rows.filter((row) => selected.has(row.id))),
-            'modularPiece.exportSelected',
+            helpProps('modularPiece.exportSelected'),
             !selected.size,
           )}
-          {button('Export All', () => setExportRows(rows), 'modularPiece.exportAll', !rows.length)}
+          {button('Export All', () => setExportRows(rows), helpProps('modularPiece.exportAll'), !rows.length)}
         </div>
-        {colorsOpen ? (
-          <GridColorsPanel
-            initial={defaultGrid}
-            targetCount={selected.size}
-            onPickColor={onPickColor}
-            onClose={() => setColorsOpen(false)}
-            onApply={(grid) => {
-              const ids = selected.size ? [...selected] : rows.map((row) => row.id);
-              store.updateRows(ids, { grid }, 'Change grid colors');
-              store.setDefaultGrid({ ...defaultGrid, ...grid });
-              setColorsOpen(false);
-            }}
-          />
-        ) : null}
         {selected.size ? (
           <BulkBar
             count={selected.size}

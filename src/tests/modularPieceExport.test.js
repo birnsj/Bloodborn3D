@@ -48,7 +48,7 @@ describe('modular piece export planning', () => {
     expect(plan.invalid).toHaveLength(1);
     expect(actionFor(plan.items[0], {})).toBe('skip');
     expect(summarizeExport({ plan, actions: { [sameName.id]: 'overwrite' }, registry }))
-      .toMatchObject({ create: 1, overwrite: 1, skip: 1, newTextures: 1, newMaterials: 1 });
+      .toMatchObject({ create: 1, overwrite: 1, skip: 1, newTextures: 0, newMaterials: 0 });
   });
 
   it('ignores same-named prefabs in other folders', () => {
@@ -59,8 +59,13 @@ describe('modular piece export planning', () => {
 });
 
 describe('modular piece export writing', () => {
+  const measureAssets = [
+    { id: 'tex_measure_2048', kind: 'texture', folder: 'Engine Content/Modular Pieces/Textures' },
+    { id: 'mat_measure_2048', kind: 'material', folder: 'Engine Content/Modular Pieces/Materials' },
+  ];
+
   function fakeApi({ failPrefab = false } = {}) {
-    const registry = { folders: ['Engine Content', 'Project Content'], assets: [] };
+    const registry = { folders: ['Engine Content', 'Project Content'], assets: [...measureAssets] };
     const calls = [];
     let n = 0;
     const api = {
@@ -107,24 +112,24 @@ describe('modular piece export writing', () => {
     destinations,
     registry: state.registry,
     api: state.api,
-    renderTexture: async () => ({ name: 'grid.png' }),
   });
 
-  it('writes folders, textures, materials, then prefabs that reference them', async () => {
+  it('writes the pieces folder, then prefabs that use Measure 2048', async () => {
     const state = fakeApi();
     const rows = [createPieceRow({}), createPieceRow({ shape: 'arch' })];
     const result = await exportRows(state, rows);
 
     expect(result.exported).toHaveLength(2);
-    expect(state.calls).toEqual(['folder', 'folder', 'folder', 'texture', 'material', 'prefab', 'prefab']);
-    expect(state.registry.folders).toContain('Engine Content/Modular Pieces/Materials');
+    expect(state.calls).toEqual(['folder', 'prefab', 'prefab']);
+    expect(state.api.importTexture).not.toHaveBeenCalled();
+    expect(state.api.createMaterial).not.toHaveBeenCalled();
 
     const definition = state.api.createPrefab.mock.calls[0][0];
     const [component] = definition.actors[0].components;
     expect(component).toMatchObject({
       type: 'ModularPiece',
-      materialId: state.registry.assets.find((a) => a.kind === 'material').id,
-      textureAssetId: 'tex_1',
+      materialId: 'mat_measure_2048',
+      textureAssetId: 'tex_measure_2048',
       dimensionsEu: { x: 128, y: 128, z: 128 },
       pivot: 'bottom-center',
     });

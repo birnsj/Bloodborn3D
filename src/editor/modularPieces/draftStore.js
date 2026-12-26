@@ -13,7 +13,6 @@ import {
 } from '../../geometry/modularPiece/shapes.js';
 import { autoPieceName } from '../../geometry/modularPiece/naming.js';
 import { DEFAULT_GRID_SETTINGS, normalizeGridSettings } from '../../materials/modularGridSpec.js';
-import { starterPiecePartials } from '../../geometry/modularPiece/starterPieces.js';
 import { HistoryStack } from '../history/HistoryStack.js';
 
 export const DRAFT_VERSION = 1;
@@ -62,11 +61,7 @@ export function patchRow(row, patch) {
     );
   }
   if (patch.grid) {
-    next.grid = normalizeGridSettings({
-      ...next.grid,
-      ...patch.grid,
-      colors: { ...next.grid.colors, ...patch.grid.colors },
-    });
+    next.grid = normalizeGridSettings({ ...next.grid, ...patch.grid });
   }
   if (patch.color && HEX.test(patch.color)) next.color = patch.color.toLowerCase();
   if (patch.name !== undefined) {
@@ -100,13 +95,12 @@ export function parseDraft(text) {
   }
 }
 
-function missingStarterPartials(rows) {
-  const names = new Set(rows.map((row) => rowName(row).toLowerCase()));
-  return starterPiecePartials().filter((partial) => !names.has(partial.name.toLowerCase()));
+function linkedPrefabId(row, savedIds) {
+  return row.exports.find((entry) => savedIds.has(entry.prefabId))?.prefabId || null;
 }
 
-/** @param {{ storage?: Pick<Storage,'getItem'|'setItem'>|null, key?: string, seedStarters?: boolean }} [options] */
-export function createDraftStore({ storage = null, key = 'bb.modularPieces.draft', seedStarters = false } = {}) {
+/** @param {{ storage?: Pick<Storage,'getItem'|'setItem'>|null, key?: string }} [options] */
+export function createDraftStore({ storage = null, key = 'bb.modularPieces.draft' } = {}) {
   let saved = null;
   try {
     saved = parseDraft(storage?.getItem(key));
@@ -116,12 +110,7 @@ export function createDraftStore({ storage = null, key = 'bb.modularPieces.draft
 
   let rows = saved?.rows || [];
   let defaultGrid = saved?.defaultGrid || normalizeGridSettings(DEFAULT_GRID_SETTINGS);
-  let startersSeeded = saved?.startersSeeded === true;
-  if (seedStarters && !startersSeeded) {
-    const missing = missingStarterPartials(rows);
-    if (missing.length) rows = [...rows, ...missing.map((partial) => createPieceRow(partial, defaultGrid))];
-    startersSeeded = true;
-  }
+  const startersSeeded = saved?.startersSeeded === true;
   let selected = new Set();
   let anchorId = null;
   let gestureBase = null;
@@ -187,7 +176,6 @@ export function createDraftStore({ storage = null, key = 'bb.modularPieces.draft
     return changed ? next : rows;
   };
 
-  if (seedStarters) persist();
   rebuild();
 
   return {
@@ -203,17 +191,32 @@ export function createDraftStore({ storage = null, key = 'bb.modularPieces.draft
       return row.id;
     },
 
-    /** Adds any starter whose name is not already in the list. */
-    addStarterPieces() {
-      const missing = missingStarterPartials(rows);
-      startersSeeded = true;
-      if (!missing.length) {
-        emit();
-        return [];
+    /**
+     * Saved prefabs are the list. A row already linked to one of those prefabs keeps
+     * its in-progress edits. Unsaved rows stay at the end.
+     */
+    syncSavedPieces(partials = []) {
+      const savedIds = new Set(partials.map((partial) => partial.exports?.[0]?.prefabId).filter(Boolean));
+      const linked = new Map();
+      const unsaved = [];
+      const orphaned = [];
+      for (const row of rows) {
+        const prefabId = linkedPrefabId(row, savedIds);
+        if (prefabId && !linked.has(prefabId)) linked.set(prefabId, row);
+        else if (!row.exports.length) unsaved.push(row);
+        else orphaned.push(row);
       }
-      const added = missing.map((partial) => createPieceRow(partial, defaultGrid));
-      commit('Add starter pieces', [...rows, ...added]);
-      return added.map((row) => row.id);
+      const next = [
+        ...partials.map((partial) => linked.get(partial.exports[0].prefabId) || createPieceRow(partial, defaultGrid)),
+        ...orphaned,
+        ...unsaved,
+      ];
+      const same = next.length === rows.length && next.every((row, index) => row === rows[index]);
+      if (same) return [];
+      const beforeIds = new Set(rows.map((row) => row.id));
+      setRows(next);
+      emit();
+      return next.filter((row) => !beforeIds.has(row.id)).map((row) => row.id);
     },
 
     duplicateSelected() {

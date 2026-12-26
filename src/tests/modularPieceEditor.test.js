@@ -88,13 +88,13 @@ describe('modular piece draft list', () => {
   it('keeps the list and default grid between sessions', () => {
     const storage = memoryStorage();
     const store = createDraftStore({ storage, key: 'k' });
-    store.setDefaultGrid({ style: 'labeled', spacingEu: 64 });
+    store.setDefaultGrid({ measure: '1024' });
     store.addRow({ color: '#123456', autoName: false, name: 'Pillar' });
     store.markExported([{ rowId: store.getSnapshot().rows[0].id, prefabId: 'prefab_a', folder: 'Engine Content/Modular Pieces' }]);
     const reopened = createDraftStore({ storage, key: 'k' }).getSnapshot();
     expect(reopened.rows[0]).toMatchObject({ name: 'Pillar', color: '#123456', exports: [{ prefabId: 'prefab_a' }] });
-    expect(reopened.rows[0].grid).toMatchObject({ style: 'labeled', spacingEu: 64 });
-    expect(reopened.defaultGrid.spacingEu).toBe(64);
+    expect(reopened.rows[0].grid).toMatchObject({ style: 'measure', measure: '1024' });
+    expect(reopened.defaultGrid.measure).toBe('1024');
     expect(createDraftStore({ storage: memoryStorage() }).getSnapshot().rows).toEqual([]);
   });
 
@@ -208,7 +208,7 @@ describe('modular piece list view', () => {
     expect(previewYaw('arch')).toBe(ISOMETRIC_YAW);
   });
 
-  it('locks each preview to the isometric view and offers 2048 px/m', async () => {
+  it('locks each preview to the isometric view and offers the measuring textures', async () => {
     const store = createDraftStore();
     store.addRow();
     const renderer = { draw: vi.fn() };
@@ -228,10 +228,11 @@ describe('modular piece list view', () => {
     const lock = container.querySelector('.bb-modpiece__lock');
     expect(lock.getAttribute('aria-pressed')).toBe('true');
     expect(container.querySelector('.bb-modpiece__thumb').classList.contains('is-locked')).toBe(true);
-    const density = container.querySelector('[aria-label="Texel density"]');
-    await act(async () => { density.click(); });
-    expect([...document.body.querySelectorAll('[role="option"]')].map((option) => option.getAttribute('data-value'))).toContain('2048');
-    await act(async () => { density.click(); });
+    const material = container.querySelector('[aria-label="Grid material"]');
+    await act(async () => { material.click(); });
+    expect([...document.body.querySelectorAll('[role="option"]')].map((option) => option.getAttribute('data-value')))
+      .toEqual(['solid', '128', '256', '512', '1024', '2048', '4096']);
+    await act(async () => { material.click(); });
     await act(async () => { lock.click(); });
     expect(lock.getAttribute('aria-pressed')).toBe('false');
     expect(renderer.draw.mock.calls.at(-1)[2].isometric).toBe(false);
@@ -287,7 +288,7 @@ describe('modular piece list view', () => {
     const trigger = container.querySelector('[aria-label="Grid material"]');
     await act(async () => { trigger.click(); });
     const option = [...document.body.querySelectorAll('[role="option"]')]
-      .find((item) => item.textContent === 'Texel Density Checker');
+      .find((item) => item.textContent === 'Measure 4096');
     expect(option).toBeTruthy();
     await act(async () => { option.click(); });
     await act(async () => {
@@ -300,8 +301,8 @@ describe('modular piece list view', () => {
         scrollToEndToken: 0,
       }));
     });
-    expect(store.getSnapshot().rows[0].grid.style).toBe('density');
-    expect(container.querySelector('[aria-label="Grid material"]').textContent).toContain('Texel Density Checker');
+    expect(store.getSnapshot().rows[0].grid.measure).toBe('4096');
+    expect(container.querySelector('[aria-label="Grid material"]').textContent).toContain('Measure 4096');
   });
 
   it('opens the larger preview from a double-click and keeps Rotate and Reset', async () => {
@@ -341,5 +342,33 @@ describe('modular piece list view', () => {
     expect(renderer.draw.mock.calls.at(-1)[2].yaw).toBeCloseTo(startYaw + Math.PI / 2);
     await act(async () => { document.body.querySelector('[aria-label="Reset preview"]').click(); });
     expect(renderer.draw.mock.calls.at(-1)[2]).toEqual({ yaw: previewYaw('box'), isometric: true });
+  });
+
+  it('puts mouse-over help on row controls and leaves the row quiet', async () => {
+    const store = createDraftStore();
+    store.addRow();
+    container = document.createElement('div');
+    document.body.append(container);
+    root = createRoot(container);
+    await act(async () => {
+      root.render(React.createElement(PieceList, {
+        rows: store.getSnapshot().rows,
+        selected: new Set(),
+        store,
+        renderer: { draw: () => {} },
+        onPickColor: () => {},
+        scrollToEndToken: 0,
+      }));
+    });
+    const row = container.querySelector('.bb-modpiece__row');
+    expect(row.getAttribute('data-bb-help')).toBeNull();
+    expect(container.querySelector('[aria-label="Select all"]').getAttribute('data-bb-help')).toBe('modularPiece.selectAll');
+    expect(row.querySelector('[aria-label^="Select "]').getAttribute('data-bb-help')).toBe('modularPiece.select');
+    expect(row.querySelector('[aria-label="Shape"]').getAttribute('data-bb-help')).toBe('modularPiece.shape');
+    expect(row.querySelector('[aria-label="Name"]').getAttribute('data-bb-help')).toBe('modularPiece.name');
+    expect(row.querySelector('.bb-modpiece__swatch').getAttribute('data-bb-help')).toBe('modularPiece.color');
+    expect(row.querySelector('[aria-label="Grid material"]').getAttribute('data-bb-help')).toBe('modularPiece.material');
+    expect(row.querySelector('.bb-modpiece__thumb').getAttribute('data-bb-help')).toBe('modularPiece.previewOpen');
+    expect(row.querySelector('[type="number"]').getAttribute('data-bb-help')).toBe('modularPiece.dimension');
   });
 });

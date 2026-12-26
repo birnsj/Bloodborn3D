@@ -3,6 +3,7 @@
 export const ENCYCLOPEDIA_DIAGRAM_IDS = Object.freeze([
   'building-set',
   'texture-tile',
+  'texel-density',
 ]);
 
 export function listEncyclopediaDiagramIds() {

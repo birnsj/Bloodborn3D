@@ -11,13 +11,13 @@ export function CaptureBrushButton({ onCapture, onRefused }) {
       type="button"
       className="bb-btn"
       disabled={!selectedActorIds.length}
+      {...helpProps('modularPiece.capture', selectedActorIds.length ? null : 'Select a convex brush in the level first.')}
       onClick={() => {
         const actors = selectedActorIds.map((id) => world?.getActor(id)).filter(Boolean);
         const captured = captureBrushPiece(actors);
         if (captured.ok) onCapture(captured.row);
         else onRefused(captured.message);
       }}
-      {...helpProps('modularPiece.capture')}
     >
       Capture Brush
     </button>

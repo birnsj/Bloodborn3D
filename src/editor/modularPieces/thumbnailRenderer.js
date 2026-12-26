@@ -5,9 +5,9 @@
 
 import * as THREE from 'three';
 import { toMeters } from '../../core/units.js';
-import { gridSignature, gridTextureLayout } from '../../materials/modularGridSpec.js';
+import { measureTexture, normalizeGridSettings } from '../../materials/modularGridSpec.js';
 import { createModularPieceGeometry } from '../../runtime/modularPieceGeometry.js';
-import { createGridTextureCanvas } from './gridTextureCanvas.js';
+import { createMeasureTextureCanvas } from './measureTextureCanvas.js';
 
 export const THUMBNAIL_SIZE_PX = 192;
 /** Preview textures are smaller than exported ones; a thumbnail cannot show the difference. */
@@ -86,19 +86,19 @@ export function createThumbnailRenderer() {
   const edgeMaterial = new THREE.LineBasicMaterial({ color: 0x0b0d10 });
 
   const textureFor = (grid) => {
-    const layout = gridTextureLayout(grid);
-    if (!layout) return null;
-    const key = gridSignature(grid);
+    const measure = measureTexture(normalizeGridSettings(grid).measure);
+    if (!measure) return null;
+    const key = measure.id;
     let texture = textures.get(key);
     if (texture) return texture;
-    const canvas = createGridTextureCanvas(grid, document, PREVIEW_TEXTURE_MAX_PX);
+    const canvas = createMeasureTextureCanvas(grid, document, PREVIEW_TEXTURE_MAX_PX);
     if (!canvas) return null;
     texture = new THREE.CanvasTexture(canvas);
     texture.wrapS = THREE.RepeatWrapping;
     texture.wrapT = THREE.RepeatWrapping;
     texture.colorSpace = THREE.SRGBColorSpace;
     texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
-    texture.repeat.set(layout.uvScale, layout.uvScale);
+    texture.repeat.set(1, 1);
     textures.set(key, texture);
     if (textures.size > MAX_CACHED_TEXTURES) {
       const [oldest, stale] = textures.entries().next().value;

@@ -52,7 +52,7 @@ export function PiecePreviewViewer({ row, renderer, onClose }) {
         <header className="bb-modpiece-viewer__bar">
           <span className="bb-modpiece-viewer__title">{rowName(row)}</span>
           <span className="bb-modpiece-viewer__shape">{SHAPE_LABELS[row.shape]}</span>
-          <WindowCloseButton onClick={onClose} title="Close piece preview" />
+          <WindowCloseButton onClick={onClose} title="Close piece preview" {...helpProps('modularPiece.previewClose')} />
         </header>
         <div className="bb-modpiece-viewer__stage">
           <canvas
@@ -61,6 +61,7 @@ export function PiecePreviewViewer({ row, renderer, onClose }) {
             width={VIEWER_SIZE_PX}
             height={VIEWER_SIZE_PX}
             aria-label={`${SHAPE_LABELS[row.shape]} preview`}
+            {...helpProps('modularPiece.previewDrag')}
             onPointerDown={(event) => {
               if (locked || event.button !== 0) return;
               dragRef.current = { x: event.clientX, yaw };

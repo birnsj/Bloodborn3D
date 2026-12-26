@@ -1,0 +1,42 @@
+/**
+ * Writes one saved 1 m measuring tile: a 4 × 4 checker of 25 eu cells,
+ * a gold tile border, and labels for size, meters, density, and cell count.
+ */
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { measureTextureLabels } from '../src/materials/modularGridSpec.js';
+
+const SCRIPT = path.join(path.dirname(fileURLToPath(import.meta.url)), 'render-measure-texture.ps1');
+
+/** @returns {Buffer} PNG bytes for one labeled measuring tile. */
+export function renderMeasureTexturePng(entry) {
+  const labels = measureTextureLabels(entry);
+  const tmp = path.join(os.tmpdir(), `bb-measure-${entry.textureId}-${process.pid}.png`);
+  const result = spawnSync('powershell.exe', [
+    '-NoProfile',
+    '-ExecutionPolicy', 'Bypass',
+    '-File', SCRIPT,
+    '-SizePx', String(entry.sizePx),
+    '-OutPath', tmp,
+    '-Title', labels[0],
+    '-Line2', labels[1],
+    '-Line3', labels[2],
+    '-Line4', labels[3],
+    '-Light', entry.shade.light.replace('#', ''),
+    '-Dark', entry.shade.dark.replace('#', ''),
+    '-Border', entry.shade.border.replace('#', ''),
+    '-Ink', entry.shade.ink.replace('#', ''),
+  ], { encoding: 'utf8' });
+  if (result.status !== 0) {
+    throw new Error(result.stderr || result.stdout || `Could not draw ${entry.textureName}.`);
+  }
+  const png = fs.readFileSync(tmp);
+  fs.unlinkSync(tmp);
+  if (png.length < 500) {
+    throw new Error(`Could not draw ${entry.textureName}.`);
+  }
+  return png;
+}

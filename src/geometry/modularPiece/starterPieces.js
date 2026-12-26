@@ -8,8 +8,9 @@
 import { validateShapeParams, normalizeShapeParams } from './shapes.js';
 
 export const STARTER_GRID = Object.freeze({
-  style: 'measurement',
-  spacingEu: 32,
+  style: 'measure',
+  measure: '2048',
+  spacingEu: 25,
   texelsPerMeter: 2048,
 });
 

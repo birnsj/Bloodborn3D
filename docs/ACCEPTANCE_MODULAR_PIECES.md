@@ -10,13 +10,15 @@ and exporting them as reusable content. No paid generation and no AI generation 
   (`bottom-center`), `color`, `materialId`, `textureAssetId`, `grid`, `naming`, `collidable`.
   `dimensionsEu` and `boundsLocalEu` are derived from `shape` and `params` and written for other tools.
 - Units are editor units (100 eu = 1 m). The actor origin is the bottom-center of the piece's bounds.
-- UVs are physical (measured in meters). The grid material repeats with `uvScale = 100 / periodEu`, so grid lines stay
-  the same real size on every piece.
-- Grid textures and materials are shared. Identical grid settings give the same signature
-  (`mat_modgrid_<signature>`), so they are created once and reused. Solid Color needs no texture.
+- UVs are physical (measured in meters). Each measuring map is one 1 m tile with `uvScale` 1, so grid lines stay
+  the same real size on every piece and larger faces repeat the tile.
+- Measuring textures are saved Engine Content files in **Modular Pieces → Textures**: Measure 128, Measure 256,
+  Measure 512, Measure 1024, Measure 2048, and Measure 4096. Each map is a labeled 1 m tile with its own shade:
+  pixel size, `1 m × 1 m`, px/m, and four 25 eu cells.
+  Solid Color needs no texture. Export reuses those maps and does not generate a new grid.
 - References are the existing `materialId` and `textureAssetId` keys, so Find References, delete warnings,
-  `npm run assets:deps` and game packaging follow them. An Engine Content export never reuses a Project Content
-  grid asset.
+  `npm run assets:deps` and game packaging follow them. Project Content pieces may use the Engine Content
+  measuring maps.
 
 ## Shapes
 
@@ -40,27 +42,27 @@ Non-convex geometry and geometry over 64 vertices or faces is refused.
 
 ## The working list
 
-- Kept per project in browser local storage (`bb.modularPieces.draft.<projectId>`). It is not a project file, is not in
-  the asset graph and does not ship. Exported prefabs are the durable result.
+- Opens by reading the saved modular-piece prefabs. In-progress edits and unsaved rows stay per project in browser local
+  storage (`bb.modularPieces.draft.<projectId>`). That draft is not a project file, is not in the asset graph and does
+  not ship. Exported prefabs are the durable result.
 - Undo and Redo in the window never touch the open level. While the window has focus, level shortcuts do not act on
   the scene (Save still works).
 - Rows are virtualized and share one WebGL thumbnail renderer, released while the window is minimized or closed.
 - Each preview starts locked to the same isometric angle. Wedge, ramp, and corner use a half turn so their readable face matches the box. **Locked**, **Rotate**, and **Reset** sit beside that preview. **Rotate** turns the preview by a quarter turn. **Reset** returns that preview to the shared angle and locks it. The preview is 96 px.
 - Double-click a row preview to open a larger 3D view of that piece. The larger view has the same **Locked**, **Rotate**, and **Reset** controls. Close it with the close control or by clicking outside it.
-- Each row fits the window. Shape sits with the dimension fields. Dimension fields stay short and sit in one row. Name sits with Color, Material, Spacing, and Density. Every control keeps its own label.
-- Material, Spacing, and Density open on the row you click, including after the list has scrolled. The choice you click is the one that applies.
-- Texel density choices are 128, 256, 512, 1024, and 2048 px/m.
+- Each row fits the window. Shape sits with the dimension fields. Dimension fields stay short and sit in one row. Name sits with Color and Material. Every control keeps its own label.
+- Material opens on the row you click, including after the list has scrolled. The choice you click is the one that applies. The choices are Solid Color, Measure 128, Measure 256, Measure 512, Measure 1024, Measure 2048, and Measure 4096.
+- Mouse-over help sits on the window controls: toolbar buttons, row fields, the selected-row bar, Export, and the larger preview. The window, a row, and those panels themselves stay quiet.
 
 ## Engine starter kit
 
-The Modular Piece Editor list opens with the starter set, and **Add Starters** puts back any starter whose name is missing. Those rows can be edited, duplicated, and exported like any other piece. Engine Content → Modular Pieces holds the matching exported prefabs: walls, door leaf, roman and gothic doorways, door lintel, window jamb / sill / header, square post, round column, floors, ceiling, corner, beam, ramp, and roof wedge. Story pieces are 300 eu tall and 20 eu thick. The door opening is 100×220 eu. The window pieces match a 100×120 eu opening.
+The Modular Piece Editor list reads the saved prefabs in Engine Content → Modular Pieces and Project Content → Modular Pieces. **Reload Pieces** reads those folders again and puts back any saved piece that is missing from the list. Those rows can be edited, duplicated, and exported like any other piece. Engine Content → Modular Pieces holds the building-set prefabs: walls, door leaf, roman and gothic doorways, door lintel, window jamb / sill / header, square post, round column, floors, ceiling, corner, beam, ramp, and roof wedge. Story pieces are 300 eu tall and 20 eu thick. The door opening is 100×220 eu. The window pieces match a 100×120 eu opening.
 
-Every starter uses one shared measurement grid at 2048 px/m. That tile covers 128 eu and repeats, so a 300 eu wall face is three 1 m tiles. The map is not stretched across the wall. Regenerate with `npm run assets:modular-starters`.
+Every starter uses Measure 2048. That tile covers 1 m and repeats, so a 300 eu wall face is three 1 m tiles. The map is not stretched across the wall. The six labeled measuring maps are written by `npm run assets:measure-textures` into Engine Content → Modular Pieces → Textures. Regenerate the starter prefabs with `npm run assets:modular-starters`.
 
 ## Export
 
-- Destination is **Engine Content** (default) or **Project Content**, under `Modular Pieces`, with textures in
-  `Modular Pieces/Textures` and materials in `Modular Pieces/Materials`. Pieces and textures must share a content root.
+- Destination is **Engine Content** (default) or **Project Content**, under `Modular Pieces`. Export writes the prefabs and reuses the saved Engine Content measuring textures and materials.
 - Name conflicts default to **Skip**. **Keep both** adds ` (2)`. **Overwrite** asks for confirmation and keeps the
   prefab id, so existing references stay valid.
 - **Cancel** writes nothing. The Content Browser refreshes after an export.
@@ -76,7 +78,7 @@ stretches the grid. A material can also be dropped onto a piece.
 1. Open the window, add pieces of several shapes, change dimensions, color and grid settings, then Undo and Redo.
 2. Select rows with Shift-click and use the bulk bar. Duplicate and delete.
 3. Drag and resize the window. Minimize it and restore it.
-4. Export two pieces to Engine Content. Confirm the prefabs, textures and materials appear without a reload.
+4. Export two pieces to Engine Content. Confirm the prefabs appear without a reload and still use Measure 2048.
 5. Export again and check Skip, Keep both and Overwrite. Cancel once and confirm nothing changed.
 6. Drag the pieces into a level. Save, reload, Play, and walk through an arch and up a ramp.
 7. Open the level in the player (`/player.html?level=<name>`).
@@ -116,10 +118,26 @@ visual check of grid scale on a hardware GPU.
 
 Browser-checked on the running editor at `http://127.0.0.1:5173`. Dimension fields stayed short and on one row for boxes and for the Roman and Gothic doorways. Double-clicking the Roman Doorway preview opened a larger 3D view. **Rotate** turned that view, **Reset** restored the isometric angle, and the close control dismissed it. The draft list was left unchanged.
 
+## Mouse-over help (2026-12-25)
+
+Browser-checked on the running editor at `http://127.0.0.1:5173`. Hovering a row Name field, the Grid colors background swatch, an Export destination choice, the larger preview, and the selected-row Shape menu showed the matching help cards. The draft list stayed at 21 pieces, and Export All was cancelled without writing.
+
+## Measuring textures (2026-12-25)
+
+Browser-checked on a fresh editor tab at `http://127.0.0.1:5173`. The Material dropdown listed Solid Color, Measure 1024, Measure 2048, and Measure 4096. Choosing Measure 4096 applied, and Undo restored Measure 2048. The draft list stayed at 21 pieces. The open `test-room.json` tab with unsaved changes was left untouched.
+
+Browser-checked again the same day on a fresh editor tab. Engine Content → Modular Pieces → Textures held Measure 1024, Measure 2048, and Measure 4096. Each thumbnail showed its own pixel size on a 1 m checker. Opening Measure 2048 showed `2048 px`, `1 m × 1 m`, `2048 px/m`, and `4 × 25 eu cells`. Engine Content → Textures no longer listed those maps. The Modular Piece Editor list stayed at 21 pieces on Measure 2048. The earlier unsaved `test-room.json` tab was left untouched.
+
+Browser-checked again the same day on a fresh editor tab. Engine Content → Modular Pieces → Textures held six labeled maps: Measure 128 in amber, Measure 256 in olive, Measure 512 in teal, Measure 1024 in blue, Measure 2048 in slate, and Measure 4096 in plum. Opening Measure 128 showed `128 px`, `1 m × 1 m`, `128 px/m`, and `4 × 25 eu cells`. The Material dropdown listed Solid Color and those six maps. Choosing Measure 128 applied to Wall 1 m, and Undo restored Measure 2048. The draft list stayed at 21 pieces. Engine Content → Textures listed no Measure maps. The earlier unsaved `test-room.json` tabs were left untouched.
+
+## Saved piece list (2026-12-25)
+
+Browser-checked on a fresh editor tab at `http://127.0.0.1:5173`. The Modular Piece Editor showed **Reload Pieces** and listed the saved starter pieces, starting with Wall 1 m. Wall 1 m was removed from the local draft, the editor was closed and opened again, and Wall 1 m returned from the saved prefab. The local draft was restored afterward. The earlier unsaved `test-room.json` tabs were left untouched.
+
 ## Known limits
 
 - The editor has no delete action for prefabs, materials or textures, exported pieces included.
-- Exported pieces cannot be loaded back into the list. Edit and re-export from the draft row that made them.
+- A row deleted from the list comes back on the next open or **Reload Pieces**, because the saved prefab is still on disk. Delete does not remove the prefab.
 - Re-exporting does not change instances already placed in a level. Delete and place them again.
-- Overwrite after a grid change leaves the previous grid material and texture in the project.
+- Overwrite after a material change leaves the previous measuring material unused. The saved maps stay in Engine Content.
 - Each piece is its own draw call; there is no instancing. See [`perf/modular-piece-editor.md`](./perf/modular-piece-editor.md).

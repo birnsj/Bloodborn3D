@@ -123,7 +123,7 @@ export function TextureTileDiagram() {
   const tiles = 3;
 
   return (
-    <DiagramFrame title="Texture tile vs grid" viewBox="0 0 320 200">
+    <DiagramFrame title="Texture tile vs grid" viewBox="0 0 320 270">
       {/* Wall face: 3 stacked UV tiles */}
       {[0, 1, 2].map((i) => {
         const y = originY + i * cell * 2;
@@ -193,9 +193,107 @@ export function TextureTileDiagram() {
   );
 }
 
+function PixelGrid({ x, y, width, height = width, divisions, divisionsY, opacity = 0.85 }) {
+  const cols = divisions;
+  const rows = divisionsY ?? Math.max(1, Math.round(divisions * (height / width)));
+  const stepX = width / cols;
+  const stepY = height / rows;
+  const lines = [];
+  for (let i = 0; i <= cols; i += 1) {
+    lines.push(
+      <line key={`v-${i}`} x1={x + i * stepX} y1={y} x2={x + i * stepX} y2={y + height} stroke="currentColor" strokeWidth="0.7" opacity={opacity} />,
+    );
+  }
+  for (let i = 0; i <= rows; i += 1) {
+    lines.push(
+      <line key={`h-${i}`} x1={x} y1={y + i * stepY} x2={x + width} y2={y + i * stepY} stroke="currentColor" strokeWidth="0.7" opacity={opacity} />,
+    );
+  }
+  return <g>{lines}</g>;
+}
+
+/** Same 1 m tile at 2048 and 1024, then one 2048 map stretched across a 3 m wall. */
+export function TexelDensityDiagram() {
+  const tile = 48;
+  const wallH = tile * 3;
+  const top = 28;
+  const cols = [28, 128, 228];
+  const tileLabelY = top + tile + 26;
+  const wallLabelY = top + wallH + 14;
+
+  return (
+    <DiagramFrame title="Texel density" viewBox="0 0 340 234">
+      <text x={170} y={16} fill="currentColor" fontSize="8" textAnchor="middle" opacity="0.8">
+        Density = map pixels ÷ meters covered
+      </text>
+
+      {[
+        { x: cols[0], divisions: 8, size: '2048² on 1 m', density: '~2048 px/m', note: 'target' },
+        { x: cols[1], divisions: 4, size: '1024² on 1 m', density: '~1024 px/m', note: 'half density' },
+      ].map((item) => (
+        <g key={item.size}>
+          <rect x={item.x} y={top} width={tile} height={tile} fill="currentColor" opacity="0.16" stroke="currentColor" strokeWidth="1.2" />
+          <PixelGrid x={item.x} y={top} width={tile} divisions={item.divisions} />
+          <text x={item.x + tile / 2} y={top + tile + 12} fill="currentColor" fontSize="7" textAnchor="middle" opacity="0.75">
+            1 m
+          </text>
+          <text x={item.x + tile / 2} y={tileLabelY} fill="currentColor" fontSize="8" textAnchor="middle">
+            {item.size}
+          </text>
+          <text x={item.x + tile / 2} y={tileLabelY + 12} fill="currentColor" fontSize="8" textAnchor="middle">
+            {item.density}
+          </text>
+          <text x={item.x + tile / 2} y={tileLabelY + 24} fill="currentColor" fontSize="7" textAnchor="middle" opacity="0.75">
+            {item.note}
+          </text>
+        </g>
+      ))}
+
+      <g>
+        <rect x={cols[2]} y={top} width={tile} height={wallH} fill="currentColor" opacity="0.12" stroke="currentColor" strokeWidth="1.2" />
+        {/* Same 8×8 schematic map as the 2048 tile, stretched so each texel covers 3× the height. */}
+        <PixelGrid x={cols[2]} y={top} width={tile} height={wallH} divisions={8} divisionsY={8} opacity="0.75" />
+        {[1, 2].map((band) => (
+          <line
+            key={`meter-${band}`}
+            x1={cols[2]}
+            y1={top + tile * band}
+            x2={cols[2] + tile}
+            y2={top + tile * band}
+            stroke="currentColor"
+            strokeWidth="1.1"
+            strokeDasharray="3 2"
+            opacity="0.9"
+          />
+        ))}
+        <line x1={cols[2] + tile + 8} y1={top} x2={cols[2] + tile + 8} y2={top + wallH} stroke="currentColor" strokeWidth="1" opacity="0.8" />
+        <line x1={cols[2] + tile + 5} y1={top} x2={cols[2] + tile + 11} y2={top} stroke="currentColor" strokeWidth="1" opacity="0.8" />
+        <line x1={cols[2] + tile + 5} y1={top + wallH} x2={cols[2] + tile + 11} y2={top + wallH} stroke="currentColor" strokeWidth="1" opacity="0.8" />
+        <text x={cols[2] + tile + 14} y={top + wallH / 2} fill="currentColor" fontSize="8" dominantBaseline="middle">
+          3 m
+        </text>
+        <text x={cols[2] + tile / 2} y={wallLabelY} fill="currentColor" fontSize="8" textAnchor="middle">
+          2048² across 3 m
+        </text>
+        <text x={cols[2] + tile / 2} y={wallLabelY + 12} fill="currentColor" fontSize="8" textAnchor="middle">
+          ~683 px/m
+        </text>
+        <text x={cols[2] + tile / 2} y={wallLabelY + 24} fill="currentColor" fontSize="7" textAnchor="middle" opacity="0.75">
+          stretched, too low
+        </text>
+      </g>
+
+      <text x={170} y={228} fill="currentColor" fontSize="8" textAnchor="middle" opacity="0.85">
+        Keep one map on one 1 m tile. Tile a 3 m wall instead of stretching.
+      </text>
+    </DiagramFrame>
+  );
+}
+
 /** Stable wrapper so the dialog does not resolve components during render. */
 export function EncyclopediaDiagram({ diagramId }) {
   if (diagramId === 'building-set') return <BuildingSetDiagram />;
   if (diagramId === 'texture-tile') return <TextureTileDiagram />;
+  if (diagramId === 'texel-density') return <TexelDensityDiagram />;
   return null;
 }

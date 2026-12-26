@@ -62,20 +62,13 @@
           },
           "pivot": "bottom-center",
           "color": "#8a9099",
-          "materialId": "mat_modgrid_f75dd92a2086",
-          "textureAssetId": "tex_bb5206bed003",
+          "materialId": "mat_measure_2048",
+          "textureAssetId": "tex_measure_2048",
           "grid": {
-            "style": "measurement",
-            "spacingEu": 32,
-            "texelsPerMeter": 2048,
-            "colors": {
-              "background": "#d6d9de",
-              "line": "#4b5563",
-              "label": "#1f2937"
-            },
-            "lineWidthEu": 1,
-            "majorLineWidthEu": 2,
-            "labels": false
+            "style": "measure",
+            "measure": "2048",
+            "spacingEu": 25,
+            "texelsPerMeter": 2048
           },
           "naming": {
             "auto": false
@@ -87,5 +80,5 @@
   ],
   "nestedPrefabIds": [],
   "createdAt": 1798176249777,
-  "updatedAt": 1798176264902
+  "updatedAt": 1798254248623
 }

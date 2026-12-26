@@ -9,9 +9,7 @@ import {
   CONTENT_SCOPE_PROJECT,
 } from '../../assets/projectEngineContent.js';
 import { isValidFolderName, normalizeFolderPath } from '../../assets/contentFolders.js';
-import { gridSignature } from '../../materials/modularGridSpec.js';
 import { rowErrors, rowName } from './draftStore.js';
-import { planGridAssets } from './gridAssets.js';
 
 export const CONFLICT_ACTIONS = Object.freeze(['skip', 'keep', 'overwrite']);
 
@@ -100,9 +98,8 @@ export function actionFor(item, actions = {}) {
   return CONFLICT_ACTIONS.includes(chosen) ? chosen : 'skip';
 }
 
-export function summarizeExport({ plan, actions, registry }) {
+export function summarizeExport({ plan, actions }) {
   const summary = { create: 0, overwrite: 0, skip: 0, newTextures: 0, newMaterials: 0 };
-  const signatures = new Set();
   for (const item of plan.items) {
     const action = actionFor(item, actions);
     if (action === 'skip') {
@@ -110,12 +107,6 @@ export function summarizeExport({ plan, actions, registry }) {
       continue;
     }
     summary[action === 'overwrite' ? 'overwrite' : 'create'] += 1;
-    const signature = gridSignature(item.row.grid);
-    if (signatures.has(signature)) continue;
-    signatures.add(signature);
-    const grid = planGridAssets({ settings: item.row.grid, registry, scope: plan.scope });
-    if (grid.needsTexture && !grid.texture) summary.newTextures += 1;
-    if (!grid.material) summary.newMaterials += 1;
   }
   return summary;
 }

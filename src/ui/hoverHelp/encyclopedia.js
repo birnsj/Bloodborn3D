@@ -10,6 +10,7 @@
  *   body: string,
  *   seeAlso?: string[],
  *   diagram?: string,
+ *   diagrams?: string[],
  * }} EncyclopediaEntry */
 
 /** @type {readonly EncyclopediaEntry[]} */
@@ -279,7 +280,8 @@ export const ENCYCLOPEDIA_ENTRIES = Object.freeze([
     category: 'Metrics',
     body: 'Standard kit sizes for rooms and props. Wall / story height 300 eu (3 m, twelve grid cells). Wall, floor, and ceiling thickness 20 eu (0.2 m). Door opening 100×220 eu (1×2.2 m); window 100×120 eu with sill at 100 eu (1 m). Eye / camera 160 eu (1.6 m). Character Age presets are eye lines: Adult 1.60 m, Teenager 1.50 m, Child 1.20 m (Meshy / Tripo scale eyes to the mark; editable in Edit → Settings). One UV texture tile = 100 eu (1 m = four cells). Use this card when sizing architecture so textures and characters stay on the same scale.',
     diagram: 'building-set',
-    seeAlso: ['metrics', 'wall-module', 'floor-ceiling', 'openings-metrics', 'character-scale', 'texture-tile', 'eye-height'],
+    diagrams: ['building-set', 'texture-tile', 'texel-density'],
+    seeAlso: ['metrics', 'wall-module', 'floor-ceiling', 'openings-metrics', 'character-scale', 'texture-tile', 'texel-density', 'eye-height'],
   },
   {
     id: 'wall-module',
@@ -329,6 +331,7 @@ export const ENCYCLOPEDIA_ENTRIES = Object.freeze([
     term: 'Texel density / resolution',
     category: 'Metrics',
     body: 'Structural contract: one 2048×2048 texture covers one UV tile (100 eu / 1 m), so target density is ~2048 pixels per meter (px/m). Density ≈ map pixels ÷ meters covered by one tile—a 1024² map on that tile is ~1024 px/m. Do not stretch one map across a full wall module (300 eu / 3 m); that drops a 2048² map to ~683 px/m. Prefer tiling or UV scale. Brick/ashlar module size belongs in the texture pixels or material uvScale, not in the 1 m density tile.',
+    diagram: 'texel-density',
     seeAlso: ['texture-sizes', 'texture-tile', 'metrics', 'building-set', 'material', 'face-material'],
   },
   {

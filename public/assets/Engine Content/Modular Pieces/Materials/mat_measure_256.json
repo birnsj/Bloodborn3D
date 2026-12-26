@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "id": "mat_modgrid_f75dd92a2086",
-  "name": "ModGrid_Measurement_32eu_2048ppm_f75dd9",
+  "id": "mat_measure_256",
+  "name": "Measure 256",
   "type": "material",
   "shadingModel": "standard",
   "baseColor": "#ffffff",
-  "baseColorMapId": "tex_bb5206bed003",
+  "baseColorMapId": "tex_measure_256",
   "normalMapId": null,
   "normalScale": 1,
   "roughness": 0.85,
@@ -75,8 +75,8 @@
   "gradientMapId": null,
   "reflectivity": 1,
   "uvScale": {
-    "x": 0.78125,
-    "y": 0.78125
+    "x": 1,
+    "y": 1
   },
   "uvOffset": {
     "x": 0,
@@ -109,8 +109,8 @@
     "matcap": 0,
     "gradient": 0
   },
-  "previewPath": "previews/mat_modgrid_f75dd92a2086_sphere.png",
+  "previewPath": "previews/mat_measure_256_sphere.png",
   "pbrGenerator": null,
-  "createdAt": 1798176245452,
-  "updatedAt": 1798176284863
+  "createdAt": 1798254966710,
+  "updatedAt": 1798255940138
 }

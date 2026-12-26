@@ -8,16 +8,13 @@ import {
 } from '../../assets/projectEngineContent.js';
 import { isValidFolderName } from '../../assets/contentFolders.js';
 import {
-  createMaterial,
   createPrefab,
-  importTextureFile,
-  patchTextureAssetMeta,
   runAssetFolderOp,
-  updateMaterial,
   updatePrefab,
   uploadPrefabPreview,
 } from '../../io/assetFileApi.js';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
+import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
 import { enqueuePrefabThumbnailBake } from '../assets/prefabThumbnailBake.js';
 import {
@@ -25,25 +22,19 @@ import {
   buildExportPlan,
   defaultDestinations,
   destinationScope,
-  materialsFolderFor,
   summarizeExport,
   validateDestinations,
 } from './exportPlan.js';
 import { runExport } from './exportWriter.js';
-import { renderGridTextureFile } from './gridTextureCanvas.js';
 
 const exportApi = {
   createPrefab,
   updatePrefab,
   createFolder: runAssetFolderOp,
-  importTexture: importTextureFile,
-  patchTextureMeta: patchTextureAssetMeta,
-  createMaterial,
-  updateMaterial,
   bakeThumbnail: (asset, definition) => enqueuePrefabThumbnailBake(asset, definition, uploadPrefabPreview),
 };
 
-function FolderPicker({ label, value, folders, onChange }) {
+function FolderPicker({ label, value, folders, onChange, folderHelp }) {
   const [newName, setNewName] = useState('');
   const root = destinationScope(value) === CONTENT_SCOPE_PROJECT ? PROJECT_CONTENT_ROOT : ENGINE_CONTENT_ROOT;
   const options = [...new Set([root, value, ...folders.filter((f) => f === root || f.startsWith(`${root}/`))])]
@@ -59,7 +50,7 @@ function FolderPicker({ label, value, folders, onChange }) {
     <div className="bb-modpiece-export__folder">
       <label className="bb-modpiece__field">
         <span>{label}</span>
-        <select className="bb-input" value={value} onChange={(e) => onChange(e.target.value)}>
+        <select className="bb-input" value={value} onChange={(e) => onChange(e.target.value)} {...folderHelp}>
           {options.map((folder) => <option key={folder} value={folder}>{folder}</option>)}
         </select>
       </label>
@@ -68,12 +59,13 @@ function FolderPicker({ label, value, folders, onChange }) {
         value={newName}
         placeholder="New subfolder"
         aria-label={`New subfolder for ${label}`}
+        {...helpProps('modularPiece.exportNewFolder')}
         onChange={(e) => setNewName(e.target.value)}
         onKeyDown={(e) => {
           if (e.key === 'Enter') addFolder();
         }}
       />
-      <button type="button" className="bb-btn" disabled={!isValidFolderName(newName.trim())} onClick={addFolder}>
+      <button type="button" className="bb-btn" disabled={!isValidFolderName(newName.trim())} onClick={addFolder} {...helpProps('modularPiece.exportAddFolder', isValidFolderName(newName.trim()) ? null : 'Type a folder name first.')}>
         Add
       </button>
     </div>
@@ -124,7 +116,6 @@ export function ExportDialog({ rows, onClose, onExported }) {
         destinations,
         registry,
         api: exportApi,
-        renderTexture: renderGridTextureFile,
         onProgress: ({ index, total, name }) => setProgress(`Exporting ${index + 1} of ${total}: ${name}`),
       });
       onExported(outcome.exported);
@@ -156,7 +147,7 @@ export function ExportDialog({ rows, onClose, onExported }) {
               </ul>
             ) : null}
             <footer>
-              <button type="button" className="bb-btn bb-btn--primary" onClick={onClose}>Close</button>
+              <button type="button" className="bb-btn bb-btn--primary" onClick={onClose} {...helpProps('modularPiece.exportClose')}>Close</button>
             </footer>
           </>
         ) : (
@@ -166,12 +157,13 @@ export function ExportDialog({ rows, onClose, onExported }) {
               {[[CONTENT_SCOPE_ENGINE, ENGINE_CONTENT_ROOT], [CONTENT_SCOPE_PROJECT, PROJECT_CONTENT_ROOT]]
                 .map(([value, label]) => (
                   <label key={value} className="bb-modpiece__check">
-                    <input type="radio" name="bb-modpiece-scope" checked={scope === value} onChange={() => chooseScope(value)} />
+                    <input type="radio" name="bb-modpiece-scope" checked={scope === value} onChange={() => chooseScope(value)} {...helpProps('modularPiece.exportDestination')} />
                     {label}
                   </label>
                 ))}
               <FolderPicker
                 label="Pieces folder"
+                folderHelp={helpProps('modularPiece.exportPiecesFolder')}
                 value={destinations.pieces}
                 folders={registry?.folders || []}
                 onChange={(pieces) => {
@@ -181,11 +173,12 @@ export function ExportDialog({ rows, onClose, onExported }) {
               />
               <FolderPicker
                 label="Textures folder"
+                folderHelp={helpProps('modularPiece.exportTexturesFolder')}
                 value={destinations.textures}
                 folders={registry?.folders || []}
                 onChange={(textures) => setDestinations((d) => ({ ...d, textures }))}
               />
-              <p className="bb-muted">Materials go to {materialsFolderFor(destinations)}.</p>
+              <p className="bb-muted">Pieces use the saved Engine Content measuring textures.</p>
             </fieldset>
 
             {problems.map((problem) => <p key={problem} className="bb-modpiece__error">{problem}</p>)}
@@ -194,16 +187,30 @@ export function ExportDialog({ rows, onClose, onExported }) {
               <fieldset disabled={running}>
                 <legend>{conflicts.length} name {conflicts.length === 1 ? 'conflict' : 'conflicts'}</legend>
                 <div className="bb-modpiece-export__all">
-                  {[['skip', 'Skip all'], ['keep', 'Keep both for all'], ['overwrite', 'Overwrite all']].map(([action, label]) => (
-                    <button
-                      key={action}
-                      type="button"
-                      className="bb-btn"
-                      onClick={() => setActions(Object.fromEntries(conflicts.map((c) => [c.row.id, action])))}
-                    >
-                      {label}
-                    </button>
-                  ))}
+                  <button
+                    type="button"
+                    className="bb-btn"
+                    {...helpProps('modularPiece.exportSkipAll')}
+                    onClick={() => setActions(Object.fromEntries(conflicts.map((c) => [c.row.id, 'skip'])))}
+                  >
+                    Skip all
+                  </button>
+                  <button
+                    type="button"
+                    className="bb-btn"
+                    {...helpProps('modularPiece.exportKeepAll')}
+                    onClick={() => setActions(Object.fromEntries(conflicts.map((c) => [c.row.id, 'keep'])))}
+                  >
+                    Keep both for all
+                  </button>
+                  <button
+                    type="button"
+                    className="bb-btn"
+                    {...helpProps('modularPiece.exportOverwriteAll')}
+                    onClick={() => setActions(Object.fromEntries(conflicts.map((c) => [c.row.id, 'overwrite'])))}
+                  >
+                    Overwrite all
+                  </button>
                 </div>
                 <ul className="bb-modpiece-export__list">
                   {conflicts.map((item) => (
@@ -217,6 +224,7 @@ export function ExportDialog({ rows, onClose, onExported }) {
                       <select
                         className="bb-input"
                         aria-label={`Conflict action for ${item.name}`}
+                        {...helpProps('modularPiece.exportConflict')}
                         value={actionFor(item, actions)}
                         onChange={(e) => setActions((a) => ({ ...a, [item.row.id]: e.target.value }))}
                       >
@@ -244,12 +252,13 @@ export function ExportDialog({ rows, onClose, onExported }) {
             </p>
             <footer>
               <span role="status">{progress}</span>
-              <button type="button" className="bb-btn" disabled={running} onClick={onClose}>Cancel</button>
+              <button type="button" className="bb-btn" disabled={running} onClick={onClose} {...helpProps('modularPiece.exportCancel')}>Cancel</button>
               <button
                 type="button"
                 className="bb-btn bb-btn--primary"
                 disabled={running || !writes || problems.length > 0}
                 onClick={run}
+                {...helpProps('modularPiece.exportConfirm')}
               >
                 Export
               </button>

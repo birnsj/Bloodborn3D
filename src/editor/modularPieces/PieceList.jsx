@@ -1,5 +1,6 @@
 /** Virtualized rows: only the visible ones are mounted, so hundreds stay responsive. */
 import { useEffect, useRef, useState } from 'react';
+import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { PieceRow, ROW_HEIGHT_PX } from './PieceRow.jsx';
 
 const OVERSCAN = 3;
@@ -45,6 +46,7 @@ export function PieceList({ rows, selected, store, renderer, onPickColor, onOpen
           aria-label="Select all"
           checked={allSelected}
           onChange={(e) => store.selectAll(e.target.checked)}
+          {...helpProps('modularPiece.selectAll')}
         />
         {COLUMNS.map((column) => <span key={column} role="columnheader">{column}</span>)}
       </div>
