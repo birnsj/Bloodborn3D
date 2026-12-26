@@ -88,10 +88,11 @@
       ],
       "meta": {
         "width": 512,
-        "height": 512
+        "height": 512,
+        "skyImage": false
       },
       "createdAt": 1795405329387,
-      "updatedAt": 1796596077785
+      "updatedAt": 1798316924915
     },
     {
       "id": "mesh_verify_cube",
@@ -5089,10 +5090,13 @@
         },
         "skySceneLevel": "sky_studio_hdr-scene",
         "parallaxScale": 0,
-        "skySceneUseLighting": false
+        "skySceneUseLighting": false,
+        "cloudTextureAssetId": "tex_sky_clouds",
+        "cloudOpacity": 1,
+        "cloudScrollSpeed": 0.02
       },
       "createdAt": 1796183105738,
-      "updatedAt": 1796720000000
+      "updatedAt": 1798325340253
     },
     {
       "id": "sky_stormy_dusk",
@@ -16487,12 +16491,34 @@
           "ambientColor": "#ffffff",
           "ambientIntensity": 0.3
         },
-        "skySceneLevel": null,
+        "skySceneLevel": "sky_784d44e3fe3f-scene",
         "parallaxScale": 0,
         "skySceneUseLighting": false
       },
       "createdAt": 1798314870568,
-      "updatedAt": 1798314870568
+      "updatedAt": 1798321675710
+    },
+    {
+      "id": "tex_sky_clouds",
+      "kind": "texture",
+      "name": "Sky Clouds",
+      "folder": "Engine Content/Textures",
+      "path": "Engine Content/Textures/tex_sky_clouds.png",
+      "originalName": "tex_sky_clouds.png",
+      "tags": [
+        "sky",
+        "clouds",
+        "engine"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 340364,
+        "width": 1024,
+        "height": 512,
+        "hasAlpha": true
+      },
+      "createdAt": 1798323583716,
+      "updatedAt": 1798325300000
     }
   ]
 }

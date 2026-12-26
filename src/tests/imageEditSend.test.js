@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 const meshyUpload = vi.fn(async () => ({ relativePath: 'staging/ref.png', previewUrl: '/p/ref.png' }));
 const meshyApplySeed = vi.fn();
 const meshyApplyPreset = vi.fn();
+const meshySetFormValue = vi.fn();
 const meshyConnect = vi.fn(async () => ({}));
 const openArtUpload = vi.fn(async () => ({
   stagingId: 'ref_1', fileName: 'ref_1.png', absolutePath: 'D:/stage/ref_1.png',
@@ -22,6 +23,7 @@ vi.mock('../io/meshyClient.js', () => ({ uploadMeshyReference: (...a) => meshyUp
 vi.mock('../editor/meshy/meshyUiStore.js', () => ({
   meshyApplySeed: (...a) => meshyApplySeed(...a),
   meshyApplyPreset: (...a) => meshyApplyPreset(...a),
+  meshySetFormValue: (...a) => meshySetFormValue(...a),
   meshyConnect: (...a) => meshyConnect(...a),
 }));
 vi.mock('../io/openArtClient.js', () => ({
@@ -65,6 +67,12 @@ describe('Image Editor: Send to Meshy', () => {
     });
     expect(getAiAssetsUiState().selectedProviderId).toBe('meshy');
     expect(getAiAssetsUiState().section).toBe('generation');
+    expect(meshySetFormValue).not.toHaveBeenCalled();
+  });
+
+  it('fills the Meshy texture prompt when Image Works hands one over', async () => {
+    await sendPictureFileToMeshy({ file: picture(), title: 'Wall (edited)', promptText: 'ashlar wall' });
+    expect(meshySetFormValue).toHaveBeenCalledWith('texture_prompt', 'ashlar wall');
   });
 
   it('a picture from a Characters folder gets the Character preset', async () => {
@@ -97,6 +105,16 @@ describe('Image Editor: Send to Generation', () => {
       referenceStagingId: 'ref_1',
     });
     expect(getAiAssetsUiState().selectedProviderId).toBe('openart');
+  });
+
+  it('uses the Image Works prompt when one is handed over', async () => {
+    await openArtSendPictureAsReference(picture(), 'mossy stone wall');
+    expect(openArtApplySeed).toHaveBeenCalledWith({
+      prompt: 'mossy stone wall',
+      referenceFileName: 'ref_1.png',
+      referenceStagingPath: 'D:/stage/ref_1.png',
+      referenceStagingId: 'ref_1',
+    });
   });
 
   it('Send to wiring uses the region handoff when a crop is active', () => {
@@ -136,6 +154,8 @@ describe('Image Editor: Send to wiring', () => {
     const panel = read('editor/imageEdit/ImageEditPanel.jsx');
     expect(panel).toContain('<ImageEditSendSection');
     expect(panel).toMatch(/useImageSend\(/);
+    expect(panel).toMatch(/promptText: workingPrompt/);
+    expect(panel).toMatch(/getPictureFile=\{getPictureFile\}/);
     expect(panel).toMatch(/Boolean\(send\.pending\)/);
     expect(panel).toMatch(/onSent: \(text\) => \{\s*closeImageEdit\(\);/);
   });

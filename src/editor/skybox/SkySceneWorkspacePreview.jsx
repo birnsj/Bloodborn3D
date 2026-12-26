@@ -30,6 +30,7 @@ import {
   attachSkyScenePreviewLookHelpers,
   createSkyScenePreviewLookHelpers,
   ensureSkySceneViewportFraming,
+  SKY_SCENE_PREVIEW_CLOUD_SCALE,
   skyScenePreviewHomePose,
 } from './skyScenePreviewLookHelpers.js';
 import { skyWorksPreviewOpenPrefs } from './skyWorksPreviewViewport.js';
@@ -218,6 +219,8 @@ export function SkySceneWorkspacePreview({ definition = null, mapSession = null 
         sky = applySkyboxDefinition(view.renderer, view.scene, definitionRef.current);
         setPreviewSkyRotation(view.scene, definitionRef.current.rotation);
         skyRef.current = sky;
+        view.setSkyCloudOverride?.(definitionRef.current);
+        attachSkyScenePreviewClouds(view);
       }
 
       const home = skyScenePreviewHomePose('perspective');
@@ -372,6 +375,9 @@ export function SkySceneWorkspacePreview({ definition = null, mapSession = null 
         // Real dt — update(0) froze WASD, so Perspective did not fly like Level.
         rig.update(dt);
         applySkyScenePreviewClipPlanes(rig.camera);
+        const clouds = view.skyCloudSphere;
+        clouds?.tick?.(dt);
+        clouds?.setPerspectiveVisible?.(!rig.camera?.isOrthographicCamera);
         rig.render(view.scene);
       };
       tick();
@@ -476,6 +482,8 @@ export function SkySceneWorkspacePreview({ definition = null, mapSession = null 
         sky.update(def);
       }
       setPreviewSkyRotation(view.scene, def.rotation);
+      view.setSkyCloudOverride?.(def);
+      attachSkyScenePreviewClouds(view);
     }
   }, [
     world,
@@ -510,6 +518,8 @@ export function SkySceneWorkspacePreview({ definition = null, mapSession = null 
       sky.update(definition);
     }
     setPreviewSkyRotation(view.scene, definition.rotation);
+    view.setSkyCloudOverride?.(definition);
+    attachSkyScenePreviewClouds(view);
   }, [definition]);
 
   const onDragOver = (e) => {
@@ -648,4 +658,12 @@ export function SkySceneWorkspacePreview({ definition = null, mapSession = null 
       </p>
     </div>
   );
+}
+
+/** The sky-scene preview draws its own scene, so the cloud sphere has to live in that scene. */
+function attachSkyScenePreviewClouds(view) {
+  const clouds = view?.skyCloudSphere;
+  if (!clouds?.mesh || !view?.scene) return;
+  clouds.mesh.scale.setScalar(SKY_SCENE_PREVIEW_CLOUD_SCALE);
+  if (clouds.mesh.parent !== view.scene) view.scene.add(clouds.mesh);
 }

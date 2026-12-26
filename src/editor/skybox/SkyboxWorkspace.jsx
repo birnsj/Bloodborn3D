@@ -21,12 +21,26 @@ import { SAVE_AS_LABEL, promptSaveAsName, saveAsPayload } from '../saveAs.js';
 import { Collapsible, CollapsibleGroup, CollapsibleGroupToolbar } from '../../ui/Collapsible.jsx';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { EditorIdentityBar } from '../layout/EditorIdentityBar.jsx';
+import { EditorActionBar } from '../layout/EditorActionBar.jsx';
+import { useDraftUndo } from '../useDraftUndo.js';
+import {
+  IconCancel,
+  IconCopy,
+  IconDelete,
+  IconPlus,
+  IconRedo,
+  IconSave,
+  IconSaveAs,
+  IconSky,
+  IconUndo,
+} from '../../ui/icons.jsx';
 import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 import { DraftSliderField } from '../details/draftSliderField.jsx';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
 import { AssetSelect } from '../assets/AssetSelect.jsx';
 import { SkyImageField } from './SkyImageBeforeConversion.jsx';
+import { SkyCloudFields } from './SkyCloudFields.jsx';
 import { useAssetReferences } from '../assets/useAssetReferences.js';
 import { useEditor } from '../EditorContext.jsx';
 import { useLayout } from '../layout/LayoutContext.jsx';
@@ -52,6 +66,7 @@ import {
 import { pickDefaultSkyboxAssetId } from './useOpenSkyboxEditor.js';
 import { registerSaveAllModule } from '../saveAllRegistry.js';
 import { useDraftSaveHotkey } from '../useDraftSaveHotkey.js';
+import { useAssetCloseGuard } from '../useAssetCloseGuard.js';
 import { OwnedMapInspector } from '../ownedMap/OwnedMapInspector.jsx';
 import { useSkyWorksOwnedMap } from './useSkyWorksOwnedMap.js';
 
@@ -98,6 +113,8 @@ export function SkyboxWorkspace({ api = null } = {}) {
   const draftRef = useRef(draft);
   const baselineRef = useRef(baseline);
   const saveRef = useRef(null);
+  const history = useDraftUndo();
+  const clearHistory = history.clear;
   useEffect(() => {
     registryRef.current = registry;
     dirtyRef.current = dirty;
@@ -138,6 +155,10 @@ export function SkyboxWorkspace({ api = null } = {}) {
     () => listByKind(registry, ASSET_KINDS.texture).filter(isSkyImageAsset),
     [registry],
   );
+  const textureOptions = useMemo(
+    () => listByKind(registry, ASSET_KINDS.texture),
+    [registry],
+  );
 
   const selectedEntry = library.find((a) => a.id === selectedAssetId) || null;
   const savedStamp = selectedEntry?.updatedAt ?? null;
@@ -161,18 +182,31 @@ export function SkyboxWorkspace({ api = null } = {}) {
     const sameSkybox = loadedIdRef.current === selectedAssetId;
     loadedIdRef.current = selectedAssetId;
     setBaseline(def);
+    if (!(sameSkybox && dirtyRef.current)) {
+      clearHistory();
+      draftRef.current = def;
+    }
     setDraft((prev) => (sameSkybox && dirtyRef.current && prev ? prev : def));
-  }, [selectedAssetId, savedStamp]);
+  }, [selectedAssetId, savedStamp, clearHistory]);
+
+  const writeDraft = useCallback((next) => {
+    draftRef.current = next;
+    setDraft(next);
+  }, []);
 
   const patchDraft = useCallback((partial) => {
-    setDraft((prev) => (prev ? normalizeSkyboxDefinition({ ...prev, ...partial }) : prev));
-  }, []);
+    const prev = draftRef.current;
+    if (!prev) return;
+    history.push(prev);
+    writeDraft(normalizeSkyboxDefinition({ ...prev, ...partial }));
+  }, [history, writeDraft]);
 
   const patchLighting = useCallback((partial) => {
-    setDraft((prev) => (prev
-      ? normalizeSkyboxDefinition({ ...prev, lighting: { ...prev.lighting, ...partial } })
-      : prev));
-  }, []);
+    const prev = draftRef.current;
+    if (!prev) return;
+    history.push(prev);
+    writeDraft(normalizeSkyboxDefinition({ ...prev, lighting: { ...prev.lighting, ...partial } }));
+  }, [history, writeDraft]);
 
   const endSkyIfNeeded = useCallback(async () => {
     if (mapEditing) skyMap.closeOwnedMap();
@@ -224,19 +258,24 @@ export function SkyboxWorkspace({ api = null } = {}) {
     const needSkyLevel = mapEditing && mapDirty;
     const needDraft = Boolean(draft?.id && dirtyRef.current);
     if (!needSkyLevel && !needDraft) return;
+    if (needSkyLevel && mode === 'play') {
+      setStatus('Stop Play before saving.');
+      throw new Error('Stop Play before saving.');
+    }
     setSaving(true);
     setStatus(needSkyLevel ? 'Saving sky scene…' : 'Saving skybox…');
     try {
       if (needSkyLevel) {
         const written = await skyMap.saveOwnedMap();
-        if (!written) return;
+        if (!written) throw new Error('Could not save the sky scene');
       }
       if (draftRef.current?.id && dirtyRef.current) {
         const current = draftRef.current;
         const result = await saveSkyboxDefinition(current.id, current);
         const next = normalizeSkyboxDefinition(result?.definition || current);
         setBaseline(next);
-        setDraft(next);
+        writeDraft(next);
+        history.clear();
         setStatus(`Saved skybox ${next.name}.`);
       }
     } catch (err) {
@@ -245,7 +284,7 @@ export function SkyboxWorkspace({ api = null } = {}) {
     } finally {
       setSaving(false);
     }
-  }, [draft, mapDirty, mapEditing, notify, saveSkyboxDefinition, setStatus, skyMap]);
+  }, [draft, history, mapDirty, mapEditing, mode, notify, saveSkyboxDefinition, setStatus, skyMap, writeDraft]);
 
   // The draft, unsaved edits included, becomes a new skybox; the open one stays as last saved.
   // A sky scene being edited is written first so the copy links the meshes on disk.
@@ -264,7 +303,7 @@ export function SkyboxWorkspace({ api = null } = {}) {
     try {
       if (needSkyLevel) {
         const written = await skyMap.saveOwnedMap();
-        if (!written) return;
+        if (!written) throw new Error('Could not save the sky scene');
       }
       const result = await createNewSkybox({
         ...saveAsPayload(skyboxDefinitionForDuplicate(current), name),
@@ -290,6 +329,11 @@ export function SkyboxWorkspace({ api = null } = {}) {
       await saveRef.current?.();
     },
   }), []);
+  useAssetCloseGuard('skyboxEditor', {
+    label: 'Skybox',
+    dirty: dirty || mapDirty,
+    save: () => saveRef.current?.(),
+  });
 
   useDraftSaveHotkey({
     rootRef,
@@ -301,8 +345,36 @@ export function SkyboxWorkspace({ api = null } = {}) {
   });
 
   const onRevert = useCallback(() => {
-    if (baseline) setDraft(normalizeSkyboxDefinition(baseline));
-  }, [baseline]);
+    if (baseline) writeDraft(normalizeSkyboxDefinition(baseline));
+    history.clear();
+  }, [baseline, history, writeDraft]);
+
+  const onUndo = useCallback(() => {
+    if (mapEditing && skyMap.canUndo) {
+      skyMap.session.undo();
+      return;
+    }
+    const prev = history.undo(draftRef.current);
+    if (prev) writeDraft(normalizeSkyboxDefinition(prev));
+  }, [history, mapEditing, skyMap, writeDraft]);
+
+  const onRedo = useCallback(() => {
+    if (mapEditing && skyMap.canRedo) {
+      skyMap.session.redo();
+      return;
+    }
+    const next = history.redo(draftRef.current);
+    if (next) writeDraft(normalizeSkyboxDefinition(next));
+  }, [history, mapEditing, skyMap, writeDraft]);
+
+  const draftGesture = {
+    onBegin: () => history.beginGesture(draftRef.current),
+    onCommit: () => history.commitGesture(draftRef.current),
+    onCancel: () => {
+      const before = history.cancelGesture();
+      if (before) writeDraft(before);
+    },
+  };
 
   /**
    * Sets this skybox on the level's one Skybox actor. Saves the draft first, and asks before
@@ -382,17 +454,16 @@ export function SkyboxWorkspace({ api = null } = {}) {
 
   useEffect(() => {
     const onKey = (e) => {
-      if (!mapEditing) return;
       if (!(e.target instanceof Node) || !rootRef.current?.contains(e.target)) return;
       const key = e.key.toLowerCase();
       if ((e.ctrlKey || e.metaKey) && key === 'z') {
         e.preventDefault();
-        if (e.shiftKey) skyMap.session.redo();
-        else skyMap.session.undo();
+        if (e.shiftKey) onRedo();
+        else onUndo();
       } else if ((e.ctrlKey || e.metaKey) && key === 'y') {
         e.preventDefault();
-        skyMap.session.redo();
-      } else if (key === 'delete' || key === 'backspace') {
+        onRedo();
+      } else if (mapEditing && (key === 'delete' || key === 'backspace')) {
         if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
         e.preventDefault();
         skyMap.session.deleteSelected();
@@ -400,7 +471,7 @@ export function SkyboxWorkspace({ api = null } = {}) {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [mapEditing, skyMap]);
+  }, [mapEditing, onRedo, onUndo, skyMap]);
 
   const levelSkyboxName = (() => {
     const id = activeSkyboxAssetId(world);
@@ -526,6 +597,107 @@ export function SkyboxWorkspace({ api = null } = {}) {
           <EditorIdentityBar editorId="skyboxEditor" />
           <CollapsibleGroup showControls={false} storagePrefixes={['skyboxEditor.']}>
             <div className="bb-skybox-editor__sidebar-toolbar">
+              <EditorActionBar
+                label="Sky Works actions"
+                groups={[
+                  {
+                    label: 'Sky draft',
+                    actions: [
+                      {
+                        label: 'Save',
+                        title: saving ? 'Saving…' : 'Save',
+                        primary: true,
+                        large: true,
+                        disabled: (!dirty && !mapDirty) || saving,
+                        onClick: () => { void onSave(); },
+                        icon: <IconSave width={20} height={20} />,
+                      },
+                      {
+                        label: SAVE_AS_LABEL,
+                        large: true,
+                        disabled: !draft?.id || saving,
+                        onClick: () => { void onSaveAs(); },
+                        icon: <IconSaveAs width={20} height={20} />,
+                      },
+                      {
+                        label: 'Undo',
+                        large: true,
+                        disabled: saving || !(history.canUndo || skyMap.canUndo),
+                        onClick: onUndo,
+                        icon: <IconUndo width={20} height={20} />,
+                      },
+                      {
+                        label: 'Redo',
+                        large: true,
+                        disabled: saving || !(history.canRedo || skyMap.canRedo),
+                        onClick: onRedo,
+                        icon: <IconRedo width={20} height={20} />,
+                      },
+                      {
+                        label: 'Revert',
+                        disabled: !dirty || saving,
+                        onClick: onRevert,
+                        icon: <IconCancel />,
+                      },
+                    ],
+                  },
+                  {
+                    label: 'Create sky',
+                    actions: [
+                      {
+                        label: 'New',
+                        disabled: saving,
+                        onClick: () => { void onCreate(); },
+                        icon: <IconPlus />,
+                      },
+                      {
+                        label: 'Duplicate',
+                        disabled: !draft?.id || saving,
+                        onClick: () => { void onDuplicate(); },
+                        icon: <IconCopy />,
+                      },
+                      {
+                        label: 'Delete',
+                        disabled: !draft?.id || saving,
+                        onClick: () => { void onDelete(); },
+                        icon: <IconDelete />,
+                      },
+                    ],
+                  },
+                  {
+                    label: 'Sky scene',
+                    actions: mapEditing ? [
+                      {
+                        label: 'Save sky scene',
+                        primary: true,
+                        large: true,
+                        disabled: !mapDirty || saving,
+                        onClick: () => { void onSaveSkyScene(); },
+                        icon: <IconSave width={20} height={20} />,
+                      },
+                      {
+                        label: 'Done editing',
+                        onClick: () => onDoneSkyScene(),
+                        icon: <IconCancel />,
+                      },
+                    ] : draft?.skySceneLevel ? [
+                      {
+                        label: 'Edit sky scene',
+                        disabled: mode === 'play',
+                        onClick: () => { void onEditSkyScene(); },
+                        icon: <IconSky />,
+                      },
+                    ] : [
+                      {
+                        label: 'Create sky scene',
+                        disabled: !draft || mode === 'play',
+                        onClick: () => { void onCreateSkyScene(); },
+                        icon: <IconSky />,
+                      },
+                    ],
+                  },
+                ]}
+              />
               <CollapsibleGroupToolbar
                 mode="collapse"
                 className="bb-collapse-group__actions bb-skybox-editor__collapse-actions"
@@ -542,49 +714,6 @@ export function SkyboxWorkspace({ api = null } = {}) {
                   onChange={(id) => void onSelect(id)}
                 />
               </label>
-              <div className="bb-skybox-editor__row-actions">
-                <button type="button" className="bb-btn" onClick={() => void onCreate()}>New</button>
-                <button
-                  type="button"
-                  className="bb-btn"
-                  disabled={!draft?.id}
-                  onClick={() => void onDuplicate()}
-                >
-                  Duplicate
-                </button>
-                <button
-                  type="button"
-                  className="bb-btn"
-                  disabled={!dirty || saving}
-                  onClick={onRevert}
-                >
-                  Revert
-                </button>
-                <button
-                  type="button"
-                  className="bb-btn bb-btn--primary"
-                  disabled={(!dirty && !mapDirty) || saving}
-                  onClick={() => void onSave()}
-                >
-                  {saving ? 'Saving…' : 'Save'}
-                </button>
-                <button
-                  type="button"
-                  className="bb-btn"
-                  disabled={!draft?.id || saving}
-                  onClick={() => void onSaveAs()}
-                >
-                  {SAVE_AS_LABEL}
-                </button>
-                <button
-                  type="button"
-                  className="bb-btn"
-                  disabled={!draft?.id || saving}
-                  onClick={() => void onDelete()}
-                >
-                  Delete
-                </button>
-              </div>
               {draft ? (
                 <p className="bb-muted">
                   {(dirty || mapDirty) ? 'Unsaved changes' : 'Saved'}
@@ -610,13 +739,24 @@ export function SkyboxWorkspace({ api = null } = {}) {
                     registry={registry}
                     onChange={(id) => patchDraft({ imageAssetId: id || null })}
                   />
+                  <SkyCloudFields
+                    draft={draft}
+                    assets={textureOptions}
+                    registry={registry}
+                    draftGesture={draftGesture}
+                    onPatch={patchDraft}
+                    setStatus={setStatus}
+                    notify={notify}
+                  />
                   <label className="bb-field">
                     <span className="bb-field__label">Color</span>
                     <input
                       className="bb-input"
                       type="color"
                       value={draft.backgroundColor}
+                      onPointerDown={() => history.beginGesture(draftRef.current)}
                       onChange={(e) => patchDraft({ backgroundColor: e.target.value })}
+                      onBlur={() => history.commitGesture(draftRef.current)}
                     />
                   </label>
                   <label className="bb-field">
@@ -625,7 +765,9 @@ export function SkyboxWorkspace({ api = null } = {}) {
                       className="bb-input"
                       type="color"
                       value={draft.groundColor}
+                      onPointerDown={() => history.beginGesture(draftRef.current)}
                       onChange={(e) => patchDraft({ groundColor: e.target.value })}
+                      onBlur={() => history.commitGesture(draftRef.current)}
                     />
                   </label>
                   <DraftSliderField
@@ -636,6 +778,7 @@ export function SkyboxWorkspace({ api = null } = {}) {
                     max={360}
                     step={1}
                     onChange={(v) => patchDraft({ rotation: Number(v) || 0 })}
+                    {...draftGesture}
                   />
                   <DraftSliderField
                     label="Exposure"
@@ -645,45 +788,11 @@ export function SkyboxWorkspace({ api = null } = {}) {
                     max={SKYBOX_EXPOSURE_MAX}
                     step={0.05}
                     onChange={(v) => patchDraft({ exposure: Number(v) || 1 })}
+                    {...draftGesture}
                   />
                   {draft.skySceneLevel ? (
                     <p className="bb-muted">Owned sky map: {ownedSkySceneLevel(draft.id) || draft.skySceneLevel}</p>
                   ) : null}
-                  <div className="bb-skybox-editor__row-actions">
-                    {mapEditing ? (
-                      <>
-                        <button
-                          type="button"
-                          className="bb-btn bb-btn--primary"
-                          disabled={!mapDirty || saving}
-                          onClick={() => void onSaveSkyScene()}
-                        >
-                          Save sky scene
-                        </button>
-                        <button type="button" className="bb-btn" onClick={() => onDoneSkyScene()}>
-                          Done editing
-                        </button>
-                      </>
-                    ) : draft.skySceneLevel ? (
-                      <button
-                        type="button"
-                        className="bb-btn"
-                        disabled={mode === 'play'}
-                        onClick={() => void onEditSkyScene()}
-                      >
-                        Edit sky scene
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        className="bb-btn"
-                        disabled={!draft || mode === 'play'}
-                        onClick={() => void onCreateSkyScene()}
-                      >
-                        Create sky scene
-                      </button>
-                    )}
-                  </div>
                   {mapEditing ? (
                     <>
                       <p className="bb-muted" style={{ marginTop: 6 }}>
@@ -704,6 +813,7 @@ export function SkyboxWorkspace({ api = null } = {}) {
                     max={SKYBOX_PARALLAX_MAX}
                     step={0.05}
                     onChange={(v) => patchDraft({ parallaxScale: Number(v) || 0 })}
+                    {...draftGesture}
                   />
                   <label className="bb-field bb-field--check">
                     <input
@@ -727,7 +837,9 @@ export function SkyboxWorkspace({ api = null } = {}) {
                       className="bb-input"
                       type="color"
                       value={lighting.keyColor}
+                      onPointerDown={() => history.beginGesture(draftRef.current)}
                       onChange={(e) => patchLighting({ keyColor: e.target.value })}
+                      onBlur={() => history.commitGesture(draftRef.current)}
                     />
                   </label>
                   <DraftSliderField
@@ -738,6 +850,7 @@ export function SkyboxWorkspace({ api = null } = {}) {
                     max={SKYBOX_INTENSITY_MAX}
                     step={0.05}
                     onChange={(v) => patchLighting({ keyIntensity: Number(v) || 0 })}
+                    {...draftGesture}
                   />
                   <div className="bb-field">
                     <span className="bb-field__label">Key from</span>
@@ -749,11 +862,13 @@ export function SkyboxWorkspace({ api = null } = {}) {
                           min={-10}
                           max={10}
                           step={0.05}
+                          onGestureStart={() => history.beginGesture(draftRef.current)}
                           onChange={(v) => {
                             const keyDirection = [...lighting.keyDirection];
                             keyDirection[i] = Number(v) || 0;
                             patchLighting({ keyDirection });
                           }}
+                          onCommit={() => history.commitGesture(draftRef.current)}
                         />
                       ))}
                     </div>
@@ -766,6 +881,7 @@ export function SkyboxWorkspace({ api = null } = {}) {
                     max={SKYBOX_INTENSITY_MAX}
                     step={0.05}
                     onChange={(v) => patchLighting({ fillIntensity: Number(v) || 0 })}
+                    {...draftGesture}
                   />
                   <DraftSliderField
                     label="Rim"
@@ -775,6 +891,7 @@ export function SkyboxWorkspace({ api = null } = {}) {
                     max={SKYBOX_INTENSITY_MAX}
                     step={0.05}
                     onChange={(v) => patchLighting({ rimIntensity: Number(v) || 0 })}
+                    {...draftGesture}
                   />
                   <label className="bb-field">
                     <span className="bb-field__label">Ambient color</span>
@@ -782,7 +899,9 @@ export function SkyboxWorkspace({ api = null } = {}) {
                       className="bb-input"
                       type="color"
                       value={lighting.ambientColor}
+                      onPointerDown={() => history.beginGesture(draftRef.current)}
                       onChange={(e) => patchLighting({ ambientColor: e.target.value })}
+                      onBlur={() => history.commitGesture(draftRef.current)}
                     />
                   </label>
                   <DraftSliderField
@@ -793,6 +912,7 @@ export function SkyboxWorkspace({ api = null } = {}) {
                     max={SKYBOX_INTENSITY_MAX}
                     step={0.05}
                     onChange={(v) => patchLighting({ ambientIntensity: Number(v) || 0 })}
+                    {...draftGesture}
                   />
                 </Collapsible>
 

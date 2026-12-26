@@ -65,9 +65,7 @@ describe('animation editor pane', () => {
 
   it('AnimationEditorPanel has transport and clip actions', () => {
     const panel = readSrc('editor/animation/AnimationEditorPanel.jsx');
-    expect(panel).toContain('Duplicate');
-    expect(panel).toContain('SAVE_AS_LABEL');
-    expect(panel).toContain('Rename');
+    expect(panel).not.toContain('SAVE_AS_LABEL');
     expect(panel).toContain('Loop');
     expect(panel).toContain('VeIcon');
     expect(panel).toContain("'play'");
@@ -75,10 +73,14 @@ describe('animation editor pane', () => {
     expect(panel).toContain('bb-anim-toolbtn');
     expect(panel).toContain('animation.editorPane');
     expect(panel).toContain('animation.transport');
-    expect(panel).toContain('animation.duplicate');
-    expect(panel).toContain('animation.saveAs');
-    expect(panel).toContain('animation.rename');
     expect(panel).toContain('animation.loop');
+    const inspector = readSrc('editor/animation/AnimationInspectorPanel.jsx');
+    expect(inspector).toContain('Duplicate');
+    expect(inspector).toContain('SAVE_AS_LABEL');
+    expect(inspector).toContain('Rename');
+    expect(inspector).toContain('animation.duplicate');
+    expect(inspector).toContain('animation.saveAs');
+    expect(inspector).toContain('animation.rename');
     expect(panel).toContain('Set In');
     expect(panel).toContain('Set Out');
     expect(panel).toContain('Okay');

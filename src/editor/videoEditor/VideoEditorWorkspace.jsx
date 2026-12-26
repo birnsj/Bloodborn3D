@@ -10,7 +10,8 @@ import { startPlaybackClock } from './playbackClock.js';
 import { pause, placeSource, zoomToFit } from './videoEditorActions.js';
 import { handleVideoEditorKey } from './videoEditorKeys.js';
 import { saveSequence } from './sequenceFiles.js';
-import { setMessage, useVideoEditor } from './videoEditorStore.js';
+import { getVideoEditorState, setMessage, useVideoEditor } from './videoEditorStore.js';
+import { useAssetCloseGuard } from '../useAssetCloseGuard.js';
 
 const SPLIT_MIN = 28;
 const SPLIT_MAX = 75;
@@ -31,7 +32,12 @@ export function VideoEditorWorkspace() {
     latest.current = { selectedEntry };
   });
 
-  const save = useCallback(() => saveSequence({ refreshRegistry }), [refreshRegistry]);
+  const save = useCallback(async () => {
+    const asset = await saveSequence({ refreshRegistry });
+    if (!asset && getVideoEditorState().dirty) throw new Error('Could not save the sequence');
+    return asset;
+  }, [refreshRegistry]);
+  useAssetCloseGuard('videoEditor', { label: 'Movie Works sequence', dirty: st.dirty, save });
 
   useEffect(() => startPlaybackClock(), []);
   // Leaving the workspace stops playback so media elements are not left running unseen.

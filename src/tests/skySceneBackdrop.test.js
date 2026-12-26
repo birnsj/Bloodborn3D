@@ -73,6 +73,58 @@ describe('sky scene backdrop (spike)', () => {
     expect(backdrop.camera.far).toBeGreaterThan(camera.far);
   });
 
+  it('yaws the sky camera and raises the sky scene without pitching', () => {
+    const backdrop = new SkySceneBackdrop();
+    backdrop.setContent(buildSpikeSkyScene({ count: 1 }));
+    backdrop.setSkyTurn(90, 200);
+    const camera = new THREE.PerspectiveCamera(60, 1, 0.5, 500);
+    camera.quaternion.identity();
+    const renderer = { render: () => {} };
+    backdrop.begin(null);
+    backdrop.draw(renderer, camera, new THREE.Scene());
+    backdrop.end();
+    expect(backdrop.camera.quaternion.angleTo(camera.quaternion)).toBeGreaterThan(0.1);
+    expect(backdrop.scene.position.y).toBeCloseTo(2);
+    const pitched = camera.quaternion.clone();
+    pitched.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), 0.2));
+    expect(backdrop.camera.quaternion.angleTo(pitched)).toBeGreaterThan(0.05);
+    backdrop.setSkyTurn(0, 0);
+    backdrop.begin(null);
+    backdrop.draw(renderer, camera, new THREE.Scene());
+    backdrop.end();
+    expect(backdrop.camera.quaternion.angleTo(camera.quaternion)).toBeLessThan(1e-6);
+    expect(backdrop.scene.position.y).toBeCloseTo(0);
+  });
+
+  it('follows the world look of a parented play camera so sky objects stay put', () => {
+    const backdrop = new SkySceneBackdrop();
+    backdrop.setContent(buildSpikeSkyScene({ count: 1 }));
+    backdrop.setParallaxScale(0.5);
+    const rig = new THREE.Object3D();
+    rig.position.set(8, 0, -4);
+    rig.rotation.y = 0.7;
+    const camera = new THREE.PerspectiveCamera(60, 1, 0.5, 500);
+    camera.position.set(0, 2, 0);
+    camera.rotation.x = 0.25;
+    rig.add(camera);
+    rig.updateMatrixWorld(true);
+
+    backdrop.begin(null);
+    backdrop.draw({ render() {} }, camera, new THREE.Scene());
+    backdrop.end();
+
+    const worldQuat = new THREE.Quaternion();
+    const worldPos = new THREE.Vector3();
+    camera.getWorldQuaternion(worldQuat);
+    camera.getWorldPosition(worldPos);
+    expect(backdrop.camera.quaternion.angleTo(worldQuat)).toBeLessThan(1e-6);
+    expect(backdrop.camera.quaternion.angleTo(camera.quaternion)).toBeGreaterThan(0.1);
+    expect(backdrop.camera.position.x).toBeCloseTo(worldPos.x * 0.5);
+    expect(backdrop.camera.position.y).toBeCloseTo(worldPos.y * 0.5);
+    expect(backdrop.camera.position.z).toBeCloseTo(worldPos.z * 0.5);
+    backdrop.dispose();
+  });
+
   it('skips the authored background pass when there is none', () => {
     const backdrop = new SkySceneBackdrop();
     backdrop.setContent(buildSpikeSkyScene({ count: 1 }));

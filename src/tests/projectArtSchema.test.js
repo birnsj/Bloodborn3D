@@ -237,6 +237,7 @@ describe('Project Art — ASSET_CATEGORIES + templates', () => {
     expect(getPromptTemplate('object_list')?.label).toBe('Object List');
     expect(getPromptTemplate('object_list')?.isolatedObject).toBe(false);
     expect(getPromptTemplate('sprite')?.label).toBe('Sprite');
+    expect(getPromptTemplate('transparent_clouds')?.label).toBe('Transparent Clouds');
     expect(ASSET_CATEGORIES.map((c) => c.id)).toEqual(PROMPT_TEMPLATES.map((t) => t.id));
     for (const t of PROMPT_TEMPLATES) {
       expect(typeof t.description).toBe('string');
@@ -264,6 +265,7 @@ describe('Project Art — ASSET_CATEGORIES + templates', () => {
       character: /character design reference|full-body|plain neutral background/i,
       weapon: /weapon design reference|side-on|exclude hands/i,
       sprite: /2D game sprite|transparency cut-out|clean edges/i,
+      transparent_clouds: /cloud shapes only|transparent background|tiles while it scrolls/i,
       other: /game production asset|production pipeline/i,
       environment_concept_outdoor: /outdoor environment concept art/i,
     };

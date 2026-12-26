@@ -16,6 +16,12 @@ export const SKYBOX_INTENSITY_MAX = 10;
 /** 0 = sky scene at infinite distance (does not move with the player); 1 = moves fully with the player. */
 export const SKYBOX_PARALLAX_MIN = 0;
 export const SKYBOX_PARALLAX_MAX = 1;
+export const SKYBOX_CLOUD_OPACITY_MIN = 0;
+export const SKYBOX_CLOUD_OPACITY_MAX = 1;
+export const SKYBOX_CLOUD_SCROLL_MIN = 0;
+export const SKYBOX_CLOUD_SCROLL_MAX = 1;
+/** Slow default drift, in texture wraps per second. */
+export const DEFAULT_SKYBOX_CLOUD_SCROLL_SPEED = 0.02;
 /** Level file base name (no extension), e.g. "city-skyline". Letters, digits, "-" and "_" only. */
 const SKY_SCENE_LEVEL_RE = /^[A-Za-z0-9_-]+$/;
 
@@ -34,6 +40,7 @@ const SKY_SCENE_LEVEL_RE = /^[A-Za-z0-9_-]+$/;
  *   imageAssetId: string|null, backgroundColor: string, groundColor: string,
  *   rotation: number, exposure: number, lighting: SkyboxLighting,
  *   skySceneLevel: string|null, parallaxScale: number, skySceneUseLighting: boolean,
+ *   cloudTextureAssetId: string|null, cloudOpacity: number, cloudScrollSpeed: number,
  *   createdAt: number, updatedAt: number,
  * }} SkyboxDefinition
  */
@@ -130,6 +137,16 @@ export function normalizeSkyboxDefinition(raw = {}) {
     parallaxScale: clamp(raw.parallaxScale, SKYBOX_PARALLAX_MIN, SKYBOX_PARALLAX_MAX, 0),
     // Off by default: the sky scene keeps its own lights unless the designer opts in.
     skySceneUseLighting: raw.skySceneUseLighting === true,
+    cloudTextureAssetId: raw.cloudTextureAssetId == null || raw.cloudTextureAssetId === ''
+      ? null
+      : String(raw.cloudTextureAssetId),
+    cloudOpacity: clamp(raw.cloudOpacity, SKYBOX_CLOUD_OPACITY_MIN, SKYBOX_CLOUD_OPACITY_MAX, 1),
+    cloudScrollSpeed: clamp(
+      raw.cloudScrollSpeed,
+      SKYBOX_CLOUD_SCROLL_MIN,
+      SKYBOX_CLOUD_SCROLL_MAX,
+      DEFAULT_SKYBOX_CLOUD_SCROLL_SPEED,
+    ),
     createdAt: Number(raw.createdAt) || now,
     updatedAt: Number(raw.updatedAt) || now,
   };
@@ -161,6 +178,9 @@ export function skyboxRegistryMeta(definition, registry = null) {
     skySceneLevel: def.skySceneLevel,
     parallaxScale: def.parallaxScale,
     skySceneUseLighting: def.skySceneUseLighting,
+    cloudTextureAssetId: def.cloudTextureAssetId,
+    cloudOpacity: def.cloudOpacity,
+    cloudScrollSpeed: def.cloudScrollSpeed,
   };
 }
 
@@ -190,6 +210,9 @@ export function skyboxDefinitionForDuplicate(source) {
     skySceneLevel: null,
     parallaxScale: def.parallaxScale,
     skySceneUseLighting: def.skySceneUseLighting,
+    cloudTextureAssetId: def.cloudTextureAssetId,
+    cloudOpacity: def.cloudOpacity,
+    cloudScrollSpeed: def.cloudScrollSpeed,
   };
 }
 
@@ -207,6 +230,9 @@ export function skyboxDraftFingerprint(def) {
     skySceneLevel: n.skySceneLevel,
     parallaxScale: n.parallaxScale,
     skySceneUseLighting: n.skySceneUseLighting,
+    cloudTextureAssetId: n.cloudTextureAssetId,
+    cloudOpacity: n.cloudOpacity,
+    cloudScrollSpeed: n.cloudScrollSpeed,
   });
 }
 

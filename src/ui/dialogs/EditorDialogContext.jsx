@@ -175,6 +175,7 @@ function EditorDialogProviderInner({ children }) {
         e.preventDefault();
         dismiss(
           current.kind === 'confirm'
+            || current.kind === 'unsavedClose'
             || current.kind === 'prompt'
             || current.kind === 'color'
             || current.kind === 'newMap'
@@ -191,6 +192,7 @@ function EditorDialogProviderInner({ children }) {
       ) {
         e.preventDefault();
         if (current.kind === 'confirm') dismiss(true);
+        else if (current.kind === 'unsavedClose') dismiss(current.canSave === false ? 'discard' : 'save');
         else dismiss(undefined);
       }
     };
@@ -215,6 +217,18 @@ function EditorDialogProviderInner({ children }) {
     cancelLabel: options.cancelLabel || 'Cancel',
     tone: options.tone || 'default',
   }).then((v) => v === true), [enqueue]);
+
+  /** Save / Don't Save / Cancel before an asset editor closes. */
+  const unsavedClose = useCallback((message, options = {}) => enqueue({
+    kind: 'unsavedClose',
+    title: options.title || 'Unsaved changes',
+    message: String(message ?? ''),
+    confirmLabel: options.confirmLabel || 'Save',
+    discardLabel: options.discardLabel || "Don't Save",
+    cancelLabel: options.cancelLabel || 'Cancel',
+    canSave: options.canSave !== false,
+    tone: options.tone || 'warning',
+  }).then((v) => (v === 'save' || v === 'discard' ? v : 'cancel')), [enqueue]);
 
   const prompt = useCallback((message, options = {}) => enqueue({
     kind: 'prompt',
@@ -291,11 +305,12 @@ function EditorDialogProviderInner({ children }) {
   const value = useMemo(() => ({
     alert,
     confirm,
+    unsavedClose,
     prompt,
     pickColor,
     newMapSetup,
     createProjectSetup,
-  }), [alert, confirm, prompt, pickColor, newMapSetup, createProjectSetup]);
+  }), [alert, confirm, unsavedClose, prompt, pickColor, newMapSetup, createProjectSetup]);
 
   const confirmNewMap = () => {
     const draft = newMapDraftRef.current;
@@ -398,6 +413,7 @@ function EditorDialogProviderInner({ children }) {
           <WindowCloseButton
             onClick={() => dismiss(
               active.kind === 'confirm'
+                || active.kind === 'unsavedClose'
                 || active.kind === 'prompt'
                 || active.kind === 'color'
                 || active.kind === 'newMap'
@@ -526,6 +542,7 @@ function EditorDialogProviderInner({ children }) {
         <div className="bb-dialog__footer">
           {(
             active.kind === 'confirm'
+            || active.kind === 'unsavedClose'
             || active.kind === 'prompt'
             || active.kind === 'color'
             || active.kind === 'newMap'
@@ -537,6 +554,15 @@ function EditorDialogProviderInner({ children }) {
               onClick={() => dismiss(null)}
             >
               {active.cancelLabel || 'Cancel'}
+            </button>
+          )}
+          {active.kind === 'unsavedClose' && active.canSave !== false && (
+            <button
+              type="button"
+              className="bb-btn"
+              onClick={() => dismiss('discard')}
+            >
+              {active.discardLabel || "Don't Save"}
             </button>
           )}
           {active.kind === 'color' && active.allowClear && (
@@ -559,6 +585,8 @@ function EditorDialogProviderInner({ children }) {
                 confirmColor();
               } else if (active.kind === 'confirm') {
                 dismiss(true);
+              } else if (active.kind === 'unsavedClose') {
+                dismiss(active.canSave === false ? 'discard' : 'save');
               } else if (active.kind === 'newMap') {
                 confirmNewMap();
               } else if (active.kind === 'createProject') {
@@ -568,7 +596,9 @@ function EditorDialogProviderInner({ children }) {
               }
             }}
           >
-            {active.confirmLabel || 'OK'}
+            {active.kind === 'unsavedClose' && active.canSave === false
+              ? (active.discardLabel || "Don't Save")
+              : (active.confirmLabel || 'OK')}
           </button>
         </div>
       </div>

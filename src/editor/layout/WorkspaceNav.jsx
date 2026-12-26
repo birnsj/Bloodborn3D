@@ -113,9 +113,9 @@ export function WorkspaceNav() {
     return null;
   };
 
-  const leaveToolEditors = (api) => {
-    if (!api) return;
-    closeAllWorkspaceToolPanels(api);
+  const leaveToolEditors = async (api) => {
+    if (!api) return false;
+    if (!(await closeAllWorkspaceToolPanels(api))) return false;
     if (layout.workspace === 'level') activateViewportPanel(api);
     else activateWorkspaceMainPanel(api);
     // group.api.close() can leave getPanel stale for a tick — clear highlights now.
@@ -130,6 +130,7 @@ export function WorkspaceNav() {
       animationEditorVisible: false,
       videoEditorVisible: false,
     });
+    return true;
   };
 
   // Level Editor always lands on the Viewport tab, even when a Material / Texture Editor
@@ -137,7 +138,7 @@ export function WorkspaceNav() {
   const showLevelViewport = () => {
     const api = dockApiRef?.current;
     if (api && layout.workspace === 'level') {
-      leaveToolEditors(api);
+      void leaveToolEditors(api);
       return;
     }
     requestPanelOpen({ panel: 'viewport' });
@@ -149,7 +150,7 @@ export function WorkspaceNav() {
   const showToolDockMain = (id) => {
     const api = toolDockApiRef?.current || getLiveToolDockApi();
     if (api && layout.workspace === id) {
-      leaveToolEditors(api);
+      void leaveToolEditors(api);
       return;
     }
     void setWorkspace(id);
@@ -167,10 +168,12 @@ export function WorkspaceNav() {
         dockableOpeners[id]?.();
         return;
       }
-      closePanelByKey(api, panelKey);
-      if (layout.workspace === 'level') activateViewportPanel(api);
-      else activateWorkspaceMainPanel(api);
-      if (visibleKey) patch({ [visibleKey]: false });
+      void Promise.resolve(closePanelByKey(api, panelKey)).then((ok) => {
+        if (ok === false) return;
+        if (layout.workspace === 'level') activateViewportPanel(api);
+        else activateWorkspaceMainPanel(api);
+        if (visibleKey) patch({ [visibleKey]: false });
+      });
       return;
     }
     dockableOpeners[id]?.();
@@ -196,11 +199,13 @@ export function WorkspaceNav() {
         openFn();
         return;
       }
-      closePanelByKey(api, panelKey);
-      if (layout.workspace === 'level') activateViewportPanel(api);
-      else activateWorkspaceMainPanel(api);
-      const visibleKey = TOOL_VISIBLE_KEY[panelKey];
-      if (visibleKey) patch({ [visibleKey]: false });
+      void Promise.resolve(closePanelByKey(api, panelKey)).then((ok) => {
+        if (ok === false) return;
+        if (layout.workspace === 'level') activateViewportPanel(api);
+        else activateWorkspaceMainPanel(api);
+        const visibleKey = TOOL_VISIBLE_KEY[panelKey];
+        if (visibleKey) patch({ [visibleKey]: false });
+      });
       return;
     }
     openFn();

@@ -258,10 +258,20 @@ export function renderPreviewMultiViewport(renderer, scene, prefs, cameraMap, wi
       const displayState = typeof scene.traverse === 'function'
         ? applyDisplayMode(scene, lights, pane?.displayMode || 'lit')
         : null;
+      const hiddenClouds = [];
+      if (ortho && typeof scene.traverse === 'function') {
+        scene.traverse((obj) => {
+          if (obj.userData?.skyClouds && obj.visible) {
+            obj.visible = false;
+            hiddenClouds.push(obj);
+          }
+        });
+      }
       try {
         renderer.render(scene, cam);
       } finally {
         restoreDisplayMode(displayState);
+        for (const obj of hiddenClouds) obj.visible = true;
       }
     }
   } finally {

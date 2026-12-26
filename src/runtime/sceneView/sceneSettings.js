@@ -283,6 +283,8 @@ export class SceneSettingsMethods {
     // A Skybox actor's asset overrides only the environment apply, so fog and the saved scene stay as authored.
     this.worldEnvironment?.apply?.(withSkyboxActorOverride(s, this.world));
     this._syncPlaceableSkyPrecedence?.();
+    // Level Skybox yaw and offset live on the scene, so a World Settings edit must refresh the sky scene.
+    if (this.world) this._syncSkySceneTarget?.(this.world);
 
     const fog = s.fog;
     if (!fog || fog.type === 'none') {

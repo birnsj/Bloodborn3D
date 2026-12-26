@@ -145,15 +145,16 @@ export async function openArtSendPictureForUpscale(file, target, aspect = MATCH_
  * Image to image run (the prompt already in Generation Settings is kept), then open the OpenArt
  * workspace. Never estimates or submits; the user still presses Estimate, then Generate….
  */
-export async function openArtSendPictureAsReference(file) {
+export async function openArtSendPictureAsReference(file, promptText = '') {
   await openArtConnect().catch(() => {});
   let seeded = null;
   await withLocalBusy(async () => {
     if (!getOpenArtUiState().models.length) throw new Error('Connect to OpenArt first (Generation Settings).');
     const ref = await uploadOpenArtReference(file);
     if (getOpenArtUiState().mode !== 'image2image') await openArtSetMode('image2image');
+    const handed = String(promptText || '').trim();
     seeded = {
-      prompt: getOpenArtUiState().prompt || '',
+      prompt: handed || getOpenArtUiState().prompt || '',
       referenceFileName: ref.fileName,
       referenceStagingPath: ref.absolutePath,
       referenceStagingId: ref.stagingId,

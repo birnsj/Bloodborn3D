@@ -4,8 +4,11 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { applySkyboxDefinition, applySkyLights, setPreviewSkyRotation } from '../../runtime/previewSky.js';
 import { createPreviewGridHelper } from '../../runtime/previewGrid.js';
 import { normalizeSkyboxDefinition } from '../../skybox/SkyboxDefinition.js';
+import { SkyCloudSphere } from '../../runtime/skyScene/SkyCloudSphere.js';
+import { publicAssetUrl } from '../../io/assetFileApi.js';
 import { useEditor } from '../EditorContext.jsx';
 import { useEditorSettings } from '../EditorSettingsContext.jsx';
+import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
 import { createPreviewCameraRig } from '../preview/previewCameraRig.js';
 import { createPreviewHost } from '../preview/previewHost.js';
 import { PREVIEW_VIEWPORT_STORAGE } from '../preview/previewMultiViewport.js';
@@ -22,6 +25,7 @@ import { skyWorksPreviewOpenPrefs } from './skyWorksPreviewViewport.js';
 export function SkyboxPreviewCanvas({ definition }) {
   const { gridSize } = useEditor();
   const { settings } = useEditorSettings();
+  const { registry } = useAssetBrowser();
   const showGrid = settings.showGrid !== false;
   const multiVp = usePreviewMultiViewport(PREVIEW_VIEWPORT_STORAGE.skybox);
   const multiVpHost = multiVp.hostAccess;
@@ -40,6 +44,7 @@ export function SkyboxPreviewCanvas({ definition }) {
   const groundRef = useRef(null);
   const gridRef = useRef(null);
   const sceneRef = useRef(null);
+  const cloudsRef = useRef(null);
   const latestRef = useRef(definition);
   useEffect(() => {
     latestRef.current = definition;
@@ -112,11 +117,17 @@ export function SkyboxPreviewCanvas({ definition }) {
 
     const sky = preview.own(applySkyboxDefinition(renderer, scene, latestRef.current));
     skyRef.current = sky;
+    const clouds = new SkyCloudSphere();
+    clouds.mesh.scale.setScalar(0.05);
+    scene.add(clouds.mesh);
+    cloudsRef.current = clouds;
     preview.own(() => {
       skyRef.current = null;
       lightsRef.current = null;
       groundRef.current = null;
       sceneRef.current = null;
+      clouds.dispose();
+      cloudsRef.current = null;
       if (gridRef.current) {
         gridRef.current.geometry?.dispose?.();
         const mats = gridRef.current.material;
@@ -132,7 +143,10 @@ export function SkyboxPreviewCanvas({ definition }) {
     };
     preview.observeResize(host, resize);
     preview.loop((dt) => {
+      clouds.tick(dt);
       rig.update(dt);
+      const cam = rig.camera;
+      clouds.setPerspectiveVisible(!cam?.isOrthographicCamera);
       rig.render(scene);
     });
 
@@ -149,7 +163,16 @@ export function SkyboxPreviewCanvas({ definition }) {
     const scene = lights.key.parent;
     if (scene) setPreviewSkyRotation(scene, normalized.rotation);
     applySkyLights(lights, normalized.lighting, normalized.rotation);
-  }, [definition]);
+    const clouds = cloudsRef.current;
+    if (clouds) {
+      clouds.setOpacity(normalized.cloudOpacity);
+      clouds.setScrollSpeed(normalized.cloudScrollSpeed);
+      clouds.setYawDegrees(normalized.rotation);
+      const asset = (registry?.assets || []).find((a) => a.id === normalized.cloudTextureAssetId);
+      const url = asset?.path ? publicAssetUrl(asset.path) : null;
+      clouds.setTextureUrl(url, normalized.cloudTextureAssetId);
+    }
+  }, [definition, registry]);
 
   useEffect(() => {
     const scene = sceneRef.current;

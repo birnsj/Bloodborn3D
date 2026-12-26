@@ -345,7 +345,11 @@ describe('Edit Image launch', () => {
 
 describe('Edit Image wiring', () => {
   it('every help id the dialog uses exists', () => {
-    const files = ['../editor/imageEdit/ImageEditPanel.jsx', '../editor/imageEdit/ImageEditFields.jsx'];
+    const files = [
+      '../editor/imageEdit/ImageEditPanel.jsx',
+      '../editor/imageEdit/ImageEditFields.jsx',
+      '../editor/imageEdit/ImageEditPromptSection.jsx',
+    ];
     const ids = new Set();
     for (const f of files) {
       for (const m of read(f).matchAll(/['"](imageEdit\.[A-Za-z]+)['"]/g)) ids.add(m[1]);

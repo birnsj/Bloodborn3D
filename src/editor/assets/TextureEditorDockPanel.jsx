@@ -53,12 +53,16 @@ export function TextureEditorDockPanel() {
   };
 
   const onClose = () => {
-    setTextureEditorAssetId(null);
     const api = dockApiRef?.current;
-    if (api) {
-      closePanelByKey(api, 'textureEditor');
-      persistDockLayout?.();
+    if (!api) {
+      setTextureEditorAssetId(null);
+      return;
     }
+    void Promise.resolve(closePanelByKey(api, 'textureEditor')).then((ok) => {
+      if (ok === false) return;
+      setTextureEditorAssetId(null);
+      persistDockLayout?.();
+    });
   };
 
   return (

@@ -17,7 +17,7 @@ Grid Works never bundles runtimes or model weights. Settings → **Local AI** sh
 
 - Cloud OpenAI Ask: dollar estimate then `confirmSpend` on send (no extra OK dialog beyond Ask’s existing flow).
 - **AI Authoring:** clicking **Generate** / **Refine** is the explicit confirm — runs estimate → `confirmSpend: true` with **no** browser `confirm()` popup, then **applies** the validated result (Ctrl+Z undoes). Local shows **$0 / Local** in the status line.
-- **Whiteboard Object List:** AI node **Generate** with For = Object List uses the same estimate → `confirmSpend` path (`canvasPromptText`); writes the list onto the card. Linked images need OpenAI vision (local text-only if a brief is typed).
+- **Whiteboard Object List:** AI node **Generate** with For = Object List uses the same estimate → `confirmSpend` path (`canvasPromptText`); writes the list onto the card. Linked images use vision on OpenAI or a local Ollama vision model.
 - Pull model: requires `confirmPull` / UI confirm dialog.
 - Never silent network spend or silent model pull.
 
@@ -34,7 +34,7 @@ Grid Works never bundles runtimes or model weights. Settings → **Local AI** sh
 3. AI Authoring → Ollama + a **local** model tag: Generate runs without a native OK dialog; status shows Generating with an **elapsed seconds** counter and `$0 / Local`; on success the result **applies immediately** (Ctrl+Z undoes). A second Generate with the same or a new prompt must run again (status must not stick on `Generating… Ns` after the button re-enables). Parse failures show the raw reply.
 4. Ollama must not keep `gpt-4o-mini` as the selected model after switching provider.
 5. Local chat never hits `api.openai.com`.
-6. OpenAI Ask + sky image paths unchanged when provider is openai.
+6. OpenAI Ask + sky image paths unchanged when provider is openai. Ask attachments and Image Works Reverse prompt send images to Ollama when the selected local model can see them.
 7. Particles **Random generate** hint box is tall/resizable and stays offline (no LLM).
 
 ## Prefs

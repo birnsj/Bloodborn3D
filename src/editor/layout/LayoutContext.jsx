@@ -32,6 +32,7 @@ import {
   dockablePanelForWorkspace,
   isDockHostWorkspace,
 } from './workspaceToolDock.js';
+import { allowCloseAllAssetEditors } from '../persistence/assetCloseGuard.js';
 import {
   FACTORY_LAYOUT_ID,
   snapshotFingerprint,
@@ -312,6 +313,7 @@ export function LayoutProvider({ children }) {
       next = 'level';
     }
     if (!next || next === layout.workspace) return;
+    if (isDockHostWorkspace(layout.workspace) && !(await allowCloseAllAssetEditors())) return;
     const guard = workspaceLeaveGuardRef.current;
     if (guard) {
       const ok = await guard(next);
@@ -388,10 +390,16 @@ export function LayoutProvider({ children }) {
     if (!panelKey || !api) return;
 
     const panel = api.getPanel(panelKey);
-    if (panel) closePanelByKey(api, panelKey);
+    if (panel) {
+      void Promise.resolve(closePanelByKey(api, panelKey)).then((ok) => {
+        if (ok === false) return;
+        persistDockLayout();
+      });
+      return;
+    }
     // Layers always opens floating (ignores Open floating windows already tabbed).
     // Texture / Material / Image use their dedicated openers for that preference.
-    else reopenPanel(api, panelKey, { floating: panelKey === 'layers' });
+    reopenPanel(api, panelKey, { floating: panelKey === 'layers' });
     persistDockLayout();
   }, [persistDockLayout, flushSessionPrefs]);
 

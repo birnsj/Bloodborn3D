@@ -315,6 +315,24 @@ export const PROMPT_TEMPLATES = Object.freeze([
     suggestedDefaults: { tileHorizontal: false, tileVertical: false },
   }),
   template({
+    id: 'transparent_clouds',
+    label: 'Transparent Clouds',
+    description:
+      'Cloud shapes only, on a transparent background, with edges that tile so the texture can scroll on a sky sphere.',
+    framing:
+      'Transparent cloud texture for a scrolling sky sphere. Draw cloud shapes only, with a transparent background and no sky, horizon, ground, buildings or sun. '
+      + 'Keep the left and right edges matching, and the top and bottom edges matching, so the texture tiles while it scrolls. '
+      + 'Use soft cloud density with clear gaps so the sky behind the clouds stays visible.',
+    technicalConstraints: [
+      'Cloud shapes only; transparent background.',
+      'Tileable left-right and top-bottom for scrolling.',
+      'No landscape, buildings, sun disc or opaque plate.',
+    ],
+    outputType: 'texture',
+    tilingRelevant: true,
+    suggestedDefaults: { tileHorizontal: true, tileVertical: true },
+  }),
+  template({
     id: 'sprite',
     label: 'Sprite',
     description: 'Isolated 2D game sprite with clean edges.',

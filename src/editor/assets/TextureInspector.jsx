@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useDraftUndo } from '../useDraftUndo.js';
 import {
   TEXTURE_COLOR_SPACES,
   TEXTURE_MAG_FILTERS,
@@ -46,6 +47,17 @@ export function TextureInspector({
   const compressed = isCompressedTextureMeta(meta) || isCompressedTexturePath(asset?.path);
   const [sampler, setSampler] = useState(() => normalizeTextureSampler(meta.sampler, { compressed }));
   const [transform, setTransform] = useState(() => normalizeTextureTransform(meta.transform));
+  const history = useDraftUndo();
+  const clearHistory = history.clear;
+  const undoHistory = history.undo;
+  const redoHistory = history.redo;
+  const samplerRef = useRef(sampler);
+  const transformRef = useRef(transform);
+  useEffect(() => {
+    samplerRef.current = sampler;
+    transformRef.current = transform;
+  }, [sampler, transform]);
+  const draftSnap = () => ({ sampler: samplerRef.current, transform: transformRef.current });
   const [channelView, setChannelView] = useState('rgba');
   const [busy, setBusy] = useState(false);
   const [dims, setDims] = useState({
@@ -62,7 +74,8 @@ export function TextureInspector({
       width: Number(asset?.meta?.width) || 0,
       height: Number(asset?.meta?.height) || 0,
     });
-  }, [asset?.id, asset?.updatedAt, asset?.meta, asset?.path]);
+    clearHistory();
+  }, [asset?.id, asset?.updatedAt, asset?.meta, asset?.path, clearHistory]);
 
   const dirty = useMemo(() => {
     const a = normalizeTextureSampler(meta.sampler, { compressed });
@@ -84,12 +97,40 @@ export function TextureInspector({
     bytes: Number(meta.bytes) || 0,
   }), [dims, sampler.generateMipmaps, compressed, meta.bytes]);
 
+  const applySampler = (partial) => {
+    const next = normalizeTextureSampler({ ...samplerRef.current, ...partial }, { compressed });
+    samplerRef.current = next;
+    setSampler(next);
+  };
+  const applyTransform = (partial) => {
+    const next = normalizeTextureTransform({ ...transformRef.current, ...partial });
+    transformRef.current = next;
+    setTransform(next);
+  };
   const patchSampler = (partial) => {
-    setSampler((prev) => normalizeTextureSampler({ ...prev, ...partial }, { compressed }));
+    history.push(draftSnap());
+    applySampler(partial);
   };
   const patchTransform = (partial) => {
-    setTransform((prev) => normalizeTextureTransform({ ...prev, ...partial }));
+    history.push(draftSnap());
+    applyTransform(partial);
   };
+  const undoDraft = useCallback(() => {
+    const prev = undoHistory(draftSnap());
+    if (!prev) return;
+    samplerRef.current = prev.sampler;
+    transformRef.current = prev.transform;
+    setSampler(prev.sampler);
+    setTransform(prev.transform);
+  }, [undoHistory]);
+  const redoDraft = useCallback(() => {
+    const next = redoHistory(draftSnap());
+    if (!next) return;
+    samplerRef.current = next.sampler;
+    transformRef.current = next.transform;
+    setSampler(next.sampler);
+    setTransform(next.transform);
+  }, [redoHistory]);
 
   const onApply = useCallback(async () => {
     if (!updateTextureMeta || !asset?.id || !dirty) return;
@@ -102,6 +143,7 @@ export function TextureInspector({
       if (dims.width > 0) nextMeta.width = dims.width;
       if (dims.height > 0) nextMeta.height = dims.height;
       await updateTextureMeta(asset.id, nextMeta);
+      clearHistory();
       notify?.('Texture sampling saved');
     } catch (err) {
       notify?.(err.message || String(err));
@@ -109,12 +151,13 @@ export function TextureInspector({
     } finally {
       setBusy(false);
     }
-  }, [updateTextureMeta, asset, sampler, transform, dims, notify, dirty]);
+  }, [updateTextureMeta, asset, sampler, transform, dims, notify, dirty, clearHistory]);
 
   const onReset = useCallback(() => {
     setSampler(normalizeTextureSampler(meta.sampler, { compressed }));
     setTransform(normalizeTextureTransform(meta.transform));
-  }, [meta.sampler, meta.transform, compressed]);
+    clearHistory();
+  }, [meta.sampler, meta.transform, compressed, clearHistory]);
 
   useEffect(() => {
     onDraftChange?.({
@@ -127,6 +170,10 @@ export function TextureInspector({
       busy,
       save: onApply,
       revert: onReset,
+      undo: undoDraft,
+      redo: redoDraft,
+      canUndo: history.canUndo,
+      canRedo: history.canRedo,
     });
   }, [
     sampler,
@@ -138,6 +185,10 @@ export function TextureInspector({
     busy,
     onApply,
     onReset,
+    undoDraft,
+    redoDraft,
+    history.canUndo,
+    history.canRedo,
     onDraftChange,
   ]);
 
@@ -203,6 +254,9 @@ export function TextureInspector({
               <SamplingFields
                 sampler={sampler}
                 patchSampler={patchSampler}
+                applySampler={applySampler}
+                history={history}
+                draftSnap={draftSnap}
                 maxAnisotropy={maxAnisotropy}
                 compressed={compressed}
               />
@@ -210,7 +264,7 @@ export function TextureInspector({
           </Collapsible>
           <Collapsible title="Transform" storageKey={transformKey} defaultOpen>
             <fieldset className={fieldsetClass} disabled={busy} {...helpProps('texture.transform')}>
-              <TransformFields transform={transform} patchTransform={patchTransform} compressed={compressed} />
+              <TransformFields transform={transform} patchTransform={patchTransform} history={history} draftSnap={draftSnap} compressed={compressed} />
             </fieldset>
           </Collapsible>
         </div>
@@ -221,6 +275,9 @@ export function TextureInspector({
             <SamplingFields
               sampler={sampler}
               patchSampler={patchSampler}
+              applySampler={applySampler}
+              history={history}
+              draftSnap={draftSnap}
               maxAnisotropy={maxAnisotropy}
               compressed={compressed}
             />
@@ -228,7 +285,7 @@ export function TextureInspector({
 
           <fieldset className={fieldsetClass} disabled={busy} {...helpProps('texture.transform')}>
             <legend>Transform</legend>
-            <TransformFields transform={transform} patchTransform={patchTransform} compressed={compressed} />
+            <TransformFields transform={transform} patchTransform={patchTransform} history={history} draftSnap={draftSnap} compressed={compressed} />
           </fieldset>
         </div>
       )}
@@ -292,7 +349,7 @@ function SelectField({ label, value, options, onChange }) {
 }
 
 /** Sampler rows, shared by the categorized and the older grid layout. */
-function SamplingFields({ sampler, patchSampler, maxAnisotropy, compressed }) {
+function SamplingFields({ sampler, patchSampler, applySampler, history, draftSnap, maxAnisotropy, compressed }) {
   return (
     <>
       <SelectField label="Wrap S" value={sampler.wrapS} options={TEXTURE_WRAP_MODES} onChange={(wrapS) => patchSampler({ wrapS })} />
@@ -306,7 +363,13 @@ function SamplingFields({ sampler, patchSampler, maxAnisotropy, compressed }) {
         max={maxAnisotropy}
         step={1}
         value={sampler.anisotropy}
-        onChange={(v) => patchSampler({ anisotropy: v })}
+        onBegin={() => history.beginGesture(draftSnap())}
+        onChange={(v) => applySampler({ anisotropy: v })}
+        onCommit={() => history.commitGesture(draftSnap())}
+        onCancel={() => {
+          const before = history.cancelGesture();
+          if (before) applySampler(before.sampler);
+        }}
       />
       <SelectField label="Color" value={sampler.colorSpace} options={TEXTURE_COLOR_SPACES} onChange={(colorSpace) => patchSampler({ colorSpace })} />
       <label className="bb-field">
@@ -323,11 +386,17 @@ function SamplingFields({ sampler, patchSampler, maxAnisotropy, compressed }) {
 }
 
 /** UV transform rows, shared by the categorized and the older grid layout. */
-function TransformFields({ transform, patchTransform, compressed }) {
+function TransformFields({ transform, patchTransform, history, draftSnap, compressed }) {
   const scrub = (label, key, step) => (
     <label className="bb-field">
       <span className="bb-field__label">{label}</span>
-      <ScrubNumberInput step={step} value={transform[key]} onChange={(v) => patchTransform({ [key]: v })} />
+      <ScrubNumberInput
+        step={step}
+        value={transform[key]}
+        onGestureStart={() => history.beginGesture(draftSnap())}
+        onChange={(v) => patchTransform({ [key]: v })}
+        onCommit={() => history.commitGesture(draftSnap())}
+      />
     </label>
   );
   return (

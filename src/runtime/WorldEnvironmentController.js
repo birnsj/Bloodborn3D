@@ -13,7 +13,8 @@ import {
   disposePmremTarget,
   loadEnvironmentEquirect,
 } from './environmentMapCache.js';
-import { markOwnedGpuResource } from './gpuResources.js';
+import { bakeSkyboxOffsetEquirect } from './skyboxVerticalOffset.js';
+import { markOwnedGpuResource, ownTextureCopy } from './gpuResources.js';
 import { applySkyLookUniforms, createProceduralSky } from './proceduralSky.js';
 import {
   DEFAULT_WORLD_AMBIENT,
@@ -49,6 +50,9 @@ export class WorldEnvironmentController {
     this._studioEnv = installStudioEnvironment(renderer, scene, studioOpts);
     this._authoredPmrem = null;
     this._authoredAssetId = null;
+    this._authoredEquirect = null;
+    this._offsetEquirect = null;
+    this._offsetKey = null;
     this._loadToken = 0;
     this._sky = null;
     this._grounded = null;
@@ -100,6 +104,7 @@ export class WorldEnvironmentController {
     }
     // The level keeps its authored fields; a resolved Skybox only overrides what is applied.
     this._settings = worldSceneWithSkybox(authored, skybox);
+    this._syncSkyboxOffset();
     this._applyLighting();
     this._applyBackgroundAndSky();
     this._syncAuthoredEnvironment();
@@ -132,6 +137,8 @@ export class WorldEnvironmentController {
     this._removeSky();
     this._removeGrounded();
     this._removeProbe();
+    this._clearOffsetEquirect();
+    this._clearAuthoredEquirect();
     disposePmremTarget(this._authoredPmrem);
     this._authoredPmrem = null;
     this._authoredAssetId = null;
@@ -191,8 +198,9 @@ export class WorldEnvironmentController {
     this._ensureSky(showSky);
     this._ensureGrounded(Boolean(s.groundedSkybox?.enabled));
 
-    if (type === 'environment' && this.activeEnvironment) {
-      this.scene.background = this.activeEnvironment;
+    if (type === 'environment' && (this._offsetEquirect?.texture || this.activeEnvironment)) {
+      // Offset shifts the visible panorama. Lighting stays on the unshifted PMREM.
+      this.scene.background = this._offsetEquirect?.texture || this.activeEnvironment;
     } else if (type === 'sky' && this._sky) {
       // Sky mesh provides the backdrop; clear color stays authored for any gaps.
       this.scene.background = new THREE.Color(s.background);
@@ -299,12 +307,14 @@ export class WorldEnvironmentController {
     if (!assetId) {
       this._loadToken += 1;
       this._clearAuthoredPmrem();
+      this._syncSkyboxOffset();
       this._applyLighting();
       this._applyBackgroundAndSky();
       this._syncProbe();
       return;
     }
     if (assetId === this._authoredAssetId && this._authoredPmrem?.texture) {
+      this._syncSkyboxOffset();
       this._applyLighting();
       this._applyBackgroundAndSky();
       this._syncProbe();
@@ -314,6 +324,7 @@ export class WorldEnvironmentController {
     const url = this._resolveUrl(assetId);
     if (!url) {
       this._clearAuthoredPmrem();
+      this._syncSkyboxOffset();
       this._applyLighting();
       this._applyBackgroundAndSky();
       this._syncProbe();
@@ -325,6 +336,7 @@ export class WorldEnvironmentController {
       if (token !== this._loadToken) return;
       if (!equirect) {
         this._clearAuthoredPmrem();
+        this._syncSkyboxOffset();
         this._applyLighting();
         this._applyBackgroundAndSky();
         this._syncProbe();
@@ -332,8 +344,11 @@ export class WorldEnvironmentController {
       }
       const next = buildPmremFromEquirect(this.renderer, equirect);
       disposePmremTarget(this._authoredPmrem);
+      this._clearAuthoredEquirect();
       this._authoredPmrem = next;
       this._authoredAssetId = assetId;
+      this._authoredEquirect = ownTextureCopy(equirect);
+      this._syncSkyboxOffset();
       this._applyLighting();
       this._applyBackgroundAndSky();
       this._syncProbe();
@@ -341,9 +356,39 @@ export class WorldEnvironmentController {
   }
 
   _clearAuthoredPmrem() {
+    this._clearOffsetEquirect();
+    this._clearAuthoredEquirect();
     disposePmremTarget(this._authoredPmrem);
     this._authoredPmrem = null;
     this._authoredAssetId = null;
+  }
+
+  _clearAuthoredEquirect() {
+    this._authoredEquirect?.dispose?.();
+    this._authoredEquirect = null;
+  }
+
+  _clearOffsetEquirect() {
+    this._offsetEquirect?.dispose?.();
+    this._offsetEquirect = null;
+    this._offsetKey = null;
+  }
+
+  /** Rebuild the Offset-shifted sky when the level Offset or the loaded image changes. */
+  _syncSkyboxOffset() {
+    const offset = Number(this._settings.skyboxOffset) || 0;
+    const source = this._authoredEquirect;
+    if (!offset || !source || !this.renderer || !this._authoredPmrem?.texture) {
+      this._clearOffsetEquirect();
+      return;
+    }
+    const key = `${source.uuid}:${offset}`;
+    if (this._offsetKey === key && this._offsetEquirect?.texture) return;
+    const next = bakeSkyboxOffsetEquirect(this.renderer, source, offset);
+    this._clearOffsetEquirect();
+    if (!next) return;
+    this._offsetEquirect = next;
+    this._offsetKey = key;
   }
 
   _syncProbe() {

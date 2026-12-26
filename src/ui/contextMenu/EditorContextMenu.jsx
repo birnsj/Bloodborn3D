@@ -1,5 +1,4 @@
 import {
-  createContext,
   useCallback,
   useContext,
   useEffect,
@@ -10,8 +9,7 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import { installSuppressNativeContextMenu } from '../../core/suppressNativeContextMenu.js';
-
-const EditorContextMenuContext = createContext(null);
+import { EditorContextMenuContext } from './editorContextMenuContext.js';
 
 /**
  * Shared floating context menu for the editor.

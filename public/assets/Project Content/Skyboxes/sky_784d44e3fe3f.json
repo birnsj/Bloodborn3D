@@ -21,9 +21,9 @@
     "ambientColor": "#ffffff",
     "ambientIntensity": 0.3
   },
-  "skySceneLevel": null,
+  "skySceneLevel": "sky_784d44e3fe3f-scene",
   "parallaxScale": 0,
   "skySceneUseLighting": false,
   "createdAt": 1798314870568,
-  "updatedAt": 1798314870568
+  "updatedAt": 1798321675710
 }

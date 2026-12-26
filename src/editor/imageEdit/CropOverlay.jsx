@@ -7,13 +7,15 @@ import { snapMoveRect, snapResizedRect } from './gridSnap.js';
  * cropGeometry.js), measured against this element's own on-screen box, so it stays correct at any
  * preview size and at any zoom. `snap` is `{ grid, W, H }` (picture pixels) or null for no snapping.
  */
-export function CropOverlay({ rect, aspect, imgAspect, snap = null, size, onChange }) {
+export function CropOverlay({
+  rect, aspect, imgAspect, snap = null, size, onChange, onGestureStart = null, onGestureEnd = null,
+}) {
   const rootRef = useRef(null);
   const drag = useRef(null);
-  const latest = useRef({ rect, aspect, imgAspect, snap, onChange });
+  const latest = useRef({ rect, aspect, imgAspect, snap, onChange, onGestureStart, onGestureEnd });
   // Synced in a layout effect so a pointer event right after a render never sees stale props.
   useLayoutEffect(() => {
-    latest.current = { rect, aspect, imgAspect, snap, onChange };
+    latest.current = { rect, aspect, imgAspect, snap, onChange, onGestureStart, onGestureEnd };
   });
 
   const onMove = useCallback((e) => {
@@ -38,6 +40,7 @@ export function CropOverlay({ rect, aspect, imgAspect, snap = null, size, onChan
 
   // Named so the handler can unregister itself without capturing its own declaration.
   const stop = useCallback(function stopDrag() {
+    if (drag.current) latest.current.onGestureEnd?.();
     drag.current = null;
     window.removeEventListener('pointermove', onMove);
     window.removeEventListener('pointerup', stopDrag);
@@ -48,6 +51,7 @@ export function CropOverlay({ rect, aspect, imgAspect, snap = null, size, onChan
     if (e.button !== 0) return;
     e.preventDefault();
     e.stopPropagation();
+    latest.current.onGestureStart?.();
     drag.current = {
       corner, startX: e.clientX, startY: e.clientY, rect: latest.current.rect,
     };

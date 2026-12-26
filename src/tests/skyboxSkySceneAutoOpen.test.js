@@ -132,7 +132,7 @@ describe('Sky Works owned sky map auto open', () => {
     expect(loadSkySceneFile).toHaveBeenCalledWith('sky_linked-scene');
     expect(isSkyWorksMapEditing()).toBe(true);
     expect(state.world.name).toBe('Test Room');
-    const done = [...container.querySelectorAll('button')].find((b) => b.textContent === 'Done editing');
+    const done = [...container.querySelectorAll('button')].find((b) => b.getAttribute('aria-label') === 'Done editing');
     expect(done).toBeTruthy();
   });
 
@@ -156,7 +156,7 @@ describe('Sky Works owned sky map auto open', () => {
     }));
     await mount();
     expect(loadSkySceneFile).toHaveBeenCalledTimes(1);
-    const done = [...container.querySelectorAll('button')].find((b) => b.textContent === 'Done editing');
+    const done = [...container.querySelectorAll('button')].find((b) => b.getAttribute('aria-label') === 'Done editing');
     await act(async () => { done.click(); });
     expect(isSkyWorksMapEditing()).toBe(false);
     await act(async () => {

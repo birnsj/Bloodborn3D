@@ -85,6 +85,10 @@
   top: 27px;
   z-index: 1;
   flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
   padding: 4px 8px;
   border-bottom: 1px solid var(--bb-border);
   background: var(--bb-bg-panel);
@@ -125,6 +129,18 @@
   resize: vertical;
   min-height: 5rem;
   max-height: 16rem;
+}
+
+.bb-ie__select {
+  flex: 1 1 10rem;
+  min-width: 8rem;
+  height: var(--bb-control-h);
+  padding: 0 8px;
+  background: var(--bb-bg);
+  color: var(--bb-text);
+  border: 1px solid var(--bb-border);
+  border-radius: var(--bb-radius);
+  font: inherit;
 }
 /* Wrap when the sidebar or footer is too narrow for nowrap labels (Send to / save actions). */
 .bb-ie__row {

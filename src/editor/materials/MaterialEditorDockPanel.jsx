@@ -30,6 +30,7 @@ import { promptSaveAsName, saveAsPayload } from '../saveAs.js';
 import { materialDraftToSavePayload } from './materialDraft.js';
 import { MaterialEditorActions } from './MaterialEditorActions.jsx';
 import { EditorIdentityBar } from '../layout/EditorIdentityBar.jsx';
+import { useAssetCloseGuard } from '../useAssetCloseGuard.js';
 
 const NEW_MATERIAL_BASE_COLOR = '#8a9099';
 
@@ -102,6 +103,7 @@ export function MaterialEditorDockPanel({ api }) {
     save,
     enabled: !pbrOpen && !convertOpen,
   });
+  useAssetCloseGuard('materialEditor', { label: 'Material', dirty, save });
 
   const items = useMemo(() => listByKind(registry, ASSET_KINDS.material)
     .map((entry) => toCatalogAsset(entry, materialDefs[entry.id] || null))

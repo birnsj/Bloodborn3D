@@ -811,6 +811,7 @@ export async function sendPictureFileToMeshy({
   title = 'Edited image',
   folderPath = '',
   provenance = null,
+  promptText = '',
 } = {}) {
   if (!file) {
     const err = new Error('No picture to send to Meshy');
@@ -822,6 +823,7 @@ export async function sendPictureFileToMeshy({
     meshyApplySeed,
     meshyConnect,
     meshyApplyPreset,
+    meshySetFormValue,
   } = await import('../meshy/meshyUiStore.js');
   const { presetForAssetCategory } = await import('../../providers/meshy/meshyModels.js');
 
@@ -843,6 +845,8 @@ export async function sendPictureFileToMeshy({
     settings: { ...preset },
     provenance: prov,
   });
+  const handedPrompt = String(promptText || '').trim();
+  if (handedPrompt) meshySetFormValue('texture_prompt', handedPrompt);
 
   selectAiProvider('meshy');
   setAiAssetsSection('generation');
@@ -885,6 +889,7 @@ async function seedTripoFromImageFile({
   folderPath = '',
   provenance = null,
   assetCategory = null,
+  promptText = '',
 } = {}) {
   if (!file) {
     const err = new Error('No picture to send to Tripo');
@@ -912,7 +917,7 @@ async function seedTripoFromImageFile({
   const uploaded = await uploadTripoReference(file);
   const prov = { ...(provenance || {}), title, folderPath: folderPath || '', assetCategory: category };
   tripoSetMode('image-to-model');
-  tripoSetPrompt('');
+  tripoSetPrompt(String(promptText || '').trim());
   tripoApplyPreset(category);
   tripoSetReference({
     stagingPath: uploaded.relativePath,
@@ -1168,6 +1173,7 @@ export async function sendPictureFileToTripo({
   title = 'Edited image',
   folderPath = '',
   provenance = null,
+  promptText = '',
 } = {}) {
   return seedTripoFromImageFile({
     file,
@@ -1175,5 +1181,6 @@ export async function sendPictureFileToTripo({
     source: 'image-editor',
     folderPath,
     provenance,
+    promptText,
   });
 }

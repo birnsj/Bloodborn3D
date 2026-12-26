@@ -20,4 +20,16 @@ export const SKY_HELP = {
     title: 'Sky image',
     body: 'Click the sky image to see the PNG or JPG from before Crop to 2:1 or Convert to HDR.',
   },
+  'skyboxEditor.cloudTexture': {
+    title: 'Cloud texture',
+    body: 'Alpha cloud picture drawn on a sphere inside the sky and in front of sky-scene buildings. Right-click the thumbnail to send the current image to OpenArt as Transparent Clouds. Nothing is generated until you Estimate and Generate.',
+  },
+  'skyboxEditor.cloudOpacity': {
+    title: 'Cloud opacity',
+    body: 'How strongly the cloud sphere covers the sky. 0 hides the clouds.',
+  },
+  'skyboxEditor.cloudScrollSpeed': {
+    title: 'Cloud scroll speed',
+    body: 'How fast the cloud texture drifts. 0 holds the clouds still. The default is a slow drift.',
+  },
 };

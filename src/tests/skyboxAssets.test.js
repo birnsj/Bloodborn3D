@@ -260,6 +260,12 @@ describe('Skybox in World Settings, Play and the player', () => {
   it('stores the skybox id on the level scene and validates it', () => {
     expect(normalizeWorldScene(null).skyboxAssetId).toBeNull();
     expect(normalizeWorldScene({ skyboxAssetId: '' }).skyboxAssetId).toBeNull();
+    expect(normalizeWorldScene(null).skyboxRotation).toBe(0);
+    expect(normalizeWorldScene(null).skyboxOffset).toBe(0);
+    expect(normalizeWorldScene({ skyboxRotation: 400, skyboxOffset: 12000 })).toMatchObject({
+      skyboxRotation: 360,
+      skyboxOffset: 10000,
+    });
     expect(baseScene.skyboxAssetId).toBe('sky_w');
     expect(normalizeWorldScene(JSON.parse(JSON.stringify(baseScene))).skyboxAssetId).toBe('sky_w');
   });
@@ -274,6 +280,8 @@ describe('Skybox in World Settings, Play and the player', () => {
     expect(applied.environmentAssetId).toBe('tex_hdr');
     expect(applied.backgroundRotation.y).toBe(90);
     expect(applied.environmentRotation.y).toBe(90);
+    expect(applied.backgroundRotation.x).toBe(0);
+    expect(applied.environmentRotation.x).toBe(0);
     expect(applied.backgroundIntensity).toBe(2);
     expect(applied.environmentIntensity).toBe(2);
     // The authored level data is not modified.
@@ -284,6 +292,22 @@ describe('Skybox in World Settings, Play and the player', () => {
     expect(flat.backgroundType).toBe('color');
     expect(flat.background).toBe('#445566');
     expect(flat.environmentAssetId).toBeNull();
+  });
+
+  it('adds this level rotation on top of the Skybox asset yaw and leaves pitch at 0', () => {
+    const placed = normalizeWorldScene({
+      ...baseScene,
+      skyboxRotation: 30,
+      skyboxOffset: 12,
+    });
+    const hdr = createSkyboxDefinition({
+      id: 'sky_w', imageAssetId: 'tex_hdr', backgroundColor: '#445566', rotation: 90, exposure: 2,
+    });
+    const applied = worldSceneWithSkybox(placed, hdr);
+    expect(applied.backgroundRotation).toEqual({ x: 0, y: 120, z: 0 });
+    expect(applied.environmentRotation).toEqual({ x: 0, y: 120, z: 0 });
+    expect(placed.skyboxRotation).toBe(30);
+    expect(placed.skyboxOffset).toBe(12);
   });
 
   it('is resolved by the editor, the runtime and the standalone player', async () => {

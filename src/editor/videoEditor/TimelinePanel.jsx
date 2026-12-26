@@ -19,13 +19,11 @@ import {
 import {
   pause,
   placeSource,
-  redo,
   runEdit,
   setTargetTrack,
   splitAtPlayhead,
   toggleSnap,
   toggleTrackFlag,
-  undo,
   zoomBy,
   zoomToFit,
 } from './videoEditorActions.js';
@@ -301,10 +299,6 @@ export function TimelinePanel({ registry }) {
         <div className="bb-ve-toolbar">
           <button type="button" className="bb-ve-textbtn" onClick={() => runEdit('Add video track', (s) => addTrackTo(s, 'video'))} {...helpProps('videoEditor.addTrack')}>+ Video track</button>
           <button type="button" className="bb-ve-textbtn" onClick={() => runEdit('Add audio track', (s) => addTrackTo(s, 'audio'))} {...helpProps('videoEditor.addTrack')}>+ Audio track</button>
-        </div>
-        <div className="bb-ve-toolbar bb-ve-toolbar--right">
-          <button type="button" className="bb-ve-textbtn" disabled={!st.canUndo} onClick={undo}>Undo</button>
-          <button type="button" className="bb-ve-textbtn" disabled={!st.canRedo} onClick={redo}>Redo</button>
         </div>
       </div>
 

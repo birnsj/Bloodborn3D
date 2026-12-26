@@ -24,6 +24,9 @@
   "skySceneLevel": "sky_studio_hdr-scene",
   "parallaxScale": 0,
   "skySceneUseLighting": false,
+  "cloudTextureAssetId": "tex_sky_clouds",
+  "cloudOpacity": 1,
+  "cloudScrollSpeed": 0.02,
   "createdAt": 1796183105738,
-  "updatedAt": 1796720000000
+  "updatedAt": 1798325340253
 }

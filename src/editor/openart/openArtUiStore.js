@@ -28,6 +28,8 @@ import {
 } from '../../providers/openart/openArtModes.js';
 import { flattenFormProperties } from '../../providers/openart/openArtFormSchema.js';
 import { getAiAssetsUiState, setGenerationOrigin } from '../aiAssets/aiAssetsUiStore.js';
+import { replaceTextureFile } from '../../io/assetFileApi.js';
+import { makeParticleSheetTransparentPng } from '../particles/particleSheetTransparencyApply.js';
 import { composeGenerationPrompt } from '../aiAssets/promptComposition.js';
 
 export {
@@ -522,6 +524,21 @@ export async function openArtRefreshCredits() {
   }
 }
 
+async function knockOutTransparentCloudPlate(imported) {
+  const templateId = getAiAssetsUiState().selectedPromptTemplateId;
+  if (templateId !== 'transparent_clouds') return;
+  const id = imported?.texture?.id;
+  const url = imported?.previewUrl
+    || (imported?.texture?.path ? `/assets/${imported.texture.path}` : null);
+  if (!id || !url) return;
+  const res = await fetch(url);
+  if (!res.ok) return;
+  const bytes = new Uint8Array(await res.arrayBuffer());
+  const converted = await makeParticleSheetTransparentPng(bytes);
+  if (!converted) return;
+  await replaceTextureFile(id, new Blob([converted], { type: 'image/png' }));
+}
+
 export async function openArtImportTexture({ folder = null } = {}) {
   if (!state.staging?.stagingId) throw new Error('No staged result to import');
   if (state.staging?.media === 'video') {
@@ -535,6 +552,7 @@ export async function openArtImportTexture({ folder = null } = {}) {
       textureName: suggestName(state.prompt, 'OpenArt Texture'),
       folder,
     });
+    await knockOutTransparentCloudPlate(imported);
     setState({ busy: false, imported: { ...imported, kind: 'texture' } });
     return imported;
   } catch (err) {

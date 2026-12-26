@@ -233,21 +233,19 @@ export function AskComposer({ variant = 'float' }) {
         provider: prefs.provider,
         model: prefs.model,
         messages: nextMessages,
-        imageCount: local ? 0 : images.length,
+        imageCount: images.length,
         projectContext,
       });
 
       const imagePayload = [];
-      if (!local) {
-        for (const item of images) {
-          try {
-            const dataUrl = await blobToDataUrl(item.blob);
-            if (dataUrl.startsWith('data:image/')) {
-              imagePayload.push({ mime: item.mime, dataUrl });
-            }
-          } catch {
-            /* skip */
+      for (const item of images) {
+        try {
+          const dataUrl = await blobToDataUrl(item.blob);
+          if (dataUrl.startsWith('data:image/')) {
+            imagePayload.push({ mime: item.mime, dataUrl });
           }
+        } catch {
+          /* skip */
         }
       }
 

@@ -64,7 +64,7 @@ export function createChatEstimate({
     err.code = 'NO_MODEL';
     throw err;
   }
-  const tokens = estimateAskTokens(normalized, local ? 0 : imageCount, context);
+  const tokens = estimateAskTokens(normalized, imageCount, context);
   const estimatedUsd = local ? 0 : estimateAskCostUsd(tokens);
   const fingerprint = fingerprintAskRequest({
     messages: normalized,
@@ -158,7 +158,7 @@ export async function approveAndChat({
     if (record.messages[i].role === 'user') lastUserIndex = i;
   }
 
-  const allowVision = !local && Array.isArray(images) && images.length > 0;
+  const allowVision = Array.isArray(images) && images.length > 0;
   const mapMessage = (msg, index) => {
     if (index === lastUserIndex && allowVision) {
       const parts = [{ type: 'text', text: msg.content || '(see attached image)' }];

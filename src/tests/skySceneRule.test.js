@@ -15,7 +15,7 @@ const skyboxes = {
 };
 const resolve = (id) => skyboxes[id] || null;
 
-function worldWith({ worldSkybox = null, actorSkybox = null } = {}) {
+function worldWith({ worldSkybox = null, actorSkybox = null, skyboxRotation = 0, skyboxOffset = 0 } = {}) {
   const actors = [];
   if (actorSkybox) {
     actors.push({
@@ -24,7 +24,7 @@ function worldWith({ worldSkybox = null, actorSkybox = null } = {}) {
         : null),
     });
   }
-  return { scene: { skyboxAssetId: worldSkybox }, actors };
+  return { scene: { skyboxAssetId: worldSkybox, skyboxRotation, skyboxOffset }, actors };
 }
 
 describe('sky scene rule', () => {
@@ -34,12 +34,21 @@ describe('sky scene rule', () => {
 
   it('uses the Skybox actor asset before the World Settings Skybox', () => {
     const world = worldWith({ worldSkybox: 'sky_plain', actorSkybox: 'sky_ring' });
-    expect(activeSkySceneTarget(world, resolve)).toEqual({ levelName: 'test-sky-ring', parallaxScale: 0.25, lighting: null, rotation: 0 });
+    expect(activeSkySceneTarget(world, resolve)).toEqual({
+      levelName: 'test-sky-ring', parallaxScale: 0.25, lighting: null, rotation: 0, levelRotation: 0, offset: 0,
+    });
   });
 
   it('falls back to the World Settings Skybox when no actor sets one', () => {
     const world = worldWith({ worldSkybox: 'sky_ring' });
-    expect(activeSkySceneTarget(world, resolve)).toEqual({ levelName: 'test-sky-ring', parallaxScale: 0.25, lighting: null, rotation: 0 });
+    expect(activeSkySceneTarget(world, resolve)).toEqual({
+      levelName: 'test-sky-ring', parallaxScale: 0.25, lighting: null, rotation: 0, levelRotation: 0, offset: 0,
+    });
+  });
+
+  it('passes this level Skybox rotation and offset with the sky scene', () => {
+    const world = worldWith({ worldSkybox: 'sky_ring', skyboxRotation: 25, skyboxOffset: 8 });
+    expect(activeSkySceneTarget(world, resolve)).toMatchObject({ levelRotation: 25, offset: 8 });
   });
 
   it('passes the Skybox lighting and rotation only when the sky scene opts in', () => {

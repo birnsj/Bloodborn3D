@@ -3,8 +3,9 @@
  *
  * Draw order for one frame, in the same render target as the level:
  *   1. the level's authored background (sky image, colour, ...)
- *   2. the sky scene (distant props on their own scene and camera)
- *   3. depth cleared, so the level draws on top of the sky scene
+ *   2. the scrolling cloud sphere, when the Skybox has a cloud texture
+ *   3. the sky scene (distant props on their own scene and camera)
+ *   4. depth cleared, so the level draws on top of the sky scene
  *
  * The sky scene is either simple content added to the backdrop's own scene (spike), or a
  * whole SceneView scene loaded from a sky level file (`setSkyScene`). Either way it has its
@@ -16,6 +17,7 @@
 
 import * as THREE from 'three';
 import { Pass } from 'postprocessing';
+import { toMeters } from '../../core/units.js';
 
 /** Far plane for the sky camera; sky content sits well beyond the level's distances. */
 const SKY_FAR = 20000;
@@ -34,15 +36,37 @@ export class SkySceneBackdrop {
     this._onSkySceneRelease = null;
     /** 0 = infinite distance (camera position ignored). 1 = moves with the player. */
     this.parallaxScale = 0;
+    /** Extra yaw for this level, degrees. */
+    this.yawDegrees = 0;
+    /** Vertical offset for this level, editor units. Positive raises the sky scene. */
+    this.offsetEu = 0;
     this._enabled = false;
     /** True only while a frame is being drawn with the backdrop on. */
     this.drawing = false;
     this._authoredBackground = null;
+    /** @type {import('./SkyCloudSphere.js').SkyCloudSphere|null} */
+    this._clouds = null;
   }
 
-  /** The backdrop is used only when it has content or a sky scene. */
+  /** The backdrop is used when it has content, a sky scene, or a cloud texture. */
   get active() {
-    return this._enabled && (Boolean(this.content) || Boolean(this._skyScene));
+    return this._enabled && (
+      Boolean(this.content) || Boolean(this._skyScene) || this._cloudsWanted()
+    );
+  }
+
+  _cloudsWanted() {
+    return Boolean(this._clouds && (this._clouds.visible || this._clouds.textureAssetId));
+  }
+
+  /** Cloud sphere drawn between the sky image and the sky scene. */
+  setCloudSphere(clouds) {
+    this._clouds = clouds || null;
+    this._refreshEnabled();
+  }
+
+  tickClouds(dt) {
+    this._clouds?.tick?.(dt);
   }
 
   setEnabled(on) {
@@ -53,13 +77,23 @@ export class SkySceneBackdrop {
     this.parallaxScale = Number.isFinite(value) ? Math.max(0, value) : 0;
   }
 
+  /** Level yaw in degrees and vertical offset in editor units. Bad values fall back to 0. */
+  setSkyTurn(yawDegrees, offsetEu) {
+    const yaw = Number(yawDegrees);
+    const offset = Number(offsetEu);
+    this.yawDegrees = Number.isFinite(yaw) ? yaw : 0;
+    this.offsetEu = Number.isFinite(offset) ? offset : 0;
+    this._applySkyOffset();
+  }
+
   /** Replace the spike content. The old content is removed and its GPU resources freed. */
   setContent(object3D) {
     this._releaseSkyScene();
     this._clearContent();
     this.content = object3D || null;
     if (this.content) this._ownScene.add(this.content);
-    this._enabled = Boolean(this.content);
+    this._refreshEnabled();
+    this._applySkyOffset();
   }
 
   /**
@@ -72,7 +106,8 @@ export class SkySceneBackdrop {
     this._skyScene = scene || null;
     this._onSkySceneRelease = this._skyScene ? onRelease : null;
     this.scene = this._skyScene || this._ownScene;
-    this._enabled = Boolean(this._skyScene);
+    this._refreshEnabled();
+    this._applySkyOffset();
   }
 
   /**
@@ -103,7 +138,13 @@ export class SkySceneBackdrop {
       renderer.render(bg, mainCamera);
     }
     this._syncCamera(mainCamera);
-    this._renderSkyScene(renderer);
+    this._renderClouds(renderer);
+    if (this.content || this._skyScene) this._renderSkyScene(renderer);
+  }
+
+  _renderClouds(renderer) {
+    if (!this._clouds?.visible) return;
+    renderer.render(this._clouds.scene, this.camera);
   }
 
   /**
@@ -126,15 +167,30 @@ export class SkySceneBackdrop {
   }
 
   _syncCamera(main) {
-    // Rotation follows the player; position is scaled so parallax 0 means infinite distance.
-    this.camera.quaternion.copy(main.quaternion);
-    this.camera.position.copy(main.position).multiplyScalar(this.parallaxScale);
+    // Play cameras sit under the pawn, so local rotation misses yaw. Use the world look
+    // so sky objects stay fixed in the sky while the player turns.
+    main.updateWorldMatrix(true, false);
+    main.getWorldQuaternion(this.camera.quaternion);
+    // Turn the sky camera the opposite way so the distant sky yaws on screen.
+    if (this.yawDegrees) this.camera.rotateY(THREE.MathUtils.degToRad(-this.yawDegrees));
+    main.getWorldPosition(this.camera.position).multiplyScalar(this.parallaxScale);
+    this._applySkyOffset();
     if (main.isPerspectiveCamera) {
       this.camera.fov = main.fov;
       this.camera.aspect = main.aspect;
       this.camera.near = main.near;
       this.camera.updateProjectionMatrix();
     }
+  }
+
+  /** Raise or lower the distant sky in world Y. The camera stays level. */
+  _applySkyOffset() {
+    if (this.scene) this.scene.position.y = toMeters(this.offsetEu || 0);
+    this._clouds?.setOffsetEu?.(this.offsetEu || 0);
+  }
+
+  _refreshEnabled() {
+    this._enabled = Boolean(this.content) || Boolean(this._skyScene) || this._cloudsWanted();
   }
 
   _clearContent() {
@@ -156,6 +212,7 @@ export class SkySceneBackdrop {
   dispose() {
     this._releaseSkyScene();
     this._clearContent();
+    this._clouds = null;
     this._enabled = false;
   }
 }

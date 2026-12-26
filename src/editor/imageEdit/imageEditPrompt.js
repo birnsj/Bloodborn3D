@@ -4,15 +4,45 @@
 import { blobToDataUrl } from '../askChatgpt/askChatgptThread.js';
 import { loadAiAuthoringPrefs } from '../aiAuthoring/aiAuthoringPrefs.js';
 import { estimateAndChat } from '../../io/llmClient.js';
-import { isLocalLlmProvider } from '../../providers/llm/llmProviders.js';
+import {
+  LLM_PROVIDER_LIST,
+  LLM_PROVIDER_META,
+  llmProviderSupportsVision,
+  normalizeLlmProviderId,
+} from '../../providers/llm/llmProviders.js';
+import { OPENAI_ASK_MODEL } from '../../providers/openai/openaiModels.js';
 import { getProjectArtState } from '../projectArt/projectArtStore.js';
 
 export const REVERSE_PROMPT_SYSTEM = [
-  'You write image-generation prompts for tools like Stable Diffusion, Flux, and OpenArt.',
+  'You write image-generation prompts for OpenArt, OpenAI image models, Flux, Meshy, and Tripo.',
   'Given an image, reply with one detailed English prompt that could recreate a similar image.',
   'Include subject, composition, lighting, materials, style, and mood when visible.',
   'Do not use markdown, quotes, labels, or preamble — reply with only the prompt text.',
 ].join(' ');
+
+/** Vision providers that can reverse-prompt an image. */
+export function reversePromptProviders() {
+  return LLM_PROVIDER_LIST
+    .filter((id) => llmProviderSupportsVision(id))
+    .map((id) => ({
+      id,
+      label: LLM_PROVIDER_META[id]?.label || id,
+    }));
+}
+
+export function resolveReversePromptProvider(preferred) {
+  const prefs = loadAiAuthoringPrefs();
+  const id = normalizeLlmProviderId(preferred || prefs.provider, 'openai');
+  if (llmProviderSupportsVision(id)) return id;
+  return 'openai';
+}
+
+/** Prompt to carry into OpenArt / Meshy / Tripo: reverse text first, then the original. */
+export function promptForGenerationHandoff(source, reverseText = '') {
+  const reverse = String(reverseText || '').trim();
+  if (reverse) return reverse;
+  return resolveOriginalPrompt(source);
+}
 
 /** Best-known original / submitted prompt for the picture currently in the Image Editor. */
 export function resolveOriginalPrompt(source) {
@@ -49,41 +79,55 @@ export function promptFieldsForSave(source) {
   };
 }
 
-export async function urlToVisionImage(url) {
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`Could not load the image (${res.status})`);
-  const blob = await res.blob();
+export async function blobToVisionImage(blob) {
   const dataUrl = await blobToDataUrl(blob);
   if (!String(dataUrl).startsWith('data:image/')) {
     throw new Error('That file is not a usable image for reverse prompt');
   }
-  const mime = blob.type || 'image/png';
-  return { mime, dataUrl };
+  return { mime: blob?.type || 'image/png', dataUrl };
+}
+
+export async function urlToVisionImage(url) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`Could not load the image (${res.status})`);
+  return blobToVisionImage(await res.blob());
 }
 
 /**
- * OpenAI vision reverse-prompt. Local providers are not used (no vision attachment path).
- * Generate click is the spend confirm (same pattern as Ask / AI Authoring).
+ * Vision reverse-prompt on OpenAI or a local vision model.
+ * Reverse prompt click is the spend confirm (same pattern as Ask / AI Authoring).
  */
-export async function reversePromptFromImageUrl(imageUrl) {
+export async function reversePromptFromVisionImage(image, { provider: providerOverride } = {}) {
   const prefs = loadAiAuthoringPrefs();
-  const provider = prefs.provider || 'openai';
-  if (isLocalLlmProvider(provider)) {
+  const provider = resolveReversePromptProvider(providerOverride || prefs.provider);
+  if (!llmProviderSupportsVision(provider)) {
     const err = new Error(
-      'Reverse prompt needs OpenAI vision. Edit → Settings → Local AI / Ask and select OpenAI.',
+      'Reverse prompt needs a vision model. Edit → Settings → Local AI / Ask and select OpenAI or a local vision model.',
     );
-    err.code = 'VISION_NEEDS_OPENAI';
+    err.code = 'VISION_NEEDS_MODEL';
     throw err;
   }
-  if (!prefs.model) {
-    const err = new Error('Select an OpenAI model under Edit → Settings before reverse prompting.');
+  const prefsProvider = normalizeLlmProviderId(prefs.provider, 'openai');
+  const model = prefsProvider === provider
+    ? prefs.model
+    : (provider === 'openai' ? OPENAI_ASK_MODEL : '');
+  if (!model) {
+    const err = new Error(
+      provider === 'openai'
+        ? 'Select an OpenAI model under Edit → Settings before reverse prompting.'
+        : 'Select a local vision model under Edit → Settings → Local AI before reverse prompting.',
+    );
     err.code = 'NO_MODEL';
     throw err;
   }
-  const image = await urlToVisionImage(imageUrl);
+  if (!image?.dataUrl) {
+    const err = new Error('That file is not a usable image for reverse prompt');
+    err.code = 'NO_IMAGE';
+    throw err;
+  }
   const { chat } = await estimateAndChat({
     provider,
-    model: prefs.model,
+    model,
     systemPrompt: REVERSE_PROMPT_SYSTEM,
     messages: [{ role: 'user', content: 'Write a generation prompt for this image.' }],
     images: [image],
@@ -92,4 +136,8 @@ export async function reversePromptFromImageUrl(imageUrl) {
   const reply = String(chat?.reply || '').trim();
   if (!reply) throw new Error('The model returned an empty prompt');
   return reply;
+}
+
+export async function reversePromptFromImageUrl(imageUrl, opts = {}) {
+  return reversePromptFromVisionImage(await urlToVisionImage(imageUrl), opts);
 }

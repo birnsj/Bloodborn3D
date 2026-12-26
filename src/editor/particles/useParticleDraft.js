@@ -146,7 +146,7 @@ export function useParticleDraft(particleId) {
   const save = useCallback(async () => {
     if (!draft?.id || !dirty) return;
     const payload = particleDraftToSavePayload(draft);
-    if (!payload) return;
+    if (!payload) throw new Error('Could not save the particle system');
     setSaving(true);
     try {
       const result = await saveParticleDefinition(draft.id, payload);

@@ -4625,6 +4625,10 @@ body.bb-dock-drag-through .dv-resize-container {
   position: sticky;
   top: 27px;
   z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
   padding: 4px 8px;
   border-bottom: 1px solid var(--bb-border);
   background: var(--bb-bg-panel);
@@ -4778,6 +4782,10 @@ body.bb-dock-drag-through .dv-resize-container {
   position: sticky;
   top: 27px;
   z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
   padding: 4px 8px;
   border-bottom: 1px solid var(--bb-border);
   background: var(--bb-bg-panel);
@@ -7278,6 +7286,7 @@ body.bb-dock-drag-through .dv-resize-container {
   min-width: 0;
 }
 
+.bb-editor-actions,
 .bb-material-editor__actions {
   display: flex;
   flex-wrap: wrap;
@@ -7285,6 +7294,7 @@ body.bb-dock-drag-through .dv-resize-container {
   gap: 4px;
 }
 
+.bb-editor-actions__group,
 .bb-material-editor__action-group {
   display: flex;
   flex-wrap: nowrap;
@@ -7292,16 +7302,19 @@ body.bb-dock-drag-through .dv-resize-container {
   gap: 3px;
 }
 
+.bb-editor-actions .bb-btn--icon,
 .bb-material-editor__actions .bb-btn--icon {
   width: 22px;
   height: 22px;
 }
 
+.bb-editor-actions .bb-btn--material-lg,
 .bb-material-editor__actions .bb-btn--material-lg {
   width: 28px;
   height: 28px;
 }
 
+.bb-editor-actions .bb-btn--material-lg svg,
 .bb-material-editor__actions .bb-btn--material-lg svg {
   width: 20px;
   height: 20px;
@@ -12565,7 +12578,10 @@ body.bb-dock-drag-through .dv-resize-container {
 
 .bb-characters__inspector-toolbar {
   display: flex;
-  justify-content: flex-end;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
   margin-bottom: 6px;
 }
 
@@ -13530,7 +13546,10 @@ body.bb-dock-drag-through .dv-resize-container {
 
 .bb-animation__inspector-toolbar {
   display: flex;
-  justify-content: flex-end;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
   margin-bottom: 6px;
 }
 

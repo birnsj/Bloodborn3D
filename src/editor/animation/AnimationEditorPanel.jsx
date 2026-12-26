@@ -6,12 +6,11 @@ import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 import { VeIcon } from '../videoEditor/VideoEditorIcons.jsx';
 import { formatAnimTime } from './animTimeFormat.js';
 import { AnimationScrubber } from './AnimationScrubber.jsx';
-import { SAVE_AS_LABEL } from '../saveAs.js';
-
 /**
- * Bottom Animation Editor pane: transport, Duplicate / Save as / Rename,
- * clip-level edits (marks / Match ends / Speed / Reverse / Strip root),
+ * Bottom Animation Editor pane: transport and clip-level edits
+ * (marks / Match ends / Speed / Reverse / Strip root),
  * Okay / Stop commit for In–Out, scrubber marks, and loop-seam score.
+ * Duplicate / Save As / Rename sit on the Motion Shop inspector action bar.
  * No keyframe / track timeline yet.
  */
 export function AnimationEditorPanel({
@@ -29,9 +28,6 @@ export function AnimationEditorPanel({
   onLoopChange = null,
   onSeek = null,
   onStep = null,
-  onDuplicate = null,
-  onSaveAs = null,
-  onRename = null,
   onSetTrimIn = null,
   onSetTrimOut = null,
   onClearTrim = null,
@@ -79,35 +75,6 @@ export function AnimationEditorPanel({
         <span className="bb-animation-editor__title" {...helpProps('animation.editorPane')}>
           {hasClip ? clip.name : 'Animation Editor'}
         </span>
-        <div className="bb-animation-editor__actions">
-          <button
-            type="button"
-            className="bb-btn"
-            disabled={!hasClip || busy}
-            onClick={() => onDuplicate?.()}
-            {...helpProps('animation.duplicate')}
-          >
-            Duplicate
-          </button>
-          <button
-            type="button"
-            className="bb-btn"
-            disabled={!hasClip || busy}
-            onClick={() => onSaveAs?.()}
-            {...helpProps('animation.saveAs')}
-          >
-            {SAVE_AS_LABEL}
-          </button>
-          <button
-            type="button"
-            className="bb-btn"
-            disabled={!hasClip || busy}
-            onClick={() => onRename?.()}
-            {...helpProps('animation.rename')}
-          >
-            Rename…
-          </button>
-        </div>
       </header>
 
       {!hasClip ? (

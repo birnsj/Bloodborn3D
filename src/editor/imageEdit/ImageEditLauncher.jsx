@@ -28,10 +28,11 @@ export function ImageEditLauncher() {
     const levelApi = dockApiRef?.current;
     const toolApi = toolDockApiRef?.current;
     if (levelApi) {
-      closePanelByKey(levelApi, 'imageEditor');
-      persistDockLayout?.();
+      void Promise.resolve(closePanelByKey(levelApi, 'imageEditor')).then((ok) => {
+        if (ok !== false) persistDockLayout?.();
+      });
     }
-    if (toolApi) closePanelByKey(toolApi, 'imageEditor');
+    if (toolApi) void closePanelByKey(toolApi, 'imageEditor');
   }, [closedAt, dockApiRef, toolDockApiRef, persistDockLayout]);
 
   return null;

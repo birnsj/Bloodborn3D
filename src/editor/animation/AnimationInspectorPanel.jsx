@@ -16,6 +16,14 @@ import {
   parseAndValidateAnimationAi,
 } from '../../animation/animationAiPrompt.js';
 import { EditorIdentityBar } from '../layout/EditorIdentityBar.jsx';
+import { EditorActionBar } from '../layout/EditorActionBar.jsx';
+import { SAVE_AS_LABEL } from '../saveAs.js';
+import {
+  IconCopy,
+  IconDelete,
+  IconRename,
+  IconSaveAs,
+} from '../../ui/icons.jsx';
 /**
  * Right-hand Animation inspector: target, preview chrome, stats, TTM, clip —
  * Details-style collapsible sections.
@@ -68,6 +76,8 @@ export function AnimationInspectorPanel({
   lookAtBlend = 1,
   onLookAtBlend = null,
   onRenameClip,
+  onDuplicateClip = null,
+  onSaveAsClip = null,
   onApplyAiAuthoring = null,
   onDeleteClip,
   previewUi = null,
@@ -157,6 +167,49 @@ export function AnimationInspectorPanel({
       >
       <CollapsibleGroup showControls={false} storagePrefixes={['animation.']}>
         <div className="bb-animation__inspector-toolbar">
+          <EditorActionBar
+            label="Motion Shop actions"
+            groups={[
+              {
+                label: 'Clip draft',
+                actions: [
+                  {
+                    label: SAVE_AS_LABEL,
+                    large: true,
+                    disabled: busy || !selectedClip,
+                    onClick: () => { void onSaveAsClip?.(); },
+                    icon: <IconSaveAs width={20} height={20} />,
+                    help: helpProps('animation.saveAs'),
+                  },
+                ],
+              },
+              {
+                label: 'Create clip',
+                actions: [
+                  {
+                    label: 'Duplicate',
+                    disabled: busy || !selectedClip,
+                    onClick: () => { void onDuplicateClip?.(); },
+                    icon: <IconCopy />,
+                    help: helpProps('animation.duplicate'),
+                  },
+                  {
+                    label: 'Rename',
+                    disabled: busy || !selectedClip,
+                    onClick: () => { void onRenameClip?.(); },
+                    icon: <IconRename />,
+                    help: helpProps('animation.rename'),
+                  },
+                  {
+                    label: 'Delete',
+                    disabled: busy || !selectedClip,
+                    onClick: () => { void onDeleteClip?.(); },
+                    icon: <IconDelete />,
+                  },
+                ],
+              },
+            ]}
+          />
           <CollapsibleGroupToolbar collapseHelpProps={helpProps('animation.collapseSections')} />
         </div>
         <AiAuthoringPanel

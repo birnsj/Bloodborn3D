@@ -199,10 +199,33 @@ export function WorldSettings() {
         </label>
         {scene.skyboxAssetId ? (
           <p className="bb-muted">
-            The Skybox sets the background, environment map, rotation and exposure. The settings
+            The Skybox sets the background, environment map and exposure. Rotation yaws this
+            level&apos;s sky. Offset raises or lowers it and keeps the horizon level. The settings
             below are kept but not used while a Skybox is chosen.
           </p>
         ) : null}
+        <WorldSliderField
+          label="Rotation (°)"
+          helpId="world.scene.skyboxRotation"
+          patch="skyboxRotation"
+          fieldKey="scene.skyboxRotation"
+          step={1}
+          min={-360}
+          max={360}
+          disabled={disabled}
+          value={scene.skyboxRotation ?? 0}
+        />
+        <WorldSliderField
+          label="Offset (eu)"
+          helpId="world.scene.skyboxOffset"
+          patch="skyboxOffset"
+          fieldKey="scene.skyboxOffset"
+          step={10}
+          min={-2000}
+          max={2000}
+          disabled={disabled}
+          value={scene.skyboxOffset ?? 0}
+        />
         <label className="bb-field" {...helpProps('world.scene.backgroundType')}>
           <span className="bb-field__label">Background mode</span>
           <select
@@ -363,6 +386,8 @@ export function WorldSettings() {
           disabled={disabled}
           onClick={() => updateWorldScene?.({
             skyboxAssetId: null,
+            skyboxRotation: DEFAULT_WORLD_SCENE.skyboxRotation,
+            skyboxOffset: DEFAULT_WORLD_SCENE.skyboxOffset,
             environmentAssetId: null,
             environmentIntensity: DEFAULT_WORLD_SCENE.environmentIntensity,
             environmentRotation: { ...DEFAULT_WORLD_SCENE.environmentRotation },

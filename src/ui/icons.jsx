@@ -84,6 +84,42 @@ export function IconPlus(props) {
   );
 }
 
+/** Delete / trash. */
+export function IconDelete(props) {
+  return (
+    <Svg {...props}>
+      <path fill="currentColor" d="M6.2 2.4h3.6l.5 1.1H13v1.3H3V3.5h2.7l.5-1.1ZM4.2 6h7.6l-.5 7.4H4.7L4.2 6Zm2 1.3.3 4.8h.9l-.3-4.8h-.9Zm2.4 0-.3 4.8h.9l.3-4.8h-.9Z" />
+    </Svg>
+  );
+}
+
+/** Rename — pencil. */
+export function IconRename(props) {
+  return (
+    <Svg {...props}>
+      <path fill="currentColor" d="M10.7 2.4 13.6 5.3 6.2 12.7H3.3V9.8l7.4-7.4Zm1.5.6.9.9-1 1-1-.9 1.1-1ZM4.6 11.4h1.1l5.4-5.4-1.1-1.1-5.4 5.4v1.1Z" />
+    </Svg>
+  );
+}
+
+/** Export / download. */
+export function IconExport(props) {
+  return (
+    <Svg {...props}>
+      <path fill="currentColor" d="M7.2 2.5h1.6v6.1l1.8-1.8.9.9L8 11.2 4.5 7.7l.9-.9 1.8 1.8V2.5ZM3 12.2h10V13.5H3v-1.3Z" />
+    </Svg>
+  );
+}
+
+/** Reload / refresh. */
+export function IconReload(props) {
+  return (
+    <Svg {...props}>
+      <path fill="currentColor" d="M8 3.2A4.8 4.8 0 0 1 12.7 7h-1.5A3.4 3.4 0 1 0 11.4 10l1.1.9A4.8 4.8 0 1 1 8 3.2Zm3.2-.4h1.6V6H9.6V4.6h1.6V2.8Z" />
+    </Svg>
+  );
+}
+
 /** Cancel / discard — X. */
 export function IconCancel(props) {
   return (

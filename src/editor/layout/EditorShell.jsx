@@ -32,6 +32,8 @@ import { preloadWorkspacesWhenIdle } from './lazyWorkspaceLoaders.js';
 import { installHorizontalBarScroll } from '../../ui/horizontalBarScroll.js';
 import { installUnsavedWorkGuard } from '../persistence/unsavedWork.js';
 import { flushDiskSaves } from '../persistence/diskSaveQueue.js';
+import { installAssetClosePrompt } from '../persistence/assetCloseGuard.js';
+import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
 import { connectAllAiProviders } from '../aiAssets/connectAiProviders.js';
 
 function wrapToolDock(workspaceId, node) {
@@ -44,6 +46,7 @@ function wrapToolDock(workspaceId, node) {
 
 export function EditorShell() {
   const { layout, setDockApi, setToolDockApi } = useLayout();
+  const { unsavedClose } = useEditorDialogs();
   const isLevel = layout.workspace === 'level';
   const isProjectArt = layout.workspace === 'projectArt';
   const isAiAssets = layout.workspace === 'ai';
@@ -60,6 +63,20 @@ export function EditorShell() {
 
   // Ask before closing the tab while anything besides the level is unsaved (the level guards itself).
   useEffect(() => installUnsavedWorkGuard({ onLeaving: () => void flushDiskSaves() }), []);
+
+  // Closing a dirty asset editor asks first. Save writes only when the user chooses Save.
+  useEffect(() => installAssetClosePrompt((guard) => unsavedClose(
+    guard.canSave
+      ? `${guard.label || 'This asset'} has unsaved changes. Save before closing?`
+      : `${guard.label || 'This asset'} has unsaved changes. Close and discard them?`,
+    {
+      title: 'Unsaved changes',
+      canSave: guard.canSave !== false,
+      confirmLabel: guard.canSave === false ? "Don't Save" : 'Save',
+      discardLabel: "Don't Save",
+      cancelLabel: 'Cancel',
+    },
+  )), [unsavedClose]);
 
   useEffect(() => {
     if (!isLevel) setDockApi(null);

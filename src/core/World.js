@@ -153,6 +153,16 @@ export const DEFAULT_WORLD_SCENE = Object.freeze({
    * null or an unknown id → the fields below apply as before.
    */
   skyboxAssetId: null,
+  /**
+   * Extra yaw in degrees for this level's Skybox. Added to the Skybox asset rotation.
+   * 0 keeps the asset's own rotation.
+   */
+  skyboxRotation: 0,
+  /**
+   * Vertical offset in editor units for this level's Skybox. Positive raises the sky,
+   * so it can sit above walls, and the horizon stays level. 0 keeps the authored height.
+   */
+  skyboxOffset: 0,
   /** First-class IBL gain when an authored env map is assigned. */
   environmentIntensity: 1,
   environmentRotation: Object.freeze({ x: 0, y: 0, z: 0 }),
@@ -387,6 +397,8 @@ export function normalizeWorldScene(value) {
     backgroundRotation: { ...DEFAULT_WORLD_SCENE.backgroundRotation },
     environmentAssetId: DEFAULT_WORLD_SCENE.environmentAssetId,
     skyboxAssetId: DEFAULT_WORLD_SCENE.skyboxAssetId,
+    skyboxRotation: DEFAULT_WORLD_SCENE.skyboxRotation,
+    skyboxOffset: DEFAULT_WORLD_SCENE.skyboxOffset,
     environmentIntensity: DEFAULT_WORLD_SCENE.environmentIntensity,
     environmentRotation: { ...DEFAULT_WORLD_SCENE.environmentRotation },
     lightProbeEnabled: DEFAULT_WORLD_SCENE.lightProbeEnabled,
@@ -420,6 +432,8 @@ export function normalizeWorldScene(value) {
   } else {
     out.skyboxAssetId = String(value.skyboxAssetId);
   }
+  out.skyboxRotation = clampRange(value.skyboxRotation, -360, 360, out.skyboxRotation);
+  out.skyboxOffset = clampRange(value.skyboxOffset, -10000, 10000, out.skyboxOffset);
   const envIntensity = Number(value.environmentIntensity);
   if (Number.isFinite(envIntensity)) out.environmentIntensity = Math.max(0, envIntensity);
   out.environmentRotation = normalizeEulerDegrees(

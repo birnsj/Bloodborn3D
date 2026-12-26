@@ -4,7 +4,7 @@ export const CANVAS_HELP = {
   'workspace.canvas': {
     title: 'Whiteboard',
     body: 'Work board / mindmap for arranging Project Art, textures, stickies, labels, frames, and connectors. Boards save under Project Content/Canvases/. Whiteboard is a fullscreen shell. Avatars, Motion Shop, Movie Works, Image Editor, Materials, Textures, and Visual FX can float or dock beside the board. Toolbar AI places a prompt node; right-click images elsewhere for Send to Whiteboard.',
-    tips: 'Dirty boards flush when you leave the workspace. Double-click a canvas asset in the Content Browser to open it here.',
+    tips: 'Leaving Whiteboard with unsaved changes asks Save, Don\'t Save, or Cancel. Double-click a canvas asset in the Content Browser to open it here.',
   },
 
   'canvas.toolbar.ai': {
@@ -19,7 +19,7 @@ export const CANVAS_HELP = {
 
   'canvas.ai.provider': {
     title: 'API',
-    body: 'OpenArt for images, Tripo or Meshy for 3D previews on the board. On Object List, Generate always uses OpenAI / Local AI (Settings) to expand the list; switch API to Tripo or Meshy when you want 3D.',
+    body: 'OpenArt for images, Tripo or Meshy for 3D previews on the board. On Object List, Generate always uses OpenAI / Local AI (Settings) to expand the list, including a local vision model when images are linked; switch API to Tripo or Meshy when you want 3D.',
     tips: 'ComfyUI is marked Soon.',
   },
 

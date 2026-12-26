@@ -16,7 +16,7 @@ import { sendPictureFileToSkyWorks } from './sendPictureToSkyWorks.js';
  *
  * `onSent(text)` runs after a successful handoff (the window has done its job).
  */
-export function useImageSend({ oriented, recipe, source, onSent, setMessage }) {
+export function useImageSend({ oriented, recipe, source, promptText = '', onSent, setMessage }) {
   const [pending, setPending] = useState(null);
   const { sendUrl } = useSendToWhiteboard();
   const { importTexture, updateTextureMeta, createNewSkybox } = useAssetBrowser();
@@ -55,8 +55,11 @@ export function useImageSend({ oriented, recipe, source, onSent, setMessage }) {
       return res.message
         || 'Cropped region staged for OpenArt — estimate before spending';
     }
-    await openArtSendPictureAsReference(file);
-    return 'Sent to OpenArt as the Image to image reference: add a prompt, then Estimate before spending';
+    const handed = String(promptText || '').trim();
+    await openArtSendPictureAsReference(file, handed);
+    return handed
+      ? 'Sent to OpenArt as the Image to image reference with the Image Works prompt — Estimate before spending'
+      : 'Sent to OpenArt as the Image to image reference: add a prompt, then Estimate before spending';
   });
 
   const sendToMeshy = () => run('Sending to Meshy', async (file) => {
@@ -68,6 +71,7 @@ export function useImageSend({ oriented, recipe, source, onSent, setMessage }) {
       title,
       folderPath: source.origin === 'projectArt' ? source.folder || '' : '',
       provenance: { origin: 'image-editor', imageOrigin: source.origin || null, sourceName: source.name || null },
+      promptText,
     });
     return res.message;
   });
@@ -80,6 +84,7 @@ export function useImageSend({ oriented, recipe, source, onSent, setMessage }) {
       title,
       folderPath: source.origin === 'projectArt' ? source.folder || '' : '',
       provenance: { origin: 'image-editor', imageOrigin: source.origin || null, sourceName: source.name || null },
+      promptText,
     });
     return res.message;
   });

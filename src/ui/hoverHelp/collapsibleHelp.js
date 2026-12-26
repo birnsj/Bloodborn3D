@@ -164,7 +164,7 @@ export const COLLAPSIBLE_HELP = {
   },
   'skyboxEditor.sky': {
     title: 'Sky',
-    body: 'Sky image, fallback color, rotation, and exposure for the open Skybox.',
+    body: 'Sky image, cloud texture, fallback color, rotation, and exposure for the open Skybox.',
   },
   'skyboxEditor.lights': {
     title: 'Lights',

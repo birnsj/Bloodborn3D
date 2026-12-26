@@ -370,6 +370,7 @@ export class ViewportRenderingMethods {
     this._syncRenderQuality();
     this._updateFogDrift();
     const dt = this._atmosphereDt();
+    this.skySceneBackdrop?.tickClouds?.(dt);
 
     // Three.js setViewport/setScissor take CSS/logical pixels and multiply by
     // pixelRatio internally — do NOT pre-scale by DPR (double-scale breaks HiDPI).
@@ -578,6 +579,7 @@ export class ViewportRenderingMethods {
     this._syncRenderQuality();
     this._updateFogDrift();
     const dt = this._atmosphereDt();
+    this.skySceneBackdrop?.tickClouds?.(dt);
     const ortho = Boolean(camera?.isOrthographicCamera);
     // Play / single-canvas path: always use authored fog + atmosphere in perspective.
     const showAtmosphere = !ortho;

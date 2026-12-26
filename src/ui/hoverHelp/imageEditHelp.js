@@ -159,14 +159,22 @@ export const IMAGE_EDIT_HELP = {
     body: 'Sends the picture as it looks now to OpenArt as the reference and sets up an Image to image run with a "reproduce exactly" prompt and the chosen size, then opens the OpenArt workspace. It spends nothing by itself: press Estimate, then Generate… there to run it. The model redraws the picture, so small details can change; the free AI upscale keeps the picture.',
     tips: 'It replaces the prompt in Generation Settings. This window closes.',
   },
+  'imageEdit.reverseProvider': {
+    title: 'Reverse with',
+    body: 'Which vision provider writes the reverse prompt. OpenAI uses the cloud key. Ollama uses a local vision model from Edit → Settings → Local AI.',
+  },
+  'imageEdit.reversePrompt': {
+    title: 'Reverse prompt',
+    body: 'Looks at the picture as it looks now and writes a generation prompt for OpenArt, OpenAI image models, Meshy, and Tripo. The click is the spend confirm. Send to OpenArt, Meshy, or Tripo carries this prompt.',
+  },
   'imageEdit.sendGeneration': {
     title: 'Send to OpenArt',
-    body: 'Sends the picture as it looks now to Asset Generation (OpenArt) as the Image to image reference, then opens that workspace. With a crop or Select Region, it also stages the Project Art–style region handoff (Wall Texture prompt + selected-region chrome). Without a crop, the prompt already in Generation Settings is kept. Spends nothing: Estimate, then Generate… there.',
+    body: 'Sends the picture as it looks now to Asset Generation (OpenArt) as the Image to image reference, then opens that workspace. With a crop or Select Region, it also stages the Project Art–style region handoff (Wall Texture prompt + selected-region chrome). Without a crop, the Reverse prompt or Original prompt from Image Works is used when one is present; otherwise the prompt already in Generation Settings is kept. Spends nothing: Estimate, then Generate… there.',
     tips: 'The picture does not have to be edited. This window closes.',
   },
   'imageEdit.sendMeshy': {
     title: 'Send to Meshy',
-    body: 'Sends the picture as it looks now to Meshy as the Image-to-3D reference, with the preset for its kind (Character when it came from a Characters folder, otherwise Prop), then opens the Meshy workspace. It spends nothing: check the settings, press Estimate, then Generate… there.',
+    body: 'Sends the picture as it looks now to Meshy as the Image-to-3D reference, with the preset for its kind (Character when it came from a Characters folder, otherwise Prop), then opens the Meshy workspace. The Reverse prompt or Original prompt from Image Works fills the Meshy texture prompt when one is present. It spends nothing: check the settings, press Estimate, then Generate… there.',
     tips: 'The picture does not have to be edited. This window closes.',
   },
   'imageEdit.sendSkyWorks': {

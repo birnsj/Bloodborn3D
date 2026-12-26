@@ -31,8 +31,18 @@ export const WORLD_SCENE_HELP = {
   },
   'world.scene.skybox': {
     title: 'Skybox',
-    body: 'A Skybox asset (Skyboxes/ in the Content Browser, edited in the Skybox Editor float). When set, its HDR or sky-image, color, rotation and exposure drive the level background and environment lighting in the editor, Play and the standalone player. The Skybox\'s preview lights are not used; the level keeps its own lights.',
-    tips: 'None keeps the Background / Environment settings below exactly as authored. Reset environment also clears the Skybox. In a sky scene nest, dropping a Skybox asset sets this field (no Skybox actor).',
+    body: 'A Skybox asset (Skyboxes/ in the Content Browser, edited in the Skybox Editor float). When set, its HDR or sky-image, color, rotation and exposure drive the level background and environment lighting in the editor, Play and the standalone player. The Skybox\'s preview lights are not used; the level keeps its own lights. Rotation and Offset below this picker turn and raise the sky for this level only.',
+    tips: 'None keeps the Background / Environment settings below exactly as authored. Reset environment also clears the Skybox, Rotation and Offset. In a sky scene nest, dropping a Skybox asset sets this field (no Skybox actor).',
+  },
+  'world.scene.skyboxRotation': {
+    title: 'Skybox Rotation',
+    body: 'Turns the Skybox for this level only, in degrees. It adds to the Skybox asset rotation from Sky Works. Saved with the map for edit, Play and the standalone player.',
+    tips: '0 keeps the Skybox asset rotation. A Skybox actor that sets the sky still uses this level Rotation.',
+  },
+  'world.scene.skyboxOffset': {
+    title: 'Skybox Offset',
+    body: 'Raises or lowers the Skybox for this level, in editor units. Positive Offset lifts the sky and any sky-scene objects so they can sit above the walls. The horizon stays level. Saved with the map for edit, Play and the standalone player.',
+    tips: '0 keeps the authored height. An image sky shifts as a panorama; a sky scene moves up or down with that same Offset.',
   },
   'world.scene.environment': {
     title: 'Environment Map',

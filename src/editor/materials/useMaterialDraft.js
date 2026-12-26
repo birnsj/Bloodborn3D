@@ -119,7 +119,7 @@ export function useMaterialDraft(materialId) {
   const save = useCallback(async () => {
     if (!draft?.id || !dirty) return;
     const payload = materialDraftToSavePayload(draft);
-    if (!payload) return;
+    if (!payload) throw new Error('Could not save the material');
     setSaving(true);
     try {
       const saved = resolveMaterialInstance(

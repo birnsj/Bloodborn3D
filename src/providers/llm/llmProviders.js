@@ -45,7 +45,9 @@ export const LLM_PROVIDER_META = Object.freeze({
     defaultBaseUrl: 'http://127.0.0.1:11434/v1',
     downloadUrl: 'https://ollama.com/download/OllamaSetup.exe',
     chat: true,
-    vision: false,
+    // Ollama's OpenAI-compatible /v1/chat/completions accepts image_url parts
+    // when the selected local model can see images.
+    vision: true,
     listModels: true,
     pullModel: true,
     requiresApiKey: false,
@@ -63,6 +65,11 @@ export function normalizeLlmProviderId(raw, fallback = LLM_PROVIDERS.openai) {
 export function isLocalLlmProvider(providerId) {
   const meta = LLM_PROVIDER_META[normalizeLlmProviderId(providerId)];
   return meta?.kind === 'local';
+}
+
+export function llmProviderSupportsVision(providerId) {
+  const meta = LLM_PROVIDER_META[normalizeLlmProviderId(providerId)];
+  return meta?.vision === true;
 }
 
 export function defaultBaseUrlForProvider(providerId) {

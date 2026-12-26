@@ -8,6 +8,7 @@ import { SettingSliderNumber } from '../details/worldSettingSlider.jsx';
  */
 export function NumberField({
   label, value, onChange, min = 1, max = 99999, suffix = '', disabled = false, help = null,
+  onGestureStart = null, onCommit = null,
 }) {
   return (
     <label className="bb-ie-field" {...(help ? helpProps(help) : {})}>
@@ -19,10 +20,12 @@ export function NumberField({
         step={1}
         disabled={disabled}
         aria-label={label}
+        onGestureStart={onGestureStart || undefined}
         onChange={(n) => {
           const next = Math.round(n);
           if (next !== value) onChange(next);
         }}
+        onCommit={onCommit || undefined}
       />
       {suffix ? <em>{suffix}</em> : null}
     </label>
@@ -30,7 +33,7 @@ export function NumberField({
 }
 
 /** -100..100 parameter as a slider row; double-click the label to reset it to 0. */
-export function AdjustField({ label, value, onChange, help }) {
+export function AdjustField({ label, value, onChange, help, onBegin = null, onCommit = null }) {
   return (
     <div className="bb-ie-field bb-ie-field--slider" {...(help ? helpProps(help) : {})}>
       <span
@@ -47,7 +50,9 @@ export function AdjustField({ label, value, onChange, help }) {
         min={-100}
         max={100}
         step={1}
+        onBegin={onBegin || undefined}
         onLive={(n) => onChange(Math.round(n))}
+        onCommit={onCommit || undefined}
         onUndo={(previous) => onChange(Math.round(previous))}
       />
     </div>

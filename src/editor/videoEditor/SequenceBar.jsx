@@ -11,13 +11,16 @@ import {
   saveSequenceAs,
 } from './sequenceFiles.js';
 import { useVideoEditor } from './videoEditorStore.js';
+import { redo, undo } from './videoEditorActions.js';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
 import { SAVE_AS_LABEL, promptSaveAsName } from '../saveAs.js';
 import { AssetSelect } from '../assets/AssetSelect.jsx';
+import { EditorActionBar } from '../layout/EditorActionBar.jsx';
+import { IconExport, IconPlus, IconRedo, IconSave, IconSaveAs, IconUndo } from '../../ui/icons.jsx';
 
-/** Top strip: which sequence is open, plus New / Open / Save / Save As / Export. */
+/** Top strip: which sequence is open, plus New / Undo / Redo / Save / Save As / Export. */
 export function SequenceBar({ registry, refreshRegistry }) {
-  const { seq, ui, dirty, duration } = useVideoEditor();
+  const { seq, ui, dirty, duration, canUndo, canRedo } = useVideoEditor();
   const { prompt } = useEditorDialogs();
   const timelines = useMemo(
     () => listByKind(registry, 'timeline').sort((a, b) => String(a.name).localeCompare(String(b.name))),
@@ -37,7 +40,57 @@ export function SequenceBar({ registry, refreshRegistry }) {
       <span className="bb-ve-bar__name" title={ui.timelineAssetId ? 'Saved in Timelines/' : 'Not saved yet'}>
         {seq.name}{dirty ? ' •' : ''}
       </span>
-      <button type="button" className="bb-ve-btn" onClick={newSequence} {...helpProps('videoEditor.new')}>New</button>
+      <EditorActionBar
+        label="Movie Works actions"
+        groups={[{
+          label: 'Sequence',
+          actions: [
+            {
+              label: 'Save',
+              primary: true,
+              large: true,
+              onClick: () => saveSequence({ refreshRegistry }),
+              icon: <IconSave width={20} height={20} />,
+              help: helpProps('videoEditor.save'),
+            },
+            {
+              label: SAVE_AS_LABEL,
+              large: true,
+              onClick: () => { void onSaveAs(); },
+              icon: <IconSaveAs width={20} height={20} />,
+              help: helpProps('videoEditor.saveAs'),
+            },
+            {
+              label: 'Undo',
+              large: true,
+              disabled: !canUndo,
+              onClick: undo,
+              icon: <IconUndo width={20} height={20} />,
+            },
+            {
+              label: 'Redo',
+              large: true,
+              disabled: !canRedo,
+              onClick: redo,
+              icon: <IconRedo width={20} height={20} />,
+            },
+            {
+              label: 'New',
+              onClick: newSequence,
+              icon: <IconPlus />,
+              help: helpProps('videoEditor.new'),
+            },
+            {
+              label: 'Export mp4',
+              primary: true,
+              disabled: running || duration < 1,
+              onClick: () => exportSequence({ refreshRegistry }),
+              icon: <IconExport />,
+              help: helpProps('videoEditor.export'),
+            },
+          ],
+        }]}
+      />
       <span {...helpProps('videoEditor.open')}>
         <AssetSelect
           className="bb-ve-select"
@@ -48,12 +101,6 @@ export function SequenceBar({ registry, refreshRegistry }) {
           onChange={(id) => id && openSequence(id)}
         />
       </span>
-      <button type="button" className="bb-ve-btn" onClick={() => saveSequence({ refreshRegistry })} {...helpProps('videoEditor.save')}>
-        Save
-      </button>
-      <button type="button" className="bb-ve-btn" onClick={() => { void onSaveAs(); }} {...helpProps('videoEditor.saveAs')}>
-        {SAVE_AS_LABEL}
-      </button>
       <span className="bb-ve-bar__spacer" />
       {job ? (
         <span className={`bb-ve-render is-${job.state}`} role="status">
@@ -71,15 +118,6 @@ export function SequenceBar({ registry, refreshRegistry }) {
           )}
         </span>
       ) : null}
-      <button
-        type="button"
-        className="bb-ve-btn bb-ve-btn--primary"
-        disabled={running || duration < 1}
-        onClick={() => exportSequence({ refreshRegistry })}
-        {...helpProps('videoEditor.export')}
-      >
-        Export mp4
-      </button>
     </div>
   );
 }

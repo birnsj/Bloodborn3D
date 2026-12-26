@@ -48,13 +48,19 @@ export class SkySceneController {
   }
 
   /**
-   * Apply `{ levelName, parallaxScale, lighting, rotation }` or null (no sky scene). Reloads
-   * only when the level name changes; parallax and the Skybox lighting are always updated.
+   * Apply `{ levelName, parallaxScale, lighting, rotation, levelRotation, offset }` or null
+   * (no sky scene). Reloads only when the level name changes; parallax, the Skybox lighting,
+   * and the level yaw / offset are always updated.
    */
   setTarget(target) {
     const levelName = target?.levelName || null;
     this.backdrop.setParallaxScale(target?.parallaxScale || 0);
-    this._lighting = target?.lighting ? { lighting: target.lighting, rotation: target.rotation || 0 } : null;
+    this.backdrop.setSkyTurn(target?.levelRotation || 0, target?.offset || 0);
+    const assetRotation = Number(target?.rotation) || 0;
+    const levelRotation = Number(target?.levelRotation) || 0;
+    this._lighting = target?.lighting
+      ? { lighting: target.lighting, rotation: assetRotation + levelRotation }
+      : null;
     if (levelName === this._levelName) {
       this._syncSkyLights();
       return;

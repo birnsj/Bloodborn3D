@@ -4,7 +4,7 @@ import {
   projectArtImportImage,
   projectArtUpdateItem,
 } from '../projectArt/projectArtStore.js';
-import { promptFieldsForSave } from './imageEditPrompt.js';
+import { promptFieldsForSave, promptForGenerationHandoff } from './imageEditPrompt.js';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { Collapsible, CollapsibleGroup, CollapsibleGroupToolbar } from '../../ui/Collapsible.jsx';
 import { CropOverlay } from './CropOverlay.jsx';
@@ -19,6 +19,15 @@ import { RegionSelectLayer } from './RegionSelectLayer.jsx';
 import { SpriteSheetOverlay } from './SpriteSheetOverlay.jsx';
 import { SpriteSheetSection } from './SpriteSheetSection.jsx';
 import { EditorIdentityBar } from '../layout/EditorIdentityBar.jsx';
+import { useDraftUndo } from '../useDraftUndo.js';
+import { useAssetCloseGuard } from '../useAssetCloseGuard.js';
+import {
+  IconReload,
+  IconRedo,
+  IconSave,
+  IconSaveAs,
+  IconUndo,
+} from '../../ui/icons.jsx';
 import { pictureRatioLabel } from './imageUpscale.js';
 import { useSpriteSheetEditor } from './useSpriteSheetEditor.js';
 import { useImageEditView } from './useImageEditView.js';
@@ -81,6 +90,12 @@ function ImageEditSession({ source }) {
   // After an AI upscale the bigger picture (`{ img, url, scale }`) is the one being edited; Reset goes back.
   const [upscaled, setUpscaled] = useState(null);
   const [recipe, setRecipe] = useState(DEFAULT_RECIPE);
+  const recipeRef = useRef(recipe);
+  const history = useDraftUndo();
+  useEffect(() => {
+    recipeRef.current = recipe;
+  }, [recipe]);
+  const panelRef = useRef(null);
   const [cropMode, setCropMode] = useState(false);
   // Select Region: drag on the picture to draw the crop box (always on the whole picture).
   const [regionMode, setRegionMode] = useState(false);
@@ -147,10 +162,31 @@ function ImageEditSession({ source }) {
     () => (img ? orientImage(img, { rotate, flipH, flipV }) : null),
     [img, rotate, flipH, flipV],
   );
+  const writeRecipe = useCallback((next) => {
+    recipeRef.current = next;
+    setRecipe(next);
+  }, []);
+
   const update = useCallback((patch) => {
     setMessage(null);
-    setRecipe((r) => normalizeRecipe({ ...r, ...patch }));
-  }, []);
+    history.push(recipeRef.current);
+    writeRecipe(normalizeRecipe({ ...recipeRef.current, ...patch }));
+  }, [history, writeRecipe]);
+
+  const recipeGesture = {
+    onBegin: () => history.beginGesture(recipeRef.current),
+    onCommit: () => history.commitGesture(recipeRef.current),
+  };
+
+  const undoRecipe = useCallback(() => {
+    const prev = history.undo(recipeRef.current);
+    if (prev) writeRecipe(normalizeRecipe(prev));
+  }, [history, writeRecipe]);
+
+  const redoRecipe = useCallback(() => {
+    const next = history.redo(recipeRef.current);
+    if (next) writeRecipe(normalizeRecipe(next));
+  }, [history, writeRecipe]);
 
   const base = oriented ? croppedSize(oriented.width, oriented.height, { crop: recipe.crop }) : null;
   const out = oriented ? outputSize(oriented.width, oriented.height, { crop: recipe.crop, resize: recipe.resize }) : null;
@@ -158,6 +194,11 @@ function ImageEditSession({ source }) {
   // An upscaled picture counts as a change even though the recipe is back to its defaults.
   const unchanged = isIdentityRecipe(recipe) && !upscaled;
   const sheetEd = useSpriteSheetEditor({ source, img: loadedImg, registry, updateTextureMeta, notify });
+  useAssetCloseGuard('imageEditor', {
+    label: 'Image',
+    dirty: !unchanged || Boolean(sheetEd.dirty),
+    canSave: false,
+  });
   const cropRect = recipe.crop || FULL_RECT;
   const imgAspect = oriented ? oriented.width / oriented.height : 1;
 
@@ -178,7 +219,8 @@ function ImageEditSession({ source }) {
     // The bigger picture becomes the picture being edited, so the recipe starts again on it.
     onUpscaled: (next) => {
       setUpscaled(next);
-      setRecipe(DEFAULT_RECIPE);
+      writeRecipe(DEFAULT_RECIPE);
+      history.clear();
       setCropMode(false);
       setRegionMode(false);
       setAspectId('free');
@@ -190,11 +232,21 @@ function ImageEditSession({ source }) {
     },
     setMessage,
   });
+  const [workingPrompt, setWorkingPrompt] = useState(() => promptForGenerationHandoff(source, ''));
+  const getPictureFile = useCallback(async () => {
+    if (!oriented) return null;
+    return canvasToFile(
+      renderFromOriented(oriented, recipe),
+      'image/png',
+      editedFileName(source.fileName || source.name, 'image/png'),
+    );
+  }, [oriented, recipe, source.fileName, source.name]);
   // Send to OpenArt / Meshy only stage the picture elsewhere; this window has done its job.
   const send = useImageSend({
     oriented,
     recipe,
     source,
+    promptText: workingPrompt,
     onSent: (text) => {
       closeImageEdit();
       notify?.(text);
@@ -241,13 +293,15 @@ function ImageEditSession({ source }) {
     setMessage(null);
     setCropMode(false);
     setRegionMode(false);
-    setRecipe((r) => rotateRecipe(r, turns));
+    history.push(recipeRef.current);
+    writeRecipe(rotateRecipe(recipeRef.current, turns));
   };
   const onFlip = (axis) => {
     setMessage(null);
     setCropMode(false);
     setRegionMode(false);
-    setRecipe((r) => flipRecipe(r, axis));
+    history.push(recipeRef.current);
+    writeRecipe(flipRecipe(recipeRef.current, axis));
   };
 
   // Select Region works on the whole picture, so it turns the crop box view on.
@@ -274,7 +328,8 @@ function ImageEditSession({ source }) {
   const reset = () => {
     setMessage(null);
     setUpscaled(null);
-    setRecipe(DEFAULT_RECIPE);
+    writeRecipe(DEFAULT_RECIPE);
+    history.clear();
     setCropMode(false);
     setRegionMode(false);
     setAspectId('free');
@@ -356,8 +411,34 @@ function ImageEditSession({ source }) {
     }
   };
 
+  useEffect(() => {
+    const onKey = (e) => {
+      if (!(e.ctrlKey || e.metaKey)) return;
+      if (!(e.target instanceof Node) || !panelRef.current?.contains(e.target)) return;
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target.isContentEditable) return;
+      const key = e.key.toLowerCase();
+      if (key === 'z') {
+        if (e.shiftKey) {
+          if (!history.canRedo) return;
+          e.preventDefault();
+          redoRecipe();
+        } else {
+          if (!history.canUndo) return;
+          e.preventDefault();
+          undoRecipe();
+        }
+      } else if (key === 'y') {
+        if (!history.canRedo) return;
+        e.preventDefault();
+        redoRecipe();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [history.canRedo, history.canUndo, redoRecipe, undoRecipe]);
+
   return (
-    <div className="bb-dock-panel bb-ie-panel">
+    <div ref={panelRef} className="bb-dock-panel bb-ie-panel">
       <div className="bb-ie-panel__head">
         <span className="bb-ie-panel__name">{source.name}</span>
         <span className="bb-muted">{oriented ? `${img.naturalWidth}×${img.naturalHeight}` : ''}</span>
@@ -418,6 +499,8 @@ function ImageEditSession({ source }) {
                   imgAspect={imgAspect}
                   snap={snap}
                   size={pictureSize}
+                  onGestureStart={recipeGesture.onBegin}
+                  onGestureEnd={recipeGesture.onCommit}
                   onChange={(rect) => update({ crop: rect, resize: null })}
                 />
               ) : null}
@@ -429,6 +512,76 @@ function ImageEditSession({ source }) {
           <EditorIdentityBar editorId="imageEditor" />
           <CollapsibleGroup showControls={false} storagePrefixes={['imageEditor.']}>
             <div className="bb-ie__toolbar">
+              <div className="bb-editor-actions" role="toolbar" aria-label="Image Works actions">
+                <div className="bb-editor-actions__group" role="group" aria-label="Image draft">
+                  <button
+                    type="button"
+                    className="bb-btn bb-btn--icon bb-btn--material-lg"
+                    title={saving ? 'Saving…' : 'Save as New Texture'}
+                    aria-label="Save as New Texture"
+                    disabled={!ready || busy || tooLarge}
+                    onClick={() => save('texture')}
+                    {...helpProps('imageEdit.saveTexture')}
+                  >
+                    <IconSave width={20} height={20} />
+                  </button>
+                  <button
+                    type="button"
+                    className="bb-btn bb-btn--icon bb-btn--primary bb-btn--material-lg"
+                    title="Save to Project Art"
+                    aria-label="Save to Project Art"
+                    disabled={!ready || busy || tooLarge}
+                    onClick={() => save('projectArt')}
+                    {...helpProps('imageEdit.saveProjectArt')}
+                  >
+                    <IconSaveAs width={20} height={20} />
+                  </button>
+                  {typeof source.apply === 'function' ? (
+                    <button
+                      type="button"
+                      className="bb-btn bb-btn--icon bb-btn--material-lg"
+                      title={saving ? 'Applying…' : 'Apply to Result'}
+                      aria-label="Apply to Result"
+                      disabled={!ready || unchanged || busy || tooLarge}
+                      onClick={() => save('result')}
+                      {...helpProps('imageEdit.applyResult')}
+                    >
+                      <IconSave width={20} height={20} />
+                    </button>
+                  ) : null}
+                  <button
+                    type="button"
+                    className="bb-btn bb-btn--icon bb-btn--material-lg"
+                    title="Undo"
+                    aria-label="Undo"
+                    disabled={!history.canUndo || busy}
+                    onClick={undoRecipe}
+                  >
+                    <IconUndo width={20} height={20} />
+                  </button>
+                  <button
+                    type="button"
+                    className="bb-btn bb-btn--icon bb-btn--material-lg"
+                    title="Redo"
+                    aria-label="Redo"
+                    disabled={!history.canRedo || busy}
+                    onClick={redoRecipe}
+                  >
+                    <IconRedo width={20} height={20} />
+                  </button>
+                  <button
+                    type="button"
+                    className="bb-btn bb-btn--icon"
+                    title="Reset"
+                    aria-label="Reset"
+                    disabled={unchanged || busy}
+                    onClick={reset}
+                    {...helpProps('imageEdit.reset')}
+                  >
+                    <IconReload />
+                  </button>
+                </div>
+              </div>
               <CollapsibleGroupToolbar
                 mode="collapse"
                 className="bb-collapse-group__actions bb-ie__collapse-actions"
@@ -520,8 +673,8 @@ function ImageEditSession({ source }) {
             <SpriteSheetSection sheetEd={sheetEd} img={loadedImg} ready={ready} locked={!unchanged} />
             <Collapsible title="Size" storageKey="imageEditor.size">
               <div className="bb-ie__group">
-                <NumberField label="Width" suffix="px" value={out?.width ?? 0} disabled={!ready} onChange={commitWidth} help="imageEdit.width" />
-                <NumberField label="Height" suffix="px" value={out?.height ?? 0} disabled={!ready} onChange={commitHeight} help="imageEdit.height" />
+                <NumberField label="Width" suffix="px" value={out?.width ?? 0} disabled={!ready} onChange={commitWidth} onGestureStart={recipeGesture.onBegin} onCommit={recipeGesture.onCommit} help="imageEdit.width" />
+                <NumberField label="Height" suffix="px" value={out?.height ?? 0} disabled={!ready} onChange={commitHeight} onGestureStart={recipeGesture.onBegin} onCommit={recipeGesture.onCommit} help="imageEdit.height" />
                 <label className="bb-ie__check" {...helpProps('imageEdit.lockAspect')}>
                   <input type="checkbox" checked={lockSize} onChange={(e) => setLockSize(e.target.checked)} />
                   <span>Keep proportions</span>
@@ -535,9 +688,9 @@ function ImageEditSession({ source }) {
 
             <Collapsible title="Adjust" storageKey="imageEditor.adjust">
               <div className="bb-ie__group">
-                <AdjustField label="Brightness" value={recipe.brightness} onChange={(v) => update({ brightness: v })} help="imageEdit.brightness" />
-                <AdjustField label="Contrast" value={recipe.contrast} onChange={(v) => update({ contrast: v })} help="imageEdit.contrast" />
-                <AdjustField label="Saturation" value={recipe.saturation} onChange={(v) => update({ saturation: v })} help="imageEdit.saturation" />
+                <AdjustField label="Brightness" value={recipe.brightness} onChange={(v) => update({ brightness: v })} onBegin={recipeGesture.onBegin} onCommit={recipeGesture.onCommit} help="imageEdit.brightness" />
+                <AdjustField label="Contrast" value={recipe.contrast} onChange={(v) => update({ contrast: v })} onBegin={recipeGesture.onBegin} onCommit={recipeGesture.onCommit} help="imageEdit.contrast" />
+                <AdjustField label="Saturation" value={recipe.saturation} onChange={(v) => update({ saturation: v })} onBegin={recipeGesture.onBegin} onCommit={recipeGesture.onCommit} help="imageEdit.saturation" />
               </div>
             </Collapsible>
 
@@ -554,6 +707,8 @@ function ImageEditSession({ source }) {
               busy={busy}
               onBusy={setReverseBusy}
               onMessage={setMessage}
+              getPictureFile={getPictureFile}
+              onWorkingPrompt={setWorkingPrompt}
             />
 
             <ImageEditSendSection ready={ready} busy={busy} send={send} />
@@ -565,36 +720,6 @@ function ImageEditSession({ source }) {
         <span className={`bb-ie__message${message ? (message.ok ? ' is-ok' : ' is-error') : ''}`} role="status">
           {message ? message.text : (unchanged ? 'No changes yet.' : (out ? `Result ${out.width}×${out.height}px` : ''))}
         </span>
-        <button type="button" className="bb-ie__btn" disabled={unchanged || busy} onClick={reset} {...helpProps('imageEdit.reset')}>Reset</button>
-        {typeof source.apply === 'function' ? (
-          <button
-            type="button"
-            className="bb-ie__btn bb-ie__btn--primary"
-            disabled={!ready || unchanged || busy || tooLarge}
-            onClick={() => save('result')}
-            {...helpProps('imageEdit.applyResult')}
-          >
-            {saving ? 'Applying…' : 'Apply to Result'}
-          </button>
-        ) : null}
-        <button
-          type="button"
-          className="bb-ie__btn"
-          disabled={!ready || busy || tooLarge}
-          onClick={() => save('texture')}
-          {...helpProps('imageEdit.saveTexture')}
-        >
-          {saving ? 'Saving…' : 'Save as New Texture'}
-        </button>
-        <button
-          type="button"
-          className="bb-ie__btn bb-ie__btn--primary"
-          disabled={!ready || busy || tooLarge}
-          onClick={() => save('projectArt')}
-          {...helpProps('imageEdit.saveProjectArt')}
-        >
-          Save to Project Art
-        </button>
       </div>
     </div>
   );

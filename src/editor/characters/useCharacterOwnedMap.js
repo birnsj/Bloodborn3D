@@ -66,8 +66,18 @@ export function useCharacterOwnedMap({ characterId, getPrefabDefinition, setStat
     world: map.world,
     revision: map.revision,
     dirty: map.dirty,
+    canUndo: map.canUndo,
+    canRedo: map.canRedo,
     selectedActorIds: map.selectedActorIds,
     save,
+    reload: async () => {
+      if (!characterId) return;
+      const result = await loadCharacterPrefab(characterId);
+      const prefab = result.prefab;
+      prefabIdRef.current = prefab?.id || result.character?.prefabId || prefabIdRef.current;
+      prefabNameRef.current = result.character?.name || prefab?.name || prefabNameRef.current;
+      map.session.load(levelDataFromPrefab(prefab, prefabNameRef.current));
+    },
     placeDrop,
   };
 }

@@ -19,6 +19,11 @@ export const SKY_SCENE_WIRE_DOME_RADIUS_M = 80;
 
 /** Meters — perspective / ortho clip far for sky-scene Preview cameras. */
 export const SKY_SCENE_PREVIEW_CAMERA_FAR_M = 250;
+/**
+ * Sky-scene Preview camera far is 250 m, and the cloud sphere is 800 m.
+ * Scale it so the clouds sit outside the 80 m wire dome and inside the far plane.
+ */
+export const SKY_SCENE_PREVIEW_CLOUD_SCALE = 0.2;
 
 /** Inflated leftover from the mistaken editor-unit framing (camera ~km away). */
 const INFLATED_CAMERA_DIST_M = 200;

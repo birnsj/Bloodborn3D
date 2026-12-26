@@ -5,6 +5,16 @@ import { fetchActiveProject } from '../../io/projectsClient.js';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { useFloatingWindowChrome } from '../../ui/useFloatingWindowChrome.js';
 import { WindowChromeButtons } from '../../ui/WindowChromeButtons.jsx';
+import { EditorActionBar } from '../layout/EditorActionBar.jsx';
+import {
+  IconCopy,
+  IconDelete,
+  IconExport,
+  IconPlus,
+  IconRedo,
+  IconReload,
+  IconUndo,
+} from '../../ui/icons.jsx';
 import { CaptureBrushButton } from './CaptureBrushButton.jsx';
 import { createDraftStore } from './draftStore.js';
 import { loadExistingModularPieces } from './existingPieces.js';
@@ -154,12 +164,6 @@ function PieceEditorBody({ storageKey }) {
     setScrollToEndToken((token) => token + 1);
   };
 
-  const button = (label, onClick, help, disabled = false) => (
-    <button type="button" className="bb-btn" disabled={disabled} onClick={onClick} {...help}>
-      {label}
-    </button>
-  );
-
   return (
     <div className="bb-modpiece-layer">
       <section
@@ -179,24 +183,87 @@ function PieceEditorBody({ storageKey }) {
           <WindowChromeButtons {...chrome.chromeProps} closeTitle="Close Modular Piece Editor" onClose={close} />
         </header>
         <div className="bb-modpiece__toolbar">
-          {button('Add Piece', () => addPiece(), helpProps('modularPiece.add'))}
-          {button('Reload Pieces', () => {
-            applySavedPieces();
-            setScrollToEndToken((token) => token + 1);
-          }, helpProps('modularPiece.reloadPieces'))}
-          <CaptureBrushButton onCapture={addPiece} onRefused={setStatus} />
-          {button('Duplicate Selected', () => store.duplicateSelected(), helpProps('modularPiece.duplicate'), !selected.size)}
-          {button('Delete Selected', () => store.deleteSelected(), helpProps('modularPiece.delete'), !selected.size)}
-          {button('Undo', () => store.undo(), helpProps('modularPiece.undo'), !canUndo)}
-          {button('Redo', () => store.redo(), helpProps('modularPiece.undo'), !canRedo)}
-          <span className="bb-modpiece__spacing" />
-          {button(
-            'Export Selected',
-            () => setExportRows(rows.filter((row) => selected.has(row.id))),
-            helpProps('modularPiece.exportSelected'),
-            !selected.size,
-          )}
-          {button('Export All', () => setExportRows(rows), helpProps('modularPiece.exportAll'), !rows.length)}
+          <EditorActionBar
+            label="Modular Piece actions"
+            groups={[
+              {
+                label: 'Edit pieces',
+                actions: [
+                  {
+                    label: 'Undo',
+                    large: true,
+                    disabled: !canUndo,
+                    onClick: () => store.undo(),
+                    icon: <IconUndo width={20} height={20} />,
+                    help: helpProps('modularPiece.undo'),
+                  },
+                  {
+                    label: 'Redo',
+                    large: true,
+                    disabled: !canRedo,
+                    onClick: () => store.redo(),
+                    icon: <IconRedo width={20} height={20} />,
+                    help: helpProps('modularPiece.undo'),
+                  },
+                ],
+              },
+              {
+                label: 'Create piece',
+                actions: [
+                  {
+                    label: 'Add Piece',
+                    onClick: () => addPiece(),
+                    icon: <IconPlus />,
+                    help: helpProps('modularPiece.add'),
+                  },
+                  {
+                    label: 'Duplicate Selected',
+                    disabled: !selected.size,
+                    onClick: () => store.duplicateSelected(),
+                    icon: <IconCopy />,
+                    help: helpProps('modularPiece.duplicate'),
+                  },
+                  {
+                    label: 'Delete Selected',
+                    disabled: !selected.size,
+                    onClick: () => store.deleteSelected(),
+                    icon: <IconDelete />,
+                    help: helpProps('modularPiece.delete'),
+                  },
+                  {
+                    label: 'Reload Pieces',
+                    onClick: () => {
+                      applySavedPieces();
+                      setScrollToEndToken((token) => token + 1);
+                    },
+                    icon: <IconReload />,
+                    help: helpProps('modularPiece.reloadPieces'),
+                  },
+                ],
+              },
+              {
+                label: 'Export pieces',
+                actions: [
+                  {
+                    label: 'Export Selected',
+                    disabled: !selected.size,
+                    onClick: () => setExportRows(rows.filter((row) => selected.has(row.id))),
+                    icon: <IconExport />,
+                    help: helpProps('modularPiece.exportSelected'),
+                  },
+                  {
+                    label: 'Export All',
+                    primary: true,
+                    disabled: !rows.length,
+                    onClick: () => setExportRows(rows),
+                    icon: <IconExport />,
+                    help: helpProps('modularPiece.exportAll'),
+                  },
+                ],
+              },
+            ]}
+          />
+          <CaptureBrushButton icon onCapture={addPiece} onRefused={setStatus} />
         </div>
         {selected.size ? (
           <BulkBar

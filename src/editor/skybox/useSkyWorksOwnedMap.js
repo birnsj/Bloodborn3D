@@ -91,6 +91,8 @@ export function useSkyWorksOwnedMap({ draft, mode, setStatus, getPrefabDefinitio
   return {
     editing,
     dirty: editing && map.dirty,
+    canUndo: editing && map.canUndo,
+    canRedo: editing && map.canRedo,
     sceneName,
     session: map.session,
     world: map.world,

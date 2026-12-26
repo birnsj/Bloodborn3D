@@ -37,6 +37,7 @@ import {
   attachFloatingTitlebarClose,
   scanFloatingTitlebarChrome,
 } from './floatingTitlebarClose.js';
+import { assetTabContextMenuItems, attachAssetTabClose } from './assetTabClose.js';
 import { floatingGrab, installFloatingGrabTracking } from './floatingDragGrab.js';
 import { installFloatingUiScaleCorrection } from './floatingUiScale.js';
 import {
@@ -216,10 +217,12 @@ export function LevelDockWorkspace() {
         safePersistDockLayout();
       },
     });
+    const detachTabClose = attachAssetTabClose(api, floatRoot);
 
     disposablesRef.current.push(
       ...tearOff.disposables,
       { dispose: detachFloatClose },
+      { dispose: detachTabClose },
       api.onDidLayoutChange(() => {
         safePersistDockLayout();
       }),
@@ -341,14 +344,7 @@ export function LevelDockWorkspace() {
         disableFloatingGroups={false}
         singleTabMode="default"
         popoutUrl={`${window.location.pathname}${window.location.search}`}
-        getTabContextMenuItems={() => [
-          'float',
-          'popout',
-          'separator',
-          'close',
-          'closeOthers',
-          'closeAll',
-        ]}
+        getTabContextMenuItems={({ panel, api }) => assetTabContextMenuItems(api, panel)}
       />
       {/* Above all dock panels so notes can park over Outliner / Content / Details. */}
       <StickyNotesLayer />

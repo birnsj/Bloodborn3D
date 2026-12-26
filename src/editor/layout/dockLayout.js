@@ -1,6 +1,10 @@
 import { forceFloatingOverlayLeftTop } from './floatingDragGrab.js';
 import { restoreFloatingOverlayFrame, scanFloatingTitlebarChrome } from './floatingTitlebarClose.js';
 import { WORKSPACE_TOOL_PANEL_IDS } from './workspaceToolDock.js';
+import {
+  allowCloseAssetEditor,
+  assetEditorNeedsClosePrompt,
+} from '../persistence/assetCloseGuard.js';
 
 /** Content Browser stays wide enough for Folders, New, Category, Collapse All, and Gallery. */
 export const CONTENT_BROWSER_MIN_WIDTH = 300;
@@ -354,7 +358,7 @@ export function activateWorkspaceMainPanel(api) {
  * Close one dock panel. Floating / popout groups must use group.api.close() —
  * api.removePanel alone often leaves the float on screen in the tool dock.
  */
-export function closeDockPanel(api, panel) {
+function closeDockPanelNow(api, panel) {
   if (!api || !panel) return;
   const loc = panel.group?.api?.location?.type;
   if (loc === 'floating' || loc === 'popout') {
@@ -379,32 +383,64 @@ export function closeDockPanel(api, panel) {
 }
 
 /**
+ * Close one dock panel. Dirty asset editors ask first and do not save unless
+ * the user chooses Save. Clean panels still close immediately.
+ */
+export function closeDockPanel(api, panel, { skipPrompt = false } = {}) {
+  if (!api || !panel) return true;
+  if (!skipPrompt && panel.id && assetEditorNeedsClosePrompt(panel.id)) {
+    return allowCloseAssetEditor(panel.id).then((ok) => {
+      if (ok) closeDockPanelNow(api, panel);
+      return ok;
+    });
+  }
+  closeDockPanelNow(api, panel);
+  return true;
+}
+
+/**
  * Close floating / popout tool editors (Particles, Materials, Textures, Image)
  * so re-clicking Characters (etc.) actually reveals the workspace again.
  * Docked tool tabs stay; activateWorkspaceMainPanel brings the main surface forward.
  */
-export function closeFloatingWorkspaceToolPanels(api) {
-  if (!api?.getPanel) return;
+function closeFloatingWorkspaceToolPanelsNow(api) {
   for (const id of WORKSPACE_TOOL_PANEL_IDS) {
     const panel = api.getPanel(id);
     if (!panel) continue;
     const loc = panel.group?.api?.location?.type;
     if (loc === 'floating' || loc === 'popout') {
-      closeDockPanel(api, panel);
+      closeDockPanel(api, panel, { skipPrompt: true });
     }
   }
+  return true;
+}
+
+export function closeFloatingWorkspaceToolPanels(api) {
+  if (!api?.getPanel) return false;
+  const dirtyIds = WORKSPACE_TOOL_PANEL_IDS.filter((id) => {
+    const panel = api.getPanel(id);
+    if (!panel) return false;
+    const loc = panel.group?.api?.location?.type;
+    return (loc === 'floating' || loc === 'popout') && assetEditorNeedsClosePrompt(id);
+  });
+  if (!dirtyIds.length) return closeFloatingWorkspaceToolPanelsNow(api);
+  return (async () => {
+    for (const id of dirtyIds) {
+      if (!(await allowCloseAssetEditor(id))) return false;
+    }
+    return closeFloatingWorkspaceToolPanelsNow(api);
+  })();
 }
 
 /**
  * Close every tool editor panel (floating or docked). Used when the user
  * re-clicks the current workspace tab to leave Particles / Materials / etc.
  */
-export function closeAllWorkspaceToolPanels(api) {
-  if (!api?.getPanel) return;
+function closeAllWorkspaceToolPanelsNow(api) {
   for (const id of WORKSPACE_TOOL_PANEL_IDS) {
     const panel = api.getPanel(id);
     if (!panel) continue;
-    closeDockPanel(api, panel);
+    closeDockPanel(api, panel, { skipPrompt: true });
   }
   // Same path as the float X button: scan floating groups. getPanel + removePanel
   // alone can leave a tool float on screen in the workspace tool dock.
@@ -425,6 +461,19 @@ export function closeAllWorkspaceToolPanels(api) {
       }
     }
   }
+  return true;
+}
+
+export function closeAllWorkspaceToolPanels(api) {
+  if (!api?.getPanel) return false;
+  const dirtyIds = WORKSPACE_TOOL_PANEL_IDS.filter((id) => api.getPanel(id) && assetEditorNeedsClosePrompt(id));
+  if (!dirtyIds.length) return closeAllWorkspaceToolPanelsNow(api);
+  return (async () => {
+    for (const id of dirtyIds) {
+      if (!(await allowCloseAssetEditor(id))) return false;
+    }
+    return closeAllWorkspaceToolPanelsNow(api);
+  })();
 }
 
 export function getPanelVisibility(api) {
@@ -1203,12 +1252,13 @@ export function openImageEditorPanel(api, { scale = 1, openAlreadyTabbed = false
   return panel;
 }
 
-export function closePanelByKey(api, panelKey) {
-  if (!api) return;
+export function closePanelByKey(api, panelKey, options) {
+  if (!api) return true;
   const def = DOCK_PANELS[panelKey];
-  if (!def || panelKey === 'viewport') return;
+  if (!def || panelKey === 'viewport') return true;
   const panel = api.getPanel(def.id);
-  if (panel) closeDockPanel(api, panel);
+  if (panel) return closeDockPanel(api, panel, options);
+  return true;
 }
 
 export function setViewportMaximized(api, maximized) {

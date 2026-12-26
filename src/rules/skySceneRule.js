@@ -20,8 +20,10 @@ export function skySceneLevelUrl(levelName) {
 /**
  * The sky scene this level should draw, or null when none applies.
  * `resolveSkyboxDefinition(id)` returns the Skybox asset definition or null.
- * Returns `{ levelName, parallaxScale, lighting, rotation }`. `lighting` is the Skybox's
- * lights when `skySceneUseLighting` is on, otherwise null (the sky scene keeps its own lights).
+ * Returns `{ levelName, parallaxScale, lighting, rotation, levelRotation, offset }`.
+ * `lighting` is the Skybox's lights when `skySceneUseLighting` is on, otherwise null
+ * (the sky scene keeps its own lights). `levelRotation` is this level's Skybox yaw
+ * in degrees. `offset` is this level's Skybox vertical offset in editor units.
  */
 export function activeSkySceneTarget(world, resolveSkyboxDefinition) {
   const skyboxId = activeSkyboxAssetId(world) || world?.scene?.skyboxAssetId || null;
@@ -31,10 +33,14 @@ export function activeSkySceneTarget(world, resolveSkyboxDefinition) {
   if (!levelName) return null;
   const parallax = Number(def.parallaxScale);
   const rotation = Number(def.rotation);
+  const levelRotation = Number(world?.scene?.skyboxRotation);
+  const offset = Number(world?.scene?.skyboxOffset);
   return {
     levelName,
     parallaxScale: Number.isFinite(parallax) ? parallax : 0,
     lighting: def.skySceneUseLighting === true ? normalizeSkyboxLighting(def.lighting) : null,
     rotation: Number.isFinite(rotation) ? rotation : 0,
+    levelRotation: Number.isFinite(levelRotation) ? levelRotation : 0,
+    offset: Number.isFinite(offset) ? offset : 0,
   };
 }

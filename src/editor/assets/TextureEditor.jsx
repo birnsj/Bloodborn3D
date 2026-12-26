@@ -22,6 +22,9 @@ import { registerSaveAllModule } from '../saveAllRegistry.js';
 import { useDraftSaveHotkey } from '../useDraftSaveHotkey.js';
 import { SAVE_AS_LABEL } from '../saveAs.js';
 import { EditorIdentityBar } from '../layout/EditorIdentityBar.jsx';
+import { EditorActionBar } from '../layout/EditorActionBar.jsx';
+import { IconCancel, IconRedo, IconSave, IconSaveAs, IconUndo } from '../../ui/icons.jsx';
+import { useAssetCloseGuard } from '../useAssetCloseGuard.js';
 
 /**
  * Texture Editor — full texture preview on the left, single scrolling
@@ -83,6 +86,32 @@ export function TextureEditor({
     saving: Boolean(draft?.busy),
     save: () => draft?.save?.(),
   });
+  useAssetCloseGuard('textureEditor', {
+    label: 'Texture',
+    dirty: Boolean(draft?.dirty),
+    save: async () => {
+      if (typeof draft?.save !== 'function') throw new Error('Could not save the texture');
+      await draft.save();
+    },
+  });
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if (!(e.ctrlKey || e.metaKey)) return;
+      if (!rootRef.current?.contains(e.target)) return;
+      const key = e.key.toLowerCase();
+      if (key === 'z') {
+        e.preventDefault();
+        if (e.shiftKey) draft?.redo?.();
+        else draft?.undo?.();
+      } else if (key === 'y') {
+        e.preventDefault();
+        draft?.redo?.();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [draft]);
 
   useEffect(() => {
     if (!onClose) return undefined;
@@ -147,37 +176,53 @@ export function TextureEditor({
         <EditorIdentityBar editorId="textureEditor" />
         <CollapsibleGroup showControls={false} storagePrefixes={['textureEditor.']}>
           <div className="bb-texture-editor__sidebar-toolbar">
-            <div className="bb-texture-editor__row-actions">
-              <button
-                type="button"
-                className="bb-btn"
-                disabled={!dirty || busy}
-                onClick={() => draft?.revert?.()}
-                {...helpProps('texture.reset', dirty ? null : 'No texture draft changes.')}
-              >
-                Revert
-              </button>
-              <button
-                type="button"
-                className="bb-btn bb-btn--primary"
-                disabled={!dirty || busy}
-                onClick={() => { void draft?.save?.(); }}
-                {...helpProps('texture.apply', dirty ? null : 'No texture draft changes.')}
-              >
-                {busy ? 'Saving…' : 'Save'}
-              </button>
-              {onSaveAs ? (
-                <button
-                  type="button"
-                  className="bb-btn"
-                  disabled={busy || savingAs}
-                  onClick={() => { void runSaveAs(); }}
-                  {...helpProps('texture.saveAs')}
-                >
-                  {SAVE_AS_LABEL}
-                </button>
-              ) : null}
-            </div>
+            <EditorActionBar
+              label="Texture actions"
+              groups={[{
+                label: 'Texture draft',
+                actions: [
+                  {
+                    label: 'Save',
+                    title: busy ? 'Saving…' : 'Save',
+                    primary: true,
+                    large: true,
+                    disabled: !dirty || busy,
+                    onClick: () => { void draft?.save?.(); },
+                    icon: <IconSave width={20} height={20} />,
+                    help: helpProps('texture.apply', dirty ? null : 'No texture draft changes.'),
+                  },
+                  onSaveAs ? {
+                    label: SAVE_AS_LABEL,
+                    large: true,
+                    disabled: busy || savingAs,
+                    onClick: () => { void runSaveAs(); },
+                    icon: <IconSaveAs width={20} height={20} />,
+                    help: helpProps('texture.saveAs'),
+                  } : null,
+                  {
+                    label: 'Undo',
+                    large: true,
+                    disabled: !draft?.canUndo || busy,
+                    onClick: () => draft?.undo?.(),
+                    icon: <IconUndo width={20} height={20} />,
+                  },
+                  {
+                    label: 'Redo',
+                    large: true,
+                    disabled: !draft?.canRedo || busy,
+                    onClick: () => draft?.redo?.(),
+                    icon: <IconRedo width={20} height={20} />,
+                  },
+                  {
+                    label: 'Revert',
+                    disabled: !dirty || busy,
+                    onClick: () => draft?.revert?.(),
+                    icon: <IconCancel />,
+                    help: helpProps('texture.reset', dirty ? null : 'No texture draft changes.'),
+                  },
+                ],
+              }]}
+            />
             <CollapsibleGroupToolbar
               mode="collapse"
               className="bb-collapse-group__actions bb-texture-editor__collapse-actions"

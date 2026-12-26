@@ -70,11 +70,11 @@ describe('Save As helper', () => {
 
 describe('Save As buttons sit right after Save', () => {
   const editors = [
-    ['Material Editor', 'editor/materials/MaterialEditorActions.jsx', 'label="Save"'],
-    ['Particle Editor', 'editor/particles/ParticleEditorDockPanel.jsx', "{saving ? 'Saving…' : 'Save'}"],
-    ['Lensflare Editor', 'editor/lensflare/LensflareWorkspace.jsx', "{saving ? 'Saving…' : 'Save'}"],
-    ['Sky Works Library', 'editor/skybox/SkyboxWorkspace.jsx', "{saving ? 'Saving…' : 'Save'}"],
-    ['Texture Editor', 'editor/assets/TextureEditor.jsx', "{busy ? 'Saving…' : 'Save'}"],
+    ['Material Editor', 'editor/materials/MaterialEditorActions.jsx', "label: 'Save'"],
+    ['Particle Editor', 'editor/particles/ParticleEditorDockPanel.jsx', "label: 'Save'"],
+    ['Lensflare Editor', 'editor/lensflare/LensflareWorkspace.jsx', "label: 'Save'"],
+    ['Sky Works Library', 'editor/skybox/SkyboxWorkspace.jsx', "label: 'Save'"],
+    ['Texture Editor', 'editor/assets/TextureEditor.jsx', "label: 'Save'"],
     ['Movie Works', 'editor/videoEditor/SequenceBar.jsx', "helpProps('videoEditor.save')"],
     ['Canvas', 'editor/canvas/CanvasToolbar.jsx', 'saveCanvas({ refreshRegistry })'],
     ['Level toolbar', 'editor/layout/LevelToolBar.jsx', '<IconSave />'],
@@ -102,7 +102,7 @@ describe('Save As buttons sit right after Save', () => {
 
   it('older Save As buttons use the shared label', () => {
     for (const rel of [
-      'editor/animation/AnimationEditorPanel.jsx',
+      'editor/animation/AnimationInspectorPanel.jsx',
       'editor/animation/AnimationWorkspace.jsx',
       'editor/characters/CharactersInspectorPanel.jsx',
     ]) {

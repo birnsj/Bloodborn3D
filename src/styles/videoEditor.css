@@ -13,7 +13,7 @@
   align-items: center;
   gap: 6px;
   flex: 0 0 auto;
-  height: var(--bb-toolbar-h);
+  min-height: var(--bb-toolbar-h);
   padding: 0 8px;
   background: var(--bb-bg-toolbar);
   border-bottom: 1px solid var(--bb-border);

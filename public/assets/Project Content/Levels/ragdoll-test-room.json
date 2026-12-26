@@ -19,6 +19,8 @@
     },
     "environmentAssetId": "tex_ph_qwantani_dawn",
     "skyboxAssetId": "sky_ph_outdoor_day",
+    "skyboxRotation": 0,
+    "skyboxOffset": -440,
     "environmentIntensity": 1,
     "environmentRotation": {
       "x": 0,
@@ -63,6 +65,11 @@
       "noiseStrength": 0.38,
       "noiseScale": 0.44,
       "noiseSpeed": 0.16,
+      "noiseOpacity": 0.74,
+      "noiseContrast": 2.35,
+      "noiseCoverage": 0.5,
+      "noiseSheetSize": 16,
+      "noiseFollowLag": 0.29,
       "volumetric": false,
       "volumetricDensity": 0.3,
       "volumetricExtent": 12,
@@ -401,7 +408,8 @@
       "actor_rtr_npc4",
       "actor_6eaccfd0-da2d-4f0d-ad92-d7cd9c262e23",
       "actor_139b22c4-71d0-45c1-b43c-810265712e3c",
-      "actor_0555d129-b5d8-4b84-aad2-f176f97248b1"
+      "actor_0555d129-b5d8-4b84-aad2-f176f97248b1",
+      "actor_3e726c60-55e1-4183-b180-893831edc060"
     ],
     "categories": {}
   },
@@ -1767,6 +1775,147 @@
         }
       ],
       "authoringLayerId": "layer_9e602863-b410-4d2e-a492-086822210ff5"
+    },
+    {
+      "id": "actor_3e726c60-55e1-4183-b180-893831edc060",
+      "name": "Environment",
+      "transform": {
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "cell",
+        "environment-folder",
+        "outliner-folder"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_d928809c-7fac-40de-bc5b-0a12df005c09",
+          "type": "Cell",
+          "enabled": true,
+          "color": "#4d7ea8"
+        }
+      ],
+      "authoringLayerId": "layer_30d5caec-0cbf-41d8-85ff-51099cd0ea41"
+    },
+    {
+      "id": "actor_3031dc77-c6b7-46fa-aebd-528a09543a28",
+      "name": "Skybox",
+      "transform": {
+        "position": {
+          "x": -3800,
+          "y": 0,
+          "z": -1000
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "environment",
+        "skybox"
+      ],
+      "parentId": "actor_3e726c60-55e1-4183-b180-893831edc060",
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_d4ec4943-8e57-4f49-aa6a-2a6f28eb76a0",
+          "type": "Environment",
+          "enabled": true,
+          "envType": "skybox",
+          "width": 10000,
+          "height": 10000,
+          "color": "#ffffff",
+          "opacity": 1,
+          "textureResolution": 512,
+          "clipBias": 0.003,
+          "distortionScale": 3.7,
+          "flowSpeed": 0.03,
+          "flowDirection": {
+            "x": 1,
+            "y": 0
+          },
+          "reflectivity": 0.08,
+          "waterScale": 1,
+          "normalMap0Id": "tex_water_normal_0",
+          "normalMap1Id": "tex_water_normal_1",
+          "sunColor": "#ffffff",
+          "sunDirection": {
+            "x": 0.707,
+            "y": 0.707,
+            "z": 0
+          },
+          "multisample": 0,
+          "targetActorId": null,
+          "decalSize": {
+            "x": 80,
+            "y": 80,
+            "z": 40
+          },
+          "mapId": null,
+          "materialId": null,
+          "polygonOffset": true,
+          "polygonOffsetFactor": -4,
+          "polygonOffsetUnits": -4,
+          "depthWrite": false,
+          "depthTest": true,
+          "sizeAttenuation": true,
+          "center": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "spriteRotation": 0,
+          "fog": true,
+          "turbidity": 10,
+          "rayleigh": 3,
+          "mieCoefficient": 0.005,
+          "mieDirectionalG": 0.7,
+          "elevation": 2,
+          "azimuth": 180,
+          "skyScale": 450000,
+          "horizonColor": "#ffffff",
+          "zenithColor": "#ffffff",
+          "tintStrength": 0,
+          "sunSize": 1,
+          "skyboxAssetId": "sky_784d44e3fe3f",
+          "influenceRadius": 200,
+          "updateMode": "once",
+          "perspectiveOnly": true,
+          "quality": "medium",
+          "surfaceId": null,
+          "planarMix": 0.35,
+          "planarEnabled": true,
+          "planarResolutionScale": 1,
+          "planarUpdateInterval": 1,
+          "planarCullDistance": 0,
+          "migrated": false
+        }
+      ],
+      "authoringLayerId": "layer_30d5caec-0cbf-41d8-85ff-51099cd0ea41"
     }
   ],
   "legacyPlanarMigrated": true

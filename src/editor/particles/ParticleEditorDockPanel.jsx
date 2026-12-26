@@ -28,9 +28,20 @@ import { readLatestParticleOpenArt, writeLatestParticleOpenArt } from './particl
 import { useParticleDraft } from './useParticleDraft.js';
 import { ParticleEditor } from './ParticleEditor.jsx';
 import { useDraftSaveHotkey } from '../useDraftSaveHotkey.js';
+import { useAssetCloseGuard } from '../useAssetCloseGuard.js';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
 import { SAVE_AS_LABEL, promptSaveAsName, saveAsPayload } from '../saveAs.js';
 import { particleSystemDefinitionForDuplicate } from '../../particles/ParticleSystemDefinition.js';
+import { EditorActionBar } from '../layout/EditorActionBar.jsx';
+import {
+  IconCancel,
+  IconCopy,
+  IconPlus,
+  IconRedo,
+  IconSave,
+  IconSaveAs,
+  IconUndo,
+} from '../../ui/icons.jsx';
 
 /**
  * Particle Editor (Level dock floating panel). Same shape as Material Editor:
@@ -91,6 +102,7 @@ export function ParticleEditorDockPanel({ api }) {
     commitGesture,
     cancelGesture,
   } = useParticleDraft(particleId);
+  useAssetCloseGuard('particleEditor', { label: 'Particle system', dirty, save });
 
   useEffect(() => {
     if (!particleId || particleId === sessionId) return;
@@ -200,44 +212,70 @@ export function ParticleEditorDockPanel({ api }) {
   );
 
   const toolbar = (
-    <div className="bb-particle-editor__actions">
-      <button type="button" className="bb-btn" disabled={saving} onClick={() => { void onCreate(); }}>
-        New
-      </button>
-      <button
-        type="button"
-        className="bb-btn"
-        disabled={!baseline || saving}
-        onClick={() => { void onDuplicate(); }}
-      >
-        Duplicate
-      </button>
-      <button type="button" className="bb-btn" disabled={!canUndo || saving || loading} onClick={undo}>
-        Undo
-      </button>
-      <button type="button" className="bb-btn" disabled={!canRedo || saving || loading} onClick={redo}>
-        Redo
-      </button>
-      <button type="button" className="bb-btn" disabled={!dirty || saving || loading} onClick={cancel}>
-        Cancel
-      </button>
-      <button
-        type="button"
-        className="bb-btn bb-btn--primary"
-        disabled={!dirty || saving || loading}
-        onClick={() => { save().catch(() => {}); }}
-      >
-        {saving ? 'Saving…' : 'Save'}
-      </button>
-      <button
-        type="button"
-        className="bb-btn"
-        disabled={!draft || saving || loading}
-        onClick={() => { void onSaveAs(); }}
-      >
-        {SAVE_AS_LABEL}
-      </button>
-    </div>
+    <EditorActionBar
+      label="Particle actions"
+      className="bb-particle-editor__actions"
+      groups={[
+        {
+          label: 'Particle draft',
+          actions: [
+            {
+              label: 'Save',
+              title: saving ? 'Saving…' : 'Save',
+              primary: true,
+              large: true,
+              disabled: !dirty || saving || loading,
+              onClick: () => { save().catch(() => {}); },
+              icon: <IconSave width={20} height={20} />,
+            },
+            {
+              label: SAVE_AS_LABEL,
+              large: true,
+              disabled: !draft || saving || loading,
+              onClick: () => { void onSaveAs(); },
+              icon: <IconSaveAs width={20} height={20} />,
+            },
+            {
+              label: 'Undo',
+              large: true,
+              disabled: !canUndo || saving || loading,
+              onClick: undo,
+              icon: <IconUndo width={20} height={20} />,
+            },
+            {
+              label: 'Redo',
+              large: true,
+              disabled: !canRedo || saving || loading,
+              onClick: redo,
+              icon: <IconRedo width={20} height={20} />,
+            },
+            {
+              label: 'Cancel',
+              disabled: !dirty || saving || loading,
+              onClick: cancel,
+              icon: <IconCancel />,
+            },
+          ],
+        },
+        {
+          label: 'Create particle',
+          actions: [
+            {
+              label: 'New',
+              disabled: saving,
+              onClick: () => { void onCreate(); },
+              icon: <IconPlus />,
+            },
+            {
+              label: 'Duplicate',
+              disabled: !baseline || saving,
+              onClick: () => { void onDuplicate(); },
+              icon: <IconCopy />,
+            },
+          ],
+        },
+      ]}
+    />
   );
 
   return (

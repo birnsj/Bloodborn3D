@@ -1,7 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
+import { SKY_CLOUD_RADIUS } from '../runtime/skyScene/SkyCloudSphere.js';
 import {
   SKY_SCENE_LOOK_SPHERE_RADIUS_M,
   SKY_SCENE_PREVIEW_CAMERA_FAR_M,
+  SKY_SCENE_PREVIEW_CLOUD_SCALE,
   SKY_SCENE_WIRE_DOME_RADIUS_M,
   applySkyScenePreviewClipPlanes,
   attachSkyScenePreviewLookHelpers,
@@ -12,6 +14,12 @@ import {
 } from '../editor/skybox/skyScenePreviewLookHelpers.js';
 
 describe('skyScenePreviewLookHelpers', () => {
+  it('keeps the preview cloud sphere outside the wire dome and inside the camera far plane', () => {
+    const radius = SKY_CLOUD_RADIUS * SKY_SCENE_PREVIEW_CLOUD_SCALE;
+    expect(radius).toBeGreaterThan(SKY_SCENE_WIRE_DOME_RADIUS_M);
+    expect(radius).toBeLessThan(SKY_SCENE_PREVIEW_CAMERA_FAR_M);
+  });
+
   it('builds mirror, matte, and wireframe sky dome in meters', () => {
     const helpers = createSkyScenePreviewLookHelpers();
     expect(helpers.root.userData.editorOnly).toBe(true);

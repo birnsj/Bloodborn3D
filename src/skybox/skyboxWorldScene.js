@@ -2,6 +2,8 @@
  * Level use of a Skybox asset. The level only stores `scene.skyboxAssetId`; at apply time the
  * Skybox's image, colour, rotation and exposure replace the authored background/environment
  * fields. The level's own lights are untouched: a Skybox's preview lights are editor-preview only.
+ * `scene.skyboxRotation` adds yaw for this level. `scene.skyboxOffset` is a vertical shift applied
+ * later by the runtime; it is not written into background pitch.
  */
 
 /**
@@ -12,7 +14,8 @@
 export function worldSceneWithSkybox(scene, skybox) {
   if (!scene?.skyboxAssetId || !skybox) return scene;
   const hasImage = Boolean(skybox.imageAssetId);
-  const turn = { x: 0, y: skybox.rotation, z: 0 };
+  const yaw = (Number(skybox.rotation) || 0) + (Number(scene.skyboxRotation) || 0);
+  const turn = { x: 0, y: yaw, z: 0 };
   return {
     ...scene,
     background: skybox.backgroundColor,

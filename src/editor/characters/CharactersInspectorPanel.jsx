@@ -22,6 +22,18 @@ import { isSkeletalMeshAsset } from './skeletalMeshAssets.js';
 import { AssetSelect } from '../assets/AssetSelect.jsx';
 import { AiAuthoringPanel } from '../aiAuthoring/AiAuthoringPanel.jsx';
 import { SAVE_AS_LABEL } from '../saveAs.js';
+import { EditorActionBar } from '../layout/EditorActionBar.jsx';
+import {
+  IconCopy,
+  IconDelete,
+  IconPlus,
+  IconRename,
+  IconCancel,
+  IconRedo,
+  IconSave,
+  IconSaveAs,
+  IconUndo,
+} from '../../ui/icons.jsx';
 import {
   buildCharacterAiMessages,
   parseAndValidateCharacterAi,
@@ -91,6 +103,15 @@ export function CharactersInspectorPanel({
   onChangePlay,
   onChangeControllerPlay,
   onRenameCharacter,
+  onDuplicateCharacter = null,
+  onSaveAsCharacter = null,
+  onSavePrefab = null,
+  prefabDirty = false,
+  canUndoPrefab = false,
+  canRedoPrefab = false,
+  onUndoPrefab = null,
+  onRedoPrefab = null,
+  onRevertPrefab = null,
   onApplyAiAuthoring = null,
   onDeleteCharacter,
   onRenameController,
@@ -234,10 +255,89 @@ export function CharactersInspectorPanel({
     ]);
   };
 
+  const characterActions = (
+    <EditorActionBar
+      label="Avatars actions"
+      groups={[
+        {
+          label: 'Character draft',
+          actions: [
+            {
+              label: 'Save Prefab',
+              title: 'Save Prefab',
+              primary: true,
+              large: true,
+              disabled: busy || !character || !prefabDirty,
+              onClick: () => { void onSavePrefab?.(); },
+              icon: <IconSave width={20} height={20} />,
+            },
+            {
+              label: SAVE_AS_LABEL,
+              large: true,
+              disabled: busy || !character,
+              onClick: () => { void onSaveAsCharacter?.(); },
+              icon: <IconSaveAs width={20} height={20} />,
+            },
+            {
+              label: 'Undo',
+              large: true,
+              disabled: busy || !character || !canUndoPrefab,
+              onClick: () => onUndoPrefab?.(),
+              icon: <IconUndo width={20} height={20} />,
+            },
+            {
+              label: 'Redo',
+              large: true,
+              disabled: busy || !character || !canRedoPrefab,
+              onClick: () => onRedoPrefab?.(),
+              icon: <IconRedo width={20} height={20} />,
+            },
+            {
+              label: 'Cancel',
+              disabled: busy || !character || !prefabDirty,
+              onClick: () => { void onRevertPrefab?.(); },
+              icon: <IconCancel />,
+            },
+          ],
+        },
+        {
+          label: 'Create character',
+          actions: [
+            {
+              label: 'New',
+              disabled: busy,
+              onClick: () => { void onNewCharacter?.(); },
+              icon: <IconPlus />,
+            },
+            {
+              label: 'Duplicate',
+              disabled: busy || !character,
+              onClick: () => { void onDuplicateCharacter?.(); },
+              icon: <IconCopy />,
+            },
+            {
+              label: 'Rename',
+              disabled: busy || !character,
+              onClick: () => { void onRenameCharacter?.(); },
+              icon: <IconRename />,
+            },
+            {
+              label: 'Delete',
+              disabled: busy || !character,
+              onClick: () => { void onDeleteCharacter?.(); },
+              icon: <IconDelete />,
+            },
+          ],
+        },
+      ]}
+    />
+  );
+
   if (!character && !controller) {
     return (
       <aside className="bb-characters__inspector" {...tutorialProps('characters.inspector')}>
         <EditorIdentityBar editorId="charactersEditor" />
+        {characterActions}
         <p className="bb-muted">Select a controller or character to edit.</p>
       </aside>
     );
@@ -257,6 +357,7 @@ export function CharactersInspectorPanel({
         >
         <CollapsibleGroup showControls={false} storagePrefixes={['characters.']}>
           <div className="bb-characters__inspector-toolbar">
+            {characterActions}
             <CollapsibleGroupToolbar collapseHelpProps={helpProps('characters.collapseSections')} />
           </div>
           <Collapsible title="Character" storageKey="characters.identity" defaultOpen>
@@ -339,6 +440,7 @@ export function CharactersInspectorPanel({
       >
       <CollapsibleGroup showControls={false} storagePrefixes={['characters.']}>
         <div className="bb-characters__inspector-toolbar">
+          {characterActions}
           <CollapsibleGroupToolbar collapseHelpProps={helpProps('characters.collapseSections')} />
         </div>
         <AiAuthoringPanel

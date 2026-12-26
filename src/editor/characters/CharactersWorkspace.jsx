@@ -78,6 +78,7 @@ import {
 } from './charactersPreviewDrop.js';
 import { characterMapDropFromDataTransfer } from './characterMapDrop.js';
 import { useCharacterOwnedMap } from './useCharacterOwnedMap.js';
+import { useAssetCloseGuard } from '../useAssetCloseGuard.js';
 import { OwnedMapInspector } from '../ownedMap/OwnedMapInspector.jsx';
 
 /**
@@ -163,6 +164,7 @@ export function CharactersWorkspace() {
   const [ragdollAutoReset, setRagdollAutoReset] = useState(true);
   /** Preview clock — session-only so scrubbing a slider does not thrash saves. */
   const [ragdollSimSpeed, setRagdollSimSpeed] = useState(1);
+  const rootRef = useRef(null);
   const pawnPreviewApiRef = useRef(null);
   const [ragdollRestartNonce, setRagdollRestartNonce] = useState(0);
   const [ragdollPresetId, setRagdollPresetId] = useState('builtin:default');
@@ -227,6 +229,15 @@ export function CharactersWorkspace() {
     characterId: selected?.id || null,
     getPrefabDefinition,
     setStatus,
+  });
+  useAssetCloseGuard('charactersEditor', {
+    label: selected?.name ? `${selected.name} Prefab` : 'Character Prefab',
+    dirty: Boolean(selected && characterMap.dirty),
+    save: async () => {
+      const prefab = await characterMap.save();
+      if (!prefab) throw new Error('Could not save the character Prefab');
+      return prefab;
+    },
   });
 
   useEffect(() => {
@@ -832,8 +843,34 @@ export function CharactersWorkspace() {
     ]);
   };
 
+  useEffect(() => {
+    const onKey = (e) => {
+      if (!(e.ctrlKey || e.metaKey) || !selected) return;
+      if (!(e.target instanceof Node) || !rootRef.current?.contains(e.target)) return;
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target.isContentEditable) return;
+      const key = e.key.toLowerCase();
+      if (key === 'z') {
+        if (e.shiftKey) {
+          if (!characterMap.canRedo) return;
+          e.preventDefault();
+          characterMap.session.redo();
+        } else {
+          if (!characterMap.canUndo) return;
+          e.preventDefault();
+          characterMap.session.undo();
+        }
+      } else if (key === 'y') {
+        if (!characterMap.canRedo) return;
+        e.preventDefault();
+        characterMap.session.redo();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [characterMap, selected]);
+
   return (
-    <div className="bb-workspace bb-characters" {...tutorialProps('workspace.characters')}>
+    <div ref={rootRef} className="bb-workspace bb-characters" {...tutorialProps('workspace.characters')}>
       <aside className="bb-characters__left">
         <div className="bb-characters__left-pane bb-characters__left-hierarchy" {...tutorialProps('characters.pawn')}>
           {error && <p className="bb-muted is-bad bb-characters__left-hierarchy-empty">{error}</p>}
@@ -958,16 +995,6 @@ export function CharactersWorkspace() {
           )}
           {selected ? (
             <div className="bb-characters__map-bar">
-              <button
-                type="button"
-                className="bb-btn"
-                disabled={!characterMap.dirty || busy}
-                onClick={() => {
-                  void characterMap.save().then(() => setStatus?.(`Saved ${selected.name}'s Prefab.`));
-                }}
-              >
-                Save Prefab
-              </button>
               <OwnedMapInspector
                 session={characterMap.session}
                 world={characterMap.world}
@@ -1008,6 +1035,21 @@ export function CharactersWorkspace() {
         onChangePlay={onChangePlay}
         onChangeControllerPlay={onChangeControllerPlay}
         onRenameCharacter={() => { void onRename(); }}
+        onDuplicateCharacter={() => { void onDuplicate(); }}
+        onSaveAsCharacter={() => { void onSaveAs(); }}
+        prefabDirty={Boolean(selected && characterMap.dirty)}
+        canUndoPrefab={Boolean(selected && characterMap.canUndo)}
+        canRedoPrefab={Boolean(selected && characterMap.canRedo)}
+        onUndoPrefab={() => characterMap.session.undo()}
+        onRedoPrefab={() => characterMap.session.redo()}
+        onRevertPrefab={() => {
+          if (!selected || !characterMap.dirty) return;
+          void characterMap.reload().then(() => setStatus?.(`Reverted ${selected.name}'s Prefab.`));
+        }}
+        onSavePrefab={() => {
+          if (!selected) return;
+          void characterMap.save().then(() => setStatus?.(`Saved ${selected.name}'s Prefab.`));
+        }}
         onApplyAiAuthoring={async (patch) => {
           if (!selected || !patch) return;
           if (patch.name && patch.name !== selected.name) {

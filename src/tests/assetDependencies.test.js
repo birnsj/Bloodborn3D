@@ -99,6 +99,7 @@ describe('extractAssetReferences', () => {
     expect(referenceKeyLabel('clearcoatNormalMapId')).toBe('Clearcoat normal map');
     expect(referenceKeyLabel('normalMap0Id')).toBe('Normal map');
     expect(referenceKeyLabel('startingMap')).toBe('Starting Map');
+    expect(referenceKeyLabel('cloudTextureAssetId')).toBe('Cloud texture');
   });
 });
 

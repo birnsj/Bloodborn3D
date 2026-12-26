@@ -6,7 +6,9 @@ import { PostProcessingController } from './postprocessing/PostProcessingControl
 import { PlanarFloorReflectorManager } from './planarFloorReflector.js';
 import { SkySceneBackdrop } from './skyScene/SkySceneBackdrop.js';
 import { SkySceneController } from './skyScene/SkySceneController.js';
+import { SkyCloudSphere } from './skyScene/SkyCloudSphere.js';
 import { activeSkySceneTarget } from '../rules/skySceneRule.js';
+import { activeSkyCloudTarget } from '../rules/skyCloudRule.js';
 import { normalizePostProcessing } from './postprocessing/postProcessingState.js';
 import { AtmosphereController, syncCameraAtmosphereLayer } from './atmosphere/AtmosphereController.js';
 import { BrushGizmo } from './BrushGizmo.js';
@@ -213,6 +215,10 @@ export class SceneView {
     this._ppTextureCacheGeneration = 0;
     /** Sky scene drawn behind the level (Part D spike). Empty until content is set. */
     this.skySceneBackdrop = new SkySceneBackdrop();
+    this.skyCloudSphere = this.ownsRenderer ? new SkyCloudSphere() : null;
+    this.skySceneBackdrop.setCloudSphere(this.skyCloudSphere);
+    /** Draft Skybox clouds for Sky Works previews; null uses the level Skybox. */
+    this._skyCloudOverride = null;
     // Only the view that owns the renderer loads sky scenes, so a sky view never starts another.
     this.skySceneController = this.ownsRenderer
       ? new SkySceneController({
@@ -266,9 +272,59 @@ export class SceneView {
    * when the sky level name changes.
    */
   _syncSkySceneTarget(world) {
-    if (!this.skySceneController) return;
     const resolve = (id) => this.assetResolver?.getSkyboxDefinition?.(id) || null;
-    this.skySceneController.setTarget(world ? activeSkySceneTarget(world, resolve) : null);
+    if (this.skySceneController) {
+      this.skySceneController.setTarget(world ? activeSkySceneTarget(world, resolve) : null);
+    }
+    this._syncSkyClouds(world, resolve);
+  }
+
+  /**
+   * Sky Works previews pass the open Skybox draft so clouds follow unsaved edits.
+   * Pass null to use the level Skybox again.
+   */
+  setSkyCloudOverride(definition) {
+    this._skyCloudOverride = definition || null;
+    if (this.world) this._syncSkyClouds(this.world);
+    else this._syncSkyClouds(null);
+  }
+
+  _syncSkyClouds(world, resolve = (id) => this.assetResolver?.getSkyboxDefinition?.(id) || null) {
+    const clouds = this.skyCloudSphere;
+    if (!clouds) return;
+    let target = null;
+    if (this._skyCloudOverride) {
+      target = activeSkyCloudTarget(
+        {
+          scene: {
+            skyboxAssetId: this._skyCloudOverride.id || 'sky_preview',
+            skyboxRotation: 0,
+            skyboxOffset: world?.scene?.skyboxOffset || 0,
+          },
+          actors: [],
+        },
+        () => this._skyCloudOverride,
+      );
+    } else if (world) {
+      target = activeSkyCloudTarget(world, resolve);
+    }
+    if (!target) {
+      clouds.setTextureUrl(null);
+      this.skySceneBackdrop.setCloudSphere(clouds);
+      return;
+    }
+    const url = this.assetResolver?.getTextureUrl?.(target.textureAssetId) || null;
+    clouds.setOpacity(target.opacity);
+    clouds.setScrollSpeed(target.scrollSpeed);
+    // The sky camera already applies this level's Skybox yaw. Adding it here
+    // would cancel that turn, so the cloud mesh follows the Skybox asset yaw only.
+    clouds.setYawDegrees(target.rotation || 0);
+    clouds.setOffsetEu(target.offset || 0);
+    clouds.setTextureUrl(url, target.textureAssetId);
+    if (!this.skySceneController || !activeSkySceneTarget(world, resolve)) {
+      this.skySceneBackdrop.setSkyTurn(target.levelRotation || 0, target.offset || 0);
+    }
+    this.skySceneBackdrop.setCloudSphere(clouds);
   }
 
   _createEditHelpers() {
@@ -310,6 +366,8 @@ export class SceneView {
     this.postProcessingController = null;
     this.skySceneController?.dispose();
     this.skySceneController = null;
+    this.skyCloudSphere?.dispose();
+    this.skyCloudSphere = null;
     this.skySceneBackdrop?.dispose();
     this._clearPpTextureCache();
     this.worldEnvironment?.dispose?.();

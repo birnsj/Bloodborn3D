@@ -3,7 +3,7 @@
  */
 
 import { estimateAndChat } from '../../io/llmClient.js';
-import { isLocalLlmProvider } from '../../providers/llm/llmProviders.js';
+import { isLocalLlmProvider, llmProviderSupportsVision } from '../../providers/llm/llmProviders.js';
 import { loadAiAuthoringPrefs } from '../aiAuthoring/aiAuthoringPrefs.js';
 import { recordAskUsageSpend } from '../askChatgpt/askChatgptSpend.js';
 import { urlToVisionImage } from '../imageEdit/imageEditPrompt.js';
@@ -51,7 +51,7 @@ export function buildCanvasTextUserMessage({
 }
 
 /**
- * Load linked board images as OpenAI vision payloads (skips failures).
+ * Load linked board images as vision payloads (skips failures).
  * @param {object[]} imageItems
  * @param {object|null} registry
  * @param {number} [maxImages]
@@ -96,12 +96,12 @@ export async function generateCanvasTextPrompt({
   const provider = prefs.provider || 'openai';
   const local = isLocalLlmProvider(provider);
   const userText = String(text || '').trim();
-  const wantsVision = Boolean(linkedImages?.length) && !local;
-  if (linkedImages?.length && local && !userText) {
+  const wantsVision = Boolean(linkedImages?.length) && llmProviderSupportsVision(provider);
+  if (linkedImages?.length && !wantsVision && !userText) {
     const err = new Error(
-      'Linked images need OpenAI vision. Edit → Settings → Local AI / Ask and select OpenAI, or type a brief.',
+      'Linked images need a vision model. Edit → Settings → Local AI / Ask and select OpenAI or a local vision model, or type a brief.',
     );
-    err.code = 'VISION_NEEDS_OPENAI';
+    err.code = 'VISION_NEEDS_MODEL';
     throw err;
   }
   if (!prefs.model) {

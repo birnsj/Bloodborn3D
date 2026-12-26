@@ -8,11 +8,13 @@ import {
   ensureDefaultCanvas,
   saveCanvas,
 } from './canvasFiles.js';
-import { getCanvasEditorState, useCanvasEditor } from './canvasStore.js';
+import { useCanvasEditor } from './canvasStore.js';
+import { useAssetCloseGuard } from '../useAssetCloseGuard.js';
 
 /**
  * Canvas work board (full workspace): Project Art thumbs on the left, infinite mindmap in the
- * center. Boards save as `canvas` assets under Project Content/Canvases/ (Save / Save As, or flush on leave).
+ * center. Boards save as `canvas` assets under Project Content/Canvases/ (Save / Save As).
+ * Leaving Whiteboard with unsaved changes asks first and does not write the canvas by itself.
  * Image Editor opens in this workspace’s tool dock so both can sit side by side.
  */
 export function CanvasWorkspace() {
@@ -26,14 +28,15 @@ export function CanvasWorkspace() {
     refreshRef.current = refreshRegistry;
   }, [refreshRegistry]);
 
-  useEffect(() => {
-    // Flush pending edits when leaving the workspace.
-    return () => {
-      if (getCanvasEditorState().dirty) {
-        void saveCanvas({ refreshRegistry: refreshRef.current });
-      }
-    };
-  }, []);
+  useAssetCloseGuard('canvas', {
+    label: 'Canvas',
+    dirty,
+    save: async () => {
+      const asset = await saveCanvas({ refreshRegistry: refreshRef.current });
+      if (!asset) throw new Error('Could not save the canvas');
+      return asset;
+    },
+  });
 
   useEffect(() => {
     if (booted.current) return undefined;

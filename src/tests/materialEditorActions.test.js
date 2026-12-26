@@ -30,17 +30,18 @@ describe('material editor actions', () => {
       canGeneratePbr: true,
     }));
     const labels = [
+      'Save',
+      'Save As…',
+      'Undo',
+      'Redo',
+      'Cancel',
       'New',
       'Duplicate',
       'New Instance',
       'Convert to Instance…',
       'Generate PBR Maps',
-      'Undo',
-      'Redo',
-      'Cancel',
-      'Save',
-      'Save As…',
     ];
+    expect([...container.querySelectorAll('button')].map((el) => el.getAttribute('aria-label'))).toEqual(labels);
     for (const label of labels) {
       const el = button(container, label);
       expect(el, label).not.toBeNull();

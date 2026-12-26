@@ -27,6 +27,7 @@ import {
   attachFloatingTitlebarClose,
   scanFloatingTitlebarChrome,
 } from './floatingTitlebarClose.js';
+import { assetTabContextMenuItems, attachAssetTabClose } from './assetTabClose.js';
 import { floatingGrab, installFloatingGrabTracking } from './floatingDragGrab.js';
 import { installFloatingUiScaleCorrection } from './floatingUiScale.js';
 import {
@@ -167,10 +168,12 @@ export function WorkspaceToolDock({ workspaceId, children }) {
       // Float X uses group.api.close(), which often skips onDidRemovePanel.
       onClosed: (closedApi) => syncToolPanelFlag(closedApi),
     });
+    const detachTabClose = attachAssetTabClose(api, floatRoot);
 
     disposablesRef.current.push(
       ...tearOff.disposables,
       { dispose: detachFloatClose },
+      { dispose: detachTabClose },
       api.onDidRemovePanel((panel) => {
         if (panel?.id === WORKSPACE_MAIN_PANEL_ID) {
           window.setTimeout(() => {
@@ -264,14 +267,7 @@ export function WorkspaceToolDock({ workspaceId, children }) {
             disableFloatingGroups={false}
             singleTabMode="default"
             popoutUrl={`${window.location.pathname}${window.location.search}`}
-            getTabContextMenuItems={() => [
-              'float',
-              'popout',
-              'separator',
-              'close',
-              'closeOthers',
-              'closeAll',
-            ]}
+            getTabContextMenuItems={({ panel, api }) => assetTabContextMenuItems(api, panel)}
           />
         </div>
       </div>

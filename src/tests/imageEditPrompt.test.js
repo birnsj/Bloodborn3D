@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { promptFieldsForSave, resolveOriginalPrompt } from '../editor/imageEdit/imageEditPrompt.js';
+import {
+  promptFieldsForSave,
+  promptForGenerationHandoff,
+  resolveOriginalPrompt,
+  resolveReversePromptProvider,
+  reversePromptProviders,
+} from '../editor/imageEdit/imageEditPrompt.js';
+import { HELP_CONTENT } from '../ui/hoverHelp/helpContent.js';
 import {
   imageSourceFromAsset,
   imageSourceFromProjectArt,
@@ -72,5 +79,22 @@ describe('imageEditPrompt', () => {
       generationPrompt: 'tweaked door',
       originalGenerationPrompt: 'original door',
     });
+  });
+
+  it('hands the reverse prompt to generation tools before the original', () => {
+    expect(promptForGenerationHandoff({
+      originalGenerationPrompt: 'original door',
+    }, '  mossy door  ')).toBe('mossy door');
+    expect(promptForGenerationHandoff({
+      originalGenerationPrompt: 'original door',
+    }, '')).toBe('original door');
+  });
+
+  it('lists OpenAI and Ollama as reverse-prompt vision providers', () => {
+    expect(reversePromptProviders().map((row) => row.id)).toEqual(['openai', 'ollama']);
+    expect(resolveReversePromptProvider('ollama')).toBe('ollama');
+    expect(resolveReversePromptProvider('openai')).toBe('openai');
+    expect(HELP_CONTENT['imageEdit.reversePrompt']).toBeTruthy();
+    expect(HELP_CONTENT['imageEdit.reverseProvider']).toBeTruthy();
   });
 });

@@ -7,6 +7,7 @@ import {
   LLM_PROVIDER_META,
   isLocalLlmProvider,
   normalizeLlmBaseUrl,
+  llmProviderSupportsVision,
   normalizeLlmProviderId,
 } from '../providers/llm/llmProviders.js';
 import { recommendModelTier, recommendedModelsFor } from '../providers/llm/recommendedModels.js';
@@ -30,6 +31,9 @@ describe('llm providers', () => {
     expect(normalizeLlmProviderId('nope')).toBe(LLM_PROVIDERS.openai);
     expect(isLocalLlmProvider('ollama')).toBe(true);
     expect(isLocalLlmProvider('openai')).toBe(false);
+    expect(llmProviderSupportsVision('openai')).toBe(true);
+    expect(llmProviderSupportsVision('ollama')).toBe(true);
+    expect(LLM_PROVIDER_META.ollama.vision).toBe(true);
     expect(LLM_PROVIDER_META.lmstudio).toBeUndefined();
     expect(normalizeLlmBaseUrl('', 'ollama')).toBe('http://127.0.0.1:11434/v1');
     expect(normalizeLlmBaseUrl('http://localhost:11434/v1/', 'ollama')).toBe(
@@ -180,6 +184,36 @@ describe('llm chat session', () => {
     const body = JSON.parse(fetchImpl.mock.calls[0][1].body);
     expect(body.messages[0].role).toBe('system');
     expect(body.messages[0].content).toMatch(/BloodBound3D/);
+  });
+
+  it('ollama chat attaches vision images', async () => {
+    await writeLlmPrefs(root, { provider: 'ollama', model: 'llava' });
+    const estimate = createChatEstimate({
+      provider: 'ollama',
+      model: 'llava',
+      messages: [{ role: 'user', content: 'describe this' }],
+      imageCount: 1,
+    });
+    expect(estimate.imageCount).toBe(1);
+    expect(estimate.local).toBe(true);
+    const fetchImpl = vi.fn(async () => ({
+      ok: true,
+      json: async () => ({
+        choices: [{ message: { content: 'a stone wall' } }],
+      }),
+    }));
+    const dataUrl = 'data:image/png;base64,aaa';
+    await approveAndChat({
+      projectRoot: root,
+      estimateId: estimate.estimateId,
+      confirmSpend: true,
+      images: [{ mime: 'image/png', dataUrl }],
+      fetchImpl,
+    });
+    const body = JSON.parse(fetchImpl.mock.calls[0][1].body);
+    const user = body.messages.find((m) => m.role === 'user');
+    expect(Array.isArray(user.content)).toBe(true);
+    expect(user.content.some((part) => part.type === 'image_url' && part.image_url?.url === dataUrl)).toBe(true);
   });
 
   it('keeps domain system messages and does not inject Ask system', async () => {

@@ -1030,9 +1030,6 @@ export function AnimationWorkspace() {
               setPlaybackPlaying(false);
               seekTo(next);
             }}
-            onDuplicate={() => { void onDuplicate(); }}
-            onSaveAs={() => { void onSaveAs(); }}
-            onRename={() => { void onRename(); }}
             onSetTrimIn={(t) => {
               setPlaybackPlaying(false);
               if (!selectedId) return;
@@ -1128,6 +1125,8 @@ export function AnimationWorkspace() {
         {...getPreviewIkProps(measuringRig)}
         {...previewIkStoreHandlers}
         onRenameClip={onRename}
+        onDuplicateClip={() => { void onDuplicate(); }}
+        onSaveAsClip={() => { void onSaveAs(); }}
         onApplyAiAuthoring={async (meta) => {
           if (!selectedDoc?.id || !meta) return;
           if (meta.name && meta.name !== selectedDoc.name) {

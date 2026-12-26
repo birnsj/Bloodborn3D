@@ -1,6 +1,6 @@
 # Lint warning ledger
 
-**Date:** 2026-12-18. **Count:** 111 warnings, 0 errors (113 until 2026-12-22, when two unused optional hooks were deleted) (`npm run lint`, oxlint). Baseline at the start of the engineering-backlog work was 115.
+**Date:** 2026-12-26. **Count:** 110 warnings, 0 errors (111 until Light Works stopped writing its draft refs during render; 113 until 2026-12-22, when two unused optional hooks were deleted) (`npm run lint`, oxlint). Baseline at the start of the engineering-backlog work was 115.
 
 Every remaining warning is listed below with its cause. None is hidden: there are no `oxlint-disable` comments, no rule is turned off or downgraded, no production directory is excluded and no threshold was raised. Regenerate the table with the script described in `docs/audits/ENGINEERING_BACKLOG_REMEDIATION_*.md` (group `oxlint -f json` output by rule).
 
@@ -55,7 +55,7 @@ Other classes: **C** are "reset local state when the selected asset or item chan
 | `src/tutorials/TutorialProvider.jsx:108` | exhaustive-deps | React Hook useMemo has unnecessary dependency: editor.revision |
 | `src/tutorials/TutorialProvider.jsx:108` | exhaustive-deps | React Hook useMemo has unnecessary dependency: viewportTick |
 
-### Class B: Latest-value ref written during render (37)
+### Class B: Latest-value ref written during render (36)
 
 | File:line | Rule | Detail |
 | --- | --- | --- |
@@ -78,7 +78,6 @@ Other classes: **C** are "reset local state when the selected asset or item chan
 | `src/editor/layout/LayoutContext.jsx:99` | refs | Cannot access refs during render |
 | `src/editor/layout/LayoutContext.jsx:104` | refs | Cannot access refs during render |
 | `src/editor/layout/LevelDockWorkspace.jsx:53` | refs | Cannot access refs during render |
-| `src/editor/lensflare/LensflareWorkspace.jsx:108` | refs | Cannot access refs during render |
 | `src/editor/materials/MaterialDefinitionForm.jsx:124` | refs | Cannot access refs during render |
 | `src/editor/meshy/MeshyModelPreview.jsx:212` | refs | Cannot access refs during render |
 | `src/editor/meshy/MeshyModelPreview.jsx:303` | refs | Cannot access refs during render |
@@ -136,8 +135,8 @@ Other classes: **C** are "reset local state when the selected asset or item chan
 | `src/editor/EditorContext.jsx:918` | only-export-components | Fast refresh only works when a file only exports components. Use a new file to share const |
 | `src/editor/EditorSettingsContext.jsx:76` | only-export-components | Fast refresh only works when a file only exports components. Use a new file to share const |
 | `src/editor/layout/LayoutContext.jsx:671` | only-export-components | Fast refresh only works when a file only exports components. Use a new file to share const |
-| `src/ui/contextMenu/EditorContextMenu.jsx:282` | only-export-components | Fast refresh only works when a file only exports components. Use a new file to share const |
-| `src/ui/contextMenu/EditorContextMenu.jsx:296` | only-export-components | Fast refresh only works when a file only exports components. Use a new file to share const |
+| `src/ui/contextMenu/EditorContextMenu.jsx:280` | only-export-components | Fast refresh only works when a file only exports components. Use a new file to share const |
+| `src/ui/contextMenu/EditorContextMenu.jsx:294` | only-export-components | Fast refresh only works when a file only exports components. Use a new file to share const |
 | `src/ui/dialogs/EditorDialogContext.jsx:588` | only-export-components | Fast refresh only works when a file only exports components. Use a new file to share const |
 | `src/ui/hoverHelp/HoverHelpContext.jsx:250` | only-export-components | Fast refresh only works when a file only exports components. Use a new file to share const |
 

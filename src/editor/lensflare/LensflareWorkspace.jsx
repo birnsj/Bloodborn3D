@@ -23,6 +23,17 @@ import { createLensflareFromPreset } from '../../components/LightComponent.js';
 import { lensflareBakePartial } from './applyLensflareAsset.js';
 import { helpProps, tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 import { EditorIdentityBar } from '../layout/EditorIdentityBar.jsx';
+import { EditorActionBar } from '../layout/EditorActionBar.jsx';
+import { useDraftUndo } from '../useDraftUndo.js';
+import {
+  IconCancel,
+  IconCopy,
+  IconPlus,
+  IconRedo,
+  IconSave,
+  IconSaveAs,
+  IconUndo,
+} from '../../ui/icons.jsx';
 import {
   Collapsible,
   CollapsibleGroup,
@@ -46,6 +57,7 @@ import {
 import { pickDefaultLensflareAssetId } from './useOpenLensflareEditor.js';
 import { registerSaveAllModule } from '../saveAllRegistry.js';
 import { useDraftSaveHotkey } from '../useDraftSaveHotkey.js';
+import { useAssetCloseGuard } from '../useAssetCloseGuard.js';
 
 const TEX_OPTIONS_FALLBACK = [
   { id: 'tex_flare_main', name: 'Lensflare Main' },
@@ -113,8 +125,16 @@ export function LensflareWorkspace({ api = null } = {}) {
   const rootRef = useRef(null);
   const dirty = isLensflareDraftDirty(baseline, draft);
   const dirtyRef = useRef(dirty);
+  const draftRef = useRef(draft);
   const saveRef = useRef(null);
-  dirtyRef.current = dirty;
+  const history = useDraftUndo();
+  const clearHistory = history.clear;
+  const undoHistory = history.undo;
+  const redoHistory = history.redo;
+  useEffect(() => {
+    dirtyRef.current = dirty;
+    draftRef.current = draft;
+  }, [dirty, draft]);
 
   const library = useMemo(
     () => listByKind(registry, ASSET_KINDS.lensflare).map((e) => toCatalogAsset(e)),
@@ -206,10 +226,11 @@ export function LensflareWorkspace({ api = null } = {}) {
       const normalized = normalizeLensflareDefinition(def || { id: entry.id, name: entry.name });
       setBaseline(normalized);
       setDraft(normalized);
+      clearHistory();
       setLoading(false);
     });
     return undefined;
-  }, [selectedAssetId, library, getLensflareDefinition]);
+  }, [selectedAssetId, library, getLensflareDefinition, clearHistory]);
 
   const discardOk = useCallback(async (title, message, confirmLabel) => {
     if (!dirtyRef.current) return true;
@@ -225,63 +246,68 @@ export function LensflareWorkspace({ api = null } = {}) {
     selectAsset?.(id || null);
   }, [discardOk, selectAsset, selectedAssetId]);
 
-  const patchDraft = useCallback((partial) => {
-    setDraft((prev) => {
-      if (!prev) return prev;
-      return normalizeLensflareDefinition({ ...prev, ...partial, updatedAt: Date.now() });
-    });
+  const writeDraft = useCallback((next) => {
+    draftRef.current = next;
+    setDraft(next);
   }, []);
+
+  const patchDraft = useCallback((partial) => {
+    const prev = draftRef.current;
+    if (!prev) return;
+    history.push(prev);
+    writeDraft(normalizeLensflareDefinition({ ...prev, ...partial, updatedAt: Date.now() }));
+  }, [history, writeDraft]);
 
   const patchElement = useCallback((index, partial) => {
-    setDraft((prev) => {
-      if (!prev) return prev;
-      const elements = prev.elements.map((el, i) => (
-        i === index ? { ...el, ...partial } : el
-      ));
-      return normalizeLensflareDefinition({ ...prev, elements, updatedAt: Date.now() });
-    });
-  }, []);
+    const prev = draftRef.current;
+    if (!prev) return;
+    history.push(prev);
+    const elements = prev.elements.map((el, i) => (
+      i === index ? { ...el, ...partial } : el
+    ));
+    writeDraft(normalizeLensflareDefinition({ ...prev, elements, updatedAt: Date.now() }));
+  }, [history, writeDraft]);
 
   const addElement = useCallback(() => {
-    setDraft((prev) => {
-      if (!prev) return prev;
-      const elements = [
-        ...prev.elements,
-        {
-          id: `flare_${prev.elements.length}`,
-          textureAssetId: 'tex_flare_hex',
-          color: '#aaccff',
-          size: 80,
-          distance: Math.min(0.95, 0.2 + prev.elements.length * 0.15),
-          opacity: 1,
-          falloff: 0.7,
-          enabled: true,
-        },
-      ];
-      return normalizeLensflareDefinition({ ...prev, elements });
-    });
-  }, []);
+    const prev = draftRef.current;
+    if (!prev) return;
+    history.push(prev);
+    const elements = [
+      ...prev.elements,
+      {
+        id: `flare_${prev.elements.length}`,
+        textureAssetId: 'tex_flare_hex',
+        color: '#aaccff',
+        size: 80,
+        distance: Math.min(0.95, 0.2 + prev.elements.length * 0.15),
+        opacity: 1,
+        falloff: 0.7,
+        enabled: true,
+      },
+    ];
+    writeDraft(normalizeLensflareDefinition({ ...prev, elements }));
+  }, [history, writeDraft]);
 
   const removeElement = useCallback((index) => {
-    setDraft((prev) => {
-      if (!prev || prev.elements.length <= 1) return prev;
-      const elements = prev.elements.filter((_, i) => i !== index);
-      return normalizeLensflareDefinition({ ...prev, elements });
-    });
-  }, []);
+    const prev = draftRef.current;
+    if (!prev || prev.elements.length <= 1) return;
+    history.push(prev);
+    const elements = prev.elements.filter((_, i) => i !== index);
+    writeDraft(normalizeLensflareDefinition({ ...prev, elements }));
+  }, [history, writeDraft]);
 
   const moveElement = useCallback((index, delta) => {
-    setDraft((prev) => {
-      if (!prev) return prev;
-      const next = index + delta;
-      if (next < 0 || next >= prev.elements.length) return prev;
-      const elements = [...prev.elements];
-      const tmp = elements[index];
-      elements[index] = elements[next];
-      elements[next] = tmp;
-      return normalizeLensflareDefinition({ ...prev, elements });
-    });
-  }, []);
+    const prev = draftRef.current;
+    if (!prev) return;
+    const nextIndex = index + delta;
+    if (nextIndex < 0 || nextIndex >= prev.elements.length) return;
+    history.push(prev);
+    const elements = [...prev.elements];
+    const tmp = elements[index];
+    elements[index] = elements[nextIndex];
+    elements[nextIndex] = tmp;
+    writeDraft(normalizeLensflareDefinition({ ...prev, elements }));
+  }, [history, writeDraft]);
 
   const onCreate = useCallback(async () => {
     if (!(await discardOk('Unsaved lensflare', 'Discard unsaved changes and create a new lensflare?', 'Create'))) {
@@ -311,7 +337,8 @@ export function LensflareWorkspace({ api = null } = {}) {
       const result = await saveLensflareDefinition(draft.id, draft);
       const next = normalizeLensflareDefinition(result.definition);
       setBaseline(next);
-      setDraft(next);
+      writeDraft(next);
+      clearHistory();
       setStatus(`Saved lensflare ${next.name}.`);
     } catch (err) {
       notify(err.message || 'Save failed');
@@ -319,7 +346,7 @@ export function LensflareWorkspace({ api = null } = {}) {
     } finally {
       setSaving(false);
     }
-  }, [draft, notify, saveLensflareDefinition, setStatus]);
+  }, [clearHistory, draft, notify, saveLensflareDefinition, setStatus, writeDraft]);
 
   // The draft, unsaved edits included, becomes a new lensflare; the open one stays as last saved.
   const onSaveAs = useCallback(async () => {
@@ -349,6 +376,11 @@ export function LensflareWorkspace({ api = null } = {}) {
       await saveRef.current?.();
     },
   }), []);
+  useAssetCloseGuard('lensflareEditor', {
+    label: 'Lensflare',
+    dirty,
+    save: () => saveRef.current?.(),
+  });
 
   useDraftSaveHotkey({
     rootRef,
@@ -359,8 +391,46 @@ export function LensflareWorkspace({ api = null } = {}) {
 
   const onCancel = useCallback(() => {
     if (!baseline) return;
-    setDraft(normalizeLensflareDefinition(baseline));
-  }, [baseline]);
+    writeDraft(normalizeLensflareDefinition(baseline));
+    clearHistory();
+  }, [baseline, clearHistory, writeDraft]);
+
+  const onUndo = useCallback(() => {
+    const prev = undoHistory(draftRef.current);
+    if (prev) writeDraft(normalizeLensflareDefinition(prev));
+  }, [undoHistory, writeDraft]);
+
+  const onRedo = useCallback(() => {
+    const next = redoHistory(draftRef.current);
+    if (next) writeDraft(normalizeLensflareDefinition(next));
+  }, [redoHistory, writeDraft]);
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if (!(e.ctrlKey || e.metaKey)) return;
+      if (!rootRef.current?.contains(e.target)) return;
+      const key = e.key.toLowerCase();
+      if (key === 'z') {
+        e.preventDefault();
+        if (e.shiftKey) onRedo();
+        else onUndo();
+      } else if (key === 'y') {
+        e.preventDefault();
+        onRedo();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onRedo, onUndo]);
+
+  const draftGesture = {
+    onBegin: () => history.beginGesture(draftRef.current),
+    onCommit: () => history.commitGesture(draftRef.current),
+    onCancel: () => {
+      const before = history.cancelGesture();
+      if (before) writeDraft(before);
+    },
+  };
 
   const onApplyToSelection = useCallback(() => {
     if (!draft || !selectedLights.length || !updateSelectedLight) {
@@ -470,6 +540,74 @@ export function LensflareWorkspace({ api = null } = {}) {
           <EditorIdentityBar editorId="lensflareEditor" />
           <CollapsibleGroup showControls={false} storagePrefixes={['lensflareEditor.']}>
             <div className="bb-lensflare-editor__sidebar-toolbar">
+              <EditorActionBar
+                label="Light Works actions"
+                groups={[
+                  {
+                    label: 'Lensflare draft',
+                    actions: [
+                      {
+                        label: 'Save',
+                        title: saving ? 'Saving…' : 'Save',
+                        primary: true,
+                        large: true,
+                        disabled: !dirty || saving,
+                        onClick: () => { void onSave(); },
+                        icon: <IconSave width={20} height={20} />,
+                        help: helpProps('lensflare.identity.save'),
+                      },
+                      {
+                        label: SAVE_AS_LABEL,
+                        large: true,
+                        disabled: !draft?.id || saving,
+                        onClick: () => { void onSaveAs(); },
+                        icon: <IconSaveAs width={20} height={20} />,
+                        help: helpProps('lensflare.identity.saveAs'),
+                      },
+                      {
+                        label: 'Undo',
+                        large: true,
+                        disabled: !history.canUndo || saving,
+                        onClick: onUndo,
+                        icon: <IconUndo width={20} height={20} />,
+                      },
+                      {
+                        label: 'Redo',
+                        large: true,
+                        disabled: !history.canRedo || saving,
+                        onClick: onRedo,
+                        icon: <IconRedo width={20} height={20} />,
+                      },
+                      {
+                        label: 'Cancel',
+                        disabled: !dirty || saving,
+                        onClick: onCancel,
+                        icon: <IconCancel />,
+                        help: helpProps('lensflare.identity.cancel'),
+                      },
+                    ],
+                  },
+                  {
+                    label: 'Create lensflare',
+                    actions: [
+                      {
+                        label: 'New',
+                        disabled: saving,
+                        onClick: () => { void onCreate(); },
+                        icon: <IconPlus />,
+                        help: helpProps('lensflare.library.new'),
+                      },
+                      {
+                        label: 'Duplicate',
+                        disabled: !draft?.id || saving,
+                        onClick: () => { void onDuplicate(); },
+                        icon: <IconCopy />,
+                        help: helpProps('lensflare.library.duplicate'),
+                      },
+                    ],
+                  },
+                ]}
+              />
               <CollapsibleGroupToolbar
                 mode="collapse"
                 className="bb-collapse-group__actions bb-lensflare-editor__collapse-actions"
@@ -487,52 +625,6 @@ export function LensflareWorkspace({ api = null } = {}) {
                   onChange={(id) => void onSelect(id || null)}
                 />
               </label>
-              <div className="bb-lensflare-editor__row-actions">
-                <button
-                  type="button"
-                  className="bb-btn"
-                  onClick={() => void onCreate()}
-                  {...helpProps('lensflare.library.new')}
-                >
-                  New
-                </button>
-                <button
-                  type="button"
-                  className="bb-btn"
-                  disabled={!draft?.id}
-                  onClick={() => void onDuplicate()}
-                  {...helpProps('lensflare.library.duplicate')}
-                >
-                  Duplicate
-                </button>
-                <button
-                  type="button"
-                  className="bb-btn"
-                  disabled={!dirty || saving}
-                  onClick={onCancel}
-                  {...helpProps('lensflare.identity.cancel')}
-                >
-                  Cancel
-                </button>
-                <button
-                  type="button"
-                  className="bb-btn bb-btn--primary"
-                  disabled={!dirty || saving}
-                  onClick={() => void onSave()}
-                  {...helpProps('lensflare.identity.save')}
-                >
-                  {saving ? 'Saving…' : 'Save'}
-                </button>
-                <button
-                  type="button"
-                  className="bb-btn"
-                  disabled={!draft?.id || saving}
-                  onClick={() => void onSaveAs()}
-                  {...helpProps('lensflare.identity.saveAs')}
-                >
-                  {SAVE_AS_LABEL}
-                </button>
-              </div>
               {draft ? (
                 <p className="bb-muted">
                   {dirty ? 'Unsaved changes · Ctrl+S' : 'Saved'}
@@ -562,6 +654,7 @@ export function LensflareWorkspace({ api = null } = {}) {
                     max={3}
                     step={0.05}
                     onChange={(v) => patchDraft({ spread: Number(v) || 0 })}
+                    {...draftGesture}
                   />
                   <dl className="bb-asset-preview__fields">
                     <div><dt>ID</dt><dd>{draft.id}</dd></div>
@@ -691,7 +784,9 @@ export function LensflareWorkspace({ api = null } = {}) {
                           className="bb-input"
                           type="color"
                           value={/^#[0-9a-fA-F]{6}$/.test(el.color) ? el.color : '#ffffff'}
+                          onPointerDown={() => history.beginGesture(draftRef.current)}
                           onChange={(e) => patchElement(index, { color: e.target.value })}
+                          onBlur={() => history.commitGesture(draftRef.current)}
                         />
                       </label>
                       <DraftSliderField
@@ -703,6 +798,7 @@ export function LensflareWorkspace({ api = null } = {}) {
                         max={1024}
                         step={1}
                         onChange={(v) => patchElement(index, { size: Number(v) || 1 })}
+                        {...draftGesture}
                       />
                       <DraftSliderField
                         label="Distance"
@@ -713,6 +809,7 @@ export function LensflareWorkspace({ api = null } = {}) {
                         max={1}
                         step={0.01}
                         onChange={(v) => patchElement(index, { distance: Number(v) || 0 })}
+                        {...draftGesture}
                       />
                       <DraftSliderField
                         label="Opacity"
@@ -723,6 +820,7 @@ export function LensflareWorkspace({ api = null } = {}) {
                         max={1}
                         step={0.01}
                         onChange={(v) => patchElement(index, { opacity: Number(v) || 0 })}
+                        {...draftGesture}
                       />
                       <DraftSliderField
                         label="Falloff"
@@ -733,6 +831,7 @@ export function LensflareWorkspace({ api = null } = {}) {
                         max={1}
                         step={0.01}
                         onChange={(v) => patchElement(index, { falloff: Number(v) || 0 })}
+                        {...draftGesture}
                       />
                     </div>
                   </Collapsible>

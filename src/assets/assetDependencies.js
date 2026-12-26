@@ -34,6 +34,7 @@ export const GAME_SETTINGS_NODE_ID = 'game-settings';
 /** Exact keys whose string value is an asset id (hard: the asset cannot work without it). */
 const HARD_KEYS = new Set([
   'materialId', 'assetId', 'textureAssetId', 'meshAssetId', 'imageAssetId',
+  'cloudTextureAssetId',
   'environmentAssetId', 'skyboxAssetId', 'lensflareAssetId', 'particleAssetId',
   'prefabId', 'nestedPrefabIds', 'controllerAssetId', 'characterId', 'defaultClip',
   'animationId', 'mapId', 'spotMapId',
@@ -63,6 +64,7 @@ const REFERENCE_LABELS = {
   textureAssetId: 'Texture',
   meshAssetId: 'Mesh',
   imageAssetId: 'Image',
+  cloudTextureAssetId: 'Cloud texture',
   environmentAssetId: 'Environment map',
   skyboxAssetId: 'Skybox',
   lensflareAssetId: 'Lensflare',

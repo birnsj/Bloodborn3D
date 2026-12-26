@@ -119,6 +119,10 @@ Authored shadow fields are not rewritten.
   runner.
 - Acceptance level: `acceptance-rendering` (`docs/ACCEPTANCE_RENDERING.md`).
 
+## Sky clouds
+
+A Skybox may name a cloud texture. The runtime draws one transparent sphere after the sky image and before sky-scene buildings, including when the Skybox has no sky scene. The sphere uses the same world look as the sky camera, follows level yaw and Offset, and scrolls the texture UVs each frame. It tests depth and does not write depth, so ground, buildings, and sky-scene meshes stay in front. There is no extra render target. Orthographic panes hide the sphere, same as the sky. Sky Works look preview and sky-scene preview draw the same sphere, scaled down so it stays inside those shorter camera far planes. Cost note: `docs/perf/sky-cloud-sphere.md`.
+
 ## Rules for new rendering work
 
 1. A material describes appearance. If a feature needs its own pass, it is an actor or a World Settings

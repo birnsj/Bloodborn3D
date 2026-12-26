@@ -18,6 +18,10 @@ import {
   removeMinimizedWindow,
   upsertMinimizedWindow,
 } from '../../ui/minimizedWindowTrayStore.js';
+import {
+  allowCloseAssetEditor,
+  assetEditorNeedsClosePrompt,
+} from '../persistence/assetCloseGuard.js';
 
 const FLOAT_HEADER_SELECTOR = '.dv-resize-container .dv-tabs-and-actions-container';
 const MAX_MARGIN = 8;
@@ -187,7 +191,7 @@ function syncOverlayTray(api, overlay) {
     close: () => {
       const header = overlay.querySelector?.(FLOAT_HEADER_SELECTOR)
         || overlay.querySelector?.('.dv-tabs-and-actions-container');
-      if (header) closeFloatingGroupForTitlebar(owner, header);
+      if (header) void requestCloseFloatingGroup(owner, header);
     },
     isAlive: () => overlay.parentNode != null,
   });
@@ -232,6 +236,32 @@ function applyFrame(api, overlay, chrome, nextFrame) {
   updateMaxButton(chrome, nextFrame);
   updateMinButton(chrome, nextFrame);
   syncOverlayTray(api, overlay);
+}
+
+function floatingPanelIdsForTitlebar(api, titlebar) {
+  const host = floatingOverlayFor(titlebar) || titlebar?.parentElement;
+  if (!api?.groups?.length || !host) return [];
+  const ids = [];
+  for (const group of api.groups) {
+    if (group?.api?.location?.type !== 'floating') continue;
+    const el = group.element;
+    if (!el || !host.contains(el)) continue;
+    for (const panel of group.panels || []) {
+      if (panel?.id) ids.push(panel.id);
+    }
+  }
+  return ids;
+}
+
+async function requestCloseFloatingGroup(api, titlebar) {
+  const ids = floatingPanelIdsForTitlebar(api, titlebar);
+  if (ids.some((id) => assetEditorNeedsClosePrompt(id))) {
+    for (const id of ids) {
+      if (!(await allowCloseAssetEditor(id))) return false;
+    }
+  }
+  closeFloatingGroupForTitlebar(api, titlebar);
+  return true;
 }
 
 function closeFloatingGroupForTitlebar(api, titlebar) {
@@ -341,7 +371,7 @@ function ensureChromeButtons(api, header) {
     title: 'Close',
     html: '<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2.2 2.2l5.6 5.6M7.8 2.2L2.2 7.8" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/></svg>',
     onClick: () => {
-      closeFloatingGroupForTitlebar(api, header);
+      void requestCloseFloatingGroup(api, header);
     },
   }));
 
