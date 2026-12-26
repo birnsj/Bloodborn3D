@@ -2,6 +2,7 @@ import { normalizeParticleSystemDefinition } from '../../particles/ParticleSyste
 import { ParticleAiGenerateStrip } from './ParticleAiGenerateStrip.jsx';
 import { ParticleDefinitionForm } from './ParticleDefinitionForm.jsx';
 import { ParticlePreviewStage } from './ParticlePreviewParts.jsx';
+import { EditorIdentityBar } from '../layout/EditorIdentityBar.jsx';
 
 /**
  * Flat body of the Particle Editor: preview left, picker / actions / form right.
@@ -50,6 +51,7 @@ export function ParticleEditor({
         />
       </div>
       <div className="bb-particle-editor__sidebar">
+        <EditorIdentityBar editorId="particleEditor" />
         <div className="bb-particle-editor__sidebar-toolbar">
           {picker}
           <div className="bb-particle-editor__name">

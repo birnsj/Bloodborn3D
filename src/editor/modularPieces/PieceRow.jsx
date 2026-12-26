@@ -5,16 +5,17 @@ import {
   SHAPE_PARAM_FIELDS,
   shapeDimensionsEu,
 } from '../../geometry/modularPiece/shapes.js';
-import { MEASURE_CHOICES } from '../../materials/modularGridSpec.js';
+import { measureMenuOptions } from './measurePreviewMaps.js';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 import { rowErrors, rowName } from './draftStore.js';
 import { PieceMenuSelect } from './PieceMenuSelect.jsx';
+import { PreviewActionButtons } from './PreviewActionButtons.jsx';
 import { PREVIEW_YAW_STEP, previewYaw, THUMBNAIL_SIZE_PX } from './thumbnailRenderer.js';
 
-export const ROW_HEIGHT_PX = 132;
+export const ROW_HEIGHT_PX = 160;
 
-function PieceThumbnail({ row, renderer, onOpenPreview }) {
+function PieceThumbnail({ row, renderer, onOpenPreview, mapsEpoch }) {
   const canvasRef = useRef(null);
   const dragRef = useRef(null);
   const facing = previewYaw(row.shape);
@@ -29,7 +30,7 @@ function PieceThumbnail({ row, renderer, onOpenPreview }) {
 
   useEffect(() => {
     renderer?.draw(canvasRef.current, row, { yaw, isometric: locked });
-  }, [renderer, row, yaw, locked]);
+  }, [renderer, row, yaw, locked, mapsEpoch]);
 
   const resetPreview = () => {
     setYaw(previewYaw(row.shape));
@@ -59,44 +60,17 @@ function PieceThumbnail({ row, renderer, onOpenPreview }) {
           onPointerUp={() => { dragRef.current = null; }}
           onPointerCancel={() => { dragRef.current = null; }}
         />
-        <div className="bb-modpiece__preview-actions">
-          <button
-            type="button"
-            className={`bb-modpiece__lock${locked ? ' is-locked' : ''}`}
-            aria-pressed={locked}
-            aria-label={locked ? 'Unlock preview' : 'Lock preview to isometric'}
-            title={locked ? 'Unlock preview' : 'Lock preview to isometric'}
-            {...helpProps('modularPiece.previewLock')}
-            onClick={() => {
-              setLocked((on) => {
-                if (!on) setYaw(previewYaw(row.shape));
-                return !on;
-              });
-            }}
-          >
-            {locked ? 'Locked' : 'Lock'}
-          </button>
-          <button
-            type="button"
-            className="bb-modpiece__lock"
-            aria-label="Rotate preview"
-            title="Rotate preview"
-            {...helpProps('modularPiece.previewRotate')}
-            onClick={() => setYaw((current) => current + PREVIEW_YAW_STEP)}
-          >
-            Rotate
-          </button>
-          <button
-            type="button"
-            className="bb-modpiece__lock"
-            aria-label="Reset preview"
-            title="Reset preview"
-            {...helpProps('modularPiece.previewReset')}
-            onClick={resetPreview}
-          >
-            Reset
-          </button>
-        </div>
+        <PreviewActionButtons
+          locked={locked}
+          onToggleLock={() => {
+            setLocked((on) => {
+              if (!on) setYaw(previewYaw(row.shape));
+              return !on;
+            });
+          }}
+          onRotate={() => setYaw((current) => current + PREVIEW_YAW_STEP)}
+          onReset={resetPreview}
+        />
       </div>
     </div>
   );
@@ -160,7 +134,7 @@ function DimensionFields({ row, store }) {
   ));
 }
 
-function PieceRowImpl({ row, selected, store, renderer, onPickColor, onOpenPreview }) {
+function PieceRowImpl({ row, selected, store, renderer, onOpenPreview, mapsEpoch }) {
   const errors = rowErrors(row);
   const update = (patch, label) => store.updateRows([row.id], patch, label);
 
@@ -178,7 +152,7 @@ function PieceRowImpl({ row, selected, store, renderer, onPickColor, onOpenPrevi
         onClick={(e) => store.select(row.id, { checked: e.currentTarget.checked, range: e.shiftKey })}
         {...helpProps('modularPiece.select')}
       />
-      <PieceThumbnail row={row} renderer={renderer} onOpenPreview={onOpenPreview} />
+      <PieceThumbnail row={row} renderer={renderer} onOpenPreview={onOpenPreview} mapsEpoch={mapsEpoch} />
       <div className="bb-modpiece__body">
         <div className="bb-modpiece__topline">
           <label className="bb-modpiece__field bb-modpiece__shape">
@@ -213,27 +187,13 @@ function PieceRowImpl({ row, selected, store, renderer, onPickColor, onOpenPrevi
             </span>
             <NameInput row={row} onRename={(name) => update({ name }, 'Rename piece')} />
           </div>
-          <label className="bb-modpiece__field bb-modpiece__color">
-            <span>Color</span>
-            <button
-              type="button"
-              className="bb-modpiece__swatch"
-              style={{ background: row.color }}
-              aria-label={`Color ${row.color}`}
-              {...helpProps('modularPiece.color')}
-              onClick={async () => {
-                const color = await onPickColor(row.color);
-                if (color) update({ color }, 'Change color');
-              }}
-            />
-          </label>
           <label className="bb-modpiece__field bb-modpiece__material">
             <span>Material</span>
             <PieceMenuSelect
               value={row.grid.measure}
               ariaLabel="Grid material"
               helpId="modularPiece.material"
-              options={MEASURE_CHOICES.map((choice) => ({ value: choice.id, label: choice.label }))}
+              options={measureMenuOptions()}
               onChange={(measure) => update({ grid: { measure } }, 'Change measuring texture')}
             />
           </label>

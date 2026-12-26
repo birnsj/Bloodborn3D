@@ -194,7 +194,6 @@ describe('modular piece list view', () => {
         selected: new Set(),
         store,
         renderer,
-        onPickColor: () => {},
         scrollToEndToken: 0,
       }));
     });
@@ -221,17 +220,22 @@ describe('modular piece list view', () => {
         selected: new Set(),
         store,
         renderer,
-        onPickColor: () => {},
         scrollToEndToken: 0,
       }));
     });
     const lock = container.querySelector('.bb-modpiece__lock');
     expect(lock.getAttribute('aria-pressed')).toBe('true');
+    expect(lock.querySelector('svg')).toBeTruthy();
+    expect(lock.textContent.trim()).toBe('');
+    expect(container.querySelector('[aria-label="Rotate preview"] svg')).toBeTruthy();
+    expect(container.querySelector('[aria-label="Reset preview"] svg')).toBeTruthy();
     expect(container.querySelector('.bb-modpiece__thumb').classList.contains('is-locked')).toBe(true);
     const material = container.querySelector('[aria-label="Grid material"]');
     await act(async () => { material.click(); });
     expect([...document.body.querySelectorAll('[role="option"]')].map((option) => option.getAttribute('data-value')))
-      .toEqual(['solid', '128', '256', '512', '1024', '2048', '4096']);
+      .toEqual(['solid', '128', '256', '512', '1024', '2048', '4096', '1m']);
+    expect([...document.body.querySelectorAll('[role="option"]')].map((option) => option.textContent.trim()))
+      .toEqual(['Solid Color', 'Measure 128', 'Measure 256', 'Measure 512', 'Measure 1024', 'Measure 2048', 'Measure 4096', 'Measure 1M']);
     await act(async () => { material.click(); });
     await act(async () => { lock.click(); });
     expect(lock.getAttribute('aria-pressed')).toBe('false');
@@ -256,7 +260,6 @@ describe('modular piece list view', () => {
         selected: new Set(),
         store,
         renderer: { draw: () => {} },
-        onPickColor: () => {},
         scrollToEndToken: 0,
       }));
     });
@@ -281,7 +284,6 @@ describe('modular piece list view', () => {
         selected: new Set(),
         store,
         renderer: { draw: () => {} },
-        onPickColor: () => {},
         scrollToEndToken: 0,
       }));
     });
@@ -297,7 +299,6 @@ describe('modular piece list view', () => {
         selected: new Set(),
         store,
         renderer: { draw: () => {} },
-        onPickColor: () => {},
         scrollToEndToken: 0,
       }));
     });
@@ -319,7 +320,6 @@ describe('modular piece list view', () => {
         selected: new Set(),
         store,
         renderer,
-        onPickColor: () => {},
         onOpenPreview: (rowId) => opened.push(rowId),
         scrollToEndToken: 0,
       }));
@@ -337,6 +337,9 @@ describe('modular piece list view', () => {
       }));
     });
     expect(document.body.querySelector('.bb-modpiece-viewer__canvas')).toBeTruthy();
+    expect(document.body.querySelector('[aria-label="Unlock preview"] svg')).toBeTruthy();
+    expect(document.body.querySelector('[aria-label="Rotate preview"] svg')).toBeTruthy();
+    expect(document.body.querySelector('[aria-label="Reset preview"] svg')).toBeTruthy();
     const startYaw = renderer.draw.mock.calls.at(-1)[2].yaw;
     await act(async () => { document.body.querySelector('[aria-label="Rotate preview"]').click(); });
     expect(renderer.draw.mock.calls.at(-1)[2].yaw).toBeCloseTo(startYaw + Math.PI / 2);
@@ -356,7 +359,6 @@ describe('modular piece list view', () => {
         selected: new Set(),
         store,
         renderer: { draw: () => {} },
-        onPickColor: () => {},
         scrollToEndToken: 0,
       }));
     });
@@ -366,7 +368,7 @@ describe('modular piece list view', () => {
     expect(row.querySelector('[aria-label^="Select "]').getAttribute('data-bb-help')).toBe('modularPiece.select');
     expect(row.querySelector('[aria-label="Shape"]').getAttribute('data-bb-help')).toBe('modularPiece.shape');
     expect(row.querySelector('[aria-label="Name"]').getAttribute('data-bb-help')).toBe('modularPiece.name');
-    expect(row.querySelector('.bb-modpiece__swatch').getAttribute('data-bb-help')).toBe('modularPiece.color');
+    expect(row.querySelector('.bb-modpiece__swatch')).toBeNull();
     expect(row.querySelector('[aria-label="Grid material"]').getAttribute('data-bb-help')).toBe('modularPiece.material');
     expect(row.querySelector('.bb-modpiece__thumb').getAttribute('data-bb-help')).toBe('modularPiece.previewOpen');
     expect(row.querySelector('[type="number"]').getAttribute('data-bb-help')).toBe('modularPiece.dimension');

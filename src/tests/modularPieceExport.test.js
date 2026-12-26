@@ -14,16 +14,13 @@ const destinations = defaultDestinations('engine');
 const prefabAsset = (id, name, folder = destinations.pieces) => ({ id, kind: 'prefab', name, folder });
 
 describe('modular piece export planning', () => {
-  it('defaults to Engine Content and keeps both folders in one root', () => {
+  it('defaults to Engine Content and keeps the pieces folder in one root', () => {
     expect(destinations).toEqual({
       pieces: 'Engine Content/Modular Pieces',
-      textures: 'Engine Content/Modular Pieces/Textures',
     });
     expect(validateDestinations(destinations)).toEqual([]);
     expect(validateDestinations(defaultDestinations('project'))).toEqual([]);
-    expect(validateDestinations({ pieces: destinations.pieces, textures: 'Project Content/T' })[0])
-      .toMatch(/same content root/);
-    expect(validateDestinations({ pieces: 'Materials', textures: 'Materials' })[0]).toMatch(/inside/);
+    expect(validateDestinations({ pieces: 'Materials' })[0]).toMatch(/inside/);
   });
 
   it('finds name and re-export conflicts and skips them unless told otherwise', () => {
@@ -48,7 +45,7 @@ describe('modular piece export planning', () => {
     expect(plan.invalid).toHaveLength(1);
     expect(actionFor(plan.items[0], {})).toBe('skip');
     expect(summarizeExport({ plan, actions: { [sameName.id]: 'overwrite' }, registry }))
-      .toMatchObject({ create: 1, overwrite: 1, skip: 1, newTextures: 0, newMaterials: 0 });
+      .toMatchObject({ create: 1, overwrite: 1, skip: 1 });
   });
 
   it('ignores same-named prefabs in other folders', () => {

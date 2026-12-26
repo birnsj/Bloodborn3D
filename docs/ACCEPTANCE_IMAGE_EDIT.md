@@ -190,10 +190,13 @@ A **Send to** section at the bottom of the window's controls, with two buttons. 
 
 - **Send to OpenArt** (`openArtSendPictureAsReference`, or `sendEditedPictureRegionToGeneration` when a crop / Select Region is active): connects to OpenArt (free), uploads the picture as it looks now as the OpenArt reference, sets Mode to Image to image, and opens the OpenArt workspace. **With a crop** (2026-12-15): uses the same region handoff as Project Art — Wall Texture template prompt, selected-region chrome, and cropped `--image` reference (Generation connect completes before the workspace switch so remount cannot wipe the seed). Without a crop it keeps the prompt already in Generation Settings. Then Estimate and Generate… there. Without a connection to OpenArt it says so and stays in the editor.
 - **Send to Meshy** (`sendPictureFileToMeshy`): uploads the picture as the Meshy Image-to-3D reference with the preset for its kind (Character for a Project Art picture in a Characters folder, otherwise Prop; Game Prop preset), sets the save folder from a Project Art picture's folder, and opens the Meshy workspace. The upload happens first, so a failure leaves you in the editor with the message.
+- **Send to Sky Works** (`sendPictureFileToSkyWorks`, 2026-12-26): crops the picture as it looks now to a 2:1 panorama with the Sky Works Crop to 2:1 rule (nothing is stretched; a tall or wide picture keeps the center band), saves that PNG into `Project Content/Environments/` as a flagged sky image, creates a new skybox in `Project Content/Skyboxes/`, and opens Sky Works on that sky. The cropped sky image records `derivedFrom` the source texture, or a saved copy of the picture when Image Works opened a Project Art or OpenArt image. The original picture stays. In Sky Works, click the Sky image to see that picture from before conversion. Convert to HDR stays a Sky Works step.
 
 Browser-verified 2026-12-07: from a Project Art double-click, Send to Meshy opened Meshy with the Game Prop preset and the picture as the reference image; Send to OpenArt opened OpenArt with Image to image selected and the picture staged as the reference (it took several seconds because of the OpenArt connect). Nothing was estimated or generated. Not verified: Send to Meshy for a Characters-folder picture in the browser (unit-tested), and what happens when Meshy has no key.
 
-Covered by `src/tests/imageEditSend.test.js`.
+Browser-verified 2026-12-26: Image Works on Engine Content Verify Checker (512×512) → Send to Sky Works closed Image Works, saved a 512×256 flagged sky image in Project Content/Environments, created sky Verify Checker in Project Content/Skyboxes, and opened Sky Works on that sky with Sky image Verify Checker sky. The check assets were removed afterwards.
+
+Covered by `src/tests/imageEditSend.test.js` and `src/tests/imageEditSendSkyWorks.test.js`.
 
 ## Limits
 

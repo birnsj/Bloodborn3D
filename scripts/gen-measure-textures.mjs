@@ -1,9 +1,10 @@
 /**
- * Writes the three saved Engine Content measuring textures and materials.
+ * Writes the saved Engine Content measuring textures and materials.
  *
  *   node scripts/gen-measure-textures.mjs
  *
- * Each map is one labeled 1 m tile split into four 25 eu cells. Ids stay stable.
+ * Mixed maps are labeled 1 m tiles. Nested 50 / 25 / 5 eu boxes are shades of each map's color.
+ * Measure 1M copies scripts/measure-1m.png, the 16 × 16 checkerboard map. Ids stay stable.
  * Textures live in Engine Content/Modular Pieces/Textures.
  */
 import fs from 'node:fs/promises';

@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "type": "skybox",
+  "id": "sky_784d44e3fe3f",
+  "name": "SKYBOX-NO BUILDINGS.jpg",
+  "imageAssetId": "tex_41173c8622c0",
+  "backgroundColor": "#6b6f76",
+  "groundColor": "#3c3c3c",
+  "rotation": 0,
+  "exposure": 1,
+  "lighting": {
+    "keyColor": "#ffffff",
+    "keyIntensity": 1.4,
+    "keyDirection": [
+      0.5,
+      0.8,
+      0.5
+    ],
+    "fillIntensity": 0.4,
+    "rimIntensity": 0.25,
+    "ambientColor": "#ffffff",
+    "ambientIntensity": 0.3
+  },
+  "skySceneLevel": null,
+  "parallaxScale": 0,
+  "skySceneUseLighting": false,
+  "createdAt": 1798314870568,
+  "updatedAt": 1798314870568
+}

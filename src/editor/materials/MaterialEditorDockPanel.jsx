@@ -29,6 +29,7 @@ import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
 import { promptSaveAsName, saveAsPayload } from '../saveAs.js';
 import { materialDraftToSavePayload } from './materialDraft.js';
 import { MaterialEditorActions } from './MaterialEditorActions.jsx';
+import { EditorIdentityBar } from '../layout/EditorIdentityBar.jsx';
 
 const NEW_MATERIAL_BASE_COLOR = '#8a9099';
 
@@ -217,6 +218,7 @@ export function MaterialEditorDockPanel({ api }) {
   if (convertOpen && baseline) {
     return (
       <div className="bb-dock-panel bb-dock-panel--material-editor">
+        <EditorIdentityBar editorId="materialEditor" />
         <div className="bb-dock-panel__fill bb-material-editor-dock">
           <MaterialConvertPanel
             material={baseline}

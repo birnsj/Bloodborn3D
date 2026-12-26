@@ -26,6 +26,7 @@ import {
   buildCharacterAiMessages,
   parseAndValidateCharacterAi,
 } from '../../characters/characterAiPrompt.js';
+import { EditorIdentityBar } from '../layout/EditorIdentityBar.jsx';
 
 const NEW_CHARACTER_VALUE = '__new_character__';
 
@@ -236,6 +237,7 @@ export function CharactersInspectorPanel({
   if (!character && !controller) {
     return (
       <aside className="bb-characters__inspector" {...tutorialProps('characters.inspector')}>
+        <EditorIdentityBar editorId="charactersEditor" />
         <p className="bb-muted">Select a controller or character to edit.</p>
       </aside>
     );
@@ -247,6 +249,7 @@ export function CharactersInspectorPanel({
         className="bb-characters__inspector"
         {...tutorialProps('characters.inspector')}
       >
+        <EditorIdentityBar editorId="charactersEditor" />
         <InspectorSearchBody
           helpId="characters.inspectorSearch"
           placeholder="Search inspector"
@@ -328,6 +331,7 @@ export function CharactersInspectorPanel({
       onContextMenu={openInspectorMenu}
       {...tutorialProps('characters.inspector')}
     >
+      <EditorIdentityBar editorId="charactersEditor" />
       <InspectorSearchBody
         helpId="characters.inspectorSearch"
         placeholder="Search inspector"

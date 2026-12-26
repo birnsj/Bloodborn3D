@@ -1,6 +1,7 @@
 import { MaterialDefinitionForm } from './MaterialDefinitionForm.jsx';
 import { MaterialInstancePanel } from './MaterialInstancePanel.jsx';
 import { MaterialPreviewStage } from './MaterialPreviewParts.jsx';
+import { EditorIdentityBar } from '../layout/EditorIdentityBar.jsx';
 
 /**
  * Flat body of the Material Editor, laid out like the Texture Editor: the preview is
@@ -37,6 +38,7 @@ export function MaterialEditor({
         />
       </div>
       <div className="bb-material-editor__sidebar">
+        <EditorIdentityBar editorId="materialEditor" />
         <div className="bb-material-editor__sidebar-toolbar">
           {picker}
           <div className="bb-material-editor__name">

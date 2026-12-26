@@ -7,6 +7,7 @@ import { LevelToolBar } from './LevelToolBar.jsx';
 import { StatusBar } from './StatusBar.jsx';
 import { MinimizedWindowTray } from './MinimizedWindowTray.jsx';
 import { PlaceholderWorkspace } from './PlaceholderWorkspace.jsx';
+import { EditorIdentityBar } from './EditorIdentityBar.jsx';
 import { LevelDockWorkspace } from './LevelDockWorkspace.jsx';
 import { WorkspaceToolDock } from './WorkspaceToolDock.jsx';
 import { AiAssetDestinationHost } from '../aiAssets/AiAssetDestinationDialog.jsx';
@@ -98,6 +99,7 @@ export function EditorShell() {
       <>
         <LevelToolBar />
         <div className="bb-workspace bb-workspace--dock">
+          <EditorIdentityBar editorId="level" />
           <LevelDockWorkspace />
         </div>
       </>

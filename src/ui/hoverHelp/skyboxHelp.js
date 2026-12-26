@@ -16,4 +16,8 @@ export const SKY_HELP = {
     title: 'Placeable Sky vs World Sky',
     body: 'A placeable Sky actor drives the procedural dome and hides WorldSky. Remove or disable the actor to restore World Settings sky when backgroundType is sky.',
   },
+  'skyboxEditor.skyImagePreview': {
+    title: 'Sky image',
+    body: 'Click the sky image to see the PNG or JPG from before Crop to 2:1 or Convert to HDR.',
+  },
 };

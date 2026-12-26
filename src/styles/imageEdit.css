@@ -1,6 +1,6 @@
 /* Image Editor: a dock panel (floating until docked), so it sits inside the scaled editor. */
 
-.bb-ie-panel { min-height: 0; }
+.bb-ie-panel { min-height: 0; display: flex; flex-direction: column; }
 .bb-ie-panel__empty { margin: 0; padding: 16px; line-height: 1.5; }
 .bb-ie-panel__head {
   display: flex;
@@ -82,7 +82,7 @@
 /* Same look as the Texture Editor sidebar: a Collapse All bar on top, then collapsible sections. */
 .bb-ie__toolbar {
   position: sticky;
-  top: 0;
+  top: 27px;
   z-index: 1;
   flex: 0 0 auto;
   padding: 4px 8px;

@@ -21,7 +21,7 @@ const SKY_IMAGE_FOLDER = 'Environments';
  * Improves reflection punch; does not create a true photographic HDRI.
  */
 export function ConvertSkyHdrSection({ onConverted }) {
-  const { registry, importTexture } = useAssetBrowser();
+  const { registry, importTexture, updateTextureMeta } = useAssetBrowser();
   const sources = useMemo(
     () => listByKind(registry, ASSET_KINDS.texture)
       .filter((a) => isLdrSkyImagePath(a.path || a.originalName || ''))
@@ -58,6 +58,7 @@ export function ConvertSkyHdrSection({ onConverted }) {
         select: false,
         notify: false,
       });
+      await updateTextureMeta(asset.id, { derivedFrom: source.id });
       onConverted?.(asset);
       setMessage(
         `Saved "${asset.name}" (${converted.width}×${converted.height} HDR) from "${source.name}". Highlight strength ${strength}. This is an expanded LDR sky, not a photo HDRI.`,

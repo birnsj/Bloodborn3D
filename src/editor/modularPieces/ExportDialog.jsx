@@ -167,16 +167,9 @@ export function ExportDialog({ rows, onClose, onExported }) {
                 value={destinations.pieces}
                 folders={registry?.folders || []}
                 onChange={(pieces) => {
-                  setDestinations((d) => ({ ...d, pieces }));
+                  setDestinations({ pieces });
                   setActions({});
                 }}
-              />
-              <FolderPicker
-                label="Textures folder"
-                folderHelp={helpProps('modularPiece.exportTexturesFolder')}
-                value={destinations.textures}
-                folders={registry?.folders || []}
-                onChange={(textures) => setDestinations((d) => ({ ...d, textures }))}
               />
               <p className="bb-muted">Pieces use the saved Engine Content measuring textures.</p>
             </fieldset>
@@ -248,7 +241,6 @@ export function ExportDialog({ rows, onClose, onExported }) {
 
             <p className="bb-modpiece-export__summary">
               Create {summary.create} · Overwrite {summary.overwrite} · Skip {summary.skip}
-              {' '}· New textures {summary.newTextures} · New materials {summary.newMaterials}
             </p>
             <footer>
               <span role="status">{progress}</span>

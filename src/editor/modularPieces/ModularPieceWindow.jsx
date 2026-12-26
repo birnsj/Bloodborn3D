@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { MODULAR_SHAPES, SHAPE_LABELS } from '../../geometry/modularPiece/shapes.js';
-import { MEASURE_CHOICES } from '../../materials/modularGridSpec.js';
+import { loadMeasurePreviewMaps, measureMenuOptions, subscribeMeasureMaps } from './measurePreviewMaps.js';
 import { fetchActiveProject } from '../../io/projectsClient.js';
-import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { useFloatingWindowChrome } from '../../ui/useFloatingWindowChrome.js';
 import { WindowChromeButtons } from '../../ui/WindowChromeButtons.jsx';
@@ -16,7 +15,10 @@ import { PiecePreviewViewer } from './PiecePreviewViewer.jsx';
 import { createLazyThumbnailRenderer } from './thumbnailRenderer.js';
 import { useWindowGeometry } from './useWindowGeometry.js';
 import { setModularPieceEditorOpen } from './windowStore.js';
+import { editorIdentity } from '../layout/editorIdentity.js';
 import './modularPieces.css';
+
+const MODULAR_IDENTITY = editorIdentity('modularPieces');
 
 const close = () => setModularPieceEditorOpen(false);
 
@@ -25,7 +27,7 @@ const isTextEntry = (element) => (
   || (element?.tagName === 'INPUT' && !['checkbox', 'radio', 'button'].includes(element.type))
 );
 
-function BulkBar({ count, onApply, onPickColor }) {
+function BulkBar({ count, onApply }) {
   const apply = (label, toPatch) => (value) => {
     if (value !== '') onApply(toPatch(value), `Set ${label.toLowerCase()}`);
   };
@@ -41,23 +43,12 @@ function BulkBar({ count, onApply, onPickColor }) {
         options={MODULAR_SHAPES.filter((shape) => shape !== 'custom').map((shape) => ({ value: shape, label: SHAPE_LABELS[shape] }))}
         onChange={apply('Shape', (shape) => ({ shape }))}
       />
-      <button
-        type="button"
-        className="bb-btn"
-        {...helpProps('modularPiece.bulkColor')}
-        onClick={async () => {
-          const color = await onPickColor('#8a9099');
-          if (color) onApply({ color }, 'Set color');
-        }}
-      >
-        Color…
-      </button>
       <PieceMenuSelect
         value=""
         placeholder="Material…"
         ariaLabel="Grid material for selected"
         helpId="modularPiece.bulkMaterial"
-        options={MEASURE_CHOICES.map((choice) => ({ value: choice.id, label: choice.label }))}
+        options={measureMenuOptions()}
         onChange={apply('Material', (measure) => ({ grid: { measure } }))}
       />
     </div>
@@ -71,7 +62,6 @@ function PieceEditorBody({ storageKey }) {
     store.getSnapshot,
     store.getSnapshot,
   );
-  const { pickColor } = useEditorDialogs();
   const rootRef = useRef(null);
   const [scrollToEndToken, setScrollToEndToken] = useState(0);
   const [status, setStatus] = useState('');
@@ -80,6 +70,7 @@ function PieceEditorBody({ storageKey }) {
   ));
   const [exportRows, setExportRows] = useState(null);
   const [previewId, setPreviewId] = useState(null);
+  const [mapsEpoch, setMapsEpoch] = useState(0);
   const previewRow = rows.find((row) => row.id === previewId) || null;
 
   const getHostEl = useCallback(() => rootRef.current?.closest('.bb-app'), []);
@@ -100,6 +91,12 @@ function PieceEditorBody({ storageKey }) {
 
   useEffect(() => {
     rootRef.current?.focus();
+  }, []);
+
+  useEffect(() => {
+    const stop = subscribeMeasureMaps(() => setMapsEpoch((value) => value + 1));
+    loadMeasurePreviewMaps();
+    return stop;
   }, []);
 
   const applySavedPieces = useCallback(async ({ quiet = false } = {}) => {
@@ -127,11 +124,6 @@ function PieceEditorBody({ storageKey }) {
       });
     return () => { cancelled = true; };
   }, [store]);
-
-  const onPickColor = useCallback(
-    (initialValue) => pickColor('Choose a color', { title: 'Color', initialValue }),
-    [pickColor],
-  );
 
   const onKeyDown = (event) => {
     const mod = event.ctrlKey || event.metaKey;
@@ -179,7 +171,10 @@ function PieceEditorBody({ storageKey }) {
         onKeyDown={onKeyDown}
       >
         <header className="bb-modpiece__bar" onPointerDown={geometry.onDragStart}>
-          <span className="bb-modpiece__title">Modular Piece Editor</span>
+          <span className="bb-modpiece__icon" style={{ color: MODULAR_IDENTITY.color }} aria-hidden="true">
+            <MODULAR_IDENTITY.Icon />
+          </span>
+          <span className="bb-modpiece__title">{MODULAR_IDENTITY.title}</span>
           <span className="bb-modpiece__count">{rows.length} pieces</span>
           <WindowChromeButtons {...chrome.chromeProps} closeTitle="Close Modular Piece Editor" onClose={close} />
         </header>
@@ -206,7 +201,6 @@ function PieceEditorBody({ storageKey }) {
         {selected.size ? (
           <BulkBar
             count={selected.size}
-            onPickColor={onPickColor}
             onApply={(patch, label) => store.updateRows([...selected], patch, label)}
           />
         ) : null}
@@ -215,9 +209,9 @@ function PieceEditorBody({ storageKey }) {
           selected={selected}
           store={store}
           renderer={renderer}
-          onPickColor={onPickColor}
           onOpenPreview={setPreviewId}
           scrollToEndToken={scrollToEndToken}
+          mapsEpoch={mapsEpoch}
         />
         <footer className="bb-modpiece__status" role="status">{persistError || status}</footer>
         <div className="bb-float-resize" role="separator" onPointerDown={geometry.onResizeStart} />
@@ -225,6 +219,7 @@ function PieceEditorBody({ storageKey }) {
           <PiecePreviewViewer
             row={previewRow}
             renderer={renderer}
+            mapsEpoch={mapsEpoch}
             onClose={() => setPreviewId(null)}
           />
         ) : null}

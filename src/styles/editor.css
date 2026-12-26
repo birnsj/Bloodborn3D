@@ -870,6 +870,82 @@ select {
   isolation: isolate;
 }
 
+.bb-editor-identity {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  min-height: 26px;
+  padding: 3px 10px;
+  border-bottom: 1px solid var(--bb-border);
+  background: var(--bb-bg-rail-title, var(--bb-bg-panel-header));
+  color: var(--bb-text-bright);
+}
+
+/* Works titles sit as the first title of the right-hand details panel. */
+.bb-skybox-editor__sidebar > .bb-editor-identity,
+.bb-texture-editor__sidebar > .bb-editor-identity,
+.bb-lensflare-editor__sidebar > .bb-editor-identity,
+.bb-material-editor__sidebar > .bb-editor-identity,
+.bb-particle-editor__sidebar > .bb-editor-identity,
+.bb-ie__controls > .bb-editor-identity,
+.bb-ve-inspector > .bb-editor-identity {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+}
+
+.bb-characters__inspector > .bb-editor-identity,
+.bb-animation__inspector > .bb-editor-identity {
+  position: sticky;
+  top: -8px;
+  z-index: 3;
+  margin: -8px -10px 8px;
+}
+
+.bb-editor-identity__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+}
+
+.bb-editor-identity__icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.bb-editor-identity__title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--bb-font-size);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.bb-dock-panel:has(> .bb-editor-identity) > .bb-dock-panel__fill,
+.bb-dock-panel:has(> .bb-editor-identity) > .bb-workspace,
+.bb-workspace:has(> .bb-editor-identity) > .bb-dock-host,
+.bb-dock-panel--workspace-main:has(> .bb-editor-identity) > :not(.bb-editor-identity) {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
+}
+
+.bb-placeholder-workspace:has(> .bb-editor-identity) {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+}
+
+.bb-placeholder-workspace:has(> .bb-editor-identity) > .bb-placeholder-workspace__card {
+  margin: auto;
+}
+
 .bb-dock-panel--viewport {
   background: var(--bb-bg-viewport);
   z-index: 0;
@@ -4547,7 +4623,7 @@ body.bb-dock-drag-through .dv-resize-container {
 
 .bb-lensflare-editor__sidebar-toolbar {
   position: sticky;
-  top: 0;
+  top: 27px;
   z-index: 1;
   padding: 4px 8px;
   border-bottom: 1px solid var(--bb-border);
@@ -4698,6 +4774,20 @@ body.bb-dock-drag-through .dv-resize-container {
   scrollbar-color: #5c6575 #0c0e12;
 }
 
+.bb-skybox-editor__sidebar-toolbar {
+  position: sticky;
+  top: 27px;
+  z-index: 1;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--bb-border);
+  background: var(--bb-bg-panel);
+}
+
+.bb-skybox-editor__collapse-actions {
+  justify-content: flex-start;
+  gap: 4px;
+}
+
 .bb-skybox-editor__sidebar .bb-collapse {
   border-bottom: 1px solid var(--bb-border);
   padding: 0 8px;
@@ -4730,6 +4820,105 @@ body.bb-dock-drag-through .dv-resize-container {
 .bb-skybox-editor__slider-input {
   width: 72px;
   flex: 0 0 auto;
+}
+
+.bb-sky-image-pick {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.bb-sky-image-pick .bb-asset-select {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.bb-sky-image-pick__preview {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 1px;
+  border: 1px solid var(--bb-border);
+  border-radius: var(--bb-radius);
+  background: var(--bb-bg-input, #1a1d22);
+  cursor: pointer;
+}
+
+.bb-sky-image-pick__preview:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.bb-sky-image-pick__empty {
+  display: block;
+  width: 36px;
+  height: 36px;
+  background: #2a3038;
+}
+
+.bb-sky-image-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 120000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bb-sky-image-viewer__backdrop {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: rgba(0, 0, 0, 0.55);
+  cursor: pointer;
+}
+
+.bb-sky-image-viewer__card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(920px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  padding: 10px 12px 12px;
+  background: var(--bb-bg-panel);
+  border: 1px solid var(--bb-border-strong);
+  border-radius: var(--bb-radius);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.58);
+  color: var(--bb-text);
+}
+
+.bb-sky-image-viewer__bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bb-sky-image-viewer__title {
+  font-weight: 600;
+  color: var(--bb-text-bright);
+}
+
+.bb-sky-image-viewer__name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--bb-text-muted);
+  font-size: var(--bb-font-size-sm);
+}
+
+.bb-sky-image-viewer__image {
+  display: block;
+  width: 100%;
+  max-height: calc(100vh - 96px);
+  object-fit: contain;
+  background: #111;
 }
 
 /* World Settings fog noise: slider plus the exact number. */
@@ -5228,7 +5417,7 @@ body.bb-dock-drag-through .dv-resize-container {
 
 .bb-texture-editor__sidebar-toolbar {
   position: sticky;
-  top: 0;
+  top: 27px;
   z-index: 1;
   flex: 0 0 auto;
   display: flex;

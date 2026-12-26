@@ -15,6 +15,7 @@ import {
   buildAnimationAiMessages,
   parseAndValidateAnimationAi,
 } from '../../animation/animationAiPrompt.js';
+import { EditorIdentityBar } from '../layout/EditorIdentityBar.jsx';
 /**
  * Right-hand Animation inspector: target, preview chrome, stats, TTM, clip —
  * Details-style collapsible sections.
@@ -148,6 +149,7 @@ export function AnimationInspectorPanel({
       onContextMenu={openInspectorMenu}
       {...tutorialProps('animation.inspector')}
     >
+      <EditorIdentityBar editorId="animationEditor" />
       <InspectorSearchBody
         helpId="animation.inspectorSearch"
         placeholder="Search inspector"

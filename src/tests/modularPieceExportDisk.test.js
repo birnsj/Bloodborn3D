@@ -37,26 +37,27 @@ const api = {
 
 async function seedMeasureTextures(dir, readRegistry) {
   const registry = await readRegistry();
-  for (const size of ['128', '256', '512', '1024', '2048', '4096']) {
+  for (const size of ['128', '256', '512', '1024', '2048', '4096', '1m']) {
     const textureId = `tex_measure_${size}`;
     const materialId = `mat_measure_${size}`;
     const texturePath = `Engine Content/Modular Pieces/Textures/${textureId}.png`;
     const materialPath = `Engine Content/Modular Pieces/Materials/${materialId}.json`;
+    const label = size === '1m' ? 'Measure 1M' : `Measure ${size}`;
     fs.mkdirSync(path.join(dir, 'Engine Content', 'Modular Pieces', 'Textures'), { recursive: true });
     fs.mkdirSync(path.join(dir, 'Engine Content', 'Modular Pieces', 'Materials'), { recursive: true });
     fs.writeFileSync(path.join(dir, texturePath), PNG);
     fs.writeFileSync(path.join(dir, materialPath), JSON.stringify({
       schemaVersion: 1,
       id: materialId,
-      name: `Measure ${size}`,
+      name: label,
       type: 'material',
       baseColor: '#ffffff',
       baseColorMapId: textureId,
-      uvScale: { x: 1, y: 1 },
+      uvScale: { x: size === '1m' ? 1 / 16 : 1, y: size === '1m' ? 1 / 16 : 1 },
     }));
     registry.assets.push(
-      { id: textureId, kind: 'texture', name: `Measure ${size}`, folder: 'Engine Content/Modular Pieces/Textures', path: texturePath, tags: ['measure'], meta: { width: Number(size), height: Number(size) } },
-      { id: materialId, kind: 'material', name: `Measure ${size}`, folder: 'Engine Content/Modular Pieces/Materials', path: materialPath, tags: [], meta: { hasBaseMap: true } },
+      { id: textureId, kind: 'texture', name: label, folder: 'Engine Content/Modular Pieces/Textures', path: texturePath, tags: ['measure'], meta: { width: size === '1m' ? 1024 : Number(size), height: size === '1m' ? 1024 : Number(size) } },
+      { id: materialId, kind: 'material', name: label, folder: 'Engine Content/Modular Pieces/Materials', path: materialPath, tags: [], meta: { hasBaseMap: true } },
     );
   }
   for (const folder of ['Engine Content/Modular Pieces/Textures', 'Engine Content/Modular Pieces/Materials']) {
@@ -103,7 +104,7 @@ describe('modular piece export on disk', () => {
   it('writes a prefab per piece and reuses the saved measuring maps', async () => {
     expect(first.failed).toEqual([]);
     expect(filesUnder(destinations.pieces)).toHaveLength(2);
-    expect(filesUnder('Engine Content/Modular Pieces/Textures').filter((name) => name.startsWith('tex_measure_'))).toHaveLength(6);
+    expect(filesUnder('Engine Content/Modular Pieces/Textures').filter((name) => name.startsWith('tex_measure_'))).toHaveLength(7);
     const registry = await readRegistry();
     const prefab = registry.assets.find((asset) => asset.id === first.exported[0].prefabId);
     const definition = JSON.parse(fs.readFileSync(path.join(dir, prefab.path), 'utf8'));
@@ -121,7 +122,7 @@ describe('modular piece export on disk', () => {
     const replaced = await exportRows(rows, { [rows[1].id]: 'overwrite' });
     expect(replaced.exported[0].prefabId).toBe(first.exported[1].prefabId);
     expect(filesUnder(destinations.pieces)).toHaveLength(3);
-    expect(filesUnder('Engine Content/Modular Pieces/Textures').filter((name) => name.startsWith('tex_measure_'))).toHaveLength(6);
+    expect(filesUnder('Engine Content/Modular Pieces/Textures').filter((name) => name.startsWith('tex_measure_'))).toHaveLength(7);
   });
 
   it('places, reopens and packages with its material and texture, without engine-to-project links', async () => {

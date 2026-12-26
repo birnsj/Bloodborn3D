@@ -46,7 +46,7 @@ export function SkyCropSection({ onCropped }) {
       const name = `Cropped sky ${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}`;
       const file = new File([cropped.blob], `${name}.png`, { type: 'image/png' });
       const asset = await importTexture(file, { name, folder: SKY_IMAGE_FOLDER, select: false, notify: false });
-      await updateTextureMeta(asset.id, { skyImage: true });
+      await updateTextureMeta(asset.id, { skyImage: true, derivedFrom: source.id });
       onCropped?.(asset);
       setMessage(`Saved "${asset.name}" (${cropped.width}×${cropped.height}, 2:1) from "${source.name}" as a sky image.`);
     } catch (err) {

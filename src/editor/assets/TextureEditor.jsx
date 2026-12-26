@@ -21,6 +21,7 @@ import { TEXTURE_TILE_EDITOR_UNITS } from '../../geometry/uvMapping.js';
 import { registerSaveAllModule } from '../saveAllRegistry.js';
 import { useDraftSaveHotkey } from '../useDraftSaveHotkey.js';
 import { SAVE_AS_LABEL } from '../saveAs.js';
+import { EditorIdentityBar } from '../layout/EditorIdentityBar.jsx';
 
 /**
  * Texture Editor — full texture preview on the left, single scrolling
@@ -143,6 +144,7 @@ export function TextureEditor({
       </div>
 
       <aside className="bb-texture-editor__sidebar" aria-label="Texture details">
+        <EditorIdentityBar editorId="textureEditor" />
         <CollapsibleGroup showControls={false} storagePrefixes={['textureEditor.']}>
           <div className="bb-texture-editor__sidebar-toolbar">
             <div className="bb-texture-editor__row-actions">

@@ -15,8 +15,10 @@ import {
 } from '../../core/videoSequence.js';
 import { setClipProps, setSequenceProps, setTransition } from '../../core/videoSequenceEdit.js';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import { Collapsible, CollapsibleGroup, CollapsibleGroupToolbar } from '../../ui/Collapsible.jsx';
 import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 import { SettingSliderNumber } from '../details/worldSettingSlider.jsx';
+import { EditorIdentityBar } from '../layout/EditorIdentityBar.jsx';
 import { runEdit } from './videoEditorActions.js';
 import { useVideoEditor } from './videoEditorStore.js';
 
@@ -109,85 +111,89 @@ function ClipFields({ seq, clipId, assetName }) {
 
   return (
     <div className="bb-ve-inspector__body">
-      <TextField label="Name" value={clip.name || assetName || ''} onCommit={(name) => set('Rename clip', { name })} />
-      <dl className="bb-ve-facts">
-        <dt>Start</dt><dd>{framesToTimecode(clip.startFrame, seq.fps)}</dd>
-        <dt>Length</dt><dd>{framesToTimecode(clipDuration(clip), seq.fps)}</dd>
-        <dt>Source</dt><dd>{clip.inFrame}–{clip.outFrame} of {clip.sourceFrames ?? '?'}</dd>
-      </dl>
-      <NumberField
-        label="Speed"
-        value={Number(clip.speed.toFixed(3))}
-        step={0.05}
-        min={CLIP_SPEED_MIN}
-        max={CLIP_SPEED_MAX}
-        suffix={`× (${CLIP_SPEED_MIN}–${CLIP_SPEED_MAX})`}
-        onCommit={(speed) => set('Change speed', { speed })}
-        help="videoEditor.clipSpeed"
-        sliders
-        fieldKey="videoEditor.clipSpeed"
-      />
-      <NumberField
-        label="Volume"
-        value={Math.round(clip.volume * 100)}
-        suffix="%"
-        min={0}
-        max={CLIP_VOLUME_MAX * 100}
-        disabled={clip.hasAudio === false}
-        onCommit={(pct) => set('Change volume', { volume: pct / 100 })}
-        help="videoEditor.clipVolume"
-        sliders
-        fieldKey="videoEditor.clipVolume"
-      />
-      {isVideo ? (
+      <Collapsible title="Clip" storageKey="videoEditor.inspector.clip" defaultOpen>
+        <TextField label="Name" value={clip.name || assetName || ''} onCommit={(name) => set('Rename clip', { name })} />
+        <dl className="bb-ve-facts">
+          <dt>Start</dt><dd>{framesToTimecode(clip.startFrame, seq.fps)}</dd>
+          <dt>Length</dt><dd>{framesToTimecode(clipDuration(clip), seq.fps)}</dd>
+          <dt>Source</dt><dd>{clip.inFrame}–{clip.outFrame} of {clip.sourceFrames ?? '?'}</dd>
+        </dl>
         <NumberField
-          label="Opacity"
-          value={Math.round(clip.opacity * 100)}
+          label="Speed"
+          value={Number(clip.speed.toFixed(3))}
+          step={0.05}
+          min={CLIP_SPEED_MIN}
+          max={CLIP_SPEED_MAX}
+          suffix={`× (${CLIP_SPEED_MIN}–${CLIP_SPEED_MAX})`}
+          onCommit={(speed) => set('Change speed', { speed })}
+          help="videoEditor.clipSpeed"
+          sliders
+          fieldKey="videoEditor.clipSpeed"
+        />
+        <NumberField
+          label="Volume"
+          value={Math.round(clip.volume * 100)}
           suffix="%"
           min={0}
-          max={100}
-          onCommit={(pct) => set('Change opacity', { opacity: pct / 100 })}
-          help="videoEditor.clipOpacity"
+          max={CLIP_VOLUME_MAX * 100}
+          disabled={clip.hasAudio === false}
+          onCommit={(pct) => set('Change volume', { volume: pct / 100 })}
+          help="videoEditor.clipVolume"
           sliders
-          fieldKey="videoEditor.clipOpacity"
+          fieldKey="videoEditor.clipVolume"
         />
-      ) : null}
-      <NumberField label="Fade in" value={clip.fadeInFrames} suffix="frames" min={0} onCommit={(n) => set('Fade in', { fadeInFrames: n })} help="videoEditor.clipFade" />
-      <NumberField label="Fade out" value={clip.fadeOutFrames} suffix="frames" min={0} onCommit={(n) => set('Fade out', { fadeOutFrames: n })} help="videoEditor.clipFade" />
+        {isVideo ? (
+          <NumberField
+            label="Opacity"
+            value={Math.round(clip.opacity * 100)}
+            suffix="%"
+            min={0}
+            max={100}
+            onCommit={(pct) => set('Change opacity', { opacity: pct / 100 })}
+            help="videoEditor.clipOpacity"
+            sliders
+            fieldKey="videoEditor.clipOpacity"
+          />
+        ) : null}
+        <NumberField label="Fade in" value={clip.fadeInFrames} suffix="frames" min={0} onCommit={(n) => set('Fade in', { fadeInFrames: n })} help="videoEditor.clipFade" />
+        <NumberField label="Fade out" value={clip.fadeOutFrames} suffix="frames" min={0} onCommit={(n) => set('Fade out', { fadeOutFrames: n })} help="videoEditor.clipFade" />
+      </Collapsible>
       {isVideo ? (
-        <div className="bb-ve-transition-box">
-          <label className="bb-ve-field">
-            <span>Transition</span>
-            <select
-              value={tr?.type || ''}
-              disabled={!prev}
-              {...helpProps('videoEditor.transition')}
-              onChange={(e) => runEdit('Set transition', (s) => setTransition(s, clipId, e.target.value || null, tr?.frames ?? null))}
-            >
-              <option value="">None</option>
-              {TRANSITION_TYPES.map((t) => (
-                <option key={t} value={t} disabled={maxFor(t) < 2}>{TRANSITION_LABELS[t]}</option>
-              ))}
-            </select>
-          </label>
-          {tr ? (
-            <NumberField
-              label="Length"
-              value={tr.frames}
-              suffix="frames"
-              min={2}
-              max={maxFor(tr.type)}
-              onCommit={(n) => runEdit('Transition length', (s) => setTransition(s, clipId, tr.type, n))}
-              help="videoEditor.transitionLength"
-              sliders
-              fieldKey="videoEditor.transitionLength"
-            />
-          ) : null}
-          {!prev ? <p className="bb-ve-hint">A transition goes on the cut where this clip touches the one before it.</p> : null}
-          {prev && tr?.type !== 'dipToBlack' && maxFor('crossDissolve') < 2 ? (
-            <p className="bb-ve-hint">Cross Dissolve needs spare source frames after the previous clip and before this one. Trim them shorter first.</p>
-          ) : null}
-        </div>
+        <Collapsible title="Transition" storageKey="videoEditor.inspector.transition" defaultOpen>
+          <div className="bb-ve-transition-box">
+            <label className="bb-ve-field">
+              <span>Transition</span>
+              <select
+                value={tr?.type || ''}
+                disabled={!prev}
+                {...helpProps('videoEditor.transition')}
+                onChange={(e) => runEdit('Set transition', (s) => setTransition(s, clipId, e.target.value || null, tr?.frames ?? null))}
+              >
+                <option value="">None</option>
+                {TRANSITION_TYPES.map((t) => (
+                  <option key={t} value={t} disabled={maxFor(t) < 2}>{TRANSITION_LABELS[t]}</option>
+                ))}
+              </select>
+            </label>
+            {tr ? (
+              <NumberField
+                label="Length"
+                value={tr.frames}
+                suffix="frames"
+                min={2}
+                max={maxFor(tr.type)}
+                onCommit={(n) => runEdit('Transition length', (s) => setTransition(s, clipId, tr.type, n))}
+                help="videoEditor.transitionLength"
+                sliders
+                fieldKey="videoEditor.transitionLength"
+              />
+            ) : null}
+            {!prev ? <p className="bb-ve-hint">A transition goes on the cut where this clip touches the one before it.</p> : null}
+            {prev && tr?.type !== 'dipToBlack' && maxFor('crossDissolve') < 2 ? (
+              <p className="bb-ve-hint">Cross Dissolve needs spare source frames after the previous clip and before this one. Trim them shorter first.</p>
+            ) : null}
+          </div>
+        </Collapsible>
       ) : null}
     </div>
   );
@@ -197,14 +203,16 @@ function SequenceFields({ seq }) {
   const set = (label, patch) => runEdit(label, (s) => setSequenceProps(s, patch));
   return (
     <div className="bb-ve-inspector__body">
-      <TextField label="Name" value={seq.name} onCommit={(name) => set('Rename sequence', { name })} />
-      <NumberField label="Width" value={seq.width} suffix="px" step={2} min={SEQUENCE_SIZE_MIN} max={SEQUENCE_SIZE_MAX} onCommit={(width) => set('Sequence width', { width })} help="videoEditor.sequenceSize" />
-      <NumberField label="Height" value={seq.height} suffix="px" step={2} min={SEQUENCE_SIZE_MIN} max={SEQUENCE_SIZE_MAX} onCommit={(height) => set('Sequence height', { height })} help="videoEditor.sequenceSize" />
-      <dl className="bb-ve-facts">
-        <dt>Frame rate</dt><dd>{Number(seq.fps.toFixed(3))} fps</dd>
-        <dt>Tracks</dt><dd>{seq.tracks.filter((t) => t.kind === 'video').length} video · {seq.tracks.filter((t) => t.kind === 'audio').length} audio</dd>
-      </dl>
-      <p className="bb-ve-hint">The first clip you add to an empty sequence sets its frame rate and size. Select a clip to edit it.</p>
+      <Collapsible title="Sequence" storageKey="videoEditor.inspector.sequence" defaultOpen>
+        <TextField label="Name" value={seq.name} onCommit={(name) => set('Rename sequence', { name })} />
+        <NumberField label="Width" value={seq.width} suffix="px" step={2} min={SEQUENCE_SIZE_MIN} max={SEQUENCE_SIZE_MAX} onCommit={(width) => set('Sequence width', { width })} help="videoEditor.sequenceSize" />
+        <NumberField label="Height" value={seq.height} suffix="px" step={2} min={SEQUENCE_SIZE_MIN} max={SEQUENCE_SIZE_MAX} onCommit={(height) => set('Sequence height', { height })} help="videoEditor.sequenceSize" />
+        <dl className="bb-ve-facts">
+          <dt>Frame rate</dt><dd>{Number(seq.fps.toFixed(3))} fps</dd>
+          <dt>Tracks</dt><dd>{seq.tracks.filter((t) => t.kind === 'video').length} video · {seq.tracks.filter((t) => t.kind === 'audio').length} audio</dd>
+        </dl>
+        <p className="bb-ve-hint">The first clip you add to an empty sequence sets its frame rate and size. Select a clip to edit it.</p>
+      </Collapsible>
     </div>
   );
 }
@@ -216,12 +224,22 @@ export function InspectorPanel({ registry }) {
   const assetName = asset ? (registry?.assets || []).find((a) => a.id === asset.clip.assetId)?.name : '';
   return (
     <section className="bb-ve-panel bb-ve-inspector" aria-label="Inspector">
-      <header className="bb-ve-panel__head">
-        <span className="bb-ve-panel__title">{clipId ? 'Clip' : selection.length > 1 ? `${selection.length} clips` : 'Sequence'}</span>
-      </header>
-      {clipId ? <ClipFields key={clipId} seq={seq} clipId={clipId} assetName={assetName} /> : null}
-      {selection.length > 1 ? <div className="bb-ve-inspector__body"><p className="bb-ve-hint">Select one clip to edit its properties.</p></div> : null}
-      {!selection.length ? <SequenceFields seq={seq} /> : null}
+      <EditorIdentityBar editorId="videoEditor" />
+      <CollapsibleGroup showControls={false} storagePrefixes={['videoEditor.inspector.']}>
+        <div className="bb-ve-inspector__toolbar">
+          <CollapsibleGroupToolbar
+            mode="collapse"
+            className="bb-collapse-group__actions bb-ve-inspector__collapse-actions"
+            collapseHelpProps={helpProps('details.collapseAll')}
+          />
+        </div>
+        <header className="bb-ve-panel__head">
+          <span className="bb-ve-panel__title">{clipId ? 'Clip' : selection.length > 1 ? `${selection.length} clips` : 'Sequence'}</span>
+        </header>
+        {clipId ? <ClipFields key={clipId} seq={seq} clipId={clipId} assetName={assetName} /> : null}
+        {selection.length > 1 ? <div className="bb-ve-inspector__body"><p className="bb-ve-hint">Select one clip to edit its properties.</p></div> : null}
+        {!selection.length ? <SequenceFields seq={seq} /> : null}
+      </CollapsibleGroup>
     </section>
   );
 }

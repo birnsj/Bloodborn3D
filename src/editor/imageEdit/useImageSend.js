@@ -1,25 +1,31 @@
 import { useState } from 'react';
+import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
 import { useSendToWhiteboard } from '../canvas/useSendToWhiteboard.js';
 import { openArtSendPictureAsReference } from '../openart/openArtImageEdit.js';
+import { useOpenSkyboxEditor } from '../skybox/useOpenSkyboxEditor.js';
 import { editedDisplayName, editedFileName } from './imageEditRecipe.js';
 import { canvasToFile, renderFromOriented } from './imageEditRender.js';
+import { sendPictureFileToSkyWorks } from './sendPictureToSkyWorks.js';
 
 /**
  * "Send to" for the Image Editor window: the picture as it looks now (crop, size and adjustments
  * baked in) goes to Asset Generation (OpenArt, as the Image to image reference), Meshy / Tripo
- * (Image-to-3D reference), or Whiteboard. Staging handoffs only open the other workspace; neither
- * estimates nor generates, so nothing is spent. Unlike saving, an unedited picture can be sent.
+ * (Image-to-3D reference), Whiteboard, or Sky Works (2:1 sky image and a new sky). Staging
+ * handoffs only open the other workspace; neither estimates nor generates, so nothing is spent.
+ * Unlike saving, an unedited picture can be sent.
  *
  * `onSent(text)` runs after a successful handoff (the window has done its job).
  */
 export function useImageSend({ oriented, recipe, source, onSent, setMessage }) {
   const [pending, setPending] = useState(null);
   const { sendUrl } = useSendToWhiteboard();
+  const { importTexture, updateTextureMeta, createNewSkybox } = useAssetBrowser();
+  const openSkyboxEditor = useOpenSkyboxEditor();
 
-  const run = async (label, send) => {
+  const run = async (label, send, { spentNote = true } = {}) => {
     if (!oriented || pending) return;
     setPending(label);
-    setMessage({ ok: true, text: `${label}… nothing is spent.` });
+    setMessage({ ok: true, text: spentNote ? `${label}… nothing is spent.` : `${label}…` });
     try {
       const file = await canvasToFile(
         renderFromOriented(oriented, recipe),
@@ -86,7 +92,21 @@ export function useImageSend({ oriented, recipe, source, onSent, setMessage }) {
     return res?.message || 'Sent to Whiteboard';
   });
 
+  const sendToSkyWorks = () => run('Converting for Sky Works', async (file) => {
+    const title = String(source.name || 'Image').trim() || 'Image';
+    const res = await sendPictureFileToSkyWorks({
+      file,
+      title,
+      importTexture,
+      updateTextureMeta,
+      createNewSkybox,
+      openSkyboxEditor,
+      sourceAssetId: source.origin === 'texture' ? source.assetId || null : null,
+    });
+    return res.message;
+  }, { spentNote: false });
+
   return {
-    pending, sendToGeneration, sendToMeshy, sendToTripo, sendToWhiteboard,
+    pending, sendToGeneration, sendToMeshy, sendToTripo, sendToWhiteboard, sendToSkyWorks,
   };
 }

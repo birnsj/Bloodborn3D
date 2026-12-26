@@ -41,6 +41,7 @@ import {
 import { editImage } from '../imageEdit/imageEditLaunch.js';
 import { useSendToWhiteboard } from '../canvas/useSendToWhiteboard.js';
 import { PbrGeneratorControls } from './PbrGeneratorControls.jsx';
+import { EditorIdentityBar } from '../layout/EditorIdentityBar.jsx';
 
 const PREVIEW_MODES = [
   { id: 'lit', label: 'Lit' },
@@ -463,6 +464,7 @@ export function PbrGeneratorPanel({
       </div>
 
       <div className="bb-material-editor__sidebar">
+        <EditorIdentityBar editorId="materialEditor" />
         <PbrGeneratorControls
           materialName={material.name}
           session={session}

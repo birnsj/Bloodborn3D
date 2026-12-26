@@ -25,6 +25,8 @@ J K L shuttle. The full list is in Help → Keyboard Shortcuts → Movie Works
 
 ## Clip properties and transitions (Inspector)
 
+The **Movie Works** icon and title sit at the top of the Inspector. **Collapse All** / **Expand All** hides or shows the Sequence, Clip, and Transition sections.
+
 Name, Speed (0.25×–4×), Volume, Opacity (video), Fade in / out (frames). Transition on the cut in front of a
 clip: **Cross Dissolve** (centred on the cut, needs spare source frames on both sides) or **Dip to Black**
 (no handles needed). Options are disabled when the source has too little room.

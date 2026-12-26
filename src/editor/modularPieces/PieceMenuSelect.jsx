@@ -117,6 +117,7 @@ export function PieceMenuSelect({
           className={`bb-modpiece__menu-option${String(option.value) === String(value) ? ' is-selected' : ''}`}
           onClick={() => choose(option)}
         >
+          {option.thumb ? <img className="bb-modpiece__menu-thumb" src={option.thumb} alt="" /> : null}
           {option.label}
         </button>
       ))}
@@ -145,6 +146,7 @@ export function PieceMenuSelect({
           }
         }}
       >
+        {selected?.thumb ? <img className="bb-modpiece__menu-thumb" src={selected.thumb} alt="" /> : null}
         <span>{label}</span>
       </button>
       {menu}

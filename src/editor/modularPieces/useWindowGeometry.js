@@ -1,9 +1,9 @@
 /** Position and size of the floating window, kept between sessions. */
 import { useCallback, useState } from 'react';
 
-const STORAGE_KEY = 'bb.modularPieces.window';
-const DEFAULT_GEOMETRY = { x: 40, y: 80, w: 1180, h: 620 };
-const MIN_W = 860;
+const STORAGE_KEY = 'bb.modularPieces.window.v2';
+const DEFAULT_GEOMETRY = { x: 40, y: 80, w: 520, h: 640 };
+const MIN_W = 480;
 const MIN_H = 320;
 
 function readUiScale(element) {
@@ -17,8 +17,10 @@ function fitToScreen(geometry) {
   const scale = readUiScale(document.querySelector('.bb-app'));
   const screenW = window.innerWidth / scale;
   const screenH = window.innerHeight / scale;
-  const w = Math.min(geometry.w, Math.max(320, screenW - 16));
-  const h = Math.min(geometry.h, Math.max(240, screenH - 16));
+  const maxW = Math.max(320, screenW - 16);
+  const maxH = Math.max(240, screenH - 16);
+  const w = Math.min(Math.max(geometry.w, Math.min(MIN_W, maxW)), maxW);
+  const h = Math.min(Math.max(geometry.h, Math.min(MIN_H, maxH)), maxH);
   return {
     w,
     h,

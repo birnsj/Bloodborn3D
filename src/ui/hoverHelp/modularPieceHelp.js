@@ -79,23 +79,10 @@ export const MODULAR_PIECE_HELP = {
     title: 'Automatic name',
     body: 'Rebuilds the name from the shape and its dimensions.',
   },
-  'modularPiece.color': {
-    title: 'Color',
-    body: 'Tints this piece. On a grid material, the tint covers the whole grid.',
-  },
   'modularPiece.material': {
     title: 'Material',
-    body: 'Chooses Solid Color, or one of the saved 1 m measuring textures: Measure 128, 256, 512, 1024, 2048, or 4096.',
-    tips: 'Each map has its own shade and is labeled with its pixel size, 1 m, px/m, and four 25 eu cells. Larger faces repeat that tile. The maps live in Engine Content → Modular Pieces → Textures.',
-  },
-  'modularPiece.spacing': {
-    title: 'Grid spacing',
-    body: 'Sets the distance between grid lines, in editor units.',
-    tips: 'The shared measurement tile is at least 128 eu, even when the lines are closer together.',
-  },
-  'modularPiece.density': {
-    title: 'Texel density',
-    body: 'Sets how many texture pixels cover one meter. 2048 px/m is the usual target for a 1 m tile.',
+    body: 'Chooses Solid Color, or one of the saved 1 m measuring textures: Measure 128, 256, 512, 1024, 2048, 4096, or Measure 1M.',
+    tips: 'Each mixed Measure map keeps its own color. Nested 50 eu boxes hold 25 eu boxes, and those hold 5 eu boxes, each a shade of that color. The maps are labeled with pixel size, 1 m, and px/m. Measure 1M is the dark checkerboard map with a 1M label in each cell. Each labeled cell stays 1 m. The maps live in Engine Content → Modular Pieces → Textures.',
   },
   'modularPiece.previewOpen': {
     title: 'Piece preview',
@@ -132,21 +119,9 @@ export const MODULAR_PIECE_HELP = {
     title: 'Shape for selected',
     body: 'Sets the shape on every selected row that can use it.',
   },
-  'modularPiece.bulkColor': {
-    title: 'Color for selected',
-    body: 'Sets one color on every selected row.',
-  },
   'modularPiece.bulkMaterial': {
     title: 'Material for selected',
     body: 'Sets Solid Color or a saved measuring texture on every selected row.',
-  },
-  'modularPiece.bulkSpacing': {
-    title: 'Spacing for selected',
-    body: 'Sets grid spacing on every selected row.',
-  },
-  'modularPiece.bulkDensity': {
-    title: 'Density for selected',
-    body: 'Sets texel density on every selected row.',
   },
   'modularPiece.gridBackground': {
     title: 'Background color',
@@ -187,10 +162,6 @@ export const MODULAR_PIECE_HELP = {
   'modularPiece.exportPiecesFolder': {
     title: 'Pieces folder',
     body: 'Chooses the folder that receives the exported prefabs.',
-  },
-  'modularPiece.exportTexturesFolder': {
-    title: 'Textures folder',
-    body: 'Kept for the export destination. Measuring textures stay in Engine Content / Textures and are not rewritten.',
   },
   'modularPiece.exportNewFolder': {
     title: 'New subfolder',

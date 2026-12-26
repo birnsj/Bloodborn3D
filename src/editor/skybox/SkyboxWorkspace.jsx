@@ -18,12 +18,15 @@ import {
   skyboxFromRegistryEntry,
 } from '../../skybox/SkyboxDefinition.js';
 import { SAVE_AS_LABEL, promptSaveAsName, saveAsPayload } from '../saveAs.js';
-import { Collapsible, CollapsibleGroup } from '../../ui/Collapsible.jsx';
+import { Collapsible, CollapsibleGroup, CollapsibleGroupToolbar } from '../../ui/Collapsible.jsx';
+import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import { EditorIdentityBar } from '../layout/EditorIdentityBar.jsx';
 import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 import { DraftSliderField } from '../details/draftSliderField.jsx';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
 import { AssetSelect } from '../assets/AssetSelect.jsx';
+import { SkyImageField } from './SkyImageBeforeConversion.jsx';
 import { useAssetReferences } from '../assets/useAssetReferences.js';
 import { useEditor } from '../EditorContext.jsx';
 import { useLayout } from '../layout/LayoutContext.jsx';
@@ -520,7 +523,15 @@ export function SkyboxWorkspace({ api = null } = {}) {
         </div>
 
         <aside className="bb-skybox-editor__sidebar" aria-label="Skybox details">
+          <EditorIdentityBar editorId="skyboxEditor" />
           <CollapsibleGroup showControls={false} storagePrefixes={['skyboxEditor.']}>
+            <div className="bb-skybox-editor__sidebar-toolbar">
+              <CollapsibleGroupToolbar
+                mode="collapse"
+                className="bb-collapse-group__actions bb-skybox-editor__collapse-actions"
+                collapseHelpProps={helpProps('details.collapseAll')}
+              />
+            </div>
             <Collapsible title="Library" storageKey="skyboxEditor.library" defaultOpen>
               <label className="bb-field">
                 <span className="bb-field__label">Asset</span>
@@ -593,15 +604,12 @@ export function SkyboxWorkspace({ api = null } = {}) {
                       onChange={(e) => patchDraft({ name: e.target.value })}
                     />
                   </label>
-                  <label className="bb-field">
-                    <span className="bb-field__label">Sky image</span>
-                    <AssetSelect
-                      value={draft.imageAssetId || ''}
-                      assets={hdrOptions}
-                      leading={[{ value: '', label: 'None (flat color)' }]}
-                      onChange={(id) => patchDraft({ imageAssetId: id || null })}
-                    />
-                  </label>
+                  <SkyImageField
+                    value={draft.imageAssetId || ''}
+                    assets={hdrOptions}
+                    registry={registry}
+                    onChange={(id) => patchDraft({ imageAssetId: id || null })}
+                  />
                   <label className="bb-field">
                     <span className="bb-field__label">Color</span>
                     <input

@@ -18,6 +18,7 @@ import { GridSnapSection, ViewSection } from './ImageEditViewControls.jsx';
 import { RegionSelectLayer } from './RegionSelectLayer.jsx';
 import { SpriteSheetOverlay } from './SpriteSheetOverlay.jsx';
 import { SpriteSheetSection } from './SpriteSheetSection.jsx';
+import { EditorIdentityBar } from '../layout/EditorIdentityBar.jsx';
 import { pictureRatioLabel } from './imageUpscale.js';
 import { useSpriteSheetEditor } from './useSpriteSheetEditor.js';
 import { useImageEditView } from './useImageEditView.js';
@@ -62,6 +63,7 @@ export function ImageEditPanel() {
   if (!source) {
     return (
       <div className="bb-dock-panel bb-ie-panel">
+        <EditorIdentityBar editorId="imageEditor" />
         <p className="bb-muted bb-ie-panel__empty">
           Nothing to edit yet. Right-click a texture and choose Edit Image, or click a texture in the Asset Viewer.
           Opening this tab normally loads the Engine Content verify checker.
@@ -424,6 +426,7 @@ function ImageEditSession({ source }) {
         </div>
 
         <div className="bb-ie__controls">
+          <EditorIdentityBar editorId="imageEditor" />
           <CollapsibleGroup showControls={false} storagePrefixes={['imageEditor.']}>
             <div className="bb-ie__toolbar">
               <CollapsibleGroupToolbar

@@ -4,12 +4,13 @@ import { SHAPE_LABELS } from '../../geometry/modularPiece/shapes.js';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { WindowCloseButton } from '../../ui/WindowCloseButton.jsx';
 import { rowName } from './draftStore.js';
+import { PreviewActionButtons } from './PreviewActionButtons.jsx';
 import { PREVIEW_YAW_STEP, previewYaw } from './thumbnailRenderer.js';
 
 export const VIEWER_SIZE_PX = 384;
 
 /** Larger copy of the row preview. Rotate and Reset match the row controls. */
-export function PiecePreviewViewer({ row, renderer, onClose }) {
+export function PiecePreviewViewer({ row, renderer, onClose, mapsEpoch = 0 }) {
   const canvasRef = useRef(null);
   const dragRef = useRef(null);
   const facing = previewYaw(row.shape);
@@ -18,7 +19,7 @@ export function PiecePreviewViewer({ row, renderer, onClose }) {
 
   useEffect(() => {
     renderer?.draw(canvasRef.current, row, { yaw, isometric: locked });
-  }, [renderer, row, yaw, locked]);
+  }, [renderer, row, yaw, locked, mapsEpoch]);
 
   useEffect(() => {
     const onKey = (event) => {
@@ -74,41 +75,18 @@ export function PiecePreviewViewer({ row, renderer, onClose }) {
             onPointerUp={() => { dragRef.current = null; }}
             onPointerCancel={() => { dragRef.current = null; }}
           />
-          <div className="bb-modpiece-viewer__actions">
-            <button
-              type="button"
-              className={`bb-modpiece__lock${locked ? ' is-locked' : ''}`}
-              aria-pressed={locked}
-              aria-label={locked ? 'Unlock preview' : 'Lock preview to isometric'}
-              {...helpProps('modularPiece.previewLock')}
-              onClick={() => {
-                setLocked((on) => {
-                  if (!on) setYaw(previewYaw(row.shape));
-                  return !on;
-                });
-              }}
-            >
-              {locked ? 'Locked' : 'Lock'}
-            </button>
-            <button
-              type="button"
-              className="bb-modpiece__lock"
-              aria-label="Rotate preview"
-              {...helpProps('modularPiece.previewRotate')}
-              onClick={() => setYaw((current) => current + PREVIEW_YAW_STEP)}
-            >
-              Rotate
-            </button>
-            <button
-              type="button"
-              className="bb-modpiece__lock"
-              aria-label="Reset preview"
-              {...helpProps('modularPiece.previewReset')}
-              onClick={resetPreview}
-            >
-              Reset
-            </button>
-          </div>
+          <PreviewActionButtons
+            locked={locked}
+            className="bb-modpiece-viewer__actions"
+            onToggleLock={() => {
+              setLocked((on) => {
+                if (!on) setYaw(previewYaw(row.shape));
+                return !on;
+              });
+            }}
+            onRotate={() => setYaw((current) => current + PREVIEW_YAW_STEP)}
+            onReset={resetPreview}
+          />
         </div>
       </section>
     </div>,

@@ -100,7 +100,7 @@ describe('SkyCropSection', () => {
     const [file, options2] = mocks.importTexture.mock.calls[0];
     expect(file.type).toBe('image/png');
     expect(options2).toMatchObject({ folder: 'Environments', select: false, notify: false });
-    expect(mocks.updateTextureMeta).toHaveBeenCalledWith('tex_new', { skyImage: true });
+    expect(mocks.updateTextureMeta).toHaveBeenCalledWith('tex_new', { skyImage: true, derivedFrom: 'tex_wide' });
     expect(onCropped).toHaveBeenCalledWith({ id: 'tex_new', name: 'Cropped sky' });
     expect(view.container.textContent).toContain('2048×1024, 2:1');
   });

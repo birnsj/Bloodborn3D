@@ -11,6 +11,7 @@ import { useLayout } from '../layout/LayoutContext.jsx';
 import { closePanelByKey } from '../layout/dockLayout.js';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
 import { promptSaveAsName } from '../saveAs.js';
+import { EditorIdentityBar } from '../layout/EditorIdentityBar.jsx';
 
 /** Texture Editor, a tab beside the Viewport tab (drag the tab to float it; tab close dismisses). */
 export function TextureEditorDockPanel() {
@@ -62,6 +63,9 @@ export function TextureEditorDockPanel() {
 
   return (
     <div className="bb-dock-panel bb-dock-panel--texture-editor">
+      {asset && asset.type === 'texture' ? null : (
+        <EditorIdentityBar editorId="textureEditor" />
+      )}
       <div
         data-bb-tutorial="panel.textureEditor"
         className="bb-dock-panel__fill bb-texture-editor-dock"

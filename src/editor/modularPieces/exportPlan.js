@@ -19,11 +19,8 @@ const SCOPE_ROOTS = {
 };
 
 export function defaultDestinations(scope = CONTENT_SCOPE_ENGINE) {
-  const pieces = `${SCOPE_ROOTS[scope]}/Modular Pieces`;
-  return { pieces, textures: `${pieces}/Textures` };
+  return { pieces: `${SCOPE_ROOTS[scope]}/Modular Pieces` };
 }
-
-export const materialsFolderFor = (destinations) => `${destinations.pieces}/Materials`;
 
 export function destinationScope(folder) {
   const path = normalizeFolderPath(folder);
@@ -33,19 +30,14 @@ export function destinationScope(folder) {
   return null;
 }
 
-/** @returns {string[]} problems; empty when both folders can be written. */
+/** @returns {string[]} problems; empty when the pieces folder can be written. */
 export function validateDestinations(destinations) {
   const problems = [];
-  for (const [label, folder] of [['Pieces', destinations.pieces], ['Textures', destinations.textures]]) {
-    const path = normalizeFolderPath(folder);
-    if (!destinationScope(path)) {
-      problems.push(`${label} folder must be inside ${ENGINE_CONTENT_ROOT} or ${PROJECT_CONTENT_ROOT}.`);
-    } else if (!path.split('/').slice(1).every(isValidFolderName)) {
-      problems.push(`${label} folder names can use letters, numbers, spaces, . + - _.`);
-    }
-  }
-  if (!problems.length && destinationScope(destinations.pieces) !== destinationScope(destinations.textures)) {
-    problems.push('Pieces and textures must be in the same content root, so Engine Content never depends on a project.');
+  const path = normalizeFolderPath(destinations.pieces);
+  if (!destinationScope(path)) {
+    problems.push(`Pieces folder must be inside ${ENGINE_CONTENT_ROOT} or ${PROJECT_CONTENT_ROOT}.`);
+  } else if (!path.split('/').slice(1).every(isValidFolderName)) {
+    problems.push('Pieces folder names can use letters, numbers, spaces, . + - _.');
   }
   return problems;
 }
@@ -99,7 +91,7 @@ export function actionFor(item, actions = {}) {
 }
 
 export function summarizeExport({ plan, actions }) {
-  const summary = { create: 0, overwrite: 0, skip: 0, newTextures: 0, newMaterials: 0 };
+  const summary = { create: 0, overwrite: 0, skip: 0 };
   for (const item of plan.items) {
     const action = actionFor(item, actions);
     if (action === 'skip') {

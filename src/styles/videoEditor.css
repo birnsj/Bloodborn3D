@@ -132,6 +132,18 @@
 .bb-ve-bin { flex: 0 0 240px; }
 .bb-ve-monitor { flex: 1 1 auto; }
 .bb-ve-inspector { flex: 0 0 280px; overflow-y: auto; }
+.bb-ve-inspector__toolbar {
+  position: sticky;
+  top: 27px;
+  z-index: 1;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--bb-border);
+  background: var(--bb-bg-panel);
+}
+.bb-ve-inspector__collapse-actions {
+  justify-content: flex-start;
+  gap: 4px;
+}
 
 .bb-ve-tabs { display: flex; gap: 2px; height: 100%; }
 .bb-ve-tabs button {

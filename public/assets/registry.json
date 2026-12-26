@@ -16135,14 +16135,14 @@
       ],
       "meta": {
         "format": "png",
-        "bytes": 34526,
+        "bytes": 79242,
         "magic": "png",
         "environmentMap": false,
         "width": 1024,
         "height": 1024
       },
       "createdAt": 1798254247554,
-      "updatedAt": 1798255024957
+      "updatedAt": 1798314202453
     },
     {
       "id": "tex_measure_2048",
@@ -16156,14 +16156,14 @@
       ],
       "meta": {
         "format": "png",
-        "bytes": 89106,
+        "bytes": 207821,
         "magic": "png",
         "environmentMap": false,
         "width": 2048,
         "height": 2048
       },
       "createdAt": 1798254247726,
-      "updatedAt": 1798255025494
+      "updatedAt": 1798314202942
     },
     {
       "id": "tex_measure_4096",
@@ -16177,14 +16177,14 @@
       ],
       "meta": {
         "format": "png",
-        "bytes": 223215,
+        "bytes": 461583,
         "magic": "png",
         "environmentMap": false,
         "width": 4096,
         "height": 4096
       },
       "createdAt": 1798254248053,
-      "updatedAt": 1798255026203
+      "updatedAt": 1798314203601
     },
     {
       "id": "mat_measure_1024",
@@ -16203,12 +16203,12 @@
         "hasNormalMap": false,
         "hasRoughnessMap": false,
         "previewPath": "previews/mat_measure_1024_sphere.png",
-        "previewBytes": 53829,
+        "previewBytes": 61968,
         "previewRenderer": "webgl",
         "previewStyle": "sphere-fill"
       },
       "createdAt": 1798254350361,
-      "updatedAt": 1798255115880
+      "updatedAt": 1798314220918
     },
     {
       "id": "mat_measure_2048",
@@ -16227,12 +16227,12 @@
         "hasNormalMap": false,
         "hasRoughnessMap": false,
         "previewPath": "previews/mat_measure_2048_sphere.png",
-        "previewBytes": 53277,
+        "previewBytes": 61656,
         "previewRenderer": "webgl",
         "previewStyle": "sphere-fill"
       },
       "createdAt": 1798254350679,
-      "updatedAt": 1798255938091
+      "updatedAt": 1798314222107
     },
     {
       "id": "mat_measure_4096",
@@ -16251,12 +16251,12 @@
         "hasNormalMap": false,
         "hasRoughnessMap": false,
         "previewPath": "previews/mat_measure_4096_sphere.png",
-        "previewBytes": 54966,
+        "previewBytes": 62001,
         "previewRenderer": "webgl",
         "previewStyle": "sphere-fill"
       },
       "createdAt": 1798254351245,
-      "updatedAt": 1798255940732
+      "updatedAt": 1798314223237
     },
     {
       "id": "tex_measure_128",
@@ -16270,14 +16270,14 @@
       ],
       "meta": {
         "format": "png",
-        "bytes": 2228,
+        "bytes": 4072,
         "magic": "png",
         "environmentMap": false,
         "width": 128,
         "height": 128
       },
       "createdAt": 1798254966039,
-      "updatedAt": 1798255023459
+      "updatedAt": 1798314201137
     },
     {
       "id": "mat_measure_128",
@@ -16296,12 +16296,12 @@
         "hasNormalMap": false,
         "hasRoughnessMap": false,
         "previewPath": "previews/mat_measure_128_sphere.png",
-        "previewBytes": 64725,
+        "previewBytes": 73276,
         "previewRenderer": "webgl",
         "previewStyle": "sphere-fill"
       },
       "createdAt": 1798254966059,
-      "updatedAt": 1798255945476
+      "updatedAt": 1798314224387
     },
     {
       "id": "tex_measure_256",
@@ -16315,14 +16315,14 @@
       ],
       "meta": {
         "format": "png",
-        "bytes": 5609,
+        "bytes": 14251,
         "magic": "png",
         "environmentMap": false,
         "width": 256,
         "height": 256
       },
       "createdAt": 1798254966690,
-      "updatedAt": 1798255023967
+      "updatedAt": 1798314201574
     },
     {
       "id": "mat_measure_256",
@@ -16341,12 +16341,12 @@
         "hasNormalMap": false,
         "hasRoughnessMap": false,
         "previewPath": "previews/mat_measure_256_sphere.png",
-        "previewBytes": 61833,
+        "previewBytes": 72117,
         "previewRenderer": "webgl",
         "previewStyle": "sphere-fill"
       },
       "createdAt": 1798254966710,
-      "updatedAt": 1798255940138
+      "updatedAt": 1798314229237
     },
     {
       "id": "tex_measure_512",
@@ -16360,14 +16360,14 @@
       ],
       "meta": {
         "format": "png",
-        "bytes": 13120,
+        "bytes": 31976,
         "magic": "png",
         "environmentMap": false,
         "width": 512,
         "height": 512
       },
       "createdAt": 1798254967307,
-      "updatedAt": 1798255024456
+      "updatedAt": 1798314202000
     },
     {
       "id": "mat_measure_512",
@@ -16386,12 +16386,113 @@
         "hasNormalMap": false,
         "hasRoughnessMap": false,
         "previewPath": "previews/mat_measure_512_sphere.png",
-        "previewBytes": 53180,
+        "previewBytes": 62296,
         "previewRenderer": "webgl",
         "previewStyle": "sphere-fill"
       },
       "createdAt": 1798254967325,
-      "updatedAt": 1798255941758
+      "updatedAt": 1798314516298
+    },
+    {
+      "id": "tex_measure_1m",
+      "kind": "texture",
+      "name": "Measure 1M",
+      "folder": "Engine Content/Modular Pieces/Textures",
+      "path": "Engine Content/Modular Pieces/Textures/tex_measure_1m.png",
+      "originalName": "tex_measure_1m.png",
+      "tags": [
+        "measure"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 2028674,
+        "magic": "png",
+        "environmentMap": false,
+        "width": 1024,
+        "height": 1024
+      },
+      "createdAt": 1798312955624,
+      "updatedAt": 1798314203941
+    },
+    {
+      "id": "mat_measure_1m",
+      "kind": "material",
+      "name": "Measure 1M",
+      "folder": "Engine Content/Modular Pieces/Materials",
+      "path": "Engine Content/Modular Pieces/Materials/mat_measure_1m.json",
+      "originalName": "mat_measure_1m.json",
+      "tags": [],
+      "meta": {
+        "baseColor": "#ffffff",
+        "roughness": 0.85,
+        "metalness": 0.02,
+        "shadingModel": "standard",
+        "hasBaseMap": true,
+        "hasNormalMap": false,
+        "hasRoughnessMap": false,
+        "previewPath": "previews/mat_measure_1m_sphere.png",
+        "previewBytes": 72709,
+        "previewRenderer": "webgl",
+        "previewStyle": "sphere-fill"
+      },
+      "createdAt": 1798312955637,
+      "updatedAt": 1798314520101
+    },
+    {
+      "id": "tex_41173c8622c0",
+      "kind": "texture",
+      "name": "SKYBOX-NO BUILDINGS.jpg sky",
+      "folder": "Project Content/Environments",
+      "path": "Project Content/Environments/tex_41173c8622c0.png",
+      "originalName": "SKYBOX-NO BUILDINGS.jpg sky.png",
+      "tags": [],
+      "meta": {
+        "format": "png",
+        "bytes": 15777361,
+        "magic": "png",
+        "environmentMap": false,
+        "skyImage": true
+      },
+      "createdAt": 1798314870482,
+      "updatedAt": 1798314870520
+    },
+    {
+      "id": "sky_784d44e3fe3f",
+      "kind": "skybox",
+      "name": "SKYBOX-NO BUILDINGS.jpg",
+      "folder": "Project Content/Skyboxes",
+      "path": "Project Content/Skyboxes/sky_784d44e3fe3f.json",
+      "originalName": "sky_784d44e3fe3f.json",
+      "tags": [
+        "skybox"
+      ],
+      "meta": {
+        "imageAssetId": "tex_41173c8622c0",
+        "imageName": "SKYBOX-NO BUILDINGS.jpg sky",
+        "backgroundColor": "#6b6f76",
+        "groundColor": "#3c3c3c",
+        "previewColor": "#6b6f76",
+        "rotation": 0,
+        "exposure": 1,
+        "lighting": {
+          "keyColor": "#ffffff",
+          "keyIntensity": 1.4,
+          "keyDirection": [
+            0.5,
+            0.8,
+            0.5
+          ],
+          "fillIntensity": 0.4,
+          "rimIntensity": 0.25,
+          "ambientColor": "#ffffff",
+          "ambientIntensity": 0.3
+        },
+        "skySceneLevel": null,
+        "parallaxScale": 0,
+        "skySceneUseLighting": false
+      },
+      "createdAt": 1798314870568,
+      "updatedAt": 1798314870568
     }
   ]
 }

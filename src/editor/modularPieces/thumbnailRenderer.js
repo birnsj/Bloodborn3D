@@ -8,6 +8,7 @@ import { toMeters } from '../../core/units.js';
 import { measureTexture, normalizeGridSettings } from '../../materials/modularGridSpec.js';
 import { createModularPieceGeometry } from '../../runtime/modularPieceGeometry.js';
 import { createMeasureTextureCanvas } from './measureTextureCanvas.js';
+import { getMeasurePreviewCanvas, subscribeMeasureMaps } from './measurePreviewMaps.js';
 
 export const THUMBNAIL_SIZE_PX = 192;
 /** Preview textures are smaller than exported ones; a thumbnail cannot show the difference. */
@@ -85,20 +86,27 @@ export function createThumbnailRenderer() {
   const gridMaterial = surface();
   const edgeMaterial = new THREE.LineBasicMaterial({ color: 0x0b0d10 });
 
+  const unsubscribeMaps = subscribeMeasureMaps(() => {
+    for (const texture of textures.values()) texture.dispose();
+    textures.clear();
+  });
+
   const textureFor = (grid) => {
     const measure = measureTexture(normalizeGridSettings(grid).measure);
     if (!measure) return null;
-    const key = measure.id;
+    const saved = getMeasurePreviewCanvas(measure.id);
+    const key = saved ? `saved:${measure.id}` : `drawn:${measure.id}`;
     let texture = textures.get(key);
     if (texture) return texture;
-    const canvas = createMeasureTextureCanvas(grid, document, PREVIEW_TEXTURE_MAX_PX);
+    const canvas = saved || createMeasureTextureCanvas(grid, document, PREVIEW_TEXTURE_MAX_PX);
     if (!canvas) return null;
     texture = new THREE.CanvasTexture(canvas);
     texture.wrapS = THREE.RepeatWrapping;
     texture.wrapT = THREE.RepeatWrapping;
     texture.colorSpace = THREE.SRGBColorSpace;
     texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
-    texture.repeat.set(1, 1);
+    const scale = measure.uvScale ?? 1;
+    texture.repeat.set(scale, scale);
     textures.set(key, texture);
     if (textures.size > MAX_CACHED_TEXTURES) {
       const [oldest, stale] = textures.entries().next().value;
@@ -163,6 +171,7 @@ export function createThumbnailRenderer() {
     },
 
     dispose() {
+      unsubscribeMaps();
       for (const texture of textures.values()) texture.dispose();
       textures.clear();
       solidMaterial.dispose();

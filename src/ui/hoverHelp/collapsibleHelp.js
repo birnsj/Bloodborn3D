@@ -252,7 +252,7 @@ export const COLLAPSIBLE_HELP = {
   },
   'imageEditor.send': {
     title: 'Send to',
-    body: 'Send the image or a region to another workspace.',
+    body: 'Send the image or a region to another workspace, or convert it into a new sky in Sky Works.',
   },
   'imageEditor.prompt': {
     title: 'Prompt',
@@ -517,6 +517,18 @@ export const COLLAPSIBLE_HELP = {
   'elevenlabs.advanced': {
     title: 'Advanced',
     body: 'Advanced ElevenLabs generation fields.',
+  },
+  'videoEditor.inspector.sequence': {
+    title: 'Sequence',
+    body: 'Name, frame size, and read-only frame rate and track counts for the open Movie Works sequence.',
+  },
+  'videoEditor.inspector.clip': {
+    title: 'Clip',
+    body: 'Name, timing, speed, volume, opacity, and fades for the selected Movie Works clip.',
+  },
+  'videoEditor.inspector.transition': {
+    title: 'Transition',
+    body: 'Cross Dissolve or Dip to Black on the cut in front of the selected video clip.',
   },
 };
 

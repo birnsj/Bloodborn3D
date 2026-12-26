@@ -169,6 +169,11 @@ export const IMAGE_EDIT_HELP = {
     body: 'Sends the picture as it looks now to Meshy as the Image-to-3D reference, with the preset for its kind (Character when it came from a Characters folder, otherwise Prop), then opens the Meshy workspace. It spends nothing: check the settings, press Estimate, then Generate… there.',
     tips: 'The picture does not have to be edited. This window closes.',
   },
+  'imageEdit.sendSkyWorks': {
+    title: 'Send to Sky Works',
+    body: 'Crops the picture as it looks now to a 2:1 sky panorama, saves that as a new sky image, creates a new sky from it, and opens Sky Works on that sky. The original picture stays. Convert to HDR remains available in Sky Works.',
+    tips: 'The picture does not have to be edited. This window closes.',
+  },
   'imageEdit.saveTexture': {
     title: 'Save as New Texture',
     body: 'Save the edited picture as a new texture in the Content Browser, named "(edited)". The original is never changed.',

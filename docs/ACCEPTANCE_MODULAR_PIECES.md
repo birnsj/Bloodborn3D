@@ -10,11 +10,14 @@ and exporting them as reusable content. No paid generation and no AI generation 
   (`bottom-center`), `color`, `materialId`, `textureAssetId`, `grid`, `naming`, `collidable`.
   `dimensionsEu` and `boundsLocalEu` are derived from `shape` and `params` and written for other tools.
 - Units are editor units (100 eu = 1 m). The actor origin is the bottom-center of the piece's bounds.
-- UVs are physical (measured in meters). Each measuring map is one 1 m tile with `uvScale` 1, so grid lines stay
-  the same real size on every piece and larger faces repeat the tile.
+- UVs are physical (measured in meters). Each mixed measuring map is one 1 m tile with `uvScale` 1, so the shade boxes
+  stay the same real size on every piece and larger faces repeat the tile.
 - Measuring textures are saved Engine Content files in **Modular Pieces → Textures**: Measure 128, Measure 256,
-  Measure 512, Measure 1024, Measure 2048, and Measure 4096. Each map is a labeled 1 m tile with its own shade:
-  pixel size, `1 m × 1 m`, px/m, and four 25 eu cells.
+  Measure 512, Measure 1024, Measure 2048, Measure 4096, and Measure 1M. Each mixed Measure map is a labeled 1 m tile
+  with pixel size, `1 m × 1 m`, px/m, and nested 5 / 25 / 50 eu boxes. Each mixed map keeps its own color, and
+  the smaller boxes are shades of that color.
+  Measure 1M is the 16 × 16 checkerboard map: dark and slate cells, a fine 10 cm grid, light meter borders, and a
+  `1M` label in each cell. Its material uses `uvScale` 1/16 so each labeled cell stays 1 m.
   Solid Color needs no texture. Export reuses those maps and does not generate a new grid.
 - References are the existing `materialId` and `textureAssetId` keys, so Find References, delete warnings,
   `npm run assets:deps` and game packaging follow them. Project Content pieces may use the Engine Content
@@ -48,21 +51,21 @@ Non-convex geometry and geometry over 64 vertices or faces is refused.
 - Undo and Redo in the window never touch the open level. While the window has focus, level shortcuts do not act on
   the scene (Save still works).
 - Rows are virtualized and share one WebGL thumbnail renderer, released while the window is minimized or closed.
-- Each preview starts locked to the same isometric angle. Wedge, ramp, and corner use a half turn so their readable face matches the box. **Locked**, **Rotate**, and **Reset** sit beside that preview. **Rotate** turns the preview by a quarter turn. **Reset** returns that preview to the shared angle and locks it. The preview is 96 px.
-- Double-click a row preview to open a larger 3D view of that piece. The larger view has the same **Locked**, **Rotate**, and **Reset** controls. Close it with the close control or by clicking outside it.
-- Each row fits the window. Shape sits with the dimension fields. Dimension fields stay short and sit in one row. Name sits with Color and Material. Every control keeps its own label.
-- Material opens on the row you click, including after the list has scrolled. The choice you click is the one that applies. The choices are Solid Color, Measure 128, Measure 256, Measure 512, Measure 1024, Measure 2048, and Measure 4096.
+- Each preview starts locked to the same isometric angle. Wedge, ramp, and corner use a half turn so their readable face matches the box. Lock, Rotate, and Reset sit beside that preview as icon buttons. Rotate turns the preview by a quarter turn. Reset returns that preview to the shared angle and locks it. The preview is 112 px.
+- Double-click a row preview to open a larger 3D view of that piece. The larger view has the same Lock, Rotate, and Reset icon buttons. Close it with the close control or by clicking outside it.
+- The window opens narrow. Shape sits with the dimension fields. Dimension fields stay short and wrap when the window is narrow. Material sits under Name. The list has no Color control. Every control keeps its own label.
+- Material opens on the row you click, including after the list has scrolled. The choice you click is the one that applies. The choices are Solid Color, Measure 128, Measure 256, Measure 512, Measure 1024, Measure 2048, Measure 4096, and Measure 1M. Each Measure choice shows the saved map. The thumbnail stays inside the Material field. Row previews use a downscaled copy of that saved map.
 - Mouse-over help sits on the window controls: toolbar buttons, row fields, the selected-row bar, Export, and the larger preview. The window, a row, and those panels themselves stay quiet.
 
 ## Engine starter kit
 
 The Modular Piece Editor list reads the saved prefabs in Engine Content → Modular Pieces and Project Content → Modular Pieces. **Reload Pieces** reads those folders again and puts back any saved piece that is missing from the list. Those rows can be edited, duplicated, and exported like any other piece. Engine Content → Modular Pieces holds the building-set prefabs: walls, door leaf, roman and gothic doorways, door lintel, window jamb / sill / header, square post, round column, floors, ceiling, corner, beam, ramp, and roof wedge. Story pieces are 300 eu tall and 20 eu thick. The door opening is 100×220 eu. The window pieces match a 100×120 eu opening.
 
-Every starter uses Measure 2048. That tile covers 1 m and repeats, so a 300 eu wall face is three 1 m tiles. The map is not stretched across the wall. The six labeled measuring maps are written by `npm run assets:measure-textures` into Engine Content → Modular Pieces → Textures. Regenerate the starter prefabs with `npm run assets:modular-starters`.
+Every starter uses Measure 2048. That tile covers 1 m and repeats, so a 300 eu wall face is three 1 m tiles. The map is not stretched across the wall. The labeled measuring maps are written by `npm run assets:measure-textures` into Engine Content → Modular Pieces → Textures. Regenerate the starter prefabs with `npm run assets:modular-starters`.
 
 ## Export
 
-- Destination is **Engine Content** (default) or **Project Content**, under `Modular Pieces`. Export writes the prefabs and reuses the saved Engine Content measuring textures and materials.
+- Destination is **Engine Content** (default) or **Project Content**, under `Modular Pieces`. Export writes the prefabs into the pieces folder and reuses the saved Engine Content measuring textures and materials.
 - Name conflicts default to **Skip**. **Keep both** adds ` (2)`. **Overwrite** asks for confirmation and keeps the
   prefab id, so existing references stay valid.
 - **Cancel** writes nothing. The Content Browser refreshes after an export.
@@ -75,7 +78,7 @@ stretches the grid. A material can also be dropped onto a piece.
 
 ## Manual checks
 
-1. Open the window, add pieces of several shapes, change dimensions, color and grid settings, then Undo and Redo.
+1. Open the window, add pieces of several shapes, change dimensions and material, then Undo and Redo.
 2. Select rows with Shift-click and use the bulk bar. Duplicate and delete.
 3. Drag and resize the window. Minimize it and restore it.
 4. Export two pieces to Engine Content. Confirm the prefabs appear without a reload and still use Measure 2048.
@@ -133,6 +136,38 @@ Browser-checked again the same day on a fresh editor tab. Engine Content → Mod
 ## Saved piece list (2026-12-25)
 
 Browser-checked on a fresh editor tab at `http://127.0.0.1:5173`. The Modular Piece Editor showed **Reload Pieces** and listed the saved starter pieces, starting with Wall 1 m. Wall 1 m was removed from the local draft, the editor was closed and opened again, and Wall 1 m returned from the saved prefab. The local draft was restored afterward. The earlier unsaved `test-room.json` tabs were left untouched.
+
+## Narrow window and saved maps (2026-12-26)
+
+Browser-checked on a fresh editor tab at `http://127.0.0.1:5173`. The Modular Piece Editor opened at 520 px wide. The Material dropdown listed Solid Color and Measure 128 through Measure 4096, and each Measure choice showed the saved map. Roman Doorway kept every labeled dimension on the wrapped rows. Choosing Measure 128 applied, and Undo restored Measure 2048. Export All asked only for the pieces folder. Closing the window left one viewport canvas and no leftover menus. The earlier unsaved `test-room.json` tabs were left untouched.
+
+## List layout (2026-12-26)
+
+Browser-checked on the same editor tab at `http://127.0.0.1:5173`. The Modular Piece Editor list had no Color control on the rows or the selected-row bar. At 980 px and at 520 px, Name sat beside Material. Roman Doorway kept every labeled dimension. The Material dropdown listed Solid Color and the six Measure maps. Choosing Measure 128 applied to Roman Doorway, and Undo restored Measure 2048. The earlier unsaved `test-room.json` tabs were left untouched.
+
+## Material thumbnail (2026-12-26)
+
+Browser-checked on the same editor tab at `http://127.0.0.1:5173`. Each Material field was 22 px tall, and the saved-map thumbnail sat inside that field. The open menu listed Solid Color and Measure 128 through Measure 4096, and Measure 4096 stayed fully visible. The earlier unsaved `test-room.json` tabs were left untouched.
+
+## Preview icon buttons (2026-12-26)
+
+Browser-checked on the same editor tab at `http://127.0.0.1:5173`. Lock, Rotate, and Reset sat beside each row preview as icon buttons. Unlock showed the open lock and let the preview leave the isometric angle. Rotate turned Wall 1 m, and Reset restored the locked isometric view. Double-click opened the larger preview with the same three icon buttons. The earlier unsaved `test-room.json` tabs were left untouched.
+
+## Material under Name (2026-12-26)
+
+Browser-checked on the same editor tab at `http://127.0.0.1:5173`. Material sat under Name on Wall 1 m and Roman Doorway. The row preview was 112 px. Roman Doorway kept every labeled dimension. The Material menu opened under the name and listed Solid Color through Measure 4096, then closed on Escape. The earlier unsaved `test-room.json` tabs were left untouched.
+
+## Mixed measuring grid (2026-12-26)
+
+Browser-checked on a fresh editor tab at `http://127.0.0.1:5173`. Each saved Measure map showed mixed cyan 5 eu, green 10 eu, gold 25 eu, and red 50 eu grid lines at 1 px, with the size labels kept at the same size and no label plate. Image Works showed Measure 2048 with those thin mixed lines. Wall 1 m on Measure 2048 showed that mixed grid. Choosing Measure 128 made the Wall 1 m preview amber and softer, and Measure 4096 made it plum. Undo restored Measure 2048. The earlier unsaved `test-room.json` tabs were left untouched.
+
+## Measure 1M (2026-12-26)
+
+Browser-checked on a fresh editor tab at `http://127.0.0.1:5173`. Engine Content → Modular Pieces → Textures listed Measure 1M beside the other Measure maps. Image Works showed the 16 × 16 checkerboard map with a `1M` label in each cell. The Material dropdown listed Measure 1M after Measure 4096 and showed that map. Choosing it applied the checkerboard to Wall 1 m, and the larger preview showed three labeled 1 m cells up the 3 m wall. Undo restored Measure 1024. The earlier unsaved `test-room.json` tabs were left untouched.
+
+## Shade boxes (2026-12-26)
+
+Browser-checked on a fresh editor tab at `http://127.0.0.1:5173`. Engine Content → Modular Pieces → Textures showed Measure 128 in amber, Measure 256 in olive, Measure 512 in teal, Measure 1024 in blue, Measure 2048 in slate, and Measure 4096 in plum. Each mixed map kept that color. Nested 50 eu boxes held 25 eu boxes, and those held 5 eu boxes, each a shade of that color. Image Works showed Measure 128, Measure 2048, and Measure 4096 with those nested shade boxes and the `5 / 25 / 50 eu grid` labels. The Material dropdown listed those maps. Choosing Measure 128 applied the amber nested shade boxes to Wall 1 m, and Undo restored Measure 1024. The earlier unsaved `test-room.json` tabs were left untouched.
 
 ## Known limits
 

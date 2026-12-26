@@ -7,10 +7,10 @@ const OVERSCAN = 3;
 const FALLBACK_VIEW_PX = 600;
 
 const COLUMNS = [
-  'Preview', 'Shape, dimensions, name, and look',
+  'Preview', 'Shape, dimensions, name, and material',
 ];
 
-export function PieceList({ rows, selected, store, renderer, onPickColor, onOpenPreview, scrollToEndToken }) {
+export function PieceList({ rows, selected, store, renderer, onOpenPreview, scrollToEndToken, mapsEpoch = 0 }) {
   const scrollRef = useRef(null);
   const [scrollTop, setScrollTop] = useState(0);
   const [viewHeight, setViewHeight] = useState(FALLBACK_VIEW_PX);
@@ -54,8 +54,8 @@ export function PieceList({ rows, selected, store, renderer, onPickColor, onOpen
         <p className="bb-modpiece__empty">No pieces yet. Use Add Piece to start a set.</p>
       ) : (
         <div className="bb-modpiece__spacer" style={{ height: rows.length * ROW_HEIGHT_PX }}>
-          {/* Padding, not a transform: a transformed ancestor makes the native
-              Material, Spacing, and Density menus open in the wrong place. */}
+          {/* Padding, not a transform: a transformed ancestor makes the
+              Material menu open in the wrong place. */}
           <div style={{ paddingTop: start * ROW_HEIGHT_PX }}>
             {rows.slice(start, end).map((row) => (
               <PieceRow
@@ -64,8 +64,8 @@ export function PieceList({ rows, selected, store, renderer, onPickColor, onOpen
                 selected={selected.has(row.id)}
                 store={store}
                 renderer={renderer}
-                onPickColor={onPickColor}
                 onOpenPreview={onOpenPreview}
+                mapsEpoch={mapsEpoch}
               />
             ))}
           </div>

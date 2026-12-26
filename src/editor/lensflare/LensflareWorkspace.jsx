@@ -22,6 +22,7 @@ import {
 import { createLensflareFromPreset } from '../../components/LightComponent.js';
 import { lensflareBakePartial } from './applyLensflareAsset.js';
 import { helpProps, tutorialProps } from '../../ui/hoverHelp/helpProps.js';
+import { EditorIdentityBar } from '../layout/EditorIdentityBar.jsx';
 import {
   Collapsible,
   CollapsibleGroup,
@@ -466,6 +467,7 @@ export function LensflareWorkspace({ api = null } = {}) {
         </div>
 
         <aside className="bb-lensflare-editor__sidebar" aria-label="Lensflare details">
+          <EditorIdentityBar editorId="lensflareEditor" />
           <CollapsibleGroup showControls={false} storagePrefixes={['lensflareEditor.']}>
             <div className="bb-lensflare-editor__sidebar-toolbar">
               <CollapsibleGroupToolbar

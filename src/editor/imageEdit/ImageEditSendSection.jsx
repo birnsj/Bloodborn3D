@@ -3,7 +3,7 @@ import { Collapsible } from '../../ui/Collapsible.jsx';
 
 /**
  * "Send to" controls of the Image Editor window. `send` is the object returned by `useImageSend`.
- * Both buttons only stage the picture in the other workspace; Estimate and Generate stay there.
+ * OpenArt, Meshy, Tripo, and Whiteboard only stage the picture. Sky Works converts it into a new sky.
  */
 export function ImageEditSendSection({ ready, busy, send }) {
   const locked = !ready || busy;
@@ -44,6 +44,15 @@ export function ImageEditSendSection({ ready, busy, send }) {
             onClick={send.sendToWhiteboard}
           >
             Send to Whiteboard
+          </button>
+          <button
+            type="button"
+            className="bb-ie__btn"
+            disabled={locked}
+            onClick={send.sendToSkyWorks}
+            {...helpProps('imageEdit.sendSkyWorks')}
+          >
+            Send to Sky Works
           </button>
         </div>
       </div>
