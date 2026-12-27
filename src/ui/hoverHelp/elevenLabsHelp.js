@@ -127,7 +127,7 @@ export const ELEVENLABS_HELP = {
   },
   'ai.elevenlabs.mode.music': {
     title: 'Music mode',
-    body: 'Prompted music via `elevenlabs music compose`. Optional duration in seconds.',
+    body: 'Prompted music via `elevenlabs music compose`. Optional duration in seconds. The compose request uses the prompt; Seed is not sent.',
   },
   'ai.elevenlabs.mode.sfx': {
     title: 'Sound Effects mode',

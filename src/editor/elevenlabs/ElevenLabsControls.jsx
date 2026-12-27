@@ -164,7 +164,7 @@ export function ElevenLabsControls() {
   const accountEmail = ui.status?.account?.email || null;
   const dialogueLines = Array.isArray(form.dialogueLines) ? form.dialogueLines : [];
   const showModelFormat = mode !== 'isolation';
-  const showAdvanced = mode === 'speech' || mode === 'dialogue' || mode === 'sts' || mode === 'music';
+  const showAdvanced = mode === 'speech' || mode === 'dialogue' || mode === 'sts';
 
   return (
     <div className="bb-meshy-controls bb-elevenlabs-controls" {...tutorialProps('ai.provider.elevenlabs')}>
@@ -584,7 +584,7 @@ export function ElevenLabsControls() {
                   />
                 </label>
               )}
-              {(mode === 'speech' || mode === 'music' || mode === 'dialogue' || mode === 'sts') && (
+              {(mode === 'speech' || mode === 'dialogue' || mode === 'sts') && (
                 <label className="bb-field" {...helpProps('ai.elevenlabs.seed')}>
                   <span className="bb-field-caption">Seed (optional)</span>
                   <OptionalScrubField

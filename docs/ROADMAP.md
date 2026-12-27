@@ -101,9 +101,11 @@ Batches **1–9** and pivot editing (**Batch 7.1**) are **complete**. See [`THRE
 
 **Material hit particles (2026-12-27):** Materials → Hit particle defaults to Spark Burst, Dust Puff, and Debris Chips. Empty plays that set on a Play or player shot. A named particle replaces the set. None leaves the hit without particles. The default hit is a short burst with a brief spark. NPC Character → Material defaults to Enemy Flesh, whose Hit particle is Blood Spray. An NPC shot plays that material’s hit particle.
 
-**Material gameplay sounds (2026-12-27):** Materials → Sounds stores Footstep, Body hit, Object hit, and Wall. Play and the player play those ids from the hit surface. The Pistol plays Engine Content Pistol Shot on every Play or player shot. `ragdoll-test-room` surfaces use Engine Content Ricochet Bullet for wall and prop hits.
+**Material gameplay sounds (2026-12-27):** Materials → Sounds stores Footstep, Body hit, Object hit, and Wall. Play and the player play those ids from the hit surface. Walking into a wall stays silent; Wall plays on a shot. The Pistol plays Engine Content Pistol Shot on every Play or player shot. `ragdoll-test-room` surfaces use Engine Content Ricochet Bullet for wall and prop hits.
 
 **Choose parent material (2026-12-27):** Materials → Choose parent material opens a thumbnail list of parent materials.
+
+**World Settings song (2026-12-27):** World Settings → Song picks a level song, with No music and a Loop checkbox. Engine Content Sounds holds Scary Strings.
 
 **Sky Works scene sky (2026-12-27):** Sky Works opens on the sky already used by the loaded level.
 
@@ -531,7 +533,8 @@ goblin seed. See acceptance docs above.
 official CLI; Result Preview adds waveform/trim/fade (local) and Transcribe /
 Forced Align (CLI, estimate → approve). STS / Isolation source from local upload
 or Sounds/. No Dialogue workspace binding / Studio embed. Generation modes
-manual PASS 2026-12-04; Result-tools manual still pending. See
+manual PASS 2026-12-04; Result-tools manual still pending. **2026-12-27:** Music
+compose sends the prompt as `--json` so CLI 1.17 accepts it. See
 `docs/ACCEPTANCE_ELEVENLABS_AI_ASSETS.md`.
 
 ### Phase 2H.1H — Tripo and shared import folders

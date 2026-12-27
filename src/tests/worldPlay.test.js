@@ -55,6 +55,21 @@ describe('world.play', () => {
     expect(restored.play.isometric.distance).toBe(1500);
   });
 
+  it('keeps a song id and omits a blank or malformed one', () => {
+    expect(normalizeWorldPlay({ songAssetId: 'aud_39aa2003301e' }).songAssetId).toBe('aud_39aa2003301e');
+    expect(normalizeWorldPlay({ songAssetId: '' }).songAssetId).toBeUndefined();
+    expect(normalizeWorldPlay({ songAssetId: 'not-a-song' }).songAssetId).toBeUndefined();
+    const merged = mergeWorldPlay(
+      { songAssetId: 'aud_39aa2003301e' },
+      { moveSpeed: 400 },
+    );
+    expect(merged.songAssetId).toBe('aud_39aa2003301e');
+    expect(merged.songLoop).toBe(true);
+    expect(mergeWorldPlay(merged, { songAssetId: '' }).songAssetId).toBeUndefined();
+    expect(mergeWorldPlay(merged, { songLoop: false }).songLoop).toBe(false);
+    expect(normalizeWorldPlay({ songLoop: false }).songLoop).toBeUndefined();
+  });
+
   it('lists the three controllers', () => {
     expect(PLAY_CONTROLLER_IDS).toEqual(['firstPerson', 'thirdPerson', 'isometric']);
   });

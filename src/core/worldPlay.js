@@ -111,6 +111,12 @@ export function normalizeControllerAssetId(value) {
   return /^controller_[A-Za-z0-9_-]+$/.test(id) ? id : '';
 }
 
+/** Registry id of a Sounds/ asset (`aud_<…>`), or '' when absent/malformed. */
+export function normalizeSongAssetId(value) {
+  const id = typeof value === 'string' ? value.trim() : '';
+  return /^aud_[A-Za-z0-9_-]+$/.test(id) ? id : '';
+}
+
 /**
  * @param {unknown} value
  * @returns {typeof DEFAULT_WORLD_PLAY extends Readonly<infer T> ? T : object}
@@ -118,11 +124,14 @@ export function normalizeControllerAssetId(value) {
 export function normalizeWorldPlay(value) {
   const src = value && typeof value === 'object' ? value : {};
   const controllerAssetId = normalizeControllerAssetId(src.controllerAssetId);
+  const songAssetId = normalizeSongAssetId(src.songAssetId);
   return {
     controller: normalizePlayControllerId(src.controller),
     // Optional: the Controllers/ asset whose pawn (collision shapes, hierarchy) Play uses.
     // Omitted when unset so existing levels stay byte-identical.
     ...(controllerAssetId ? { controllerAssetId } : {}),
+    // Optional song for Play and the player. Omitted when unset.
+    ...(songAssetId ? { songAssetId, songLoop: src.songLoop !== false } : {}),
     moveSpeed: clampNum(src.moveSpeed, DEFAULT_WORLD_PLAY.moveSpeed, { min: 50, max: 2000 }),
     lookSensitivity: clampNum(src.lookSensitivity, DEFAULT_WORLD_PLAY.lookSensitivity, {
       min: 0.25,

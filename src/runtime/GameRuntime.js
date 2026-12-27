@@ -11,7 +11,7 @@ import { createNpcPlaySystem, pickNpcAlongCameraRay } from './play/npcPlaySystem
 import { cameraShotRay, PLAY_SHOT_RANGE, resolvePlayShot } from './play/playShot.js';
 import { createPlayerCharacterAnimator, samplePlayerMotion } from './play/playerCharacterAnimator.js';
 import { createPlayCombatHud } from './play/playCombatHud.js';
-import { createPlayAudio } from './play/playAudio.js';
+import { createPlayAudio, playWorldSong } from './play/playAudio.js';
 import { createMaterialGameplaySounds } from './play/materialGameplaySounds.js';
 import { createPlayHitDecals } from './play/playHitDecals.js';
 import { createPlayHitParticles } from './play/playHitParticles.js';
@@ -571,6 +571,7 @@ export class GameRuntime {
       if (this.mode === 'play') this._equippedWeapon = weapon;
     });
     this._startMaterialSounds();
+    playWorldSong(this._playAudio, this.world?.play);
     this._startHitDecals();
     this._startHitParticles();
     this._startNpcAndCombatHud();

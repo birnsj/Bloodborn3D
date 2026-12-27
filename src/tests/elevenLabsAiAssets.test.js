@@ -24,6 +24,7 @@ import {
   buildAlignArgv,
   buildGenerateArgv,
   buildSttArgv,
+  classifyElevenLabsCliFailure,
   estimateToolProxyCredits,
 } from '../dev/elevenlabs/elevenLabsCli.js';
 import {
@@ -126,22 +127,44 @@ describe('ElevenLabs argv builders', () => {
     expect(built.argv).toContain('--output');
   });
 
-  it('builds music compose argv', () => {
+  it('builds music compose argv as a JSON prompt body', () => {
     const built = buildGenerateArgv({
       mode: 'music',
       prompt: 'soft piano',
       durationSeconds: 20,
       model: 'music_v2',
       forceInstrumental: true,
+      seed: 7,
+      outputFormat: 'mp3_44100_128',
       outputPath: out,
     });
     expect(built.argv.slice(0, 2)).toEqual(['music', 'compose']);
-    expect(built.argv).toContain('--prompt');
-    expect(built.argv).toContain('soft piano');
-    expect(built.argv).toContain('--music-length-ms');
-    expect(built.argv).toContain('20000');
-    expect(built.argv).toContain('--model-id');
-    expect(built.argv).toContain('--force-instrumental');
+    expect(built.argv).toContain('--json');
+    expect(built.argv).not.toContain('--prompt');
+    expect(built.argv).not.toContain('--seed');
+    const body = JSON.parse(built.argv[built.argv.indexOf('--json') + 1]);
+    expect(body).toEqual({
+      prompt: 'soft piano',
+      music_length_ms: 20000,
+      model_id: 'music_v2',
+      force_instrumental: true,
+    });
+    expect(built.argv).toContain('--output-format');
+    expect(built.argv).toContain('mp3_44100_128');
+    expect(built.fingerprint.seed).toBeNull();
+  });
+
+  it('treats ElevenLabs CLI validation errors as bad argv, not a missing login', () => {
+    const message = `{
+  "error": {
+    "code": 400,
+    "message": "3 required inputs are missing:\\n  - Required parameter 'music_prompt.negative_global_styles' is missing.",
+    "reason": "validationError"
+  }
+}`;
+    expect(classifyElevenLabsCliFailure(3, message)).toBe('INVALID_ARGV');
+    expect(classifyElevenLabsCliFailure(3, 'Not authenticated')).toBe('AUTH_FAILED');
+    expect(classifyElevenLabsCliFailure(1, 'spawn failed')).toBe('CLI_FAILED');
   });
 
   it('builds sfx convert argv', () => {

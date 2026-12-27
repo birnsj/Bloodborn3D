@@ -1,6 +1,7 @@
 /**
- * Play / player material sounds: footsteps, wall scrapes, prop hits, ragdoll body hits.
- * Empty material slots stay silent. Props do not move, so crate-versus-crate hits are not reported.
+ * Play / player material sounds: footsteps, prop bumps, shot impacts, ragdoll body hits.
+ * Empty material slots stay silent. Walking into architecture stays silent.
+ * Props do not move, so crate-versus-crate hits are not reported.
  */
 import { resolvePlayHitMaterial } from './hitMaterial.js';
 
@@ -17,7 +18,7 @@ export const MATERIAL_SOUND_FIELD = Object.freeze({
   wall: 'wallSoundId',
 });
 
-/** Choose wall vs object-hit for a player contact. Floor support is left to footsteps. */
+/** Choose a player contact sound. Architecture walls stay silent; props use Object hit. */
 export function choosePlayerContactSound({ prop = false, normalY = 1, groundSupport = false } = {}) {
   const ny = Number(normalY);
   const vertical = Number.isFinite(ny) ? Math.abs(ny) < WALL_NORMAL_Y : false;
@@ -25,7 +26,6 @@ export function choosePlayerContactSound({ prop = false, normalY = 1, groundSupp
     if (groundSupport && !vertical) return null;
     return 'objectHit';
   }
-  if (vertical) return 'wall';
   return null;
 }
 

@@ -179,8 +179,8 @@ describe('hit-to-material resolution', () => {
 });
 
 describe('footstep and wall event choice', () => {
-  it('plays a wall sound on a vertical architecture hit and an object hit on a prop', () => {
-    expect(choosePlayerContactSound({ prop: false, normalY: 0.1 })).toBe('wall');
+  it('stays silent on a player architecture hit and plays an object hit on a prop', () => {
+    expect(choosePlayerContactSound({ prop: false, normalY: 0.1 })).toBeNull();
     expect(choosePlayerContactSound({ prop: false, normalY: 0.95 })).toBeNull();
     expect(choosePlayerContactSound({ prop: true, normalY: 0.1 })).toBe('objectHit');
     expect(choosePlayerContactSound({
@@ -293,6 +293,39 @@ describe('gameplay sound playback', () => {
       physics.setPlayerVelocity(0, physics.playerBody.linvel().y, 2);
     }
     expect(played).toContain('aud_step');
+    sounds.dispose();
+    physics.dispose();
+  });
+
+  it('stays silent when the player walks into a wall', async () => {
+    await ensureRapier();
+    const world = wallWorld();
+    const physics = new PhysicsWorld();
+    await physics.init();
+    physics.buildFromWorld(world);
+    physics.spawnPlayer({ position: { x: 0, y: 0, z: 0 }, eyeHeight: 160, radius: 30 });
+    for (let i = 0; i < 20; i += 1) physics.step(PHYSICS_FIXED_DT);
+
+    const played = [];
+    const sounds = createMaterialGameplaySounds({
+      world,
+      physics,
+      audio: { play: (id) => played.push(id) },
+      getMaterialDefinition: (id) => createMaterialDefinition({
+        id,
+        wallSoundId: 'aud_wall',
+      }),
+    });
+    physics.setPlayerVelocity(0, 0, 3);
+    let wallHit = null;
+    for (let i = 0; i < 90; i += 1) {
+      physics.step(PHYSICS_FIXED_DT);
+      sounds.update(PHYSICS_FIXED_DT);
+      wallHit = (physics.getPlayerContacts() || []).find((c) => c.actor?.id === 'wall') || wallHit;
+      physics.setPlayerVelocity(0, physics.playerBody.linvel().y, 3);
+    }
+    expect(wallHit, 'player reaches the wall').toBeTruthy();
+    expect(played).not.toContain('aud_wall');
     sounds.dispose();
     physics.dispose();
   });

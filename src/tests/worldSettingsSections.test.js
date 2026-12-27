@@ -60,7 +60,12 @@ describe('World Settings sections', () => {
 
     expect(titles).toContain('Scene Lighting');
     expect(titles).toContain('Fog');
+    expect(titles).toContain('Song');
     expect(titles).not.toContain('Scene');
+    const song = section(container, 'Song');
+    expect(song.querySelector('[aria-label="Song"]')).toBeTruthy();
+    expect(song.textContent).toContain('No music');
+    expect(song.querySelector('[aria-label="Loop"]')).toBeTruthy();
 
     const lighting = section(container, 'Scene Lighting');
     const fog = section(container, 'Fog');

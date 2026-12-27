@@ -4,6 +4,14 @@
 
 /** @type {Record<string, { title: string, body: string, tips?: string, shortcut?: string, meta?: string }>} */
 export const WORLD_PLAY_HELP = {
+  'world.song': {
+    title: 'Song',
+    body: 'Music for this level. Play and the standalone player start it when Play begins. No music stays silent. The list is every Sounds clip.',
+  },
+  'world.songLoop': {
+    title: 'Loop',
+    body: 'When on, the song repeats until Play stops. When off, the song plays once. Loop starts on.',
+  },
   'toolbar.playWindow': {
     title: 'Play Window Size',
     body: 'In Editor · Full plays inside the viewport. Other sizes (16:9, 16:10, 4:3, 21:9, 9:16, or Custom width×height) open a separate browser window at that resolution. Allow pop-ups for this site.',

@@ -16775,6 +16775,34 @@
       },
       "createdAt": 1798410644291,
       "updatedAt": 1798410644291
+    },
+    {
+      "id": "aud_39aa2003301e",
+      "kind": "audio",
+      "name": "Scary Strings",
+      "folder": "Engine Content/Sounds",
+      "path": "Engine Content/Sounds/aud_39aa2003301e.mp3",
+      "originalName": "el_ccce476f6587.mp3",
+      "tags": [
+        "elevenlabs",
+        "music"
+      ],
+      "meta": {
+        "format": "mp3",
+        "bytes": 2880618,
+        "mode": "music",
+        "fingerprint": {
+          "mode": "music",
+          "prompt": "scary strings and piano orchestra",
+          "durationSeconds": null,
+          "model": null,
+          "outputFormat": null,
+          "forceInstrumental": true,
+          "seed": null
+        }
+      },
+      "createdAt": 1798411740523,
+      "updatedAt": 1798411740523
     }
   ]
 }

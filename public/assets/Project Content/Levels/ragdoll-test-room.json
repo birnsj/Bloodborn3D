@@ -91,6 +91,8 @@
     "moveSpeed": 450,
     "lookSensitivity": 1,
     "invertY": false,
+    "songAssetId": "aud_39aa2003301e",
+    "songLoop": true,
     "firstPerson": {
       "eyeHeight": 160,
       "fov": 60

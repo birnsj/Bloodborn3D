@@ -316,7 +316,7 @@ export const COLLAPSIBLE_HELP = {
   },
   'materials.form.sounds': {
     title: 'Sounds',
-    body: 'Footstep, body hit, object hit, and wall sounds for this material. Empty slots stay silent in Play.',
+    body: 'Footstep, body hit, object hit, and wall sounds for this material. Wall plays when a shot hits this surface. Walking into a wall stays silent. Empty slots stay silent in Play.',
   },
   'materials.form.hitDecal': {
     title: 'Hit decal',
@@ -433,6 +433,10 @@ export const COLLAPSIBLE_HELP = {
   'world.play': {
     title: 'Play / Camera',
     body: 'Level Play controller, move speed, look, and camera settings.',
+  },
+  'world.song': {
+    title: 'Song',
+    body: 'Level song. Pick a Sounds clip for Play and the player, or No music for silence. Loop repeats the song.',
   },
   'world.level': {
     title: 'Level',

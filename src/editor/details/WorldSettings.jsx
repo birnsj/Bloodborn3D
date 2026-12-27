@@ -22,6 +22,8 @@ import { SKY_OFFSET_EFFECTIVE_LIMIT_EU, SKYBOX_OFFSET_SAVE_LIMIT_EU } from '../.
 import { SKY_FADE_MAX } from '../../core/skyZenithFade.js';
 import { PostProcessingSettings } from '../postprocessing/PostProcessingSettings.jsx';
 import { PlayCameraFields } from '../play/PlayCameraFields.jsx';
+import { WorldSongFields } from './WorldSongFields.jsx';
+import { toCatalogAsset } from '../../assets/assetCatalog.js';
 import { normalizeHex } from './detailsUtils.js';
 import { WorldScrubNumber, WorldSliderNumber } from './scrubFields.jsx';
 import { WorldFogNoiseFields } from './WorldFogNoiseFields.jsx';
@@ -81,6 +83,13 @@ export function WorldSettings() {
     () => listByKind(registry, ASSET_KINDS.skybox),
     [registry],
   );
+  const songAssets = useMemo(
+    () => listByKind(registry, ASSET_KINDS.audio)
+      .map((entry) => toCatalogAsset(entry))
+      .filter(Boolean)
+      .sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''))),
+    [registry],
+  );
   const mapModeHelp = world?.mapMode === 'subtractive'
     ? ' — World Solid is invisible substrate; subtract boxes carve rooms'
     : ' — place additive brushes to build';
@@ -130,6 +139,14 @@ export function WorldSettings() {
             onCommitGesture={(before, label) => commitWorldPlayGesture?.(before, label)}
           />
         </div>
+      </Collapsible>
+      <Collapsible title="Song" storageKey="world.song">
+        <WorldSongFields
+          play={play}
+          songs={songAssets}
+          disabled={disabled}
+          onChange={(partial) => updateWorldPlay?.(partial, { label: 'Edit song' })}
+        />
       </Collapsible>
       <Collapsible title="Level" storageKey="world.level">
         <p className="bb-muted">Name: {world?.name || '—'}</p>

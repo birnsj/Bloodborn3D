@@ -157,8 +157,7 @@ export async function runElevenLabs(argv, {
   const result = await spawnCapture(exe, argv, { timeoutMs, cwd, env });
   if (result.exitCode !== 0) {
     const msg = (result.stderr || result.stdout || '').trim() || `exit ${result.exitCode}`;
-    const code = result.exitCode === 3 ? 'AUTH_FAILED' : 'CLI_FAILED';
-    throw new ElevenLabsCliError(code, msg.slice(0, 800), {
+    throw new ElevenLabsCliError(classifyElevenLabsCliFailure(result.exitCode, msg), msg.slice(0, 800), {
       exitCode: result.exitCode,
       stderr: result.stderr,
       stdout: result.stdout,
@@ -326,16 +325,16 @@ export function buildGenerateArgv({
   if (m === 'music') {
     const body = String(prompt || text || '').trim();
     if (!body) throw new ElevenLabsCliError('INVALID_PROMPT', 'Music prompt is required');
-    const argv = ['music', 'compose', '--prompt', body, '--output', outputPath];
+    // CLI 1.17 marks deprecated music_prompt fields required when flags are used.
+    // --json with prompt is the request the compose API accepts.
+    const request = { prompt: body };
     if (durationSeconds != null && Number.isFinite(Number(durationSeconds))) {
-      argv.push('--music-length-ms', String(Math.round(Number(durationSeconds) * 1000)));
+      request.music_length_ms = Math.round(Number(durationSeconds) * 1000);
     }
-    if (model) argv.push('--model-id', String(model));
+    if (model) request.model_id = String(model);
+    if (forceInstrumental) request.force_instrumental = true;
+    const argv = ['music', 'compose', '--json', JSON.stringify(request), '--output', outputPath];
     if (outputFormat) argv.push('--output-format', String(outputFormat));
-    if (forceInstrumental) argv.push('--force-instrumental', 'true');
-    if (seed != null && seed !== '' && Number.isFinite(Number(seed))) {
-      argv.push('--seed', String(Number(seed)));
-    }
     return {
       argv,
       outputPath,
@@ -346,7 +345,7 @@ export function buildGenerateArgv({
         model: model || null,
         outputFormat: outputFormat || null,
         forceInstrumental: Boolean(forceInstrumental),
-        seed: seed === '' || seed == null ? null : Number(seed),
+        seed: null,
       },
     };
   }
@@ -612,6 +611,23 @@ function numOrNull(v) {
   if (v === '' || v == null) return null;
   const n = Number(v);
   return Number.isFinite(n) ? n : null;
+}
+
+/**
+ * CLI 1.17 exits 3 for both sign-in failures and local request validation.
+ * A 400 / validationError never reached a paid generate.
+ */
+export function classifyElevenLabsCliFailure(exitCode, message) {
+  const text = String(message || '');
+  if (
+    /validationError/i.test(text)
+    || /required inputs are missing/i.test(text)
+    || /"code"\s*:\s*400/.test(text)
+  ) {
+    return 'INVALID_ARGV';
+  }
+  if (exitCode === 3) return 'AUTH_FAILED';
+  return 'CLI_FAILED';
 }
 
 function pushVoiceSetting(argv, key, value) {

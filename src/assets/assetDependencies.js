@@ -45,6 +45,7 @@ const HARD_KEYS = new Set([
   'fireSoundId',
   'reloadSoundId',
   'emptySoundId',
+  'songAssetId',
 ]);
 
 /** Every material map slot (`baseColorMapId`, `clearcoatNormalMapId`, …) and water `normalMap0Id`. */
@@ -94,6 +95,7 @@ const REFERENCE_LABELS = {
   fireSoundId: 'Fire sound',
   reloadSoundId: 'Reload sound',
   emptySoundId: 'Empty sound',
+  songAssetId: 'Song',
   faceMaterials: 'Face material',
   materialOverrides: 'Material slot override',
   parentId: 'Parent asset',
