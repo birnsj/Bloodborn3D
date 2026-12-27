@@ -16803,6 +16803,64 @@
       },
       "createdAt": 1798411740523,
       "updatedAt": 1798411740523
+    },
+    {
+      "id": "mesh_2cc485eb018f",
+      "kind": "mesh",
+      "name": "aluna01.png (region) LOD1",
+      "folder": "Project Content/Meshes",
+      "path": "Project Content/Meshes/mesh_2cc485eb018f.glb",
+      "originalName": "aluna01.png (region) LOD1.glb",
+      "tags": [
+        "derived",
+        "lod"
+      ],
+      "meta": {
+        "format": "glb",
+        "bytes": 8934020,
+        "unitAssumption": "meters",
+        "editorUnitsPerMeter": 100,
+        "scaleWarning": null,
+        "relationship": "derived",
+        "derivedFrom": "mesh_6a3185c66a47",
+        "lodGenerated": true,
+        "lodIndex": 1,
+        "lodRatio": 0.5,
+        "lodDistanceEu": 400,
+        "triangles": 12363,
+        "vertices": 13652
+      },
+      "createdAt": 1798414721476,
+      "updatedAt": 1798414721476
+    },
+    {
+      "id": "mesh_503314d2c091",
+      "kind": "mesh",
+      "name": "aluna01.png (region) LOD2",
+      "folder": "Project Content/Meshes",
+      "path": "Project Content/Meshes/mesh_503314d2c091.glb",
+      "originalName": "aluna01.png (region) LOD2.glb",
+      "tags": [
+        "derived",
+        "lod"
+      ],
+      "meta": {
+        "format": "glb",
+        "bytes": 8553384,
+        "unitAssumption": "meters",
+        "editorUnitsPerMeter": 100,
+        "scaleWarning": null,
+        "relationship": "derived",
+        "derivedFrom": "mesh_6a3185c66a47",
+        "lodGenerated": true,
+        "lodIndex": 2,
+        "lodRatio": 0.25,
+        "lodDistanceEu": 900,
+        "triangles": 6181,
+        "vertices": 8600
+      },
+      "createdAt": 1798414722935,
+      "updatedAt": 1798414722935
     }
   ]
 }

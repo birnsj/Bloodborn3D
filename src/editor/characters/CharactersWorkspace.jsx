@@ -995,6 +995,7 @@ export function CharactersWorkspace() {
         onSelectCharacter={(id) => { setCharactersSelection(id); }}
         onNewCharacter={() => { void onNew(); }}
         meshChoices={meshChoices}
+        meshAsset={meshAsset}
         currentMeshIsSkeletal={currentMeshIsSkeletal}
         skeletalMeshCount={skeletalMeshes.length}
         testClips={PREVIEW_TEST_CLIP_META}

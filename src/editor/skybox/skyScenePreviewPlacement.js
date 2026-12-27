@@ -5,6 +5,7 @@ import {
   skyPreviewPlaceableFromDataTransfer,
   dataTransferHasSkyPreviewDrop,
 } from './skyboxPreviewDrop.js';
+import { peekLiveAssetDrag } from '../assets/browser/assetDrag.js';
 
 /** @type {{ resolvePoseFromEvent: Function, clearGhost: Function, hasView: Function }|null} */
 let bridge = null;
@@ -68,6 +69,10 @@ export function updateSkyScenePlacementGhost(sceneView, pose, payload, gridSize 
     return;
   }
   const bounds = previewBoundsForPayload(payload, pose.position, gridSize);
+  const live = peekLiveAssetDrag();
+  const meshAssetId = payload?.assetKind === 'mesh'
+    ? payload.assetId
+    : (live?.kind === 'mesh' ? live.id : null);
   sceneView.setPlacementPreview({
     position: pose.position,
     size: previewSizeForPayload(payload, gridSize),
@@ -79,6 +84,7 @@ export function updateSkyScenePlacementGhost(sceneView, pose, payload, gridSize 
     min: bounds?.min || null,
     max: bounds?.max || null,
     gridSize,
+    meshAssetId,
   });
 }
 

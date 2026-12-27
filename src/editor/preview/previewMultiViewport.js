@@ -36,6 +36,8 @@ export const PREVIEW_VIEWPORT_STORAGE = Object.freeze({
   skybox: 'bloodbound.editor.previewViewport.skybox.v1',
   /** Edit sky scene Preview — meter SceneView; not shared with Skybox look Preview. */
   skyScene: 'bloodbound.editor.previewViewport.skyScene.v2',
+  /** Prefab Editor owned map — same meter SceneView as the sky scene. */
+  prefab: 'bloodbound.editor.previewViewport.prefab.v1',
   meshy: 'bloodbound.editor.previewViewport.meshy.v1',
   tripo: 'bloodbound.editor.previewViewport.tripo.v1',
   tripoStudio: 'bloodbound.editor.previewViewport.tripoStudio.v1',

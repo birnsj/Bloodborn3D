@@ -27,7 +27,9 @@ import {
   IconUndo,
 } from '../../ui/icons.jsx';
 import { createOwnedMapSession } from '../ownedMap/ownedMapSession.js';
+import { OwnedMapInspector } from '../ownedMap/OwnedMapInspector.jsx';
 import { PrefabEditorPreview } from './PrefabEditorPreview.jsx';
+import { PrefabHierarchyPanel } from './PrefabHierarchyPanel.jsx';
 import { PrefabWeaponPanel } from './PrefabWeaponPanel.jsx';
 import { PrefabParentMenu } from './PrefabParentMenu.jsx';
 import { prefabDefinitionFromOwnedWorld } from './prefabEditorCapture.js';
@@ -71,7 +73,6 @@ export function PrefabEditorDockPanel() {
   const [baselineKey, setBaselineKey] = useState('');
   const [saving, setSaving] = useState(false);
   const [parentMenuAnchor, setParentMenuAnchor] = useState(null);
-  const [selectedId, setSelectedId] = useState(null);
 
   useEffect(() => subscribePrefabEditorAsset(setSessionId), []);
   useEffect(() => session.subscribe(() => setMapSnap(session.snapshot())), [session]);
@@ -114,7 +115,6 @@ export function PrefabEditorDockPanel() {
         parentId: nextRaw.parentId || null,
       }));
       session.loadActors(resolved.actors || [], resolved.name || 'Prefab');
-      setSelectedId(null);
     } catch (err) {
       notify(err.message || `Prefab not found: ${id}`);
     }
@@ -210,6 +210,20 @@ export function PrefabEditorDockPanel() {
     redo: () => session.redo(),
   });
 
+  useEffect(() => {
+    const onKey = (e) => {
+      if (!(e.target instanceof Node) || !rootRef.current?.contains(e.target)) return;
+      const key = e.key.toLowerCase();
+      if (key === 'delete' || key === 'backspace') {
+        if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+        e.preventDefault();
+        session.deleteSelected();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [session]);
+
   const selectPrefab = useCallback(async (id) => {
     if (!(await allowAssetChange('prefabEditor'))) return;
     setPrefabEditorAssetId(id, { force: true });
@@ -300,30 +314,29 @@ export function PrefabEditorDockPanel() {
     }
   }, [prompt, name, buildSaveDefinition, registry, raw, notify]);
 
-  const selectedActor = (mapSnap.actors || []).find((actor) => actor.id === selectedId) || null;
   const overrides = raw && isPrefabInstance({ ...raw, parentId })
     ? listOverrides({ ...raw, parentId, overrides: raw.overrides }, parentDef)
     : [];
-
-  const patchActorNumber = (axis, field, value) => {
-    if (!selectedActor) return;
-    const live = session.world.getActor(selectedActor.id);
-    if (!live) return;
-    const before = live.transform.toJSON();
-    const after = structuredClone(before);
-    after[field] = { ...after[field], [axis]: Number(value) };
-    session.commitTransforms([{ actorId: live.id, before, after }], 'Edit transform');
-  };
 
   return (
     <div className="bb-dock-panel bb-dock-panel--prefab-editor" ref={rootRef} tabIndex={-1}>
       <div className="bb-dock-panel__fill bb-prefab-editor-dock">
         <div className="bb-prefab-editor">
+          <aside className="bb-prefab-editor__hierarchy">
+            <PrefabHierarchyPanel
+              session={session}
+              world={mapSnap.world}
+              selectedActorIds={mapSnap.selectedActorIds}
+              disabled={!raw}
+            />
+          </aside>
           <PrefabEditorPreview
+            session={session}
             world={mapSnap.world}
             revision={mapSnap.revision}
             selectedActorIds={mapSnap.selectedActorIds}
             assetResolver={assetResolver}
+            prefabId={prefabId}
           />
           <div className="bb-prefab-editor__sidebar">
             <EditorIdentityBar editorId="prefabEditor" />
@@ -421,50 +434,12 @@ export function PrefabEditorDockPanel() {
                 Add weapon block
               </button>
             )}
-            <div className="bb-prefab-editor__section-title">Actors</div>
-            <div className="bb-prefab-editor__actors">
-              {(mapSnap.actors || []).map((actor) => (
-                <button
-                  key={actor.id}
-                  type="button"
-                  className={`bb-prefab-editor__actor${mapSnap.selectedActorIds.includes(actor.id) ? ' is-selected' : ''}`}
-                  onClick={() => {
-                    session.selectActor(actor.id);
-                    setSelectedId(actor.id);
-                  }}
-                >
-                  {actor.name || actor.id}
-                </button>
-              ))}
-              {!(mapSnap.actors || []).length ? <div className="bb-muted">No actors</div> : null}
-            </div>
-            {selectedActor ? (
-              <div className="bb-prefab-editor__details">
-                <div className="bb-prefab-editor__section-title">Details</div>
-                <label className="bb-field">
-                  <span className="bb-field__label">Actor name</span>
-                  <input
-                    className="bb-input"
-                    defaultValue={selectedActor.name}
-                    key={selectedActor.id}
-                    aria-label="Actor name"
-                    onBlur={(e) => session.renameActor(selectedActor.id, e.target.value)}
-                  />
-                </label>
-                {['x', 'y', 'z'].map((axis) => (
-                  <label key={`p${axis}`} className="bb-field">
-                    <span className="bb-field__label">{`Position ${axis.toUpperCase()}`}</span>
-                    <input
-                      className="bb-input"
-                      type="number"
-                      value={selectedActor.position[axis]}
-                      aria-label={`Position ${axis}`}
-                      onChange={(e) => patchActorNumber(axis, 'position', e.target.value)}
-                    />
-                  </label>
-                ))}
-              </div>
-            ) : null}
+            <OwnedMapInspector
+              session={session}
+              world={mapSnap.world}
+              selectedActorIds={mapSnap.selectedActorIds}
+              showActorList={false}
+            />
           </div>
         </div>
         {parentMenuAnchor ? (

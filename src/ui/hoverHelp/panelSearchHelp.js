@@ -40,6 +40,10 @@ export const PANEL_SEARCH_HELP = {
     title: 'Search hierarchy',
     body: 'Filters the pawn hierarchy by node name. Matching parents stay visible.',
   },
+  'prefab.hierarchySearch': {
+    title: 'Search hierarchy',
+    body: 'Filters the prefab hierarchy by actor name. Matching parents stay visible.',
+  },
   'characters.inspectorSearch': {
     title: 'Search inspector',
     body: 'Shows Avatars inspector sections whose title or fields match the search.',

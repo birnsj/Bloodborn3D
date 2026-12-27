@@ -13,7 +13,7 @@ existing **Details** dock panel — not a separate Asset Viewer side pane or win
 | --- | --- |
 | Single-click asset | Deselect actors, select asset, ensure Details panel, show `AssetDetailsSection` |
 | Multi-select | Details follows the primary (last) selection; shows “N selected” |
-| Double-click / Open Preview | Meshes/materials: preview dialog; textures: floating **Texture Editor** (one tab bar: empty stretch moves; drag the tab to move the window and dock it) |
+| Double-click / Open Preview | Static meshes/materials: preview dialog; skeletal meshes: Avatars (matching character when one uses that mesh); textures: floating **Texture Editor** (one tab bar: empty stretch moves; drag the tab to move the window and dock it) |
 | Viewport / Outliner actor select | Details returns to actor properties (actor wins when selected) |
 | Texture selected (Details) | Identity + sampling/transform via `AssetInspector` / `TextureInspector` |
 | Texture double-click | Floating Texture Editor (one tab bar moves the window; drag the tab to move the window and dock it on the layout; a floating window does not take the dock; the bar close dismisses). Preview pan/zoom + Reset view; sidebar Identity / Sampling / Transform |
@@ -36,4 +36,4 @@ existing **Details** dock panel — not a separate Asset Viewer side pane or win
 2. Click a mesh → Details shows preview + pivot tools.
 3. Click a material → edit + Save in Details.
 4. Select an actor in the viewport → Details switches back to actor properties.
-5. Double-click still opens the optional large preview; Esc closes it.
+5. Double-click a static mesh still opens the optional large preview; Esc closes it. Double-click a skeletal mesh opens Avatars and does not open that preview.

@@ -135,12 +135,14 @@ export function useAssetImports({
     sourceAssetId = null,
     meta = {},
     tags = ['derived'],
+    folder = null,
   } = {}) => {
     const blob = new Blob([glbBuffer], { type: 'model/gltf-binary' });
     const result = await importMeshFile(blob, {
       fileName: `${name}.glb`,
       assetName: name,
       tags,
+      folder: folder || 'Project Content/Meshes',
       meta: {
         relationship: 'derived',
         derivedFrom: sourceAssetId,

@@ -48,6 +48,7 @@ import { listChildFolders } from '../assets/assetViewerFolders.js';
 import { videoAssetMenuItems } from '../assets/videoAssetActions.js';
 import { editImage, imageAssetMenuItems, imageSourceFromAsset } from '../imageEdit/imageEditLaunch.js';
 import { assetEditorFor } from '../assets/assetOpen.js';
+import { openSkeletalMeshInAvatars } from '../characters/openSkeletalMeshInAvatars.js';
 import { openAssetInVideoEditor } from '../videoEditor/videoEditorLaunch.js';
 import { openAssetInCanvas } from '../canvas/canvasLaunch.js';
 import { useOpenCanvas } from '../canvas/useOpenCanvas.js';
@@ -67,7 +68,7 @@ import { WindowCloseButton } from '../../ui/WindowCloseButton.jsx';
  * Bottom Asset Viewer — lists assets from the Content Browser folder.
  * Single click selects / highlights for Details and assigning. Double-click opens the asset in its
  * editor (see assetOpen.js): pictures → Edit Image, videos and timelines → Video Editor, levels
- * open, skyboxes → Skybox Editor, lensflares → Lensflare Editor, materials → Material Editor, the rest → the preview window.
+ * open, skyboxes → Skybox Editor, lensflares → Lensflare Editor, materials → Material Editor, skeletal meshes → Avatars, the rest → the preview window.
  * Shift / Ctrl / Alt+click multi-select.
  */
 export function AssetViewer({ docked = false } = {}) {
@@ -205,11 +206,16 @@ export function AssetViewer({ docked = false } = {}) {
   const openSkyboxEditor = useOpenSkyboxEditor();
   const openLensflareEditor = useOpenLensflareEditor();
   const openVideoEditor = useOpenDockableEditor('video');
+  const openCharactersEditor = useOpenDockableEditor('characters');
   const openInVideoEditor = (asset) => openAssetInVideoEditor(asset, { registry, setWorkspace, openVideoEditor });
   const openInCanvas = (asset) => openAssetInCanvas(asset, { openCanvasWindow });
 
   const openPreview = (asset) => {
     focusAssetInDetails(asset.id);
+    if (assetEditorFor(asset) === 'characters') {
+      void openSkeletalMeshInAvatars(asset, { openCharactersEditor, notify });
+      return;
+    }
     // A saved timeline opens in the Video Editor.
     if (asset?.type === 'timeline') {
       void openInVideoEditor(asset);

@@ -5,9 +5,20 @@
 import { World } from '../../core/World.js';
 import { createId } from '../../core/ids.js';
 import { HistoryStack } from '../history/HistoryStack.js';
-import { AddActorsCommand, RemoveActorsCommand, RenameActorCommand, SetTransformsCommand } from '../history/commands.js';
+import {
+  AddActorsCommand,
+  CompositeCommand,
+  RemoveActorsCommand,
+  RenameActorCommand,
+  ReparentActorsCommand,
+  SetActorOrderCommand,
+  SetTransformsCommand,
+} from '../history/commands.js';
 import { createStaticMeshActor } from '../meshFactory.js';
 import { createParticleEmitterActor } from '../particleEmitterFactory.js';
+import { createCellActor } from '../cellFactory.js';
+import { reparentActor } from '../../core/hierarchy.js';
+import { planOwnedMapActorPlace } from './ownedMapHierarchy.js';
 import { instantiatePrefab } from '../../prefabs/prefabOps.js';
 import { deserializeLevel } from '../../serialization/LevelDeserializer.js';
 import { serializeLevel } from '../../serialization/LevelSerializer.js';
@@ -192,8 +203,11 @@ export function createOwnedMapSession({ allowSkyboxActor = false } = {}) {
       if (!changes?.length) return;
       execute(new SetTransformsCommand({ world, changes, label }));
     },
-    duplicateSelected() {
+    duplicateSelected({ offset = null, label = 'Duplicate' } = {}) {
       const copies = [];
+      const dx = offset ? Number(offset.x) || 0 : 25;
+      const dy = offset ? Number(offset.y) || 0 : 0;
+      const dz = offset ? Number(offset.z) || 0 : 0;
       for (const id of selectedActorIds) {
         const actor = world.getActor(id);
         if (!actor) continue;
@@ -201,14 +215,16 @@ export function createOwnedMapSession({ allowSkyboxActor = false } = {}) {
         json.id = createId('actor');
         json.name = `${actor.name || 'Actor'} Copy`;
         json.transform.position = {
-          x: (json.transform.position?.x || 0) + 25,
-          y: json.transform.position?.y || 0,
-          z: json.transform.position?.z || 0,
+          x: (json.transform.position?.x || 0) + dx,
+          y: (json.transform.position?.y || 0) + dy,
+          z: (json.transform.position?.z || 0) + dz,
         };
         copies.push(json);
       }
-      if (!copies.length) return;
-      execute(new AddActorsCommand({ world, actorsJson: copies, label: 'Duplicate' }), copies.map((c) => c.id));
+      if (!copies.length) return [];
+      const ids = copies.map((c) => c.id);
+      execute(new AddActorsCommand({ world, actorsJson: copies, label }), ids);
+      return ids;
     },
     deleteSelected() {
       if (!selectedActorIds.length) return;
@@ -227,6 +243,84 @@ export function createOwnedMapSession({ allowSkyboxActor = false } = {}) {
         before: actor.name,
         after: next,
       }));
+    },
+    addFolder({ name = 'Folder', parentId = null } = {}) {
+      const folder = createCellActor({
+        name: String(name || '').trim() || 'Folder',
+        position: { x: 0, y: 0, z: 0 },
+        snapY: false,
+      });
+      if (parentId && world.getActor(parentId)) folder.parentId = parentId;
+      execute(new AddActorsCommand({
+        world,
+        actorsJson: [folder.toJSON()],
+        label: 'Add folder',
+      }), [folder.id]);
+      return folder;
+    },
+    reparentActorTo(actorId, parentId) {
+      const actor = world.getActor(actorId);
+      if (!actor) return false;
+      const before = {
+        parentId: actor.parentId,
+        transform: actor.transform.toJSON(),
+      };
+      const result = reparentActor(actor, parentId || null, world);
+      if (!result.ok || !result.changed) return false;
+      const after = {
+        parentId: actor.parentId,
+        transform: actor.transform.toJSON(),
+      };
+      actor.parentId = before.parentId;
+      actor.transform.copyFrom(before.transform);
+      execute(new ReparentActorsCommand({
+        world,
+        changes: [{ actorId, before, after }],
+        label: parentId ? 'Parent' : 'Unparent',
+      }), [actorId]);
+      return true;
+    },
+    placeActor(dragId, drop) {
+      const plan = planOwnedMapActorPlace(world, dragId, drop);
+      if (!plan) return false;
+      const actor = world.getActor(dragId);
+      const commands = [];
+      if ((actor.parentId || null) !== (plan.parentId || null)) {
+        const before = {
+          parentId: actor.parentId,
+          transform: actor.transform.toJSON(),
+        };
+        const result = reparentActor(actor, plan.parentId || null, world);
+        if (!result.ok) return false;
+        const after = {
+          parentId: actor.parentId,
+          transform: actor.transform.toJSON(),
+        };
+        actor.parentId = before.parentId;
+        actor.transform.copyFrom(before.transform);
+        commands.push(new ReparentActorsCommand({
+          world,
+          changes: [{ actorId: dragId, before, after }],
+          label: plan.parentId ? 'Parent' : 'Unparent',
+        }));
+      }
+      const beforeIds = world.actors.map((a) => a.id);
+      if (beforeIds.some((id, i) => id !== plan.afterIds[i])) {
+        commands.push(new SetActorOrderCommand({
+          world,
+          beforeIds,
+          afterIds: plan.afterIds,
+          label: 'Reorder',
+        }));
+      }
+      if (!commands.length) return false;
+      execute(
+        commands.length === 1
+          ? commands[0]
+          : new CompositeCommand({ commands, label: 'Move in hierarchy' }),
+        [dragId],
+      );
+      return true;
     },
     undo() {
       if (!history.canUndo) return;

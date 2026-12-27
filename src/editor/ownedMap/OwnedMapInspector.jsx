@@ -3,7 +3,7 @@ import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 const AXES = ['x', 'y', 'z'];
 
 /** Compact actor list and transform fields for an isolated owned map. */
-export function OwnedMapInspector({ session, world, selectedActorIds }) {
+export function OwnedMapInspector({ session, world, selectedActorIds, showActorList = true }) {
   if (!session || !world) return null;
   const actors = world.actors || [];
   const selected = selectedActorIds?.[0] ? world.getActor(selectedActorIds[0]) : null;
@@ -18,21 +18,25 @@ export function OwnedMapInspector({ session, world, selectedActorIds }) {
 
   return (
     <div className="bb-owned-map-inspector">
-      <p className="bb-field__label">Prefab actors</p>
-      <ul className="bb-owned-map-inspector__list">
-        {actors.length === 0 ? <li className="bb-muted">No actors yet. Drop a mesh, prefab, or FX.</li> : null}
-        {actors.map((actor) => (
-          <li key={actor.id}>
-            <button
-              type="button"
-              className={`bb-btn${selectedActorIds?.includes(actor.id) ? ' bb-btn--primary' : ''}`}
-              onClick={() => session.selectActor(actor.id)}
-            >
-              {actor.name || actor.id}
-            </button>
-          </li>
-        ))}
-      </ul>
+      {showActorList ? (
+        <>
+          <p className="bb-field__label">Prefab actors</p>
+          <ul className="bb-owned-map-inspector__list">
+            {actors.length === 0 ? <li className="bb-muted">No actors yet. Drop a mesh, prefab, or FX.</li> : null}
+            {actors.map((actor) => (
+              <li key={actor.id}>
+                <button
+                  type="button"
+                  className={`bb-btn${selectedActorIds?.includes(actor.id) ? ' bb-btn--primary' : ''}`}
+                  onClick={() => session.selectActor(actor.id)}
+                >
+                  {actor.name || actor.id}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : null}
       {selected ? (
         <div>
           <p className="bb-muted">{selected.name}</p>

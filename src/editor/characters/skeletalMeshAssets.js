@@ -49,3 +49,25 @@ export function listSkeletalCharacterChoices(characters, meshes, currentCharacte
   const current = list.find((c) => c.id === currentId);
   return current ? [current, ...skeletal] : skeletal;
 }
+
+/**
+ * Character to open for a skeletal mesh: mesh assignment first, then a name match.
+ * @param {object[]} characters
+ * @param {string|null|undefined} meshAssetId
+ * @param {string|null|undefined} meshName
+ * @returns {string|null}
+ */
+export function characterIdForMeshAsset(characters, meshAssetId, meshName = '') {
+  const list = Array.isArray(characters) ? characters : [];
+  const id = meshAssetId ? String(meshAssetId) : '';
+  const matches = id ? list.filter((c) => c?.meshAssetId === id) : [];
+  const name = String(meshName || '').trim().toLowerCase();
+  if (matches.length) {
+    const named = name
+      ? matches.find((c) => String(c?.name || '').trim().toLowerCase() === name)
+      : null;
+    return (named || matches[0])?.id || null;
+  }
+  if (!name) return null;
+  return list.find((c) => String(c?.name || '').trim().toLowerCase() === name)?.id || null;
+}

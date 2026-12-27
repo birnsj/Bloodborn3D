@@ -159,6 +159,7 @@ export function AssetInspector({
         kind: 'mesh',
         name: asset.name,
         path: asset.path,
+        folder: asset.folder,
         meta: {
           ...(asset.meta || {}),
           ...(meshMeta || {}),

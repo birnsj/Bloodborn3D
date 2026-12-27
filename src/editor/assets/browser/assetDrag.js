@@ -8,6 +8,8 @@ import {
   ASSET_DRAG_MIME_SKYBOX,
   ASSET_DRAG_MIME_PARTICLE,
 } from '../../../assets/assetCatalog.js';
+import { assetUrl } from '../../../runtime/materialFactory.js';
+import { loadGltfScene } from '../../../runtime/meshLoader.js';
 
 export function beginAssetDrag(event, asset) {
   if (!asset) return;
@@ -42,4 +44,36 @@ export function beginAssetDrag(event, asset) {
   }
   // Viewport/slot drops use "copy"; Content Browser folder rows use "move" (relocates the file).
   event.dataTransfer.effectAllowed = 'copyMove';
+  rememberLiveAssetDrag({
+    id: asset.id,
+    name: asset.name,
+    kind,
+    folder: asset.folder,
+    path: asset.path || null,
+  });
+  if (kind === 'mesh' && asset.path) {
+    const url = assetUrl(asset.path) || asset.path;
+    void loadGltfScene(url);
+  }
+}
+
+/** Live drag payload. Browsers hide dataTransfer.getData until drop. */
+let liveAssetDrag = null;
+
+function rememberLiveAssetDrag(payload) {
+  liveAssetDrag = payload;
+  if (typeof window === 'undefined') return;
+  const clear = () => {
+    liveAssetDrag = null;
+    window.removeEventListener('dragend', clear);
+  };
+  window.addEventListener('dragend', clear);
+}
+
+export function peekLiveAssetDrag() {
+  return liveAssetDrag;
+}
+
+export function clearLiveAssetDrag() {
+  liveAssetDrag = null;
 }

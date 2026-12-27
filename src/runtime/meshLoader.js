@@ -80,18 +80,16 @@ export function loadGltfScene(url, { renderer = null } = {}) {
   })));
 }
 
-export async function cloneLoadedMesh(url) {
-  const loaded = await loadGltfScene(url);
-  if (!loaded?.scene) return null;
+function cloneCachedMeshRoot(scene) {
   // Object3D.clone breaks SkinnedMesh bone bindings (SkeletonHelper / skinning go dead).
   // SkeletonUtils.clone rebinds skeletons to the cloned hierarchy.
   let hasSkinned = false;
-  loaded.scene.traverse((obj) => {
+  scene.traverse((obj) => {
     if (obj.isSkinnedMesh) hasSkinned = true;
   });
   const clone = hasSkinned
-    ? cloneSkinnedHierarchy(loaded.scene)
-    : loaded.scene.clone(true);
+    ? cloneSkinnedHierarchy(scene)
+    : scene.clone(true);
   clone.traverse((obj) => {
     if (obj.isMesh) {
       obj.castShadow = true;
@@ -114,12 +112,30 @@ export async function cloneLoadedMesh(url) {
       }
     }
   });
+  return clone;
+}
+
+export async function cloneLoadedMesh(url) {
+  const loaded = await loadGltfScene(url);
+  if (!loaded?.scene) return null;
   return {
-    root: clone,
+    root: cloneCachedMeshRoot(loaded.scene),
     meta: loaded.meta,
     validation: loaded.validation,
     // Clips are data (not GPU); share the cached AnimationClip list for Play mixers.
     animations: loaded.animations || [],
+  };
+}
+
+/** Clone a cached glTF immediately. Returns null until the first load finishes. */
+export function cloneLoadedMeshSync(url) {
+  const scene = peekLoadedMeshScene(url);
+  if (!scene) return null;
+  return {
+    root: cloneCachedMeshRoot(scene),
+    meta: peekLoadedMeshMeta(url),
+    validation: { ok: true },
+    animations: [],
   };
 }
 

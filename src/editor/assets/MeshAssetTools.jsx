@@ -38,6 +38,10 @@ export function MeshAssetTools({
   onCancelPivot = null,
   pivotDirty = false,
   categorized = false,
+  hideInspection = false,
+  hidePivotGizmo = false,
+  hidePreviewTransform = false,
+  storagePrefix = 'details.asset.mesh',
 }) {
   const [report, setReport] = useState(() => buildMeshAssetReport(asset));
   const [busy, setBusy] = useState(null);
@@ -138,6 +142,7 @@ export function MeshAssetTools({
       const derived = await importDerivedMeshGlb(exported.data, {
         name: `${asset.name} (simp ${Math.round(ratio * 100)}%)`,
         sourceAssetId: asset.id,
+        folder: asset.folder || null,
         tags: ['derived', 'simplified'],
         meta: {
           simplification: {
@@ -181,6 +186,7 @@ export function MeshAssetTools({
         const derived = await importDerivedMeshGlb(exported.data, {
           name: `${asset.name} LOD${level.index}`,
           sourceAssetId: asset.id,
+          folder: asset.folder || null,
           tags: ['derived', 'lod'],
           meta: {
             lodGenerated: true,
@@ -329,30 +335,35 @@ export function MeshAssetTools({
   const pivotBody = (
     <>
       <p className="bb-muted" {...helpProps('assetViewer.pivot')}>
-        Interactive gizmo in the preview moves the proposed pivot; geometry stays put.
+        {hidePivotGizmo
+          ? 'Numeric pivot and presets set the proposed offset. Geometry stays put.'
+          : 'Interactive gizmo in the preview moves the proposed pivot; geometry stays put.'}
+        {' '}
         Saved as <code>meta.defaultContentOffset</code> for future placements only — source GLB
         and existing actors are never rewritten.
       </p>
-      <div className="bb-mesh-tools__row">
-        <button
-          type="button"
-          className={`bb-btn${pivotEditMode ? ' bb-btn--active' : ''}`}
-          disabled={Boolean(busy)}
-          onClick={() => onPivotEditModeChange?.(!pivotEditMode)}
-          {...helpProps('assetViewer.pivotEdit')}
-        >
-          {pivotEditMode ? 'Exit Pivot Edit' : 'Pivot Edit'}
-        </button>
-        <label className="bb-field bb-field--inline">
-          <input
-            type="checkbox"
-            checked={Boolean(snapEnabled)}
+      {!hidePivotGizmo && (
+        <div className="bb-mesh-tools__row">
+          <button
+            type="button"
+            className={`bb-btn${pivotEditMode ? ' bb-btn--active' : ''}`}
             disabled={Boolean(busy)}
-            onChange={(e) => onSnapEnabledChange?.(e.target.checked)}
-          />
-          <span className="bb-field__label">Snap 25</span>
-        </label>
-      </div>
+            onClick={() => onPivotEditModeChange?.(!pivotEditMode)}
+            {...helpProps('assetViewer.pivotEdit')}
+          >
+            {pivotEditMode ? 'Exit Pivot Edit' : 'Pivot Edit'}
+          </button>
+          <label className="bb-field bb-field--inline">
+            <input
+              type="checkbox"
+              checked={Boolean(snapEnabled)}
+              disabled={Boolean(busy)}
+              onChange={(e) => onSnapEnabledChange?.(e.target.checked)}
+            />
+            <span className="bb-field__label">Snap 25</span>
+          </label>
+        </div>
+      )}
       <div className="bb-field-caption">Content offset (eu){pivotDirty ? ' · unsaved draft' : ''}</div>
       <div className="bb-mesh-tools__row">
         {['x', 'y', 'z'].map((axis) => (
@@ -401,42 +412,46 @@ export function MeshAssetTools({
         <button type="button" className="bb-btn" disabled={Boolean(busy)} onClick={() => applyAssetPivotPreset('bottomCenter')} {...helpProps('assetViewer.pivot.presets')}>Bottom</button>
         <button type="button" className="bb-btn" disabled={Boolean(busy)} onClick={() => applyAssetPivotPreset('topCenter')} {...helpProps('assetViewer.pivot.presets')}>Top</button>
       </div>
-      <div className="bb-field-caption">Preview around proposed pivot</div>
-      <div className="bb-mesh-tools__row">
-        <label className="bb-field">
-          <span className="bb-field__label">Rot Y°</span>
-          <ScrubNumberInput
-            className="bb-input"
-            step={5}
-            value={previewRotationY}
-            disabled={Boolean(busy)}
-            onChange={(v) => onPreviewRotationYChange?.(v || 0)}
-          />
-        </label>
-        <label className="bb-field">
-          <span className="bb-field__label">Scale</span>
-          <ScrubNumberInput
-            className="bb-input"
-            step={0.1}
-            min={0.1}
-            value={previewScale}
-            disabled={Boolean(busy)}
-            onChange={(v) => onPreviewScaleChange?.(Math.max(0.1, v || 1))}
-          />
-        </label>
-        <button
-          type="button"
-          className="bb-btn"
-          disabled={Boolean(busy)}
-          onClick={() => {
-            onPreviewRotationYChange?.(0);
-            onPreviewScaleChange?.(1);
-          }}
-          {...helpProps('assetViewer.clearPreview')}
-        >
-          Clear preview
-        </button>
-      </div>
+      {!hidePreviewTransform && (
+        <>
+          <div className="bb-field-caption">Preview around proposed pivot</div>
+          <div className="bb-mesh-tools__row">
+            <label className="bb-field">
+              <span className="bb-field__label">Rot Y°</span>
+              <ScrubNumberInput
+                className="bb-input"
+                step={5}
+                value={previewRotationY}
+                disabled={Boolean(busy)}
+                onChange={(v) => onPreviewRotationYChange?.(v || 0)}
+              />
+            </label>
+            <label className="bb-field">
+              <span className="bb-field__label">Scale</span>
+              <ScrubNumberInput
+                className="bb-input"
+                step={0.1}
+                min={0.1}
+                value={previewScale}
+                disabled={Boolean(busy)}
+                onChange={(v) => onPreviewScaleChange?.(Math.max(0.1, v || 1))}
+              />
+            </label>
+            <button
+              type="button"
+              className="bb-btn"
+              disabled={Boolean(busy)}
+              onClick={() => {
+                onPreviewRotationYChange?.(0);
+                onPreviewScaleChange?.(1);
+              }}
+              {...helpProps('assetViewer.clearPreview')}
+            >
+              Clear preview
+            </button>
+          </div>
+        </>
+      )}
     </>
   );
 
@@ -471,22 +486,24 @@ export function MeshAssetTools({
   if (categorized) {
     return (
       <div className="bb-mesh-tools bb-mesh-tools--categorized" {...tutorialProps('assetViewer.meshTools')}>
-        <Collapsible title="Mesh Inspection" storageKey="details.asset.mesh.inspection" defaultOpen>
-          {inspectionBody}
-        </Collapsible>
-        <Collapsible title="Compression" storageKey="details.asset.mesh.compression" defaultOpen={false}>
+        {!hideInspection && (
+          <Collapsible title="Mesh Inspection" storageKey={`${storagePrefix}.inspection`} defaultOpen>
+            {inspectionBody}
+          </Collapsible>
+        )}
+        <Collapsible title="Compression" storageKey={`${storagePrefix}.compression`} defaultOpen={false}>
           {compressionBody}
         </Collapsible>
-        <Collapsible title="Simplify" storageKey="details.asset.mesh.simplify" defaultOpen={false}>
+        <Collapsible title="Simplify" storageKey={`${storagePrefix}.simplify`} defaultOpen={false}>
           {simplifyBody}
         </Collapsible>
-        <Collapsible title="Auto LOD" storageKey="details.asset.mesh.lod" defaultOpen={false}>
+        <Collapsible title="Auto LOD" storageKey={`${storagePrefix}.lod`} defaultOpen={false}>
           {lodBody}
         </Collapsible>
-        <Collapsible title="Placement Pivot" storageKey="details.asset.mesh.pivot" defaultOpen>
+        <Collapsible title="Placement Pivot" storageKey={`${storagePrefix}.pivot`} defaultOpen>
           {pivotBody}
         </Collapsible>
-        <Collapsible title="Export" storageKey="details.asset.mesh.export" defaultOpen={false}>
+        <Collapsible title="Export" storageKey={`${storagePrefix}.export`} defaultOpen={false}>
           {exportBody}
         </Collapsible>
       </div>

@@ -7,7 +7,15 @@ import { normalizePrefabDefinition } from '../../prefabs/PrefabDefinition.js';
 export function capturePrefabActorsFromWorld(world) {
   const actors = (world?.actors || []).map((actor) => {
     const json = actor.toJSON();
-    delete json.prefab;
+    if (json.prefab?.prefabId) {
+      json.prefab = {
+        prefabId: json.prefab.prefabId,
+        templateId: json.prefab.templateId || null,
+        isRoot: Boolean(json.prefab.isRoot),
+      };
+    } else {
+      delete json.prefab;
+    }
     delete json.authoringLayerId;
     return json;
   });

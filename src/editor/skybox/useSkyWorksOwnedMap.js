@@ -79,7 +79,7 @@ export function useSkyWorksOwnedMap({ draft, mode, setStatus, getPrefabDefinitio
     revision: map.revision,
     selectedActorIds: map.selectedActorIds,
     selectActor: (...args) => map.session.selectActor(...args),
-    duplicateSelected: () => map.session.duplicateSelected(),
+    duplicateSelected: (opts) => map.session.duplicateSelected(opts),
     previewActorPositions: (updates) => map.session.previewActorPositions(updates),
     previewActorLocalTransforms: (updates) => map.session.previewActorLocalTransforms(updates),
     commitTransforms: (changes, label) => map.session.commitTransforms(changes, label),

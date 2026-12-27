@@ -24,6 +24,7 @@ import {
   ReleaseSliderField,
 } from './CharacterSliderFields.jsx';
 import { isSkeletalMeshAsset } from './skeletalMeshAssets.js';
+import { CharactersMeshAssetPanel } from './CharactersMeshAssetPanel.jsx';
 import { AssetSelect } from '../assets/AssetSelect.jsx';
 import { AiAuthoringPanel } from '../aiAuthoring/AiAuthoringPanel.jsx';
 import { SAVE_AS_LABEL } from '../saveAs.js';
@@ -84,6 +85,7 @@ export function CharactersInspectorPanel({
   onSelectCharacter = null,
   onNewCharacter = null,
   meshChoices = [],
+  meshAsset = null,
   currentMeshIsSkeletal = true,
   skeletalMeshCount = 0,
   busy = false,
@@ -583,6 +585,8 @@ export function CharactersInspectorPanel({
             <p className="bb-muted">Load a mesh to see triangle / size stats.</p>
           )}
         </Collapsible>
+
+        <CharactersMeshAssetPanel meshAsset={meshAsset} />
 
         <Collapsible title="Rig check" storageKey="characters.rigCheck" defaultOpen>
           <div {...tutorialProps('characters.rigCheck')}>

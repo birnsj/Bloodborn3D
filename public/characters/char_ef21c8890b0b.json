@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "id": "char_ef21c8890b0b",
   "name": "aluna01.png (region)",
-  "meshAssetId": "mesh_72be6b4c3ad1",
+  "meshAssetId": "mesh_6a3185c66a47",
   "heightMeters": 1.7,
   "meshyRigTaskId": "01a233d8-d14c-737e-905a-24fda260871c",
   "settings": {
@@ -24,12 +24,19 @@
     "impulseUpBias": 0.12,
     "impulseAim": "forward",
     "impulseTarget": "hips",
+    "settleStillSeconds": 2.75,
     "includeArms": true,
     "includeHead": true,
-    "includeHands": false,
+    "includeHands": true,
     "includeFeet": true,
     "selfCollision": true,
-    "jointLimits": true
+    "jointLimits": true,
+    "bodyPresets": {
+      "height": "adult",
+      "build": "average",
+      "weight": "average"
+    },
+    "jointOverrides": {}
   },
   "play": {
     "controller": "firstPerson",
@@ -159,7 +166,7 @@
       }
     ]
   },
+  "prefabId": "prefab_char_ef21c8890b0b",
   "createdAt": 1796166223264,
-  "updatedAt": 1797384909227,
-  "prefabId": "prefab_char_ef21c8890b0b"
+  "updatedAt": 1798415553640
 }

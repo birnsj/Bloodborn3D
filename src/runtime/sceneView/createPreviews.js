@@ -6,7 +6,7 @@ import { createStairGeometry } from '../stairGeometry.js';
 import { createColumnGeometry } from '../columnGeometry.js';
 import { createArchGeometry } from '../archGeometry.js';
 import { createCurvedWallGeometry } from '../curvedWallGeometry.js';
-import { createFallbackBrushMaterial } from '../materialFactory.js';
+import { createFallbackBrushMaterial, assetUrl } from '../materialFactory.js';
 import { createBrushFromBounds } from '../brushFactory.js';
 import { createRampFromBounds } from '../rampFactory.js';
 import { createStairFromBounds } from '../stairFactory.js';
@@ -15,6 +15,10 @@ import { createArchFromBounds } from '../archFactory.js';
 import { createCurvedWallFromBounds } from '../curvedWallFactory.js';
 import { DEFAULT_RAMP_RISE } from '../../components/RampComponent.js';
 import { disposeObject } from './shared.js';
+import {
+  cloneLoadedMeshSync,
+  loadGltfScene,
+} from '../meshLoader.js';
 
 export class CreatePreviewMethods {
   setCreatePreview(boundsOrNull) {
@@ -232,11 +236,19 @@ export class CreatePreviewMethods {
    *   min?:{x:number,y:number,z:number}|null,
    *   max?:{x:number,y:number,z:number}|null,
    *   gridSize?:number,
+   *   meshAssetId?:string|null,
    * }} state
    */
   setPlacementPreview(state) {
+    if (!state?.position) {
+      this._clearPlacementPreview();
+      return;
+    }
+    if (state.meshAssetId) {
+      this._setMeshPlacementPreview(state);
+      return;
+    }
     this._clearPlacementPreview();
-    if (!state?.position) return;
 
     const valid = state.valid !== false;
     const size = state.size || { x: 40, y: 40, z: 40 };
@@ -327,10 +339,93 @@ export class CreatePreviewMethods {
   }
 
   _clearPlacementPreview() {
+    this._placementPreviewToken = (this._placementPreviewToken || 0) + 1;
+    this._placementPreviewMeshId = null;
     if (this._placementPreview) {
       this.scene.remove(this._placementPreview);
       disposeObject(this._placementPreview);
       this._placementPreview = null;
+    }
+  }
+
+  _meshPreviewUrl(assetId) {
+    const path = this.assetResolver?.getMeshUrl?.(assetId);
+    return path ? (assetUrl(path) || path) : null;
+  }
+
+  _attachMeshPreviewClone(group, cloned) {
+    if (!group || !cloned?.root) return;
+    cloned.root.traverse((obj) => {
+      obj.userData.placementIgnore = true;
+      if (obj.isMesh) obj.userData.pickable = false;
+    });
+    group.add(cloned.root);
+  }
+
+  _setMeshPlacementPreview(state) {
+    const valid = state.valid !== false;
+    let group = this._placementPreview;
+    const sameMesh = group && this._placementPreviewMeshId === state.meshAssetId;
+    if (!sameMesh) {
+      this._clearPlacementPreview();
+      group = new THREE.Group();
+      group.userData.placementIgnore = true;
+      this._placementPreview = group;
+      this._placementPreviewMeshId = state.meshAssetId;
+      this.scene.add(group);
+
+      const url = this._meshPreviewUrl(state.meshAssetId);
+      const cloned = url ? cloneLoadedMeshSync(url) : null;
+      if (cloned) {
+        this._attachMeshPreviewClone(group, cloned);
+      } else if (url) {
+        const token = this._placementPreviewToken;
+        void loadGltfScene(url).then(() => {
+          if (token !== this._placementPreviewToken) return;
+          if (this._placementPreview !== group) return;
+          const ready = cloneLoadedMeshSync(url);
+          if (ready) this._attachMeshPreviewClone(group, ready);
+        });
+      }
+    }
+
+    group.position.set(
+      toMeters(state.position.x),
+      toMeters(state.position.y),
+      toMeters(state.position.z),
+    );
+    const rot = state.rotation || { x: 0, y: 0, z: 0 };
+    group.rotation.set(
+      THREE.MathUtils.degToRad(rot.x || 0),
+      THREE.MathUtils.degToRad(rot.y || 0),
+      THREE.MathUtils.degToRad(rot.z || 0),
+    );
+
+    const discName = 'bbPlacementDisc';
+    let disc = group.getObjectByName(discName);
+    if (state.normal) {
+      if (!disc) {
+        disc = new THREE.Mesh(
+          new THREE.CircleGeometry(toMeters(28), 24),
+          new THREE.MeshBasicMaterial({
+            color: valid ? 0xa8c8e8 : 0xff6688,
+            transparent: true,
+            opacity: 0.35,
+            side: THREE.DoubleSide,
+            depthWrite: false,
+          }),
+        );
+        disc.name = discName;
+        disc.userData.placementIgnore = true;
+        group.add(disc);
+      }
+      disc.position.set(0, 0, 0);
+      disc.material.color.setHex(valid ? 0xa8c8e8 : 0xff6688);
+      const n = new THREE.Vector3(state.normal.x, state.normal.y, state.normal.z).normalize();
+      disc.lookAt(group.position.clone().add(n));
+    } else if (disc) {
+      group.remove(disc);
+      disposeObject(disc);
     }
   }
 }

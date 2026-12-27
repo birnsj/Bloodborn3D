@@ -76,6 +76,7 @@ export function useViewportPlacementPreview({
       min: bounds?.min || null,
       max: bounds?.max || null,
       gridSize,
+      meshAssetId: payload?.assetKind === 'mesh' ? payload.assetId : null,
     });
   }, [runtimeRef, gridSize, gridSnap]);
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  characterIdForMeshAsset,
   isSkeletalMeshAsset,
   listSkeletalCharacterChoices,
   listSkeletalMeshChoices,
@@ -58,5 +59,17 @@ describe('skeletalMeshAssets', () => {
     expect(listSkeletalCharacterChoices(characters, meshes).map((c) => c.id)).toEqual(['c_hero']);
     expect(listSkeletalCharacterChoices(characters, meshes, 'c_prop').map((c) => c.id))
       .toEqual(['c_prop', 'c_hero']);
+  });
+
+  it('picks the character that uses a skeletal mesh, then a name match', () => {
+    const characters = [
+      { id: 'c_other', name: 'Other', meshAssetId: 'mesh_hero' },
+      { id: 'c_hero', name: 'Hero', meshAssetId: 'mesh_hero' },
+      { id: 'c_named', name: 'aluna01', meshAssetId: 'mesh_other' },
+    ];
+    expect(characterIdForMeshAsset(characters, 'mesh_hero', 'Hero')).toBe('c_hero');
+    expect(characterIdForMeshAsset(characters, 'mesh_hero', 'Missing')).toBe('c_other');
+    expect(characterIdForMeshAsset(characters, 'mesh_none', 'aluna01')).toBe('c_named');
+    expect(characterIdForMeshAsset(characters, 'mesh_none', 'Nobody')).toBe(null);
   });
 });

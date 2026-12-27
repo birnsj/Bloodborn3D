@@ -5,8 +5,9 @@ import { createThreeMaterial, assetUrl } from '../materialFactory.js';
 import { inspectGeometryUvChannels } from '../../assets/textureUvChannels.js';
 import { normalizeStaticMeshFields } from '../../components/StaticMeshComponent.js';
 import { buildStaticMeshVisual, staticMeshInstanceKey } from '../createThreeStaticMesh.js';
-import { cloneLoadedMesh } from '../meshLoader.js';
-import { markOwnedGpuResource, markSharedMaterialTextures } from '../gpuResources.js';
+import { cloneLoadedMesh, cloneLoadedMeshSync } from '../meshLoader.js';
+import { collectMaterialSlots, countTrianglesInRoot } from '../staticMeshGeometry.js';
+import { disposeObjectTree, markOwnedGpuResource, markSharedMaterialTextures } from '../gpuResources.js';
 import { disposeObject } from './shared.js';
 
 export class StaticMeshVisualMethods {
@@ -19,84 +20,21 @@ export class StaticMeshVisualMethods {
     return this._actorMeshes.get(actorId)?.staticMeshTriangles || [];
   }
 
-  async _addStaticMeshVisual(group, actor, comp, syncToken) {
-    const fields = normalizeStaticMeshFields(comp);
-    const placeholder = new THREE.Mesh(
-      new THREE.BoxGeometry(0.4, 0.4, 0.4),
-      new THREE.MeshStandardMaterial({
-        color: 0x6a8098,
-        wireframe: true,
-        transparent: true,
-        opacity: 0.5,
-      }),
-    );
-    placeholder.userData.actorId = actor.id;
-    placeholder.userData.pickable = true;
-    placeholder.userData.placeholder = true;
-    this._stampActorVisual(placeholder, actor.id);
-    group.add(placeholder);
-
-    const visualEpoch = this._actorMeshes.get(actor.id)?.visualEpoch;
-    const resolver = this.assetResolver;
-    const mapResolver = (assetId) => {
-      if (resolver?.getTextureAsset) {
-        const src = resolver.getTextureAsset(assetId);
-        if (!src?.url) return null;
-        return { url: assetUrl(src.url) || src.url, meta: src.meta, path: src.path };
+  _stampStaticMeshRoot(root, actorId) {
+    root.traverse((obj) => {
+      if (obj.isMesh) {
+        obj.userData.pickable = true;
+        this._stampActorVisual(obj, actorId);
       }
-      const path = resolver?.getTextureUrl?.(assetId);
-      return path ? (assetUrl(path) || path) : null;
-    };
+    });
+  }
 
-    let built;
-    try {
-      built = await buildStaticMeshVisual(fields, {
-        resolveMeshUrl: (assetId) => {
-          const path = resolver?.getMeshUrl?.(assetId);
-          return path ? (assetUrl(path) || path) : null;
-        },
-        createMaterial: async (materialId, meshHint = null) => {
-          if (!materialId || !resolver?.getMaterialDefinition) return null;
-          const def = await resolver.getMaterialDefinition(materialId);
-          if (!def) return null;
-          const uvChannels = meshHint
-            ? inspectGeometryUvChannels(meshHint).channels
-            : [];
-          return createThreeMaterial(def, mapResolver, {
-            maxAnisotropy: this.maxAnisotropy,
-            availableUvChannels: uvChannels,
-          });
-        },
-        stamp: (root) => {
-          root.traverse((obj) => {
-            if (obj.isMesh) {
-              obj.userData.pickable = true;
-              this._stampActorVisual(obj, actor.id);
-            }
-          });
-        },
-      });
-    } catch (err) {
-      console.warn('[BloodBound] static mesh build failed', actor?.id, err);
-      return;
-    }
-
-    if (!this._isActorVisualCurrent(actor.id, syncToken, visualEpoch)) {
-      built.dispose?.();
-      if (built.root) disposeObject(built.root);
-      return;
-    }
-
-    group.remove(placeholder);
-    disposeObject(placeholder);
-
-    // Opt-in instancing: hide per-actor mesh and register with instance pool.
+  _commitStaticMeshVisual(group, actor, fields, built) {
     const useInstancing = fields.instancing === 'force'
       || (fields.instancing === 'auto' && this._countStaticMeshKey(staticMeshInstanceKey(fields)) >= 3);
     if (useInstancing && fields.assetId && !fields.lodLevels?.length) {
       group.userData.bbStaticInstanceKey = staticMeshInstanceKey(fields);
       group.userData.bbStaticInstanceHidden = true;
-      // Invisible pick proxy keeps selection / gizmo working.
       const proxy = new THREE.Mesh(
         new THREE.BoxGeometry(0.5, 0.5, 0.5),
         new THREE.MeshBasicMaterial({ visible: false }),
@@ -124,6 +62,106 @@ export class StaticMeshVisualMethods {
     if (this.selectedActorIds.includes(actor.id)) {
       this.setSelection(this.selectedActorIds);
     }
+  }
+
+  _syncStaticMeshVisual(fields, resolveMeshUrl, actorId) {
+    if (!fields.assetId || fields.lodLevels?.length) return null;
+    if (fields.materialOverrides && Object.keys(fields.materialOverrides).length) return null;
+    const url = resolveMeshUrl(fields.assetId);
+    const cloned = url ? cloneLoadedMeshSync(url) : null;
+    if (!cloned?.root) return null;
+    this._stampStaticMeshRoot(cloned.root, actorId);
+    cloned.root.traverse((obj) => {
+      if (!obj.isMesh) return;
+      obj.castShadow = fields.castShadow !== false;
+      obj.receiveShadow = fields.receiveShadow !== false;
+      obj.frustumCulled = fields.frustumCulled !== false;
+      obj.renderOrder = fields.renderOrder || 0;
+    });
+    return {
+      root: cloned.root,
+      slots: collectMaterialSlots(cloned.root),
+      triangleCounts: [{
+        assetId: fields.assetId,
+        triangles: countTrianglesInRoot(cloned.root),
+        distance: 0,
+      }],
+      dispose: () => disposeObjectTree(cloned.root, { geometries: false }),
+    };
+  }
+
+  async _addStaticMeshVisual(group, actor, comp, syncToken) {
+    const fields = normalizeStaticMeshFields(comp);
+    const visualEpoch = this._actorMeshes.get(actor.id)?.visualEpoch;
+    const resolver = this.assetResolver;
+    const resolveMeshUrl = (assetId) => {
+      const path = resolver?.getMeshUrl?.(assetId);
+      return path ? (assetUrl(path) || path) : null;
+    };
+    const mapResolver = (assetId) => {
+      if (resolver?.getTextureAsset) {
+        const src = resolver.getTextureAsset(assetId);
+        if (!src?.url) return null;
+        return { url: assetUrl(src.url) || src.url, meta: src.meta, path: src.path };
+      }
+      const path = resolver?.getTextureUrl?.(assetId);
+      return path ? (assetUrl(path) || path) : null;
+    };
+
+    const syncBuilt = this._syncStaticMeshVisual(fields, resolveMeshUrl, actor.id);
+    if (syncBuilt) {
+      if (!this._isActorVisualCurrent(actor.id, syncToken, visualEpoch)) {
+        syncBuilt.dispose?.();
+        if (syncBuilt.root) disposeObject(syncBuilt.root);
+        return;
+      }
+      this._commitStaticMeshVisual(group, actor, fields, syncBuilt);
+      return;
+    }
+
+    // Invisible pick proxy while the GLB loads. The actor stays the mesh, not a box.
+    const proxy = new THREE.Mesh(
+      new THREE.BoxGeometry(0.5, 0.5, 0.5),
+      new THREE.MeshBasicMaterial({ visible: false }),
+    );
+    proxy.userData.actorId = actor.id;
+    proxy.userData.pickable = true;
+    proxy.userData.placeholder = true;
+    this._stampActorVisual(proxy, actor.id);
+    group.add(proxy);
+
+    let built;
+    try {
+      built = await buildStaticMeshVisual(fields, {
+        resolveMeshUrl,
+        createMaterial: async (materialId, meshHint = null) => {
+          if (!materialId || !resolver?.getMaterialDefinition) return null;
+          const def = await resolver.getMaterialDefinition(materialId);
+          if (!def) return null;
+          const uvChannels = meshHint
+            ? inspectGeometryUvChannels(meshHint).channels
+            : [];
+          return createThreeMaterial(def, mapResolver, {
+            maxAnisotropy: this.maxAnisotropy,
+            availableUvChannels: uvChannels,
+          });
+        },
+        stamp: (root) => this._stampStaticMeshRoot(root, actor.id),
+      });
+    } catch (err) {
+      console.warn('[BloodBound] static mesh build failed', actor?.id, err);
+      return;
+    }
+
+    if (!this._isActorVisualCurrent(actor.id, syncToken, visualEpoch)) {
+      built.dispose?.();
+      if (built.root) disposeObject(built.root);
+      return;
+    }
+
+    group.remove(proxy);
+    disposeObject(proxy);
+    this._commitStaticMeshVisual(group, actor, fields, built);
   }
 
   _countStaticMeshKey(key) {

@@ -9,6 +9,7 @@ import { PROJECT_ART_ITEMS_DRAG_MIME } from '../projectArt/projectArtDrag.js';
 import { lensflareBakePartial, lightActorIdsForLensflareDrop } from '../lensflare/applyLensflareAsset.js';
 import { CREATE_DRAG_MIME, parseCreateDragPayload } from '../creation/creationTools.js';
 import { commitCreatePlacement } from '../creation/commitCreatePlacement.js';
+import { clearLiveAssetDrag, peekLiveAssetDrag } from '../assets/browser/assetDrag.js';
 
 /** Content Browser kinds the generic viewport drop may place as scene actors. */
 const VIEWPORT_PLACEABLE_ASSET_KINDS = new Set(['mesh', 'prefab']);
@@ -96,12 +97,20 @@ export function createCanvasDropHandlers(ctx) {
       if (isParticle) {
         payload = { placement: 'upright', placeKind: 'particleEmitter' };
       } else {
-        let kind = null;
+        const live = peekLiveAssetDrag();
+        let kind = live?.kind || null;
+        let assetId = live?.id || null;
+        let label = live?.name || null;
         try {
           const raw = e.dataTransfer.getData(dragMime) || '';
-          if (raw) kind = JSON.parse(raw)?.kind || JSON.parse(raw)?.type;
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            kind = parsed?.kind || parsed?.type || kind;
+            assetId = parsed?.id || assetId;
+            label = parsed?.name || label;
+          }
         } catch {
-          kind = null;
+          /* dragover often hides getData */
         }
         if (kind === 'material' || kind === 'lensflare') {
           clearPlacementSession();
@@ -110,7 +119,13 @@ export function createCanvasDropHandlers(ctx) {
         if (kind === 'particle') {
           payload = { placement: 'upright', placeKind: 'particleEmitter' };
         } else {
-          payload = { placement: 'upright', action: 'asset' };
+          payload = {
+            placement: 'upright',
+            action: 'asset',
+            assetId,
+            assetKind: kind,
+            label,
+          };
         }
       }
     }
@@ -136,6 +151,7 @@ export function createCanvasDropHandlers(ctx) {
   const onCanvasDrop = async (e) => {
     if (mode !== 'edit' || !runtimeRef.current) return;
     e.preventDefault();
+    clearLiveAssetDrag();
     const { nx, ny, camera } = pointerNorm(e);
 
     // Creation toolbar drag (custom MIME, text/plain backup, or live session).

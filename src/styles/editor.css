@@ -13794,6 +13794,100 @@ body.bb-dock-drag-through .dv-resize-container {
   background: var(--bb-bg-panel);
 }
 
+.bb-prefab-editor__hierarchy {
+  flex: 0 0 240px;
+  width: 240px;
+  min-width: 200px;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 8px 10px 10px;
+  border-right: 1px solid var(--bb-border);
+  overflow: hidden;
+}
+
+.bb-prefab-hierarchy {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.bb-prefab-hierarchy__head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 8px;
+  flex: 0 0 auto;
+}
+
+.bb-prefab-hierarchy__head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.bb-prefab-hierarchy__tree {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  border: 1px solid var(--bb-border, rgba(255, 255, 255, 0.08));
+  border-radius: var(--bb-radius);
+  padding: 4px;
+}
+
+.bb-prefab-hierarchy__row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  border-radius: var(--bb-radius);
+}
+
+.bb-prefab-hierarchy__row.is-selected {
+  background: rgba(77, 126, 168, 0.28);
+  color: var(--bb-text-bright);
+}
+
+.bb-prefab-hierarchy__row:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.bb-prefab-hierarchy__row.is-selected:hover {
+  background: rgba(77, 126, 168, 0.34);
+}
+
+.bb-prefab-hierarchy__node {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: left;
+  padding: 5px 8px 5px 2px;
+  border: none;
+  border-radius: var(--bb-radius);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.bb-prefab-hierarchy__name {
+  font-weight: 500;
+}
+
+.bb-prefab-hierarchy__empty {
+  margin: 6px 4px;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
 .bb-prefab-editor__viewport {
   position: relative;
   flex: 1 1 auto;
@@ -13803,9 +13897,41 @@ body.bb-dock-drag-through .dv-resize-container {
   border-right: 1px solid var(--bb-border);
 }
 
+.bb-prefab-editor__viewport.is-drop-target::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border: 2px solid var(--bb-accent, #5b9fd4);
+  background: color-mix(in srgb, var(--bb-accent, #5b9fd4) 12%, transparent);
+  z-index: 6;
+}
+
+.bb-prefab-editor__host {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
 .bb-prefab-editor__canvas {
   width: 100%;
   height: 100%;
+  display: block;
+  touch-action: none;
+}
+
+.bb-prefab-editor__hint {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  z-index: 2;
+  margin: 0;
+  padding: 4px 8px;
+  border-radius: 3px;
+  background: rgba(12, 14, 18, 0.72);
+  pointer-events: none;
+  font-size: var(--bb-font-size-xs);
 }
 
 .bb-prefab-editor__sidebar {

@@ -4,6 +4,7 @@ import { Actor } from '../core/Actor.js';
 import { Transform } from '../core/Transform.js';
 import { BrushComponent } from '../components/BrushComponent.js';
 import { capturePrefabActorsFromWorld, prefabDefinitionFromOwnedWorld } from '../editor/prefabs/prefabEditorCapture.js';
+import { createOwnedMapSession } from '../editor/ownedMap/ownedMapSession.js';
 import { pickDefaultPrefabAssetId } from '../editor/prefabs/useOpenPrefabEditor.js';
 import { PISTOL_PREFAB_ID, WEAPON_PREFAB_ID } from '../prefabs/weaponPrefab.js';
 import { DOCK_PANELS } from '../editor/layout/dockLayout.js';
@@ -38,4 +39,34 @@ describe('prefab editor', () => {
     const def = prefabDefinitionFromOwnedWorld(world, { id: 'prefab_room', name: 'Room' });
     expect(def.actors[0].transform.position.x).toBe(10);
   });
+
+  it('keeps nested prefab identity when capturing the owned map', () => {
+    const world = new World({ name: 'Prefab', schemaVersion: 2 });
+    world.addActor(new Actor({
+      id: 'nested_root',
+      name: 'Crate',
+      transform: new Transform(),
+      prefab: { prefabId: 'prefab_crate', templateId: 'tpl_crate', isRoot: true },
+    }));
+    const captured = capturePrefabActorsFromWorld(world);
+    expect(captured.actors[0].prefab).toEqual({
+      prefabId: 'prefab_crate',
+      templateId: 'tpl_crate',
+      isRoot: true,
+    });
+    expect(captured.nestedPrefabIds).toEqual(['prefab_crate']);
+  });
+
+  it('duplicates owned-map actors and returns the copy ids for Alt-drag', () => {
+    const session = createOwnedMapSession();
+    session.loadEmpty('Prefab');
+    const actor = session.placeMeshAsset({ id: 'mesh_a', name: 'Crate' }, { x: 0, y: 50, z: 0 });
+    session.selectActor(actor.id);
+    const copies = session.duplicateSelected({ offset: { x: 0, y: 0, z: 0 }, label: 'Duplicate (Alt-drag)' });
+    expect(copies).toHaveLength(1);
+    expect(copies[0]).not.toBe(actor.id);
+    expect(session.selectedActorIds).toEqual(copies);
+    expect(session.world.actors).toHaveLength(2);
+  });
 });
+
