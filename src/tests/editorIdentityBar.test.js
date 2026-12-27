@@ -22,6 +22,7 @@ describe('editor identity bar', () => {
       'materialEditor',
       'modularPieces',
       'particleEditor',
+      'prefabEditor',
       'projectArt',
       'scripting',
       'skyboxEditor',

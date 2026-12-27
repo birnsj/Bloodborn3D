@@ -53,6 +53,8 @@ export const DEFAULT_LAYOUT = {
   textureEditorVisible: false,
   /** Material Editor starts closed; open via Asset Viewer click on a material. */
   materialEditorVisible: false,
+  /** Prefab Editor starts closed; open via Prefabs button or Asset Viewer. */
+  prefabEditorVisible: false,
   /** Particle Editor starts closed; open via Particles button or Asset Viewer. */
   particleEditorVisible: false,
   /** Skybox Editor starts closed; open via Skybox button or Asset Viewer. */
@@ -145,6 +147,7 @@ export function clampLayout(partial = {}) {
   next.askChatgptVisible = Boolean(next.askChatgptVisible);
   next.textureEditorVisible = Boolean(next.textureEditorVisible);
   next.materialEditorVisible = Boolean(next.materialEditorVisible);
+  next.prefabEditorVisible = Boolean(next.prefabEditorVisible);
   next.particleEditorVisible = Boolean(next.particleEditorVisible);
   next.skyboxEditorVisible = Boolean(next.skyboxEditorVisible);
   next.lensflareEditorVisible = Boolean(next.lensflareEditorVisible);

@@ -141,6 +141,7 @@ const PANEL_TRAY_KIND = {
   animationEditor: 'animation',
   videoEditor: 'video',
   materialEditor: 'materials',
+  prefabEditor: 'prefabs',
   textureEditor: 'textures',
   particleEditor: 'particles',
   imageEditor: 'imageEdit',

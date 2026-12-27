@@ -46,4 +46,10 @@ describe('particle flipbook playback', () => {
     expect(src).toContain('flipbookVisibleBottomGap');
     expect(src).toContain('uPointSizeMax');
   });
+
+  it('gives fogged particle materials the fog uniforms Three refreshes', () => {
+    const src = readFileSync(path.join(SRC, 'runtime/particles/createParticleEmitterVisual.js'), 'utf8');
+    expect(src).toContain('THREE.UniformsLib.fog');
+    expect(src).toContain('fog: true');
+  });
 });

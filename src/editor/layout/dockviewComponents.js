@@ -1,6 +1,7 @@
 import { AskChatgptDockPanel } from '../askChatgpt/AskChatgptDockPanel.jsx';
 import { TextureEditorDockPanel } from '../assets/TextureEditorDockPanel.jsx';
 import { MaterialEditorDockPanel } from '../materials/MaterialEditorDockPanel.jsx';
+import { PrefabEditorDockPanel } from '../prefabs/PrefabEditorDockPanel.jsx';
 import { ParticleEditorDockPanel } from '../particles/ParticleEditorDockPanel.jsx';
 import { SkyboxEditorDockPanel } from '../skybox/SkyboxEditorDockPanel.jsx';
 import { LensflareEditorDockPanel } from '../lensflare/LensflareEditorDockPanel.jsx';
@@ -30,6 +31,7 @@ export const dockviewComponents = {
   askChatgpt: AskChatgptDockPanel,
   textureEditor: TextureEditorDockPanel,
   materialEditor: MaterialEditorDockPanel,
+  prefabEditor: PrefabEditorDockPanel,
   particleEditor: ParticleEditorDockPanel,
   skyboxEditor: SkyboxEditorDockPanel,
   lensflareEditor: LensflareEditorDockPanel,

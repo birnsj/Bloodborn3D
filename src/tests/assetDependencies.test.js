@@ -76,10 +76,12 @@ describe('extractAssetReferences', () => {
       objectHitSoundId: 'aud_obj',
       wallSoundId: 'aud_wall',
       hitDecalMaterialId: 'mat_hit',
+      hitParticleAssetId: 'fx_hit',
     }, { ownerId: 'mat_snd', ownerKind: 'material' }))).toEqual([
       'bodyHitSoundId:aud_body',
       'footstepSoundId:aud_step',
       'hitDecalMaterialId:mat_hit',
+      'hitParticleAssetId:fx_hit',
       'objectHitSoundId:aud_obj',
       'wallSoundId:aud_wall',
     ]);

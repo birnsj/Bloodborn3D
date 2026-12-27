@@ -5,7 +5,7 @@
 import { World } from '../../core/World.js';
 import { createId } from '../../core/ids.js';
 import { HistoryStack } from '../history/HistoryStack.js';
-import { AddActorsCommand, RemoveActorsCommand, SetTransformsCommand } from '../history/commands.js';
+import { AddActorsCommand, RemoveActorsCommand, RenameActorCommand, SetTransformsCommand } from '../history/commands.js';
 import { createStaticMeshActor } from '../meshFactory.js';
 import { createParticleEmitterActor } from '../particleEmitterFactory.js';
 import { instantiatePrefab } from '../../prefabs/prefabOps.js';
@@ -57,6 +57,11 @@ export function createOwnedMapSession({ allowSkyboxActor = false } = {}) {
         world,
         revision,
         selectedActorIds: [...selectedActorIds],
+        actors: world.actors.map((actor) => ({
+          id: actor.id,
+          name: actor.name,
+          position: { ...actor.transform.position },
+        })),
         dirty: fingerprint(world) !== savedFingerprint,
         canUndo: history.canUndo,
         canRedo: history.canRedo,
@@ -210,6 +215,18 @@ export function createOwnedMapSession({ allowSkyboxActor = false } = {}) {
       execute(new RemoveActorsCommand({ world, actorIds: selectedActorIds, label: 'Delete actors' }));
       selectedActorIds = [];
       notify();
+    },
+    renameActor(id, name) {
+      const actor = world.getActor(id);
+      if (!actor) return;
+      const next = String(name || '').trim() || actor.name;
+      if (next === actor.name) return;
+      execute(new RenameActorCommand({
+        world,
+        actorId: id,
+        before: actor.name,
+        after: next,
+      }));
     },
     undo() {
       if (!history.canUndo) return;

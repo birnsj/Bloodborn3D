@@ -24,6 +24,7 @@ import {
 export const EDITOR_IDENTITY = Object.freeze({
   level: { title: 'Level Editor', Icon: IconBrush, color: WORKSPACE_ICON_COLORS.level },
   materialEditor: { title: 'Materials', Icon: IconBox, color: WORKSPACE_ICON_COLORS.materials },
+  prefabEditor: { title: 'Prefabs', Icon: IconBox, color: WORKSPACE_ICON_COLORS.prefabs },
   textureEditor: { title: 'Textures', Icon: IconTexture, color: WORKSPACE_ICON_COLORS.textures },
   imageEditor: { title: 'Image Works', Icon: IconImageEdit, color: WORKSPACE_ICON_COLORS.imageEdit },
   particleEditor: { title: 'Visual FX', Icon: IconParticles, color: WORKSPACE_ICON_COLORS.particles },

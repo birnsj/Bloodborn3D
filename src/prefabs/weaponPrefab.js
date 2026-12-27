@@ -1,0 +1,87 @@
+/**
+ * Engine-neutral weapon block stored on a prefab.
+ * Play reads range, force, and hit-decal fields. Damage and ammo are stored for later.
+ */
+
+import {
+  DEFAULT_HIT_DECAL_MATERIAL_IDS,
+  normalizeHitDecalRotation,
+  normalizeHitDecalVariation,
+} from '../materials/hitDecalDefaults.js';
+
+export const WEAPON_PREFAB_ID = 'prefab_weapon';
+export const PISTOL_PREFAB_ID = 'prefab_weapon_pistol';
+
+export const WEAPON_FIRE_MODES = Object.freeze(['semi']);
+
+export const WEAPON_FIELD_KEYS = Object.freeze([
+  'fireMode',
+  'fireRate',
+  'damage',
+  'range',
+  'magazineSize',
+  'ammo',
+  'reloadSeconds',
+  'fireSoundId',
+  'reloadSoundId',
+  'emptySoundId',
+  'hitDecalMaterialId',
+  'hitDecalVariation',
+  'hitDecalRotation',
+  'npcForce',
+]);
+
+function finiteNumber(raw, fallback) {
+  const n = Number(raw);
+  return Number.isFinite(n) ? n : fallback;
+}
+
+function nonNegative(raw, fallback) {
+  return Math.max(0, finiteNumber(raw, fallback));
+}
+
+function optionalId(raw) {
+  if (raw == null) return '';
+  return String(raw).trim();
+}
+
+/** First-slice defaults match current Play: 2 m hitscan, force 0.68, no ammo, no sounds. */
+export function createDefaultWeaponBlock(partial = {}) {
+  return normalizeWeaponBlock(partial) || normalizeWeaponBlock({});
+}
+
+/**
+ * @param {unknown} raw
+ * @returns {object|null} null when the prefab has no weapon block
+ */
+export function normalizeWeaponBlock(raw) {
+  if (raw == null) return null;
+  if (typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const fireMode = WEAPON_FIRE_MODES.includes(raw.fireMode) ? raw.fireMode : 'semi';
+  const hole = optionalId(raw.hitDecalMaterialId);
+  return {
+    fireMode,
+    fireRate: nonNegative(raw.fireRate, 0),
+    damage: nonNegative(raw.damage, 0),
+    range: Math.max(1, finiteNumber(raw.range, 200)),
+    magazineSize: Math.max(0, Math.trunc(finiteNumber(raw.magazineSize, 0))),
+    ammo: Math.max(0, Math.trunc(finiteNumber(raw.ammo, 0))),
+    reloadSeconds: nonNegative(raw.reloadSeconds, 0),
+    fireSoundId: optionalId(raw.fireSoundId),
+    reloadSoundId: optionalId(raw.reloadSoundId),
+    emptySoundId: optionalId(raw.emptySoundId),
+    hitDecalMaterialId: hole || DEFAULT_HIT_DECAL_MATERIAL_IDS[0],
+    hitDecalVariation: normalizeHitDecalVariation(raw.hitDecalVariation),
+    hitDecalRotation: normalizeHitDecalRotation(raw.hitDecalRotation),
+    npcForce: Math.min(1.5, Math.max(0, finiteNumber(raw.npcForce, 0.68))),
+  };
+}
+
+export function isWeaponPrefab(def) {
+  return Boolean(def && typeof def === 'object' && def.weapon && typeof def.weapon === 'object');
+}
+
+/** Prefabs the material Hit decal Weapon dropdown lists. */
+export function isListedWeaponPrefabId(id) {
+  return id === WEAPON_PREFAB_ID || id === PISTOL_PREFAB_ID;
+}

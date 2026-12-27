@@ -631,6 +631,13 @@ export class SceneSettingsMethods {
           console.error('[BloodBound] post-processing render failed', err);
         }
         // Fall through to a normal draw if compose fails or is inactive.
+        // The composer owns tone mapping while it is active, so the fallback
+        // must apply the world operator itself or the frame loses ACES.
+        const r = this._worldRenderer;
+        if (r) {
+          renderer.toneMapping = this._toneMappingFromName(r.toneMapping);
+          renderer.toneMappingExposure = r.toneMappingExposure;
+        }
       }
       if (backdropOn) {
         // Same order as the composer path: backdrop, depth clear, then the level.

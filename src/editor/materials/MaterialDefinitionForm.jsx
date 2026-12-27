@@ -8,7 +8,9 @@ import {
   DEFAULT_HIT_DECAL_WEAPON_ID,
   HIT_DECAL_ROTATIONS,
   HIT_DECAL_VARIATIONS,
+  WEAPON_HIT_DECAL_PREFAB_IDS,
 } from '../../materials/hitDecalDefaults.js';
+import { HIT_PARTICLE_NONE } from '../../materials/hitParticleDefaults.js';
 import { ASSET_KINDS, listByKind } from '../../assets/AssetRegistry.js';
 import { toCatalogAsset } from '../../assets/assetCatalog.js';
 import {
@@ -103,6 +105,13 @@ export function MaterialDefinitionForm({
   );
   const materials = useMemo(
     () => listByKind(registry, ASSET_KINDS.material)
+      .map((entry) => toCatalogAsset(entry))
+      .filter(Boolean)
+      .sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''))),
+    [registry],
+  );
+  const particles = useMemo(
+    () => listByKind(registry, ASSET_KINDS.particle)
       .map((entry) => toCatalogAsset(entry))
       .filter(Boolean)
       .sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''))),
@@ -434,7 +443,9 @@ export function MaterialDefinitionForm({
               aria-label="Weapon"
               onChange={(e) => patch({ hitDecalWeaponId: e.target.value })}
             >
-              <option value={DEFAULT_HIT_DECAL_WEAPON_ID}>Default</option>
+              {WEAPON_HIT_DECAL_PREFAB_IDS.map((id) => (
+                <option key={id} value={id}>{id === 'prefab_weapon' ? 'Weapon' : 'Pistol'}</option>
+              ))}
             </select>
           </label>
           <label className="bb-field" {...helpProps('materials.hitDecal.material')}>
@@ -478,6 +489,23 @@ export function MaterialDefinitionForm({
                 <option key={id} value={id}>{id === 'step' ? 'Step' : 'None'}</option>
               ))}
             </select>
+          </label>
+        </Collapsible>
+
+        <Collapsible title="Hit particle" storageKey="materials.form.hitParticle">
+          <label className="bb-field" {...helpProps('materials.hitParticle.asset')}>
+            <span className="bb-field__label">Hit particle</span>
+            <AssetSelect
+              disabled={disabled}
+              value={draft.hitParticleAssetId === HIT_PARTICLE_NONE ? HIT_PARTICLE_NONE : (draft.hitParticleAssetId || '')}
+              assets={particles}
+              leading={[
+                { value: '', label: 'Default hit particles' },
+                { value: HIT_PARTICLE_NONE, label: '(none)' },
+              ]}
+              ariaLabel="Hit particle"
+              onChange={(id) => patch({ hitParticleAssetId: id || null })}
+            />
           </label>
         </Collapsible>
 

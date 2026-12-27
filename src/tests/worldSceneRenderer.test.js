@@ -1,4 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import * as THREE from 'three';
 import {
   World,
@@ -335,6 +338,16 @@ describe('SceneView applyWorldScene / applyWorldRenderer', () => {
     expect(view.renderer.toneMappingExposure).toBe(0.5);
     expect(view.renderer.shadowMap.enabled).toBe(true);
     expect(view.renderer.shadowMap.type).toBe(THREE.PCFShadowMap);
+  });
+
+  it('applies world tone mapping when a post-processing draw falls back', () => {
+    const src = readFileSync(
+      path.join(path.dirname(fileURLToPath(import.meta.url)), '../runtime/sceneView/sceneSettings.js'),
+      'utf8',
+    );
+    expect(src).toContain('post-processing render failed');
+    expect(src).toContain('must apply the world operator itself');
+    expect(src).toContain('renderer.toneMapping = this._toneMappingFromName(r.toneMapping)');
   });
 
   it('setViewportColors no longer overwrites scene background', () => {

@@ -1,9 +1,43 @@
 /**
  * Engine-neutral prefab asset definition.
- * Actors use stable template IDs; parentId references other template IDs.
+ * Actors use stable template IDs; parentId on an actor references other template IDs.
+ * Schema 2 adds prefab parent/child inheritance (`parentId` + sparse `overrides`) and an optional
+ * `weapon` block. Schema 1 files migrate on load.
  */
 
-export const PREFAB_SCHEMA_VERSION = 1;
+import { normalizeWeaponBlock } from './weaponPrefab.js';
+
+export const PREFAB_SCHEMA_VERSION = 2;
+export const MIN_SUPPORTED_PREFAB_SCHEMA_VERSION = 1;
+
+export function assertSupportedPrefabSchemaVersion(version) {
+  if (version == null || version === '') return MIN_SUPPORTED_PREFAB_SCHEMA_VERSION;
+  const n = Number(version);
+  if (!Number.isInteger(n)) {
+    throw new Error(`Invalid prefab schemaVersion: ${JSON.stringify(version)}`);
+  }
+  if (n < MIN_SUPPORTED_PREFAB_SCHEMA_VERSION) {
+    throw new Error(
+      `Unsupported prefab schemaVersion ${n}: minimum is ${MIN_SUPPORTED_PREFAB_SCHEMA_VERSION}.`,
+    );
+  }
+  if (n > PREFAB_SCHEMA_VERSION) {
+    throw new Error(
+      `Unsupported prefab schemaVersion ${n}: this editor supports versions ${MIN_SUPPORTED_PREFAB_SCHEMA_VERSION}–${PREFAB_SCHEMA_VERSION}. Update the editor to open this prefab.`,
+    );
+  }
+  return n;
+}
+
+function cloneOverrides(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  const out = {};
+  for (const [key, value] of Object.entries(raw)) {
+    if (!key) continue;
+    out[key] = value && typeof value === 'object' ? structuredClone(value) : value;
+  }
+  return out;
+}
 
 export function createEmptyPrefabDefinition({
   id,
@@ -14,6 +48,8 @@ export function createEmptyPrefabDefinition({
     id: id || null,
     name,
     type: 'prefab',
+    parentId: null,
+    overrides: {},
     rootTemplateIds: [],
     actors: [],
     nestedPrefabIds: [],
@@ -26,6 +62,14 @@ export function normalizePrefabDefinition(raw) {
   if (!raw || typeof raw !== 'object') return null;
   const id = raw.id ? String(raw.id) : null;
   if (!id) return null;
+
+  let fromVersion;
+  try {
+    fromVersion = assertSupportedPrefabSchemaVersion(raw.schemaVersion);
+  } catch {
+    return null;
+  }
+
   const actors = Array.isArray(raw.actors)
     ? raw.actors.filter((a) => a && a.id).map((a) => structuredClone(a))
     : [];
@@ -57,27 +101,41 @@ export function normalizePrefabDefinition(raw) {
     if (pid) nested.add(String(pid));
   }
 
-  return {
+  const parentId = typeof raw.parentId === 'string' && raw.parentId.trim()
+    ? raw.parentId.trim()
+    : null;
+  const weapon = normalizeWeaponBlock(raw.weapon);
+  const next = {
     schemaVersion: PREFAB_SCHEMA_VERSION,
     id,
     name: String(raw.name || id),
     type: 'prefab',
+    parentId,
+    overrides: parentId ? cloneOverrides(raw.overrides) : {},
     rootTemplateIds,
     actors: uniqueActors,
     nestedPrefabIds: [...nested],
     createdAt: Number(raw.createdAt) || Date.now(),
     updatedAt: Number(raw.updatedAt) || Date.now(),
   };
+  if (weapon) next.weapon = weapon;
+  // Schema 1 had no parent/overrides/weapon; migrate leaves them at defaults unless authored.
+  void fromVersion;
+  return next;
 }
 
 /** Create payload from an existing prefab (API assigns a new id). */
 export function prefabDefinitionForDuplicate(source, nameSuffix = ' Copy') {
   const def = normalizePrefabDefinition(source);
   if (!def) return null;
-  return {
+  const payload = {
     name: `${def.name || 'Prefab'}${nameSuffix}`,
+    parentId: def.parentId,
+    overrides: structuredClone(def.overrides || {}),
     rootTemplateIds: def.rootTemplateIds,
     actors: def.actors.map((a) => structuredClone(a)),
     nestedPrefabIds: [...def.nestedPrefabIds],
   };
+  if (def.weapon) payload.weapon = structuredClone(def.weapon);
+  return payload;
 }

@@ -45,6 +45,7 @@ export function isDockableWorkspace(workspaceId) {
 export const WORKSPACE_TOOL_PANEL_IDS = Object.freeze([
   'imageEditor',
   'materialEditor',
+  'prefabEditor',
   'textureEditor',
   'particleEditor',
   'skyboxEditor',

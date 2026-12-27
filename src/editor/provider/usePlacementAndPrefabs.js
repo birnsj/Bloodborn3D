@@ -352,7 +352,13 @@ const placeMeshAsset = useCallback((asset, position, options = {}) => {
       y: (options.snapY && snap) ? snapToGrid(raw.y, g) : raw.y,
       z: snap ? snapToGrid(raw.z, g) : raw.z,
     };
-    const placed = instantiatePrefab(definition, placeWorld, { position: pos });
+    if (definition.parentId && !getPrefabDefinitionSync(definition.parentId)) {
+      await getPrefabDefinition(definition.parentId);
+    }
+    const placed = instantiatePrefab(definition, placeWorld, {
+      position: pos,
+      getDefinition: (id) => getPrefabDefinitionSync(id),
+    });
     // Prefabs must not depend on map-specific layer IDs — assign active layer on place.
     const activeLayer = getActiveAuthoringLayerId(placeWorld);
     assignAuthoringLayer(placed.actors, activeLayer);
@@ -381,6 +387,9 @@ const placeMeshAsset = useCallback((asset, position, options = {}) => {
       return;
     }
     // Ensure nested sources are loaded so parent sync can re-apply nested updates.
+    if (definition.parentId && !getPrefabDefinitionSync(definition.parentId)) {
+      await getPrefabDefinition(definition.parentId);
+    }
     for (const nestedId of definition.nestedPrefabIds || []) {
       if (!getPrefabDefinitionSync(nestedId)) {
         await getPrefabDefinition(nestedId);

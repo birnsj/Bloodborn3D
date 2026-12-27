@@ -6,6 +6,7 @@ import {
   createEmptyPrefabDefinition,
   normalizePrefabDefinition,
 } from './PrefabDefinition.js';
+import { effectivePrefabDefinition, isPrefabInstance } from './prefabInstance.js';
 
 /**
  * Prefab operations: create, instantiate, sync, overrides, unpack, cycles.
@@ -197,9 +198,13 @@ export function instantiatePrefab(definition, world, {
   existingNestedOverrides = null,
   /** @type {null | Record<string, { ownerPrefabId: string, ownerInstanceId: string, ownerTemplateId: string }>} */
   existingOwnerLinks = null,
+  getDefinition = null,
 } = {}) {
-  const def = normalizePrefabDefinition(definition);
+  let def = normalizePrefabDefinition(definition);
   if (!def) throw new Error('Invalid prefab definition');
+  if (isPrefabInstance(def)) {
+    def = effectivePrefabDefinition(def, getDefinition) || def;
+  }
 
   const instanceId = existingInstanceId || createId('pinst');
   const idMap = new Map(existingIdMap ? Object.entries(existingIdMap) : []);
@@ -521,8 +526,11 @@ export async function recordPrefabOverridesForActors(world, actorIds, options = 
  * options.getDefinition(id) enables re-syncing nested prefabs after a parent sync.
  */
 export function syncPrefabInstances(world, definition, options = {}) {
-  const def = normalizePrefabDefinition(definition);
+  let def = normalizePrefabDefinition(definition);
   if (!def || !world) return { updated: 0 };
+  if (isPrefabInstance(def)) {
+    def = effectivePrefabDefinition(def, options.getDefinition) || def;
+  }
 
   const instanceIds = new Set();
   for (const actor of world.actors) {
@@ -626,6 +634,7 @@ function syncOneInstance(world, def, instanceId, options = {}) {
     existingNestedInstanceIds,
     existingNestedOverrides,
     existingOwnerLinks,
+    getDefinition: options.getDefinition || null,
   });
 
   const newRoot = world.getActor(rootActorIds[0]);

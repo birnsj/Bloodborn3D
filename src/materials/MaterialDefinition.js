@@ -5,6 +5,7 @@ import {
   normalizeHitDecalVariation,
   normalizeHitDecalWeaponId,
 } from './hitDecalDefaults.js';
+import { normalizeHitParticleAssetId } from './hitParticleDefaults.js';
 
 /**
  * Engine-neutral material definition (schema v1, additive fields).
@@ -140,6 +141,9 @@ export function createMaterialDefinition(partial = {}) {
     hitDecalMaterialId: normalizeSoundId(partial.hitDecalMaterialId),
     hitDecalVariation: normalizeHitDecalVariation(partial.hitDecalVariation),
     hitDecalRotation: normalizeHitDecalRotation(partial.hitDecalRotation),
+
+    // —— Hit particles. Empty uses Spark Burst, Dust Puff, and Debris Chips. `none` stays quiet. ——
+    hitParticleAssetId: normalizeHitParticleAssetId(partial.hitParticleAssetId),
 
     // —— UV Layer 2 ——
     uvScale: {

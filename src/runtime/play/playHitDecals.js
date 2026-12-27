@@ -18,24 +18,32 @@ export const MAX_HIT_DECALS = 48;
 
 /**
  * Surface material owns the hole, variation, and rotation.
- * An empty field uses Bullet Hit 01. Cycle walks the four defaults.
- * `none` stays unmarked. A later weapon override can replace the hole.
+ * `none` stays unmarked. A surface hole, Cycle, or Step wins.
+ * An empty surface hole uses the equipped weapon, then Bullet Hit 01.
  * @param {object|null} surfaceDef
- * @param {{ weaponHitDecalMaterialId?: string|null }|null} [weapon]
+ * @param {{ hitDecalMaterialId?: string|null, hitDecalVariation?: string, weaponHitDecalMaterialId?: string|null }|null} [weapon]
  * @param {number} [fallbackIndex]
  */
 export function resolveHitDecalMaterialId(surfaceDef, weapon = null, fallbackIndex = 0) {
-  const weaponId = typeof weapon?.weaponHitDecalMaterialId === 'string'
-    ? weapon.weaponHitDecalMaterialId.trim()
-    : '';
-  if (weaponId) return weaponId;
   const id = typeof surfaceDef?.hitDecalMaterialId === 'string'
     ? surfaceDef.hitDecalMaterialId.trim()
     : '';
   if (isHitDecalNone(id)) return null;
   if (surfaceDef?.hitDecalVariation === 'cycle') return defaultHitDecalMaterialId(fallbackIndex);
   if (id) return id;
+  const weaponId = typeof weapon?.hitDecalMaterialId === 'string' && weapon.hitDecalMaterialId.trim()
+    ? weapon.hitDecalMaterialId.trim()
+    : (typeof weapon?.weaponHitDecalMaterialId === 'string' ? weapon.weaponHitDecalMaterialId.trim() : '');
+  if (weapon?.hitDecalVariation === 'cycle') return defaultHitDecalMaterialId(fallbackIndex);
+  if (weaponId && !isHitDecalNone(weaponId)) return weaponId;
   return defaultHitDecalMaterialId(0);
+}
+
+function surfaceOwnsHitDecal(surfaceDef) {
+  const id = typeof surfaceDef?.hitDecalMaterialId === 'string'
+    ? surfaceDef.hitDecalMaterialId.trim()
+    : '';
+  return Boolean(id) || surfaceDef?.hitDecalVariation === 'cycle' || surfaceDef?.hitDecalRotation === 'step';
 }
 
 export function hitDecalOrientation(normal, rollRadians = 0) {
@@ -150,7 +158,10 @@ export function createPlayHitDecals({
       const root = new THREE.Group();
       root.userData.bbDecalMaterial = material;
       const pos = new THREE.Vector3(hit.point.x, hit.point.y, hit.point.z);
-      const roll = surfaceDef?.hitDecalRotation === 'step' ? (serial % 8) * (Math.PI / 8) : 0;
+      const rotation = surfaceOwnsHitDecal(surfaceDef)
+        ? surfaceDef?.hitDecalRotation
+        : (weapon?.hitDecalRotation || surfaceDef?.hitDecalRotation);
+      const roll = rotation === 'step' ? (serial % 8) * (Math.PI / 8) : 0;
       const orient = hitDecalOrientation(hit.normal, roll);
       serial += 1;
       target.updateWorldMatrix(true, false);

@@ -10,6 +10,7 @@ import {
   fitOpenImageEditorWindow,
   openImageEditorPanel,
   openMaterialEditorPanel,
+  openPrefabEditorPanel,
   openParticleEditorPanel,
   openSkyboxEditorPanel,
   openLensflareEditorPanel,
@@ -130,6 +131,7 @@ export function WorkspaceToolDock({ workspaceId, children }) {
     const scale = viewScaleFactor(layoutRef.current.uiScale);
     const opts = { scale, openAlreadyTabbed };
     if (panel === 'materialEditor') openMaterialEditorPanel(readyApi, null, opts);
+    else if (panel === 'prefabEditor') openPrefabEditorPanel(readyApi, null, opts);
     else if (panel === 'particleEditor') openParticleEditorPanel(readyApi, null, opts);
     else if (panel === 'skyboxEditor') openSkyboxEditorPanel(readyApi, null, opts);
     else if (panel === 'lensflareEditor') openLensflareEditorPanel(readyApi, null, opts);
@@ -238,6 +240,7 @@ export function WorkspaceToolDock({ workspaceId, children }) {
   useEffect(() => () => {
     patchRef.current?.({
       materialEditorVisible: false,
+      prefabEditorVisible: false,
       textureEditorVisible: false,
       particleEditorVisible: false,
       skyboxEditorVisible: false,

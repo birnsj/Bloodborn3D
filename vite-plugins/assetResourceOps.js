@@ -35,6 +35,12 @@ import {
   resolveSafeAssetPath,
   mutateRegistry,
 } from './assetRegistryCore.js';
+import { normalizePrefabDefinition } from '../src/prefabs/PrefabDefinition.js';
+import {
+  isPrefabInstance,
+  prefabInstanceForDisk,
+  validatePrefabInstance,
+} from '../src/prefabs/prefabInstance.js';
 
 export function materialDefinitionForDisk(definition) {
   if (isMaterialInstance(definition)) {
@@ -317,20 +323,52 @@ export async function updateMaterialAsset(id, body) {
   });
 }
 
+async function loadPrefabDefinitionById(registry, id) {
+  const entry = (registry.assets || []).find((a) => a.id === id && a.kind === 'prefab');
+  if (!entry?.path) return null;
+  try {
+    const full = resolveSafeAssetPath(entry.path);
+    return normalizePrefabDefinition(JSON.parse(await fs.readFile(full, 'utf8')));
+  } catch {
+    return null;
+  }
+}
+
+async function assertValidPrefabParent(definition, registry) {
+  if (!isPrefabInstance(definition)) return;
+  const parent = await loadPrefabDefinitionById(registry, definition.parentId);
+  const check = validatePrefabInstance(definition, () => parent);
+  if (!check.ok) {
+    const err = new Error(check.diagnostics[0]?.message || 'Invalid prefab parent');
+    err.code = 'INVALID_PREFAB_PARENT';
+    throw err;
+  }
+}
+
+function prefabDefinitionForDisk(definition) {
+  return isPrefabInstance(definition) ? prefabInstanceForDisk(definition) : definition;
+}
+
+function prefabRegistryMeta(definition, effective) {
+  const source = effective || definition;
+  return {
+    actorCount: Array.isArray(source.actors) ? source.actors.length : 0,
+    nestedCount: Array.isArray(source.nestedPrefabIds) ? source.nestedPrefabIds.length : 0,
+    rootCount: Array.isArray(source.rootTemplateIds) ? source.rootTemplateIds.length : 0,
+  };
+}
+
 export async function createPrefabAsset(body) {
   if (body.id) requireSafeEntityId(body.id);
   const id = body.id || `prefab_${randomUUID().replace(/-/g, '').slice(0, 12)}`;
-  const definition = {
-    schemaVersion: 1,
+  const definition = normalizePrefabDefinition({
+    ...body,
     id,
     name: body.name || 'Prefab',
-    type: 'prefab',
-    rootTemplateIds: Array.isArray(body.rootTemplateIds) ? body.rootTemplateIds : [],
-    actors: Array.isArray(body.actors) ? body.actors : [],
-    nestedPrefabIds: Array.isArray(body.nestedPrefabIds) ? body.nestedPrefabIds : [],
     createdAt: body.createdAt || Date.now(),
     updatedAt: Date.now(),
-  };
+  });
+  if (!definition) throw new Error('Invalid prefab definition');
 
   const entryFolder = (typeof body.folder === 'string' && body.folder.trim())
     ? body.folder.replace(/\\/g, '/').replace(/^\/+|\/+$/g, '')
@@ -340,6 +378,9 @@ export async function createPrefabAsset(body) {
   const full = resolveSafeAssetPath(relPath);
   await fs.mkdir(path.dirname(full), { recursive: true });
 
+  const registrySnapshot = await readRegistry();
+  await assertValidPrefabParent(definition, registrySnapshot);
+
   const entry = {
     id,
     kind: 'prefab',
@@ -348,16 +389,12 @@ export async function createPrefabAsset(body) {
     path: relPath,
     originalName: `${id}.json`,
     tags: Array.isArray(body.tags) ? body.tags : [],
-    meta: {
-      actorCount: definition.actors.length,
-      nestedCount: definition.nestedPrefabIds.length,
-      rootCount: definition.rootTemplateIds.length,
-    },
+    meta: prefabRegistryMeta(definition),
     createdAt: definition.createdAt,
     updatedAt: definition.updatedAt,
   };
 
-  await atomicWriteJson(full, definition);
+  await atomicWriteJson(full, prefabDefinitionForDisk(definition));
 
   try {
     return await mutateRegistry(async (registry) => {
@@ -380,27 +417,21 @@ export async function updatePrefabAsset(id, body) {
 
     const full = resolveSafeAssetPath(entry.path);
     const current = JSON.parse(await fs.readFile(full, 'utf8'));
-    const definition = {
+    const definition = normalizePrefabDefinition({
       ...current,
       ...body,
       id,
       type: 'prefab',
-      schemaVersion: 1,
+      createdAt: current.createdAt,
       updatedAt: Date.now(),
-    };
-    await atomicWriteJson(full, definition);
+    });
+    if (!definition) throw new Error('Invalid prefab definition');
+    await assertValidPrefabParent(definition, registry);
+    await atomicWriteJson(full, prefabDefinitionForDisk(definition));
 
     entry.name = definition.name || entry.name;
     entry.updatedAt = definition.updatedAt;
-    entry.meta = {
-      actorCount: Array.isArray(definition.actors) ? definition.actors.length : 0,
-      nestedCount: Array.isArray(definition.nestedPrefabIds)
-        ? definition.nestedPrefabIds.length
-        : 0,
-      rootCount: Array.isArray(definition.rootTemplateIds)
-        ? definition.rootTemplateIds.length
-        : 0,
-    };
+    entry.meta = prefabRegistryMeta(definition);
     return { ok: true, asset: entry, definition, registry };
   });
 }

@@ -61,6 +61,11 @@ export const DOCK_PANELS = {
     component: 'materialEditor',
     title: 'Material Editor',
   },
+  prefabEditor: {
+    id: 'prefabEditor',
+    component: 'prefabEditor',
+    title: 'Prefab Editor',
+  },
   particleEditor: {
     id: 'particleEditor',
     component: 'particleEditor',
@@ -177,6 +182,7 @@ export const PANEL_VISIBILITY_KEYS = {
   askChatgpt: 'askChatgptVisible',
   textureEditor: 'textureEditorVisible',
   materialEditor: 'materialEditorVisible',
+  prefabEditor: 'prefabEditorVisible',
   particleEditor: 'particleEditorVisible',
   skyboxEditor: 'skyboxEditorVisible',
   lensflareEditor: 'lensflareEditorVisible',
@@ -302,6 +308,7 @@ export function applyDockSnapshot(api, snapshot = {}) {
   if (snapshot.askChatgptVisible === true) reopenPanel(api, 'askChatgpt');
   if (snapshot.textureEditorVisible === true) reopenPanel(api, 'textureEditor');
   if (snapshot.materialEditorVisible === true) reopenPanel(api, 'materialEditor');
+  if (snapshot.prefabEditorVisible === true) reopenPanel(api, 'prefabEditor');
   if (snapshot.particleEditorVisible === true) reopenPanel(api, 'particleEditor');
   if (snapshot.skyboxEditorVisible === true) reopenPanel(api, 'skyboxEditor');
   if (snapshot.lensflareEditorVisible === true) reopenPanel(api, 'lensflareEditor');
@@ -487,6 +494,7 @@ export function getPanelVisibility(api) {
     askChatgptVisible: Boolean(api?.getPanel(DOCK_PANELS.askChatgpt.id)),
     textureEditorVisible: Boolean(api?.getPanel(DOCK_PANELS.textureEditor.id)),
     materialEditorVisible: Boolean(api?.getPanel(DOCK_PANELS.materialEditor.id)),
+    prefabEditorVisible: Boolean(api?.getPanel(DOCK_PANELS.prefabEditor.id)),
     particleEditorVisible: Boolean(api?.getPanel(DOCK_PANELS.particleEditor.id)),
     imageEditorVisible: Boolean(api?.getPanel(DOCK_PANELS.imageEditor.id)),
     skyboxEditorVisible: Boolean(api?.getPanel(DOCK_PANELS.skyboxEditor.id)),
@@ -502,6 +510,7 @@ export function getPanelVisibility(api) {
 export function toolEditorVisibilityFromApi(api) {
   return {
     materialEditorVisible: Boolean(api?.getPanel?.(DOCK_PANELS.materialEditor.id)),
+    prefabEditorVisible: Boolean(api?.getPanel?.(DOCK_PANELS.prefabEditor.id)),
     textureEditorVisible: Boolean(api?.getPanel?.(DOCK_PANELS.textureEditor.id)),
     particleEditorVisible: Boolean(api?.getPanel?.(DOCK_PANELS.particleEditor.id)),
     imageEditorVisible: Boolean(api?.getPanel?.(DOCK_PANELS.imageEditor.id)),
@@ -597,6 +606,7 @@ export function reopenPanel(api, panelKey, { floating = false } = {}) {
     // Asset editors are tabs beside the Viewport tab.
     textureEditor: assetEditorPlacement(),
     materialEditor: assetEditorPlacement(),
+    prefabEditor: assetEditorPlacement(),
     particleEditor: assetEditorPlacement(),
     skyboxEditor: assetEditorPlacement(),
     lensflareEditor: assetEditorPlacement(),
@@ -894,7 +904,7 @@ function scheduleAssetEditorFit(api, panelKey, scale, cascade = 0) {
 }
 
 const ASSET_EDITOR_PANEL_KEYS = [
-  'materialEditor', 'textureEditor', 'particleEditor', 'skyboxEditor', 'lensflareEditor',
+  'materialEditor', 'prefabEditor', 'textureEditor', 'particleEditor', 'skyboxEditor', 'lensflareEditor',
   'charactersEditor', 'animationEditor', 'videoEditor',
 ];
 
@@ -1099,6 +1109,10 @@ export function openTextureEditorPanel(api, asset = null, options = {}) {
 
 export function openMaterialEditorPanel(api, asset = null, options = {}) {
   return openFloatingAssetEditorPanel(api, 'materialEditor', asset, options);
+}
+
+export function openPrefabEditorPanel(api, asset = null, options = {}) {
+  return openFloatingAssetEditorPanel(api, 'prefabEditor', asset, options);
 }
 
 export function openParticleEditorPanel(api, asset = null, options = {}) {

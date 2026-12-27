@@ -14,6 +14,8 @@ import { createPlayCombatHud } from './play/playCombatHud.js';
 import { createPlayAudio } from './play/playAudio.js';
 import { createMaterialGameplaySounds } from './play/materialGameplaySounds.js';
 import { createPlayHitDecals } from './play/playHitDecals.js';
+import { createPlayHitParticles } from './play/playHitParticles.js';
+import { defaultPlayWeapon, loadEquippedPlayWeapon } from './play/playWeapon.js';
 import { getDescendants, getWorldMatrix, getWorldTransform } from '../core/hierarchy.js';
 import { spawnYawDegreesFromMatrix } from '../core/spawnFacing.js';
 import { createFpsOverlay } from './fpsOverlay.js';
@@ -132,6 +134,8 @@ export class GameRuntime {
     this._materialSounds = null;
     /** @type {ReturnType<typeof createPlayHitDecals>|null} */
     this._hitDecals = null;
+    /** @type {ReturnType<typeof createPlayHitParticles>|null} */
+    this._hitParticles = null;
     /** @type {{ update: Function, dispose: Function, getDebug: Function }|null} Player movement clips. */
     this._playerAnim = null;
     /** @type {ReturnType<typeof createPlayCombatHud>|null} */
@@ -562,8 +566,13 @@ export class GameRuntime {
     this.setSize(w, h, { uiScale: this.sceneView._uiScale });
     this.onModeChange(this.mode);
 
+    this._equippedWeapon = defaultPlayWeapon();
+    void loadEquippedPlayWeapon(this.sceneView?.assetResolver).then((weapon) => {
+      if (this.mode === 'play') this._equippedWeapon = weapon;
+    });
     this._startMaterialSounds();
     this._startHitDecals();
+    this._startHitParticles();
     this._startNpcAndCombatHud();
     this._startLoop();
   }
@@ -605,6 +614,23 @@ export class GameRuntime {
     this._hitDecals = null;
   }
 
+  _startHitParticles() {
+    this._disposeHitParticles();
+    const resolver = this.sceneView?.assetResolver || null;
+    this._hitParticles = createPlayHitParticles({
+      world: this.world,
+      sceneView: this.sceneView,
+      getMaterialDefinition: (id) => resolver?.getMaterialDefinition?.(id) || null,
+      getParticleDefinition: (id) => resolver?.getParticleDefinition?.(id) || null,
+      getTextureUrl: (id) => resolver?.getTextureUrl?.(id) || null,
+    });
+  }
+
+  _disposeHitParticles() {
+    try { this._hitParticles?.dispose?.(); } catch { /* ignore */ }
+    this._hitParticles = null;
+  }
+
   /**
    * Movement clips for the Character on the pawn (third-person / isometric). Optional: a Character
    * without `settings.locomotion`, a missing clip or a mismatched rig leaves the static pose.
@@ -638,7 +664,7 @@ export class GameRuntime {
     const token = this._playToken;
     this._combatHud = createPlayCombatHud({
       canvas: this.canvas,
-      force: 0.68,
+      force: this._equippedWeapon?.npcForce ?? 0.68,
       onReset: () => {
         if (this.mode !== 'play' || token !== this._playToken) return;
         void this._npcPlay?.resetAll?.();
@@ -678,7 +704,7 @@ export class GameRuntime {
     if (e.target?.closest?.('.bb-play-combat-hud__bar')) return;
     e.preventDefault?.();
     const cam = this.player?.camera || this.playerPawn?.camera;
-    const force = this._combatHud?.getForce?.() ?? 0.68;
+    const force = this._combatHud?.getForce?.() ?? (this._equippedWeapon?.npcForce ?? 0.68);
     this._firePlayShot(cam, force);
   }
 
@@ -686,7 +712,8 @@ export class GameRuntime {
   _firePlayShot(camera, force) {
     if (!camera) return;
     const ray = cameraShotRay(camera);
-    const worldHit = this.physics?.castPlayRay?.(ray.origin, ray.dir, PLAY_SHOT_RANGE) || null;
+    const range = Number(this._equippedWeapon?.range) > 0 ? Number(this._equippedWeapon.range) : PLAY_SHOT_RANGE;
+    const worldHit = this.physics?.castPlayRay?.(ray.origin, ray.dir, range) || null;
     const npcPick = this._npcPlay
       ? pickNpcAlongCameraRay(this._npcPlay.list?.() || [], camera)
       : null;
@@ -697,7 +724,8 @@ export class GameRuntime {
     }
     if (shot.kind === 'world') {
       this._materialSounds?.playBulletHit?.(shot.worldHit);
-      void this._hitDecals?.spawn?.(shot.worldHit);
+      void this._hitDecals?.spawn?.(shot.worldHit, this._equippedWeapon);
+      void this._hitParticles?.spawn?.(shot.worldHit);
     }
   }
 
@@ -715,6 +743,7 @@ export class GameRuntime {
     // Clear both fields first and nest the calls so a throwing player.stop()
     // still disposes the pawn and cannot leave a half-torn-down session.
     this._disposeHitDecals();
+    this._disposeHitParticles();
     this._disposeMaterialSounds();
     this._disposeNpcAndCombatHud();
     try { this._playerAnim?.dispose(); } catch { /* ignore */ }

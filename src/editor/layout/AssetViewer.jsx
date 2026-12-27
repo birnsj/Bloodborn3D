@@ -15,12 +15,14 @@ import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
 import { useAssetReferences } from '../assets/useAssetReferences.js';
 import { setTextureEditorAssetId } from '../assets/textureEditorSession.js';
 import { setMaterialEditorAssetId } from '../materials/materialEditorSession.js';
+import { setPrefabEditorAssetId } from '../prefabs/prefabEditorSession.js';
 import { setParticleEditorAssetId } from '../particles/particleEditorSession.js';
 import { useOpenSkyboxEditor } from '../skybox/useOpenSkyboxEditor.js';
 import { useOpenLensflareEditor } from '../lensflare/useOpenLensflareEditor.js';
 import { useLayout } from './LayoutContext.jsx';
 import {
   openMaterialEditorPanel,
+  openPrefabEditorPanel,
   openParticleEditorPanel,
   openTextureEditorPanel,
 } from './dockLayout.js';
@@ -240,6 +242,18 @@ export function AssetViewer({ docked = false } = {}) {
       const api = dockApiRef?.current;
       if (api) {
         openTextureEditorPanel(api, changed === true ? asset : null, {
+          scale: viewScaleFactor(layout.uiScale),
+          openAlreadyTabbed,
+        });
+        persistDockLayout?.();
+      }
+      return;
+    }
+    if (asset?.type === 'prefab') {
+      const changed = setPrefabEditorAssetId(asset.id);
+      const api = dockApiRef?.current;
+      if (api) {
+        openPrefabEditorPanel(api, changed === true ? asset : null, {
           scale: viewScaleFactor(layout.uiScale),
           openAlreadyTabbed,
         });

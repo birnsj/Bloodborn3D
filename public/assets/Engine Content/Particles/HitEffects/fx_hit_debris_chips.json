@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 2,
+  "type": "particleSystem",
+  "id": "fx_hit_debris_chips",
+  "name": "Debris Chips",
+  "seed": 103,
+  "category": "HitEffects",
+  "description": "Stone and plaster chips that kick out of a bullet hit and fall.",
+  "tags": [
+    "hit",
+    "debris",
+    "burst",
+    "combat"
+  ],
+  "emitters": [
+    {
+      "id": "em_chips",
+      "name": "Chips",
+      "enabled": true,
+      "maxParticles": 20,
+      "emissionRate": 0,
+      "duration": 0.1,
+      "burstCount": 14,
+      "burstInterval": 0,
+      "emitStart": 0,
+      "emitEnd": 0,
+      "shape": "cone",
+      "shapeRadius": 0,
+      "shapeSize": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "shapeEmitFromVolume": false,
+      "direction": {
+        "x": 0,
+        "y": 1,
+        "z": 0
+      },
+      "spread": 52,
+      "speedMin": 1.4,
+      "speedMax": 3.2,
+      "gravity": -9,
+      "drag": 0.12,
+      "turbulence": 0,
+      "turbulenceFrequency": 1,
+      "startRotation": 0,
+      "startRotationRandom": 6.283185307179586,
+      "angularVelocityMin": -10,
+      "angularVelocityMax": 10,
+      "lifetimeMin": 0.35,
+      "lifetimeMax": 0.7,
+      "blending": "normal",
+      "textureAssetId": "tex_particle_dirt_02",
+      "flipbook": {
+        "columns": 1,
+        "rows": 1,
+        "fps": 0,
+        "startFrame": 0,
+        "frameCount": 1,
+        "loop": false
+      },
+      "sizeMin": 0.025,
+      "sizeMax": 0.055,
+      "sizeOverLife": [
+        {
+          "t": 0,
+          "value": 1
+        },
+        {
+          "t": 1,
+          "value": 0.85
+        }
+      ],
+      "colorOverLife": [
+        {
+          "t": 0,
+          "value": "#d8d0c4"
+        },
+        {
+          "t": 1,
+          "value": "#8a8074"
+        }
+      ],
+      "opacityOverLife": [
+        {
+          "t": 0,
+          "value": 1
+        },
+        {
+          "t": 1,
+          "value": 0
+        }
+      ],
+      "velocityOverLife": [
+        {
+          "t": 0,
+          "value": 1
+        },
+        {
+          "t": 1,
+          "value": 1
+        }
+      ],
+      "simulationSpace": "world",
+      "parameterLocks": [],
+      "sizeAttenuation": true,
+      "depthWrite": false
+    }
+  ],
+  "createdAt": 1766865600000,
+  "updatedAt": 1766865600000
+}

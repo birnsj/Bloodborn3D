@@ -5,7 +5,8 @@
 
 export const HIT_DECAL_NONE = 'none';
 
-export const DEFAULT_HIT_DECAL_WEAPON_ID = 'default';
+export const DEFAULT_HIT_DECAL_WEAPON_ID = 'prefab_weapon_pistol';
+export const WEAPON_HIT_DECAL_PREFAB_IDS = Object.freeze(['prefab_weapon', 'prefab_weapon_pistol']);
 
 export const HIT_DECAL_VARIATIONS = Object.freeze(['fixed', 'cycle']);
 export const HIT_DECAL_ROTATIONS = Object.freeze(['none', 'step']);
@@ -30,7 +31,8 @@ export function isHitDecalNone(id) {
 
 export function normalizeHitDecalWeaponId(raw) {
   const id = typeof raw === 'string' ? raw.trim() : '';
-  return id || DEFAULT_HIT_DECAL_WEAPON_ID;
+  if (!id || id === 'default') return DEFAULT_HIT_DECAL_WEAPON_ID;
+  return id;
 }
 
 export function normalizeHitDecalVariation(raw) {

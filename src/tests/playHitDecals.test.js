@@ -45,12 +45,13 @@ function wallWorld() {
 describe('hit decal material field', () => {
   it('normalizes a missing hit decal to null and keeps an assigned material id', () => {
     expect(normalizeMaterialDefinition({ id: 'mat_old' }).hitDecalMaterialId).toBeNull();
+    expect(normalizeMaterialDefinition({ id: 'mat_old' }).hitParticleAssetId).toBeNull();
     expect(normalizeMaterialDefinition({ id: 'mat_off', hitDecalMaterialId: 'none' }).hitDecalMaterialId)
       .toBe('none');
     expect(createMaterialDefinition({ hitDecalMaterialId: ' mat_hitdecal_bullet_01 ' }).hitDecalMaterialId)
       .toBe('mat_hitdecal_bullet_01');
     expect(normalizeMaterialDefinition({ id: 'mat_old' })).toMatchObject({
-      hitDecalWeaponId: 'default',
+      hitDecalWeaponId: 'prefab_weapon_pistol',
       hitDecalVariation: 'fixed',
       hitDecalRotation: 'none',
     });
@@ -60,7 +61,7 @@ describe('hit decal material field', () => {
       hitDecalVariation: 'cycle',
       hitDecalRotation: 'step',
     })).toMatchObject({
-      hitDecalWeaponId: 'default',
+      hitDecalWeaponId: 'prefab_weapon_pistol',
       hitDecalVariation: 'cycle',
       hitDecalRotation: 'step',
     });
@@ -109,11 +110,15 @@ describe('hit decal material field', () => {
 });
 
 describe('hit decal lookup', () => {
-  it('uses the surface decal until a weapon override exists', () => {
+  it('keeps the surface hole first and uses the weapon when the surface hole is empty', () => {
     expect(resolveHitDecalMaterialId({ hitDecalMaterialId: 'mat_wall_hole' })).toBe('mat_wall_hole');
     expect(resolveHitDecalMaterialId(
       { hitDecalMaterialId: 'mat_wall_hole' },
-      { weaponHitDecalMaterialId: 'mat_weapon_hole' },
+      { hitDecalMaterialId: 'mat_weapon_hole' },
+    )).toBe('mat_wall_hole');
+    expect(resolveHitDecalMaterialId(
+      {},
+      { hitDecalMaterialId: 'mat_weapon_hole' },
     )).toBe('mat_weapon_hole');
     expect(resolveHitDecalMaterialId({})).toBe('mat_hitdecal_bullet_01');
     expect(resolveHitDecalMaterialId({}, null, 2)).toBe('mat_hitdecal_bullet_01');
@@ -122,6 +127,10 @@ describe('hit decal lookup', () => {
     expect(resolveHitDecalMaterialId({ hitDecalVariation: 'cycle' }, null, 2))
       .toBe('mat_hitdecal_bullet_03');
     expect(resolveHitDecalMaterialId({ hitDecalMaterialId: 'none' })).toBeNull();
+    expect(resolveHitDecalMaterialId(
+      { hitDecalMaterialId: 'none' },
+      { hitDecalMaterialId: 'mat_weapon_hole' },
+    )).toBeNull();
   });
 
   it('finds the hit actor mesh nearest the impact point', () => {

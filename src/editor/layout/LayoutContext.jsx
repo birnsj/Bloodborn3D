@@ -75,6 +75,7 @@ function readWorkingSnapshot(layout) {
     askChatgptVisible: Boolean(layout.askChatgptVisible),
     textureEditorVisible: Boolean(layout.textureEditorVisible),
     materialEditorVisible: Boolean(layout.materialEditorVisible),
+    prefabEditorVisible: Boolean(layout.prefabEditorVisible),
     particleEditorVisible: Boolean(layout.particleEditorVisible),
     skyboxEditorVisible: Boolean(layout.skyboxEditorVisible),
     lensflareEditorVisible: Boolean(layout.lensflareEditorVisible),
@@ -260,6 +261,7 @@ export function LayoutProvider({ children }) {
         askChatgptVisible: Boolean(snapshot.askChatgptVisible),
         textureEditorVisible: Boolean(snapshot.textureEditorVisible),
         materialEditorVisible: Boolean(snapshot.materialEditorVisible),
+        prefabEditorVisible: Boolean(snapshot.prefabEditorVisible),
         particleEditorVisible: Boolean(snapshot.particleEditorVisible),
         skyboxEditorVisible: Boolean(snapshot.skyboxEditorVisible),
         lensflareEditorVisible: Boolean(snapshot.lensflareEditorVisible),
@@ -380,6 +382,8 @@ export function LayoutProvider({ children }) {
                     ? 'textureEditor'
                     : key === 'materialEditorVisible'
                       ? 'materialEditor'
+                      : key === 'prefabEditorVisible'
+                        ? 'prefabEditor'
                       : key === 'particleEditorVisible'
                         ? 'particleEditor'
                         : key === 'skyboxEditorVisible'

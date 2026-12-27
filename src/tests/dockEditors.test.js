@@ -39,6 +39,7 @@ describe('workspace tool dock (floats into full workspaces)', () => {
     expect(WORKSPACE_TOOL_PANEL_IDS).toEqual([
       'imageEditor',
       'materialEditor',
+      'prefabEditor',
       'textureEditor',
       'particleEditor',
       'skyboxEditor',

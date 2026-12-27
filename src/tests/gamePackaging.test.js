@@ -280,6 +280,9 @@ describe('planGamePackage on the real project', () => {
       'tex_hitdecal_bullet_02',
       'tex_hitdecal_bullet_03',
       'tex_hitdecal_bullet_04',
+      'fx_hit_spark_burst',
+      'fx_hit_dust_puff',
+      'fx_hit_debris_chips',
     ]));
     // Nothing editor-only: previews, soft provenance links and the editor's own data stay out.
     expect(plan.files.some((f) => /previews?\//i.test(f.path))).toBe(false);

@@ -21,6 +21,7 @@ import {
   fitOpenImageEditorWindow,
   openImageEditorPanel,
   openMaterialEditorPanel,
+  openPrefabEditorPanel,
   openParticleEditorPanel,
   openSkyboxEditorPanel,
   openLensflareEditorPanel,
@@ -118,6 +119,14 @@ export function LevelDockWorkspace() {
         openAlreadyTabbed,
       });
       // Caption inject can miss the first float mutation after Soft-dispose/HMR.
+      queueMicrotask(() => scanFloatingTitlebarChrome());
+      safePersistDockLayout();
+    } else if (openRequest?.panel === 'prefabEditor') {
+      consumePanelOpenRequest();
+      openPrefabEditorPanel(readyApi, null, {
+        scale: viewScaleFactor(layoutRef.current.uiScale),
+        openAlreadyTabbed,
+      });
       queueMicrotask(() => scanFloatingTitlebarChrome());
       safePersistDockLayout();
     } else if (openRequest?.panel === 'particleEditor') {

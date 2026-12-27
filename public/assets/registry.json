@@ -37,6 +37,8 @@
     "Engine Content/Materials/HitDecal",
     "Engine Content/Modular Pieces/Textures",
     "Engine Content/Modular Pieces/Materials",
+    "Engine Content/Particles/HitEffects",
+    "Engine Content/Prefabs/Weapons",
     "Engine Content/Textures/Particles",
     "Engine Content/Textures/HitDecal",
     "Project Content/Characters/Textures",
@@ -16480,6 +16482,149 @@
       },
       "createdAt": 1798403930332,
       "updatedAt": 1798403993514
+    },
+    {
+      "id": "prefab_weapon",
+      "kind": "prefab",
+      "name": "Weapon",
+      "folder": "Engine Content/Prefabs/Weapons",
+      "path": "Engine Content/Prefabs/Weapons/prefab_weapon.json",
+      "originalName": "prefab_weapon.json",
+      "tags": [],
+      "meta": {
+        "actorCount": 0,
+        "nestedCount": 0,
+        "rootCount": 0,
+        "previewPath": "previews/prefab_weapon_prefab.png",
+        "previewBytes": 6287
+      },
+      "createdAt": 1766865600000,
+      "updatedAt": 1798406058583
+    },
+    {
+      "id": "prefab_weapon_pistol",
+      "kind": "prefab",
+      "name": "Pistol",
+      "folder": "Engine Content/Prefabs/Weapons",
+      "path": "Engine Content/Prefabs/Weapons/prefab_weapon_pistol.json",
+      "originalName": "prefab_weapon_pistol.json",
+      "tags": [],
+      "meta": {
+        "actorCount": 0,
+        "nestedCount": 0,
+        "rootCount": 0,
+        "previewPath": "previews/prefab_weapon_pistol_prefab.png",
+        "previewBytes": 6287
+      },
+      "createdAt": 1766865600000,
+      "updatedAt": 1798406060883
+    },
+    {
+      "id": "fx_hit_spark_burst",
+      "kind": "particle",
+      "name": "Spark Burst",
+      "folder": "Engine Content/Particles/HitEffects",
+      "path": "Engine Content/Particles/HitEffects/fx_hit_spark_burst.json",
+      "originalName": "fx_hit_spark_burst.json",
+      "tags": [
+        "particle",
+        "hit",
+        "spark",
+        "burst",
+        "combat"
+      ],
+      "meta": {
+        "maxParticles": 40,
+        "emissionRate": 0,
+        "blending": "additive",
+        "previewColor": "#fff6c8",
+        "category": "HitEffects",
+        "description": "Short additive spark burst for a bullet hit on a hard surface.",
+        "tags": [
+          "hit",
+          "spark",
+          "burst",
+          "combat"
+        ],
+        "emitterCount": 2,
+        "textureAssetId": "tex_particle_spark_01",
+        "textureAssetIds": [
+          "tex_particle_spark_01",
+          "tex_particle_spark_05"
+        ]
+      },
+      "createdAt": 1766865600000,
+      "updatedAt": 1766865600000
+    },
+    {
+      "id": "fx_hit_dust_puff",
+      "kind": "particle",
+      "name": "Dust Puff",
+      "folder": "Engine Content/Particles/HitEffects",
+      "path": "Engine Content/Particles/HitEffects/fx_hit_dust_puff.json",
+      "originalName": "fx_hit_dust_puff.json",
+      "tags": [
+        "particle",
+        "hit",
+        "dust",
+        "burst",
+        "combat"
+      ],
+      "meta": {
+        "maxParticles": 34,
+        "emissionRate": 0,
+        "blending": "normal",
+        "previewColor": "#d2c2a4",
+        "category": "HitEffects",
+        "description": "Soft dust puff that blooms and fades at a bullet hit.",
+        "tags": [
+          "hit",
+          "dust",
+          "burst",
+          "combat"
+        ],
+        "emitterCount": 2,
+        "textureAssetId": "tex_particle_smoke_04",
+        "textureAssetIds": [
+          "tex_particle_smoke_04",
+          "tex_particle_dirt_01"
+        ]
+      },
+      "createdAt": 1766865600000,
+      "updatedAt": 1766865600000
+    },
+    {
+      "id": "fx_hit_debris_chips",
+      "kind": "particle",
+      "name": "Debris Chips",
+      "folder": "Engine Content/Particles/HitEffects",
+      "path": "Engine Content/Particles/HitEffects/fx_hit_debris_chips.json",
+      "originalName": "fx_hit_debris_chips.json",
+      "tags": [
+        "particle",
+        "hit",
+        "debris",
+        "burst",
+        "combat"
+      ],
+      "meta": {
+        "maxParticles": 20,
+        "emissionRate": 0,
+        "blending": "normal",
+        "previewColor": "#d8d0c4",
+        "category": "HitEffects",
+        "description": "Stone and plaster chips that kick out of a bullet hit and fall.",
+        "tags": [
+          "hit",
+          "debris",
+          "burst",
+          "combat"
+        ],
+        "emitterCount": 1,
+        "textureAssetId": "tex_particle_dirt_02"
+      },
+      "createdAt": 1766865600000,
+      "updatedAt": 1766865600000
     }
   ]
 }

@@ -17,6 +17,7 @@ import { requestPanelOpen } from './panelOpenRequest.js';
 import { dockablePanelForWorkspace, isDockableWorkspace, isToolDockWorkspace } from './workspaceToolDock.js';
 import { useOpenDockableEditor } from './useOpenDockableEditor.js';
 import { useOpenMaterialEditor } from '../materials/useOpenMaterialEditor.js';
+import { useOpenPrefabEditor } from '../prefabs/useOpenPrefabEditor.js';
 import { useOpenParticleEditor } from '../particles/useOpenParticleEditor.js';
 import { useOpenSkyboxEditor } from '../skybox/useOpenSkyboxEditor.js';
 import { useOpenLensflareEditor } from '../lensflare/useOpenLensflareEditor.js';
@@ -68,6 +69,7 @@ const EDITOR_TABS_AFTER = 'level';
 
 const TOOL_VISIBLE_KEY = {
   materialEditor: 'materialEditorVisible',
+  prefabEditor: 'prefabEditorVisible',
   textureEditor: 'textureEditorVisible',
   particleEditor: 'particleEditorVisible',
   skyboxEditor: 'skyboxEditorVisible',
@@ -80,6 +82,7 @@ export function WorkspaceNav() {
     layout, patch, setWorkspace, workspaces, dockApiRef, toolDockApiRef,
   } = useLayout();
   const openMaterialEditor = useOpenMaterialEditor();
+  const openPrefabEditor = useOpenPrefabEditor();
   const openParticleEditor = useOpenParticleEditor();
   const openSkyboxEditor = useOpenSkyboxEditor();
   const openLensflareEditor = useOpenLensflareEditor();
@@ -94,9 +97,11 @@ export function WorkspaceNav() {
     video: openVideoEditor,
   };
   const MaterialsIcon = WORKSPACE_ICONS.materials;
+  const PrefabsIcon = WORKSPACE_ICONS.prefabs;
   // Layout flags are the source of truth for top-bar tool highlights (tool dock + Level dock).
   const tools = {
     materialEditor: Boolean(layout.materialEditorVisible),
+    prefabEditor: Boolean(layout.prefabEditorVisible),
     textureEditor: Boolean(layout.textureEditorVisible),
     particleEditor: Boolean(layout.particleEditorVisible),
     skyboxEditor: Boolean(layout.skyboxEditorVisible),
@@ -121,6 +126,7 @@ export function WorkspaceNav() {
     // group.api.close() can leave getPanel stale for a tick — clear highlights now.
     patch({
       materialEditorVisible: false,
+      prefabEditorVisible: false,
       textureEditorVisible: false,
       particleEditorVisible: false,
       skyboxEditorVisible: false,
@@ -277,6 +283,15 @@ export function WorkspaceNav() {
                     ) : null,
                     titleOpen: 'Close the Material Editor',
                     titleClosed: 'Open the Material Editor window',
+                  })}
+                  {toolButton('prefabEditor', 'Prefabs', () => openPrefabEditor(), {
+                    icon: PrefabsIcon ? (
+                      <TabIcon color={WORKSPACE_ICON_COLORS.prefabs}>
+                        <PrefabsIcon />
+                      </TabIcon>
+                    ) : null,
+                    titleOpen: 'Close the Prefab Editor',
+                    titleClosed: 'Open the Prefab Editor window',
                   })}
                   {toolButton('textureEditor', 'Textures', () => openTextureEditor(), {
                     icon: (

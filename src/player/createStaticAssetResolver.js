@@ -9,6 +9,7 @@ import { findAsset, normalizeRegistry } from '../assets/AssetRegistry.js';
 import { normalizeMaterialDefinition } from '../materials/MaterialDefinition.js';
 import { isMaterialInstance, resolveMaterialInstance } from '../materials/materialInstance.js';
 import { normalizePrefabDefinition } from '../prefabs/PrefabDefinition.js';
+import { isPrefabInstance, resolvePrefabInstance } from '../prefabs/prefabInstance.js';
 import { normalizeParticleSystemDefinition } from '../particles/ParticleSystemDefinition.js';
 import { publicAssetUrl } from '../io/assetFileApi.js';
 import { skyboxFromRegistryEntry } from '../skybox/SkyboxDefinition.js';
@@ -41,6 +42,7 @@ export async function createStaticAssetResolver({
   const lensflareCache = new Map();
   const particleCache = new Map();
   const prefabCache = new Map();
+  const prefabRawCache = new Map();
 
   const getTextureUrl = (id) => {
     const entry = findAsset(registry, id);
@@ -112,7 +114,20 @@ export async function createStaticAssetResolver({
   };
   const getLensflareDefinition = (id) => loadJsonAsset(id, lensflareCache, normalizeLensflareDefinition);
   const getParticleDefinition = (id) => loadJsonAsset(id, particleCache, normalizeParticleSystemDefinition);
-  const getPrefabDefinition = (id) => loadJsonAsset(id, prefabCache, normalizePrefabDefinition);
+  const getPrefabDefinition = async (id) => {
+    if (!id) return null;
+    if (prefabCache.has(id)) return prefabCache.get(id);
+    const raw = await loadJsonAsset(id, prefabRawCache, normalizePrefabDefinition);
+    if (!raw) return null;
+    if (!isPrefabInstance(raw)) {
+      prefabCache.set(id, raw);
+      return raw;
+    }
+    const parent = await loadJsonAsset(raw.parentId, prefabRawCache, normalizePrefabDefinition);
+    const resolved = resolvePrefabInstance(raw, parent).definition;
+    if (resolved) prefabCache.set(id, resolved);
+    return resolved;
+  };
   const getPrefabDefinitionSync = (id) => prefabCache.get(id) || null;
 
   // Prefab definitions are read synchronously during world sync, so load them up front.

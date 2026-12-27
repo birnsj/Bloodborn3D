@@ -40,6 +40,11 @@ const HARD_KEYS = new Set([
   'animationId', 'mapId', 'spotMapId',
   'footstepSoundId', 'bodyHitSoundId', 'objectHitSoundId', 'wallSoundId',
   'hitDecalMaterialId',
+  'hitDecalWeaponId',
+  'hitParticleAssetId',
+  'fireSoundId',
+  'reloadSoundId',
+  'emptySoundId',
 ]);
 
 /** Every material map slot (`baseColorMapId`, `clearcoatNormalMapId`, …) and water `normalMap0Id`. */
@@ -84,9 +89,14 @@ const REFERENCE_LABELS = {
   objectHitSoundId: 'Object hit sound',
   wallSoundId: 'Wall sound',
   hitDecalMaterialId: 'Hit decal',
+  hitDecalWeaponId: 'Hit decal weapon',
+  hitParticleAssetId: 'Hit particle',
+  fireSoundId: 'Fire sound',
+  reloadSoundId: 'Reload sound',
+  emptySoundId: 'Empty sound',
   faceMaterials: 'Face material',
   materialOverrides: 'Material slot override',
-  parentId: 'Material instance parent',
+  parentId: 'Parent asset',
   startingMap: 'Starting Map',
   skySceneLevel: 'Sky scene',
   sourceTextureId: 'Source texture',
@@ -124,8 +134,8 @@ function referenceKind(key, parentKey) {
  *
  * @param {unknown} doc parsed JSON (level, material, prefab, character, registry `meta`, …)
  * @param {{ ownerId?: string, ownerKind?: string }} [options]
- *   `ownerKind: 'material'` also reads the root `parentId` (the instance's parent). `parentId` is
- *   never read elsewhere: in levels and pawns it names another actor / node, not an asset.
+ *   `ownerKind: 'material'` or `'prefab'` also reads the root `parentId` (the instance's parent).
+ *   `parentId` is never read elsewhere: in levels and pawns it names another actor / node, not an asset.
  * @returns {{ targetId: string, key: string, path: string, soft: boolean }[]}
  */
 export function extractAssetReferences(doc, { ownerId = '', ownerKind = '' } = {}) {
@@ -137,7 +147,7 @@ export function extractAssetReferences(doc, { ownerId = '', ownerKind = '' } = {
     out.push({ targetId: id, key, path: trail.join('.'), soft });
   };
 
-  if (ownerKind === 'material' && doc && typeof doc === 'object' && !Array.isArray(doc)) {
+  if ((ownerKind === 'material' || ownerKind === 'prefab') && doc && typeof doc === 'object' && !Array.isArray(doc)) {
     push(doc.parentId, 'parentId', ['parentId'], false);
   }
 
@@ -147,6 +157,10 @@ export function extractAssetReferences(doc, { ownerId = '', ownerKind = '' } = {
       if (ownerKind === 'character' && key === 'prefabId' && trail.length === 1) return;
       // `none` turns the default bullet hole off. It is not a material id.
       if (key === 'hitDecalMaterialId' && node.trim() === 'none') return;
+      // `none` turns the default hit particles off. It is not a particle id.
+      if (key === 'hitParticleAssetId' && node.trim() === 'none') return;
+      // Legacy materials stored `default` before weapon prefabs existed.
+      if (key === 'hitDecalWeaponId' && (node.trim() === 'default' || node.trim() === '')) return;
       const kind = referenceKind(key, parentKey);
       if (kind === 'soft') push(node, key, trail, true);
       else if (kind === 'hard') push(node, key, trail, false);

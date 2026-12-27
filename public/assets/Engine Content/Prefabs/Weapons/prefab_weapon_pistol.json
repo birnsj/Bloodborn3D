@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 2,
+  "id": "prefab_weapon_pistol",
+  "name": "Pistol",
+  "type": "prefab",
+  "parentId": "prefab_weapon",
+  "overrides": {},
+  "rootTemplateIds": [],
+  "actors": [],
+  "nestedPrefabIds": [],
+  "createdAt": 1766865600000,
+  "updatedAt": 1766865600000
+}

@@ -1,0 +1,207 @@
+{
+  "schemaVersion": 2,
+  "type": "particleSystem",
+  "id": "fx_hit_spark_burst",
+  "name": "Spark Burst",
+  "seed": 101,
+  "category": "HitEffects",
+  "description": "Short additive spark burst for a bullet hit on a hard surface.",
+  "tags": [
+    "hit",
+    "spark",
+    "burst",
+    "combat"
+  ],
+  "emitters": [
+    {
+      "id": "em_sparks",
+      "name": "Sparks",
+      "enabled": true,
+      "maxParticles": 28,
+      "emissionRate": 0,
+      "duration": 0.12,
+      "burstCount": 18,
+      "burstInterval": 0,
+      "emitStart": 0,
+      "emitEnd": 0,
+      "shape": "cone",
+      "shapeRadius": 0,
+      "shapeSize": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "shapeEmitFromVolume": false,
+      "direction": {
+        "x": 0,
+        "y": 1,
+        "z": 0
+      },
+      "spread": 48,
+      "speedMin": 2.2,
+      "speedMax": 4.6,
+      "gravity": -7,
+      "drag": 0.25,
+      "turbulence": 0,
+      "turbulenceFrequency": 1,
+      "startRotation": 0,
+      "startRotationRandom": 6.283185307179586,
+      "angularVelocityMin": -8,
+      "angularVelocityMax": 8,
+      "lifetimeMin": 0.12,
+      "lifetimeMax": 0.28,
+      "blending": "additive",
+      "textureAssetId": "tex_particle_spark_01",
+      "flipbook": {
+        "columns": 1,
+        "rows": 1,
+        "fps": 0,
+        "startFrame": 0,
+        "frameCount": 1,
+        "loop": false
+      },
+      "sizeMin": 0.025,
+      "sizeMax": 0.05,
+      "sizeOverLife": [
+        {
+          "t": 0,
+          "value": 1
+        },
+        {
+          "t": 1,
+          "value": 0.35
+        }
+      ],
+      "colorOverLife": [
+        {
+          "t": 0,
+          "value": "#fff6c8"
+        },
+        {
+          "t": 1,
+          "value": "#ff7a18"
+        }
+      ],
+      "opacityOverLife": [
+        {
+          "t": 0,
+          "value": 1
+        },
+        {
+          "t": 1,
+          "value": 0
+        }
+      ],
+      "velocityOverLife": [
+        {
+          "t": 0,
+          "value": 1
+        },
+        {
+          "t": 1,
+          "value": 1
+        }
+      ],
+      "simulationSpace": "world",
+      "parameterLocks": [],
+      "sizeAttenuation": true,
+      "depthWrite": false
+    },
+    {
+      "id": "em_streaks",
+      "name": "Streaks",
+      "enabled": true,
+      "maxParticles": 12,
+      "emissionRate": 0,
+      "duration": 0.08,
+      "burstCount": 8,
+      "burstInterval": 0,
+      "emitStart": 0,
+      "emitEnd": 0,
+      "shape": "cone",
+      "shapeRadius": 0,
+      "shapeSize": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "shapeEmitFromVolume": false,
+      "direction": {
+        "x": 0,
+        "y": 1,
+        "z": 0
+      },
+      "spread": 32,
+      "speedMin": 3.2,
+      "speedMax": 5.4,
+      "gravity": -5,
+      "drag": 0.15,
+      "turbulence": 0,
+      "turbulenceFrequency": 1,
+      "startRotation": 0,
+      "startRotationRandom": 6.283185307179586,
+      "angularVelocityMin": -4,
+      "angularVelocityMax": 4,
+      "lifetimeMin": 0.08,
+      "lifetimeMax": 0.18,
+      "blending": "additive",
+      "textureAssetId": "tex_particle_spark_05",
+      "flipbook": {
+        "columns": 1,
+        "rows": 1,
+        "fps": 0,
+        "startFrame": 0,
+        "frameCount": 1,
+        "loop": false
+      },
+      "sizeMin": 0.04,
+      "sizeMax": 0.08,
+      "sizeOverLife": [
+        {
+          "t": 0,
+          "value": 1
+        },
+        {
+          "t": 1,
+          "value": 0.2
+        }
+      ],
+      "colorOverLife": [
+        {
+          "t": 0,
+          "value": "#ffffff"
+        },
+        {
+          "t": 1,
+          "value": "#ffb347"
+        }
+      ],
+      "opacityOverLife": [
+        {
+          "t": 0,
+          "value": 1
+        },
+        {
+          "t": 1,
+          "value": 0
+        }
+      ],
+      "velocityOverLife": [
+        {
+          "t": 0,
+          "value": 1
+        },
+        {
+          "t": 1,
+          "value": 1
+        }
+      ],
+      "simulationSpace": "world",
+      "parameterLocks": [],
+      "sizeAttenuation": true,
+      "depthWrite": false
+    }
+  ],
+  "createdAt": 1766865600000,
+  "updatedAt": 1766865600000
+}

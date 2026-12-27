@@ -9,6 +9,7 @@ import { useEditorSettings } from '../EditorSettingsContext.jsx';
 import { useLayout } from './LayoutContext.jsx';
 import { ColorThemeDialog } from './ColorThemeDialog.jsx';
 import { useOpenMaterialEditor } from '../materials/useOpenMaterialEditor.js';
+import { useOpenPrefabEditor } from '../prefabs/useOpenPrefabEditor.js';
 import { useOpenParticleEditor } from '../particles/useOpenParticleEditor.js';
 import { useOpenSkyboxEditor } from '../skybox/useOpenSkyboxEditor.js';
 import { useOpenLensflareEditor } from '../lensflare/useOpenLensflareEditor.js';
@@ -220,6 +221,7 @@ export function AppMenuBar() {
     persistDockLayout,
   } = useLayout();
   const openMaterialEditor = useOpenMaterialEditor();
+  const openPrefabEditor = useOpenPrefabEditor();
   const openTextureEditor = useOpenTextureEditor();
   const openParticleEditor = useOpenParticleEditor();
   const openSkyboxEditor = useOpenSkyboxEditor();
@@ -660,6 +662,11 @@ export function AppMenuBar() {
               close={close}
               onClick={() => openMaterialEditor()}
               helpId="workspace.materials"
+            />
+            <Item
+              label="Open Prefab Editor"
+              close={close}
+              onClick={() => openPrefabEditor()}
             />
             <Item
               label="Open Texture Editor"

@@ -19,6 +19,7 @@ export const WORKSPACE_ICONS = {
   characters: IconSpawn,
   animation: IconRedo,
   materials: IconBox,
+  prefabs: IconBox,
   scripting: IconList,
   dialogue: IconLight,
   ui: IconMaximize,

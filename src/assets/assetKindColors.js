@@ -41,6 +41,7 @@ export const CREATION_CATEGORY_ICON_COLORS = Object.freeze({
 /** Workspace / editor-tab id → tint (Materials/Textures/Particles are dock panels). */
 export const WORKSPACE_ICON_COLORS = Object.freeze({
   materials: ASSET_KIND_ICON_COLORS.material,
+  prefabs: ASSET_KIND_ICON_COLORS.prefab,
   textures: ASSET_KIND_ICON_COLORS.texture,
   imageEdit: ASSET_KIND_ICON_COLORS.image,
   particles: ASSET_KIND_ICON_COLORS.particle,

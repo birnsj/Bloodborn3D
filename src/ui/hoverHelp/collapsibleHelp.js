@@ -338,6 +338,14 @@ export const COLLAPSIBLE_HELP = {
     title: 'Hit Decal Rotation',
     body: 'None keeps every hole upright. Step turns each stamp another 22.5 degrees.',
   },
+  'materials.form.hitParticle': {
+    title: 'Hit particle',
+    body: 'Particle burst for a Play shot on this surface. Default plays Spark Burst, Dust Puff, and Debris Chips together. None leaves the hit without particles.',
+  },
+  'materials.hitParticle.asset': {
+    title: 'Hit particle',
+    body: 'Particle system played at the hit. Empty uses Spark Burst, Dust Puff, and Debris Chips. None leaves the hit without particles.',
+  },
   'materials.pbr.tiling': {
     title: 'Tiling',
     body: 'Wrapped sampling on tiled axes keeps generated map seams continuous. Non-tiled axes clamp at the edge.',

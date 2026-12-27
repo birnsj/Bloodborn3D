@@ -203,17 +203,20 @@ function buildEmitterPoints(em, effectSeed, quality, resolveTextureUrl, softTex,
   }
 
   const material = new THREE.ShaderMaterial({
-    uniforms: {
-      map: { value: softTex },
-      uPixelRatio: { value: typeof window !== 'undefined' ? Math.min(window.devicePixelRatio || 1, 2) : 1 },
-      uSizeAttenuation: { value: em.sizeAttenuation !== false ? 1 : 0 },
-      uSizeScale: { value: 280 },
-      uCellAspect: { value: 1 },
-      uBottomAnchor: { value: 0 },
-      uBottomGap: { value: 0 },
-      uViewportHeight: { value: 1 },
-      uPointSizeMax: { value: 1024 },
-    },
+    uniforms: THREE.UniformsUtils.merge([
+      THREE.UniformsLib.fog,
+      {
+        map: { value: softTex },
+        uPixelRatio: { value: typeof window !== 'undefined' ? Math.min(window.devicePixelRatio || 1, 2) : 1 },
+        uSizeAttenuation: { value: em.sizeAttenuation !== false ? 1 : 0 },
+        uSizeScale: { value: 280 },
+        uCellAspect: { value: 1 },
+        uBottomAnchor: { value: 0 },
+        uBottomGap: { value: 0 },
+        uViewportHeight: { value: 1 },
+        uPointSizeMax: { value: 1024 },
+      },
+    ]),
     vertexShader: VERT,
     fragmentShader: FRAG,
     transparent: true,
