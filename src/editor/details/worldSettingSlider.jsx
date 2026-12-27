@@ -8,6 +8,7 @@ import {
   previousWorldSettingValue,
   rememberWorldSettingValue,
   setWorldSettingLocked,
+  useFieldMemoryOwner,
   useWorldSettingFieldMemory,
   worldSettingFieldKey,
 } from './worldSettingFieldMemory.js';
@@ -38,6 +39,8 @@ export function SettingSliderNumber({
   sliderMax,
   numberMin,
   numberMax,
+  limitMin,
+  limitMax,
   onBegin,
   onLive,
   onCommit,
@@ -46,11 +49,13 @@ export function SettingSliderNumber({
 }) {
   const { levelName } = useEditor();
   useWorldSettingFieldMemory();
-  const startRef = useRef(null);
+  const owner = useFieldMemoryOwner();
+  // Set by the first real change; focusing, tabbing or clicking through opens no gesture.
+  const gestureRef = useRef(null);
   const copiedTimer = useRef(null);
   const [copied, setCopied] = useState(false);
   useEffect(() => () => window.clearTimeout(copiedTimer.current), []);
-  const memoryKey = worldSettingFieldKey(levelName, fieldKey || label);
+  const memoryKey = worldSettingFieldKey(levelName, fieldKey || label, owner);
   const locked = isWorldSettingLocked(memoryKey);
   const previous = previousWorldSettingValue(memoryKey);
   const canUndo = previous !== undefined && previous !== value;
@@ -59,23 +64,40 @@ export function SettingSliderNumber({
   const boxMin = numberMin === undefined ? min : numberMin;
   const boxMax = numberMax === undefined ? max : numberMax;
 
-  const beginEdit = () => {
-    if (startRef.current == null) startRef.current = value;
-    onBegin?.();
+  // A paired min / max stops at its partner instead of pushing it.
+  const limit = (n) => (
+    limitMin == null && limitMax == null ? n : clampSliderValue(n, limitMin, limitMax)
+  );
+  const liveEdit = (raw) => {
+    const next = limit(raw);
+    if (!gestureRef.current) {
+      if (next === value) return;
+      gestureRef.current = { key: memoryKey, start: value, last: value };
+      onBegin?.();
+    }
+    gestureRef.current.last = next;
+    onLive?.(next);
   };
   const finishEdit = () => {
-    const start = startRef.current;
-    startRef.current = null;
+    const gesture = gestureRef.current;
+    if (!gesture) return;
+    gestureRef.current = null;
     onCommit?.();
-    if (start != null) rememberWorldSettingValue(memoryKey, start);
+    if (gesture.last !== gesture.start) rememberWorldSettingValue(gesture.key, gesture.start);
   };
   const cancelEdit = () => {
-    startRef.current = null;
-    onCancel?.();
+    if (!gestureRef.current) return;
+    // A field that cannot restore keeps the value, so its gesture still has to close.
+    if (!onCancel) {
+      finishEdit();
+      return;
+    }
+    gestureRef.current = null;
+    onCancel();
   };
   const undoField = () => {
     if (!canUndo || editDisabled) return;
-    onUndo?.(previous);
+    onUndo?.(limit(previous));
     forgetWorldSettingValue(memoryKey);
   };
   const copyField = async () => {
@@ -114,13 +136,9 @@ export function SettingSliderNumber({
         value={clampSliderValue(value, min, rangeMax)}
         aria-label={label}
         onPointerDown={(e) => {
-          beginEdit();
           e.currentTarget.setPointerCapture?.(e.pointerId);
         }}
-        onChange={(e) => {
-          beginEdit();
-          onLive?.(Number(e.target.value));
-        }}
+        onChange={(e) => liveEdit(Number(e.target.value))}
         onPointerUp={finishEdit}
         onPointerCancel={cancelEdit}
         onKeyUp={finishEdit}
@@ -133,8 +151,7 @@ export function SettingSliderNumber({
         max={boxMax}
         disabled={editDisabled}
         value={value}
-        onGestureStart={beginEdit}
-        onChange={(next) => onLive?.(next)}
+        onChange={liveEdit}
         onCommit={finishEdit}
         onCancel={cancelEdit}
       />

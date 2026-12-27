@@ -1,6 +1,6 @@
 // Methods of SceneView, grouped by concern. Attached to SceneView.prototype in SceneView.js.
 import * as THREE from 'three';
-import { isModularGridMaterialId } from '../../materials/modularGridSpec.js';
+import { isMeasureMaterialId } from '../../materials/modularGridSpec.js';
 import { inspectGeometryUvChannels } from '../../assets/textureUvChannels.js';
 import { createModularPieceGeometry } from '../modularPieceGeometry.js';
 import { createThreeMaterial, createFallbackBrushMaterial, assetUrl } from '../materialFactory.js';
@@ -65,7 +65,7 @@ export class ModularPieceVisualMethods {
       disposeMaterial(material);
       return;
     }
-    if (isModularGridMaterialId(comp.materialId) && material.color) {
+    if (isMeasureMaterialId(comp.materialId) && material.color) {
       material.color.multiply(new THREE.Color(comp.color));
     }
     const previous = mesh.material;

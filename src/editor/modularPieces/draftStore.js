@@ -12,14 +12,14 @@ import {
   validateShapeParams,
 } from '../../geometry/modularPiece/shapes.js';
 import { autoPieceName } from '../../geometry/modularPiece/naming.js';
-import { DEFAULT_GRID_SETTINGS, normalizeGridSettings } from '../../materials/modularGridSpec.js';
+import { normalizeGridSettings } from '../../materials/modularGridSpec.js';
 import { HistoryStack } from '../history/HistoryStack.js';
 
 export const DRAFT_VERSION = 1;
 
 const HEX = /^#[0-9a-f]{6}$/i;
 
-export function createPieceRow(partial = {}, defaultGrid = DEFAULT_GRID_SETTINGS) {
+export function createPieceRow(partial = {}) {
   const shape = normalizeShape(partial.shape);
   return {
     id: partial.id || createId('piece'),
@@ -28,7 +28,7 @@ export function createPieceRow(partial = {}, defaultGrid = DEFAULT_GRID_SETTINGS
     autoName: partial.autoName !== false,
     name: String(partial.name || ''),
     color: HEX.test(partial.color || '') ? partial.color : DEFAULT_MODULAR_PIECE_COLOR,
-    grid: normalizeGridSettings(partial.grid || defaultGrid),
+    grid: normalizeGridSettings(partial.grid),
     exports: Array.isArray(partial.exports) ? partial.exports : [],
   };
 }
@@ -75,20 +75,17 @@ export function patchRow(row, patch) {
   return next;
 }
 
-export function serializeDraft({ rows, defaultGrid, startersSeeded = false }) {
-  return JSON.stringify({ version: DRAFT_VERSION, rows, defaultGrid, startersSeeded });
+export function serializeDraft({ rows }) {
+  return JSON.stringify({ version: DRAFT_VERSION, rows });
 }
 
 export function parseDraft(text) {
   try {
     const data = JSON.parse(text);
     if (data?.version !== DRAFT_VERSION || !Array.isArray(data.rows)) return null;
-    const defaultGrid = normalizeGridSettings(data.defaultGrid);
     return {
-      defaultGrid,
-      startersSeeded: data.startersSeeded === true,
       rows: data.rows.filter((row) => row && typeof row === 'object')
-        .map((row) => createPieceRow(row, defaultGrid)),
+        .map((row) => createPieceRow(row)),
     };
   } catch {
     return null;
@@ -109,8 +106,9 @@ export function createDraftStore({ storage = null, key = 'bb.modularPieces.draft
   }
 
   let rows = saved?.rows || [];
-  let defaultGrid = saved?.defaultGrid || normalizeGridSettings(DEFAULT_GRID_SETTINGS);
-  const startersSeeded = saved?.startersSeeded === true;
+  // Export links are facts about disk, so they are kept beside the undo history: whichever
+  // version of a row undo or redo brings back gets the latest links.
+  const exportLinks = new Map();
   let selected = new Set();
   let anchorId = null;
   let gestureBase = null;
@@ -123,7 +121,6 @@ export function createDraftStore({ storage = null, key = 'bb.modularPieces.draft
     snapshot = {
       rows,
       selected,
-      defaultGrid,
       canUndo: history.undoStack.length > 0,
       canRedo: history.redoStack.length > 0,
       persistError,
@@ -132,7 +129,7 @@ export function createDraftStore({ storage = null, key = 'bb.modularPieces.draft
 
   const persist = () => {
     try {
-      storage?.setItem(key, serializeDraft({ rows, defaultGrid, startersSeeded }));
+      storage?.setItem(key, serializeDraft({ rows }));
       persistError = null;
     } catch {
       persistError = 'The list is too large to keep between sessions. Export it before closing.';
@@ -145,8 +142,13 @@ export function createDraftStore({ storage = null, key = 'bb.modularPieces.draft
     for (const listener of listeners) listener();
   };
 
+  const withExportLinks = (row) => {
+    const links = exportLinks.get(row.id);
+    return links && row.exports !== links ? { ...row, exports: links } : row;
+  };
+
   const setRows = (next) => {
-    rows = next;
+    rows = exportLinks.size ? next.map(withExportLinks) : next;
     const ids = new Set(next.map((row) => row.id));
     if ([...selected].some((id) => !ids.has(id))) {
       selected = new Set([...selected].filter((id) => ids.has(id)));
@@ -186,14 +188,15 @@ export function createDraftStore({ storage = null, key = 'bb.modularPieces.draft
     },
 
     addRow(partial = {}) {
-      const row = createPieceRow(partial, defaultGrid);
+      const row = createPieceRow(partial);
       commit('Add piece', [...rows, row]);
       return row.id;
     },
 
     /**
      * Saved prefabs are the list. A row already linked to one of those prefabs keeps
-     * its in-progress edits. Unsaved rows stay at the end.
+     * its in-progress edits. Unsaved rows stay at the end. A reload that changes the list
+     * starts a new undo history.
      */
     syncSavedPieces(partials = []) {
       const savedIds = new Set(partials.map((partial) => partial.exports?.[0]?.prefabId).filter(Boolean));
@@ -207,13 +210,17 @@ export function createDraftStore({ storage = null, key = 'bb.modularPieces.draft
         else orphaned.push(row);
       }
       const next = [
-        ...partials.map((partial) => linked.get(partial.exports[0].prefabId) || createPieceRow(partial, defaultGrid)),
+        ...partials.map((partial) => linked.get(partial.exports[0].prefabId) || createPieceRow(partial)),
         ...orphaned,
         ...unsaved,
       ];
       const same = next.length === rows.length && next.every((row, index) => row === rows[index]);
       if (same) return [];
       const beforeIds = new Set(rows.map((row) => row.id));
+      // Older undo steps hold the pre-reload list and would drop the reloaded pieces again.
+      history.clear();
+      exportLinks.clear();
+      gestureBase = null;
       setRows(next);
       emit();
       return next.filter((row) => !beforeIds.has(row.id)).map((row) => row.id);
@@ -227,7 +234,7 @@ export function createDraftStore({ storage = null, key = 'bb.modularPieces.draft
         next.push(row);
         if (!selected.has(row.id)) continue;
         // A copy is a new piece: it has never been exported.
-        const copy = createPieceRow({ ...structuredClone(row), id: null, exports: [] }, defaultGrid);
+        const copy = createPieceRow({ ...structuredClone(row), id: null, exports: [] });
         copies.push(copy.id);
         next.push(copy);
       }
@@ -292,22 +299,18 @@ export function createDraftStore({ storage = null, key = 'bb.modularPieces.draft
       emit({ save: false });
     },
 
-    setDefaultGrid(grid) {
-      defaultGrid = normalizeGridSettings(grid);
-      emit();
-    },
-
     /** Export bookkeeping is a fact about disk, so undo must not erase it. */
     markExported(records) {
-      const byId = new Map(records.map((record) => [record.rowId, record]));
-      for (const row of rows) {
-        const record = byId.get(row.id);
-        if (!record) continue;
-        row.exports = [
-          ...row.exports.filter((e) => e.prefabId !== record.prefabId),
+      for (const record of records) {
+        const links = exportLinks.get(record.rowId)
+          || rows.find((row) => row.id === record.rowId)?.exports
+          || [];
+        exportLinks.set(record.rowId, [
+          ...links.filter((e) => e.prefabId !== record.prefabId),
           { prefabId: record.prefabId, folder: record.folder },
-        ];
+        ]);
       }
+      setRows(rows);
       emit();
     },
 

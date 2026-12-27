@@ -8,6 +8,7 @@ import {
 import { helpProps, tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 import { DraftSliderField } from '../details/draftSliderField.jsx';
+import { FieldMemoryScope } from '../details/worldSettingFieldMemory.js';
 import {
   getAiAssetsUiState,
   removeGenerationReference,
@@ -490,23 +491,26 @@ export function MeshyControls() {
               </select>
             </label>
 
-            <DraftSliderField
-              label="Height (m)"
-              helpId="meshy.characterAge"
-              fieldKey="meshy.rigHeight"
-              labelClassName="bb-field-caption"
-              min={0.1}
-              max={10}
-              step={0.05}
-              disabled={ui.busy}
-              value={resolveCharacterStatureMeters({
-                userSet: ui.rigHeightUserSet,
-                userMeters: ui.rigHeightMeters,
-                ageId: ui.characterAge,
-                settings: heightOverrides,
-              }) || MESHY_RIG_DEFAULT_HEIGHT_METERS}
-              onChange={(v) => meshySetRigHeight(v)}
-            />
+            {/* Undo and Lock are per age, since picking an age replaces the height. */}
+            <FieldMemoryScope owner={`meshy:${ui.characterAge || 'adult'}`}>
+              <DraftSliderField
+                label="Height (m)"
+                helpId="meshy.characterAge"
+                fieldKey="meshy.rigHeight"
+                labelClassName="bb-field-caption"
+                min={0.1}
+                max={10}
+                step={0.05}
+                disabled={ui.busy}
+                value={resolveCharacterStatureMeters({
+                  userSet: ui.rigHeightUserSet,
+                  userMeters: ui.rigHeightMeters,
+                  ageId: ui.characterAge,
+                  settings: heightOverrides,
+                }) || MESHY_RIG_DEFAULT_HEIGHT_METERS}
+                onChange={(v) => meshySetRigHeight(v)}
+              />
+            </FieldMemoryScope>
 
             <label className="bb-field bb-field--row" {...helpProps('meshy.includeObjects')}>
               <input

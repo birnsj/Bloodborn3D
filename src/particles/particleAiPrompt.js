@@ -5,11 +5,13 @@
  * the sheet record, not from the model's numbers.
  */
 import { normalizeSpriteSheet } from '../assets/spriteSheet.js';
+import { createId } from '../core/ids.js';
 import { fitEffectFlipbooks } from './particleSpriteSheet.js';
 import {
   PARTICLE_SYSTEM_SCHEMA_VERSION,
   normalizeParticleSystemDefinition,
 } from './ParticleSystemDefinition.js';
+import { chosenAssetPromptLine, extractJsonObject } from '../core/aiPromptText.js';
 
 export const PARTICLE_AI_SCHEMA_SUMMARY = `
 Return ONE JSON object only (no markdown, no code fences, no commentary).
@@ -128,9 +130,7 @@ export function buildParticleAiMessages({
       ].join('\n')
       : '',
     samples ? `Example library effects:\n${samples}` : '',
-    chosenAsset?.id
-      ? `Chosen texture: id=${chosenAsset.id} name=${chosenAsset.name || chosenAsset.id}. If the request says use this or change texture, set every emitter textureAssetId to this id.`
-      : '',
+    chosenAssetPromptLine(chosenAsset, 'texture', 'If the request says use this or change texture, set every emitter textureAssetId to this id.'),
   ].filter(Boolean).join('\n\n');
 
   const userParts = [];
@@ -152,25 +152,6 @@ export function buildParticleAiMessages({
     { role: 'system', content: system },
     { role: 'user', content: userParts.join('\n\n') },
   ];
-}
-
-/** Extract a JSON object from a model reply (tolerates accidental fences). */
-export function extractJsonObject(text) {
-  const raw = String(text || '').trim();
-  if (!raw) return null;
-  if (raw.startsWith('{')) {
-    try { return JSON.parse(raw); } catch { /* fall through */ }
-  }
-  const fence = raw.match(/```(?:json)?\s*([\s\S]*?)```/i);
-  if (fence) {
-    try { return JSON.parse(fence[1].trim()); } catch { /* fall through */ }
-  }
-  const start = raw.indexOf('{');
-  const end = raw.lastIndexOf('}');
-  if (start >= 0 && end > start) {
-    try { return JSON.parse(raw.slice(start, end + 1)); } catch { /* fall through */ }
-  }
-  return null;
 }
 
 /**
@@ -242,6 +223,78 @@ function restoreEmitterLocks(current, next) {
   return locked;
 }
 
+function promptAsksAdd(prompt) {
+  return /\b(add|adds|adding|another|additional|extra|new (emitter|layer)s?)\b/.test(promptText(prompt));
+}
+
+const nameOf = (em) => String(em?.name || '').trim().toLowerCase();
+
+/**
+ * Which open emitters the prompt asks to remove. Only the words right after "remove" / "delete"
+ * count, so "remove the gravity (from the smoke)" removes nothing. "emitter" or "layer" there
+ * allows any omitted one; otherwise the emitter has to be named.
+ */
+function removalRequest(current, prompt) {
+  const objects = promptText(prompt)
+    .split(/\b(?:remove|removes|removing|delete|deletes|deleting)\b/)
+    .slice(1)
+    .map((part) => part.split(/[.;:!?]|\b(?:from|on|in|but|then|keep|make|change|set|add|increase|decrease)\b/)[0])
+    .join(' | ');
+  const says = (term) => {
+    const escaped = term.replace(/s$/, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return new RegExp(`\\b${escaped}s?\\b(?!['’])`).test(objects);
+  };
+  const words = current.map((em) => nameOf(em).split(/\s+/));
+  const named = new Set(current.filter((em, index) => {
+    if (!nameOf(em)) return false;
+    const own = words[index].filter((w) => w.length > 2 && words.every((o, i) => i === index || !o.includes(w)));
+    return [nameOf(em), ...own].some(says);
+  }));
+  return { named, any: says('emitter') || says('layer') };
+}
+
+/** How many of the reply's fields are unchanged from this emitter (the texture counts most). */
+function likeness(cur, em) {
+  return Object.keys(em).reduce((score, key) => {
+    if (key === 'id' || key === 'name' || JSON.stringify(em[key]) !== JSON.stringify(cur[key])) return score;
+    return score + (key === 'textureAssetId' ? 4 : 1);
+  }, 0);
+}
+
+/**
+ * Which reply emitter edits each open one: by id, then name. Renamed ones are paired by their
+ * unchanged fields, then position, except when adding.
+ */
+function matchModelEmitters(current, model, prompt, removal) {
+  const claimed = new Set();
+  const matches = current.map(() => null);
+  const claim = (find) => current.forEach((cur, index) => {
+    if (matches[index]) return;
+    const hit = find(cur, index);
+    if (!hit || typeof hit !== 'object' || claimed.has(hit)) return;
+    claimed.add(hit);
+    matches[index] = hit;
+  });
+  claim((cur) => model.find((em) => em?.id && em.id === cur.id && !claimed.has(em)));
+  claim((cur) => nameOf(cur) && model.find((em) => nameOf(em) === nameOf(cur) && !claimed.has(em)));
+  if (!promptAsksAdd(prompt)) {
+    // A shorter reply to "remove the flame" left the flame out; do not hand it another's edits.
+    const shorter = model.length < current.length;
+    current.flatMap((cur, index) => (
+      matches[index] || (shorter && removal.named.has(cur))
+        ? []
+        : model.map((em, at) => ({ em, index, score: em && typeof em === 'object' ? likeness(cur, em) : 0, gap: Math.abs(at - index) }))
+    ))
+      .sort((a, b) => b.score - a.score || a.gap - b.gap)
+      .forEach(({ em, index }) => {
+        if (matches[index] || !em || typeof em !== 'object' || claimed.has(em)) return;
+        claimed.add(em);
+        matches[index] = em;
+      });
+  }
+  return { matches, added: model.filter((em) => em && typeof em === 'object' && !claimed.has(em)) };
+}
+
 /**
  * Keep the open effect when the model rewrites fields the prompt did not ask to change.
  * @param {object} current
@@ -250,10 +303,17 @@ function restoreEmitterLocks(current, next) {
  */
 export function applyParticleAiEdit(current, parsed, prompt = '') {
   const currentEmitters = Array.isArray(current?.emitters) ? current.emitters : [];
-  const modelEmitters = Array.isArray(parsed?.emitters) ? parsed.emitters : null;
-  const emitters = currentEmitters.map((cur, index) => {
-    const match = modelEmitters?.find((em) => em && em.id && em.id === cur.id) || modelEmitters?.[index] || null;
-    if (!match || typeof match !== 'object') return restoreEmitterLocks(cur, { ...cur });
+  const modelEmitters = Array.isArray(parsed?.emitters) ? parsed.emitters : [];
+  const removal = removalRequest(currentEmitters, prompt);
+  const { matches, added } = matchModelEmitters(currentEmitters, modelEmitters, prompt, removal);
+  // Omission means removal only when asked, and only if the reply is recognisably this effect.
+  const replied = matches.some(Boolean) || added.length > 0;
+  const emitters = currentEmitters.flatMap((cur, index) => {
+    const match = matches[index];
+    if (!match) {
+      const removing = replied && (removal.any || removal.named.has(cur));
+      return removing && !cur.parameterLocks?.length ? [] : [restoreEmitterLocks(cur, { ...cur })];
+    }
     const merged = { ...cur, ...match, id: cur.id };
     if (!promptTouchesTexture(prompt)) {
       merged.textureAssetId = cur.textureAssetId;
@@ -261,6 +321,12 @@ export function applyParticleAiEdit(current, parsed, prompt = '') {
     }
     return restoreEmitterLocks(cur, merged);
   });
+  const usedIds = new Set(currentEmitters.map((em) => em.id));
+  for (const em of added) {
+    const id = em.id && !usedIds.has(em.id) ? em.id : createId('em');
+    usedIds.add(id);
+    emitters.push({ ...em, id });
+  }
   const renamed = typeof parsed?.name === 'string' ? parsed.name.trim() : '';
   return normalizeParticleSystemDefinition({
     ...current,

@@ -22,7 +22,7 @@ export const SKY_HELP = {
   },
   'skyboxEditor.cloudTexture': {
     title: 'Cloud texture',
-    body: 'Alpha cloud picture drawn on a sphere inside the sky and in front of sky-scene buildings. Right-click the thumbnail to send the current image to OpenArt as Transparent Clouds. Nothing is generated until you Estimate and Generate.',
+    body: 'Alpha cloud picture drawn on a sphere inside the sky and in front of sky-scene buildings. A 2:1 picture wraps once around the sphere so the cloud shapes keep their proportions. The layer fades out at the top and bottom so the sphere poles do not pinch the clouds. Right-click the thumbnail to send the current image to OpenArt as Transparent Clouds. Nothing is generated until you Estimate and Generate.',
   },
   'skyboxEditor.cloudOpacity': {
     title: 'Cloud opacity',

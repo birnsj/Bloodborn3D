@@ -18,23 +18,11 @@
  * writes those numbers back as CSS; the same microtask restores the layout position.
  */
 
+import { parseCssPx, readUiScale } from '../../ui/uiScale.js';
+
 /** Empty stretch of a floating tab bar. Dockview uses this as the move handle in tabbar mode. */
 const MOVE_HANDLE_SELECTOR = '.dv-void-container';
 const OVERLAY_SELECTOR = '.dv-resize-container';
-
-function parseCssPx(value) {
-  const match = /^(-?\d+(?:\.\d+)?)px$/.exec(String(value || '').trim());
-  return match ? Number(match[1]) : null;
-}
-
-/** Layout-space UI scale for an element under `.bb-app` (1 when unscaled). */
-export function readFloatingUiScale(el) {
-  const app = el?.closest?.('.bb-app');
-  if (!app || typeof getComputedStyle !== 'function') return 1;
-  const raw = getComputedStyle(app).getPropertyValue('--bb-ui-scale');
-  const n = Number.parseFloat(String(raw || '').trim());
-  return Number.isFinite(n) && n > 0 ? n : 1;
-}
 
 /** Layout origin of a floating overlay (left/top), even when CSS uses right/bottom. */
 export function readFloatingOverlayOrigin(overlay) {
@@ -84,7 +72,7 @@ export function createFloatingGrabTracker() {
       startY: event.clientY,
       startLeft: origin.left,
       startTop: origin.top,
-      scale: readFloatingUiScale(overlay),
+      scale: readUiScale(overlay),
     };
     try { hooks.onGrabStart?.(); } catch { /* ignore */ }
   }

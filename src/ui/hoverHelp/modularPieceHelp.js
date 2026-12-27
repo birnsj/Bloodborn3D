@@ -12,7 +12,7 @@ export const MODULAR_PIECE_HELP = {
   'modularPiece.reloadPieces': {
     title: 'Reload Pieces',
     body: 'Reads the saved modular pieces again and puts back any saved piece that is missing from this list.',
-    tips: 'A row you have already edited keeps those edits. New unsaved rows stay.',
+    tips: 'A row you have already edited keeps those edits. New unsaved rows stay. If the reload changes the list, earlier steps can no longer be undone.',
   },
   'modularPiece.duplicate': {
     title: 'Duplicate Selected',
@@ -28,11 +28,6 @@ export const MODULAR_PIECE_HELP = {
     title: 'Undo / Redo',
     body: 'Steps through changes to this list only. The open level has its own history.',
     tips: 'Ctrl+Z and Ctrl+Y while this window has focus.',
-  },
-  'modularPiece.gridColors': {
-    title: 'Grid colors',
-    body: 'Sets grid colors for the selected rows, or every row when none are selected.',
-    tips: 'Line widths and the labels checkbox apply to Custom Grid rows. Piece color tints the whole grid.',
   },
   'modularPiece.exportSelected': {
     title: 'Export Selected',
@@ -122,38 +117,6 @@ export const MODULAR_PIECE_HELP = {
   'modularPiece.bulkMaterial': {
     title: 'Material for selected',
     body: 'Sets Solid Color or a saved measuring texture on every selected row.',
-  },
-  'modularPiece.gridBackground': {
-    title: 'Background color',
-    body: 'Sets the grid background color for the rows this panel will apply to.',
-  },
-  'modularPiece.gridLineColor': {
-    title: 'Line color',
-    body: 'Sets the grid line color for the rows this panel will apply to.',
-  },
-  'modularPiece.gridLabelColor': {
-    title: 'Label color',
-    body: 'Sets the color of grid labels on Custom Grid rows.',
-  },
-  'modularPiece.cellLine': {
-    title: 'Cell line',
-    body: 'Sets the minor grid line width in editor units. Custom Grid rows use this width.',
-  },
-  'modularPiece.edgeLine': {
-    title: 'Edge line',
-    body: 'Sets the major grid line width in editor units. Custom Grid rows use this width.',
-  },
-  'modularPiece.gridLabels': {
-    title: 'Labels on Custom Grid',
-    body: 'Draws measurement labels on Custom Grid rows.',
-  },
-  'modularPiece.applyGridColors': {
-    title: 'Apply grid colors',
-    body: 'Writes these colors and line settings onto the selected rows, or onto every row when none are selected.',
-  },
-  'modularPiece.closeGridColors': {
-    title: 'Close grid colors',
-    body: 'Closes this panel without applying the colors.',
   },
   'modularPiece.exportDestination': {
     title: 'Export destination',

@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useSnapshotGesture } from '../details/useSnapshotGesture.js';
 import { useEditor } from '../EditorContext.jsx';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
 import { Collapsible } from '../../ui/Collapsible.jsx';
@@ -39,7 +40,11 @@ function EffectParamControl({
     updateWorldPostProcessing,
     commitWorldPostProcessingGesture,
   } = useEditor();
-  const beforeRef = useRef(null);
+  const gesture = useSnapshotGesture({
+    snapshot: () => structuredClone(normalizePostProcessing(world?.postProcessing)),
+    commit: (before) => commitWorldPostProcessingGesture?.(before, `Edit ${param.label}`),
+    restore: (before) => updateWorldPostProcessing?.(before, { replace: true, undoable: false }),
+  });
   if (param.type === 'boolean') {
     return (
       <label className="bb-field bb-field--row">
@@ -102,27 +107,13 @@ function EffectParamControl({
             max={param.max}
             step={param.step ?? 0.01}
             disabled={disabled}
-            onBegin={() => {
-              if (!beforeRef.current) {
-                beforeRef.current = structuredClone(normalizePostProcessing(world?.postProcessing));
-              }
-            }}
+            onBegin={gesture.begin}
             onLive={(next) => updateWorldPostProcessing?.(
               { effects: { [effectId]: { [param.key]: next } } },
               { undoable: false },
             )}
-            onCommit={() => {
-              const before = beforeRef.current;
-              beforeRef.current = null;
-              if (before) commitWorldPostProcessingGesture?.(before, `Edit ${label}`);
-            }}
-            onCancel={() => {
-              const before = beforeRef.current;
-              beforeRef.current = null;
-              if (before) {
-                updateWorldPostProcessing?.(before, { replace: true, undoable: false });
-              }
-            }}
+            onCommit={gesture.commit}
+            onCancel={gesture.cancel}
             onUndo={(previous) => onCommit?.(previous)}
           />
         </div>

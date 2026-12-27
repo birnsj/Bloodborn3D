@@ -1,14 +1,21 @@
 /**
- * Ask before an asset editor closes. Closing never writes the asset unless the
- * user chooses Save. Clean editors close with no prompt.
+ * Ask before an asset editor closes or opens another asset. Neither writes the asset unless the
+ * user chooses Save. Clean editors carry on with no prompt.
  */
 
-/** @typedef {{ label: string, isDirty: () => boolean, save?: () => (Promise<unknown>|unknown), canSave?: boolean }} AssetCloseGuard */
+/**
+ * `discardOnClose`: the draft lives in a module-level store, so closing the editor does not drop
+ * it and Don't Save has to call `discard`.
+ * @typedef {{ label: string, isDirty: () => boolean, save?: () => (Promise<unknown>|unknown), discard?: () => void, canSave?: boolean, discardOnClose?: boolean }} AssetCloseGuard
+ */
 
 /** @type {Map<string, AssetCloseGuard>} */
 const guards = new Map();
 
-/** @type {(guard: AssetCloseGuard) => Promise<'save'|'discard'|'cancel'>} */
+/** Asset changes waiting on the prompt, one per editor. */
+const pendingChanges = new Map();
+
+/** @type {(guard: AssetCloseGuard, options?: { switching?: boolean }) => Promise<'save'|'discard'|'cancel'>} */
 let promptClose = async () => 'cancel';
 
 /**
@@ -48,6 +55,19 @@ export function assetEditorNeedsClosePrompt(id) {
   return !!(guard && dirtyNow(guard));
 }
 
+async function resolveDirty(guard, options) {
+  const choice = await promptClose(guard, options);
+  if (choice === 'discard') return 'discard';
+  if (choice !== 'save') return 'cancel';
+  if (typeof guard.save !== 'function') return 'cancel';
+  try {
+    await guard.save();
+  } catch {
+    return 'cancel';
+  }
+  return 'save';
+}
+
 /**
  * @param {string} id
  * @returns {Promise<boolean>} true when the editor may close
@@ -55,28 +75,86 @@ export function assetEditorNeedsClosePrompt(id) {
 export async function allowCloseAssetEditor(id) {
   const guard = guards.get(id);
   if (!guard || !dirtyNow(guard)) return true;
-  const choice = await promptClose(guard);
-  if (choice === 'discard') return true;
-  if (choice !== 'save') return false;
-  if (typeof guard.save !== 'function') return false;
-  try {
-    await guard.save();
-  } catch {
-    return false;
+  const result = await resolveDirty(guard);
+  if (result === 'discard' && guard.discardOnClose) guard.discard?.();
+  return result !== 'cancel';
+}
+
+/**
+ * Ask before an editor that stays open moves to another asset. Don't Save drops the draft now, so
+ * nothing later treats it as unsaved.
+ * @param {string} id
+ * @returns {Promise<boolean>} true when the editor may change asset
+ */
+export async function allowAssetChange(id) {
+  const guard = guards.get(id);
+  if (!guard || !dirtyNow(guard)) return true;
+  const result = await resolveDirty(guard, { switching: true });
+  if (result === 'discard') guard.discard?.();
+  return result !== 'cancel';
+}
+
+/**
+ * The one way an editor changes asset. A clean editor changes at once (returns true); a dirty one
+ * asks first and `apply` runs only if allowed. A request made while the prompt is up replaces the
+ * waiting one.
+ * @param {string} id
+ * @param {() => void} apply
+ * @returns {true | Promise<boolean>}
+ */
+export function routeAssetChange(id, apply) {
+  const waiting = pendingChanges.get(id);
+  if (waiting) {
+    waiting.apply = apply;
+    return waiting.promise;
   }
-  return true;
+  if (!assetEditorNeedsClosePrompt(id)) {
+    apply();
+    return true;
+  }
+  const entry = { apply, promise: null };
+  pendingChanges.set(id, entry);
+  entry.promise = allowAssetChange(id).then(
+    (ok) => {
+      pendingChanges.delete(id);
+      if (ok) entry.apply();
+      return ok;
+    },
+    () => {
+      pendingChanges.delete(id);
+      return false;
+    },
+  );
+  return entry.promise;
+}
+
+/**
+ * Run a change that closes every asset editor (Reset Layout, apply a saved layout). Runs at once
+ * when nothing is dirty; otherwise returns a promise that resolves null on Cancel.
+ */
+export function whenAssetEditorsMayClose(apply) {
+  if (![...guards.values()].some(dirtyNow)) return apply();
+  return allowCloseAllAssetEditors().then((ok) => (ok ? apply() : null));
 }
 
 /** Prompt for every registered dirty asset editor, in registration order. */
 export async function allowCloseAllAssetEditors() {
+  // Stored drafts are dropped only once nothing was cancelled: a Cancel keeps every editor open.
+  const discards = [];
   for (const id of [...guards.keys()]) {
-    if (!(await allowCloseAssetEditor(id))) return false;
+    const guard = guards.get(id);
+    if (!guard || !dirtyNow(guard)) continue;
+    const result = await resolveDirty(guard);
+    if (result === 'cancel') return false;
+    if (result === 'discard' && guard.discardOnClose) discards.push(guard);
   }
+  for (const guard of discards) guard.discard?.();
   return true;
 }
 
 /** Test helper. */
 export function resetAssetCloseGuardsForTests() {
   guards.clear();
+  pendingChanges.clear();
   promptClose = async () => 'cancel';
 }

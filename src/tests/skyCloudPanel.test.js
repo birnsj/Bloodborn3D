@@ -5,50 +5,7 @@ import { createSkyboxDefinition, skyboxRegistryMeta } from '../skybox/SkyboxDefi
 import { normalizeAssetEntry } from '../assets/AssetRegistry.js';
 import { act } from 'react';
 import { cleanupMounted, click, mount } from './helpers/reactTestUtils.js';
-
-const mocks = vi.hoisted(() => ({
-  registry: { assets: [] },
-}));
-
-vi.mock('../editor/assets/AssetBrowserContext.jsx', () => ({
-  useAssetBrowser: () => ({
-    registry: mocks.registry,
-    selectAsset: () => {},
-    createNewSkybox: async () => {},
-    duplicateSkybox: async () => {},
-    removeSkybox: async () => {},
-    saveSkyboxDefinition: async () => ({}),
-    getPrefabDefinition: async () => null,
-    setStatus: () => {},
-    notify: () => {},
-  }),
-}));
-
-vi.mock('../editor/EditorContext.jsx', () => ({
-  useEditor: () => ({ world: null, mode: 'edit', placeEnvironment: null }),
-}));
-
-vi.mock('../editor/layout/LayoutContext.jsx', () => ({
-  useLayout: () => ({ setWorkspaceLeaveGuard: () => {} }),
-}));
-
-vi.mock('../editor/assets/useAssetReferences.js', () => ({
-  useAssetReferences: () => ({ confirmDelete: async () => true, findReferences: async () => {}, referencesMenuItem: () => null }),
-}));
-
-vi.mock('../ui/dialogs/EditorDialogContext.jsx', () => ({
-  useEditorDialogs: () => ({ confirm: async () => true, prompt: async () => null }),
-}));
-
-vi.mock('../editor/skybox/SkyboxPreviewCanvas.jsx', () => ({ SkyboxPreviewCanvas: () => null }));
-vi.mock('../editor/skybox/SkySceneWorkspacePreview.jsx', () => ({ SkySceneWorkspacePreview: () => null }));
-vi.mock('../editor/skybox/SkyboxToolBar.jsx', () => ({ SkyboxToolBar: () => null }));
-
-vi.mock('../io/skySceneFileApi.js', () => ({
-  skySceneExists: async () => true,
-  loadSkySceneFile: async () => ({ schemaVersion: 2, name: 'sky_clouds-scene', actors: [] }),
-  saveSkySceneFile: async () => ({ ok: true }),
-}));
+import { skyWorksMocks } from './helpers/skyWorksMocks.js';
 
 const sendSkyCloudImageToOpenArt = vi.fn(async () => {});
 vi.mock('../editor/skybox/skyCloudOpenArt.js', () => ({
@@ -73,7 +30,7 @@ describe('Sky Works cloud panel', () => {
       cloudTextureAssetId: 'tex_sky_clouds',
       updatedAt: 2,
     });
-    mocks.registry = {
+    skyWorksMocks.registry = {
       schemaVersion: 1,
       folders: [],
       assets: [

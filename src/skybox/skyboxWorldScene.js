@@ -2,8 +2,8 @@
  * Level use of a Skybox asset. The level only stores `scene.skyboxAssetId`; at apply time the
  * Skybox's image, colour, rotation and exposure replace the authored background/environment
  * fields. The level's own lights are untouched: a Skybox's preview lights are editor-preview only.
- * `scene.skyboxRotation` adds yaw for this level. `scene.skyboxOffset` is a vertical shift applied
- * later by the runtime; it is not written into background pitch.
+ * `scene.skyboxRotation` adds yaw for this level. `scene.skyboxOffset` raises sky-scene objects
+ * and the cloud sphere later in the runtime. `scene.skyboxSkyOffset` shifts the image sky.
  */
 
 /**

@@ -22,6 +22,8 @@ import {
   allowCloseAssetEditor,
   assetEditorNeedsClosePrompt,
 } from '../persistence/assetCloseGuard.js';
+import { windowChromeIconMarkup } from '../../ui/windowChromeIcons.js';
+import { parseCssPx } from '../../ui/uiScale.js';
 
 const FLOAT_HEADER_SELECTOR = '.dv-resize-container .dv-tabs-and-actions-container';
 const MAX_MARGIN = 8;
@@ -42,11 +44,6 @@ const live = {
   /** @type {((api: object) => void) | null} */
   onClosed: null,
 };
-
-function parseCssPx(value) {
-  const match = /^(-?\d+(?:\.\d+)?)px$/.exec(String(value || '').trim());
-  return match ? Number(match[1]) : null;
-}
 
 function floatingOverlayFor(titlebarOrHandle) {
   return titlebarOrHandle?.closest?.('.dv-resize-container-with-titlebar')
@@ -113,9 +110,7 @@ function updateMaxButton(chrome, frame) {
   const maximized = frame === 'maximized';
   maxBtn.title = maximized ? 'Restore' : 'Maximize';
   maxBtn.setAttribute('aria-label', maximized ? 'Restore' : 'Maximize');
-  maxBtn.innerHTML = maximized
-    ? '<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><rect x="3" y="1.25" width="5.5" height="5.5" rx="0.6" fill="none" stroke="currentColor" stroke-width="1.15"/><rect x="1.25" y="3" width="5.5" height="5.5" rx="0.6" fill="none" stroke="currentColor" stroke-width="1.15"/></svg>'
-    : '<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><rect x="1.5" y="1.5" width="7" height="7" rx="0.75" fill="none" stroke="currentColor" stroke-width="1.25"/></svg>';
+  maxBtn.innerHTML = windowChromeIconMarkup(maximized ? 'restore' : 'maximize');
 }
 
 function updateMinButton(chrome, frame) {
@@ -334,7 +329,7 @@ function ensureChromeButtons(api, header) {
     className: 'bb-window-chrome__btn--min',
     dataAttr: 'data-bb-float-min',
     title: 'Minimize',
-    html: '<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 5h8" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/></svg>',
+    html: windowChromeIconMarkup('minimize'),
     onClick: () => {
       const overlay = floatingOverlayFor(header);
       if (!overlay) return;
@@ -351,7 +346,7 @@ function ensureChromeButtons(api, header) {
     className: 'bb-window-chrome__btn--max',
     dataAttr: 'data-bb-float-max',
     title: 'Maximize',
-    html: '<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><rect x="1.5" y="1.5" width="7" height="7" rx="0.75" fill="none" stroke="currentColor" stroke-width="1.25"/></svg>',
+    html: windowChromeIconMarkup('maximize'),
     onClick: () => {
       const overlay = floatingOverlayFor(header);
       if (!overlay) return;
@@ -369,7 +364,7 @@ function ensureChromeButtons(api, header) {
     className: 'bb-window-chrome__btn--close',
     dataAttr: 'data-bb-float-close',
     title: 'Close',
-    html: '<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2.2 2.2l5.6 5.6M7.8 2.2L2.2 7.8" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/></svg>',
+    html: windowChromeIconMarkup('close'),
     onClick: () => {
       void requestCloseFloatingGroup(api, header);
     },

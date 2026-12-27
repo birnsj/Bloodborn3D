@@ -21,6 +21,7 @@ import { toMeters } from '../../core/units.js';
 
 /** Far plane for the sky camera; sky content sits well beyond the level's distances. */
 const SKY_FAR = 20000;
+const WORLD_UP = new THREE.Vector3(0, 1, 0);
 
 export class SkySceneBackdrop {
   constructor() {
@@ -172,7 +173,10 @@ export class SkySceneBackdrop {
     main.updateWorldMatrix(true, false);
     main.getWorldQuaternion(this.camera.quaternion);
     // Turn the sky camera the opposite way so the distant sky yaws on screen.
-    if (this.yawDegrees) this.camera.rotateY(THREE.MathUtils.degToRad(-this.yawDegrees));
+    // About world up: the camera's own up axis is tilted while it looks up or down.
+    if (this.yawDegrees) {
+      this.camera.rotateOnWorldAxis(WORLD_UP, THREE.MathUtils.degToRad(-this.yawDegrees));
+    }
     main.getWorldPosition(this.camera.position).multiplyScalar(this.parallaxScale);
     this._applySkyOffset();
     if (main.isPerspectiveCamera) {

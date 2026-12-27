@@ -5,18 +5,9 @@ import {
   LDR_TO_HDR_STRENGTH_DEFAULT,
   encodeRadianceHdrFromRgba8,
 } from '../../skybox/ldrToHdr.js';
+import { loadImageElement } from '../../ui/loadImageElement.js';
 
 const MAX_WIDTH = 4096;
-
-function loadImage(url) {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.decoding = 'async';
-    img.onload = () => resolve(img);
-    img.onerror = () => reject(new Error('Could not load image for HDR convert'));
-    img.src = url;
-  });
-}
 
 /**
  * @param {string} url
@@ -24,7 +15,7 @@ function loadImage(url) {
  * @returns {Promise<{ buffer: Uint8Array, width: number, height: number, fileName: string }>}
  */
 export async function convertLdrImageUrlToHdr(url, options = {}) {
-  const img = await loadImage(url);
+  const img = await loadImageElement(url, 'Could not load image for HDR convert');
   const srcW = img.naturalWidth || img.width;
   const srcH = img.naturalHeight || img.height;
   if (!(srcW > 0) || !(srcH > 0)) {

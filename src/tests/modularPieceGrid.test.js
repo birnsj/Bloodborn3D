@@ -112,8 +112,6 @@ describe('modular measuring textures', () => {
       expect(definition.baseColorMapId).toBe(entry.textureId);
       expect(definition.uvScale).toEqual({ x: entry.uvScale, y: entry.uvScale });
     }
-    expect(registry.assets.some((asset) => asset.id === 'tex_bb5206bed003')).toBe(false);
-    expect(registry.assets.some((asset) => asset.id === 'mat_modgrid_f75dd92a2086')).toBe(false);
   });
 
   it('refuses export when a saved map is missing', () => {

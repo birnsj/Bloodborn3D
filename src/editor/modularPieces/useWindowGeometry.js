@@ -1,16 +1,12 @@
 /** Position and size of the floating window, kept between sessions. */
 import { useCallback, useState } from 'react';
+import { readUiScale } from '../../ui/uiScale.js';
+import { usePointerDrag } from '../../ui/pointerDrag.js';
 
 const STORAGE_KEY = 'bb.modularPieces.window.v2';
 const DEFAULT_GEOMETRY = { x: 40, y: 80, w: 520, h: 640 };
 const MIN_W = 480;
 const MIN_H = 320;
-
-function readUiScale(element) {
-  const app = element?.closest?.('.bb-app');
-  const scale = app ? Number(getComputedStyle(app).getPropertyValue('--bb-ui-scale')) : 1;
-  return Number.isFinite(scale) && scale > 0 ? scale : 1;
-}
 
 /** Keep the whole window, and so its close button, on screen. */
 function fitToScreen(geometry) {
@@ -43,6 +39,7 @@ function load() {
 
 export function useWindowGeometry({ allowMove, allowResize }) {
   const [geometry, setGeometry] = useState(load);
+  const startDrag = usePointerDrag();
 
   const drag = useCallback((event, apply) => {
     event.preventDefault();
@@ -50,22 +47,20 @@ export function useWindowGeometry({ allowMove, allowResize }) {
     const startX = event.clientX;
     const startY = event.clientY;
     let latest = null;
-    const onMove = (e) => {
-      latest = apply((e.clientX - startX) / scale, (e.clientY - startY) / scale);
-      setGeometry(latest);
-    };
-    const onUp = () => {
-      window.removeEventListener('pointermove', onMove);
-      window.removeEventListener('pointerup', onUp);
-      try {
-        if (latest) window.localStorage.setItem(STORAGE_KEY, JSON.stringify(latest));
-      } catch {
-        /* geometry is a convenience only */
-      }
-    };
-    window.addEventListener('pointermove', onMove);
-    window.addEventListener('pointerup', onUp);
-  }, []);
+    startDrag({
+      onMove: (e) => {
+        latest = apply((e.clientX - startX) / scale, (e.clientY - startY) / scale);
+        setGeometry(latest);
+      },
+      onEnd: () => {
+        try {
+          if (latest) window.localStorage.setItem(STORAGE_KEY, JSON.stringify(latest));
+        } catch {
+          /* geometry is a convenience only */
+        }
+      },
+    });
+  }, [startDrag]);
 
   const onDragStart = useCallback((event) => {
     if (event.button !== 0 || !allowMove) return;

@@ -1,5 +1,5 @@
-import { useRef } from 'react';
 import { useEditor } from '../EditorContext.jsx';
+import { useSnapshotGesture } from './useSnapshotGesture.js';
 import { ScrubAxisLabel, ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { useWorldNumericGesture } from './useWorldNumericGesture.js';
@@ -18,6 +18,7 @@ export function WorldSliderNumber({
   min,
   max,
   sliderMax,
+  numberMin,
   numberMax,
 }) {
   const {
@@ -42,6 +43,7 @@ export function WorldSliderNumber({
       min={min}
       max={max}
       sliderMax={sliderMax}
+      numberMin={numberMin}
       numberMax={numberMax}
       onBegin={gesture.begin}
       onLive={(next) => gesture.live(typeof patch === 'function' ? patch(next) : { [patch]: next })}
@@ -80,6 +82,15 @@ export function WorldScrubNumber({
   );
 }
 
+function useLightGesture(light, label) {
+  const { updateSelectedLight, commitLightGesture } = useEditor();
+  return useSnapshotGesture({
+    snapshot: () => light && lightAuthorableSnapshot(light),
+    commit: (before) => commitLightGesture?.(before, label),
+    restore: (before) => updateSelectedLight(before, { undoable: false }),
+  });
+}
+
 /** Slider row for a selected light. One undo entry per drag. */
 export function LightSliderNumber({
   light,
@@ -95,8 +106,8 @@ export function LightSliderNumber({
   sliderMax,
   numberMax,
 }) {
-  const { updateSelectedLight, commitLightGesture } = useEditor();
-  const beforeRef = useRef(null);
+  const { updateSelectedLight } = useEditor();
+  const gesture = useLightGesture(light, label);
   const write = (next, options) => {
     const partial = typeof map === 'function' ? map(next) : { [field]: next };
     updateSelectedLight(partial, options);
@@ -113,22 +124,10 @@ export function LightSliderNumber({
       sliderMax={sliderMax}
       numberMin={min}
       numberMax={numberMax}
-      onBegin={() => {
-        if (!light || beforeRef.current) return;
-        beforeRef.current = lightAuthorableSnapshot(light);
-      }}
+      onBegin={gesture.begin}
       onLive={(next) => write(next, { undoable: false })}
-      onCommit={() => {
-        const before = beforeRef.current;
-        beforeRef.current = null;
-        if (before) commitLightGesture?.(before, label);
-      }}
-      onCancel={() => {
-        const before = beforeRef.current;
-        beforeRef.current = null;
-        if (!before) return;
-        updateSelectedLight(before, { undoable: false });
-      }}
+      onCommit={gesture.commit}
+      onCancel={gesture.cancel}
       onUndo={(previous) => write(previous, { label: `Undo ${label}` })}
     />
   );
@@ -145,8 +144,8 @@ export function LightScrubNumber({
   min,
   max,
 }) {
-  const { updateSelectedLight, commitLightGesture } = useEditor();
-  const beforeRef = useRef(null);
+  const { updateSelectedLight } = useEditor();
+  const gesture = useLightGesture(light, label);
 
   return (
     <ScrubNumberInput
@@ -156,25 +155,13 @@ export function LightScrubNumber({
       max={max}
       disabled={disabled}
       value={Number.isFinite(value) ? value : 0}
-      onGestureStart={() => {
-        if (!light || beforeRef.current) return;
-        beforeRef.current = lightAuthorableSnapshot(light);
-      }}
+      onGestureStart={gesture.begin}
       onChange={(v) => {
         const partial = typeof map === 'function' ? map(v) : { [field]: v };
         updateSelectedLight(partial, { undoable: false });
       }}
-      onCommit={() => {
-        const before = beforeRef.current;
-        beforeRef.current = null;
-        if (before) commitLightGesture?.(before, label);
-      }}
-      onCancel={() => {
-        const before = beforeRef.current;
-        beforeRef.current = null;
-        if (!before) return;
-        updateSelectedLight(before, { undoable: false });
-      }}
+      onCommit={gesture.commit}
+      onCancel={gesture.cancel}
     />
   );
 }

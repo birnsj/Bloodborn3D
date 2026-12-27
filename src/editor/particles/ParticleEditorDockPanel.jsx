@@ -28,7 +28,9 @@ import { readLatestParticleOpenArt, writeLatestParticleOpenArt } from './particl
 import { useParticleDraft } from './useParticleDraft.js';
 import { ParticleEditor } from './ParticleEditor.jsx';
 import { useDraftSaveHotkey } from '../useDraftSaveHotkey.js';
+import { useDraftUndoHotkey } from '../useDraftUndoHotkey.js';
 import { useAssetCloseGuard } from '../useAssetCloseGuard.js';
+import { allowAssetChange } from '../persistence/assetCloseGuard.js';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
 import { SAVE_AS_LABEL, promptSaveAsName, saveAsPayload } from '../saveAs.js';
 import { particleSystemDefinitionForDuplicate } from '../../particles/ParticleSystemDefinition.js';
@@ -58,7 +60,6 @@ export function ParticleEditorDockPanel({ api }) {
   const { world, revision } = useEditor();
   const { prompt } = useEditorDialogs();
   const [sessionId, setSessionId] = useState(getParticleEditorAssetId);
-  const [pickedId, setPickedId] = useState(null);
   const particlePreview = useSyncExternalStore(
     subscribePreviewStagePrefs,
     getParticlePreviewPrefs,
@@ -81,8 +82,8 @@ export function ParticleEditorDockPanel({ api }) {
   useEffect(() => subscribeParticleEditorAsset(setSessionId), []);
 
   const latestParticleId = readLatestParticleOpenArt()?.particleId || null;
-  // An explicit pick or the last opened particle wins. A missing id falls back to Engine Content.
-  const particleId = resolveParticleEditorAssetId(registry, [pickedId, sessionId, latestParticleId]);
+  // The last opened or picked particle wins. A missing id falls back to Engine Content.
+  const particleId = resolveParticleEditorAssetId(registry, [sessionId, latestParticleId]);
   const {
     baseline,
     draft,
@@ -93,7 +94,6 @@ export function ParticleEditorDockPanel({ api }) {
     dirty,
     canUndo,
     canRedo,
-    confirmDiscard,
     cancel,
     save,
     undo,
@@ -102,11 +102,12 @@ export function ParticleEditorDockPanel({ api }) {
     commitGesture,
     cancelGesture,
   } = useParticleDraft(particleId);
-  useAssetCloseGuard('particleEditor', { label: 'Particle system', dirty, save });
+  useAssetCloseGuard('particleEditor', { label: 'Particle system', dirty, save, discard: cancel });
 
+  // Pin the resolved asset. Forced: this only runs when the session id is empty or gone.
   useEffect(() => {
     if (!particleId || particleId === sessionId) return;
-    setParticleEditorAssetId(particleId);
+    setParticleEditorAssetId(particleId, { force: true });
   }, [particleId, sessionId]);
 
   useEffect(() => {
@@ -114,7 +115,7 @@ export function ParticleEditorDockPanel({ api }) {
     markParticleEditorAssetMissing(particleId);
     const fallback = pickDefaultParticleAssetId(registry);
     if (fallback && fallback !== particleId) {
-      setParticleEditorAssetId(fallback);
+      setParticleEditorAssetId(fallback, { force: true });
       return;
     }
     notify('Particle system not found');
@@ -128,6 +129,7 @@ export function ParticleEditorDockPanel({ api }) {
     saving,
     save,
   });
+  useDraftUndoHotkey({ rootRef, undo, redo });
 
   const items = useMemo(() => listByKind(registry, ASSET_KINDS.particle)
     .map((entry) => {
@@ -146,37 +148,32 @@ export function ParticleEditorDockPanel({ api }) {
     if (api && tabName) api.setTitle?.(tabName);
   }, [api, tabName]);
 
-  const selectParticle = useCallback(async (id) => {
-    if (id === particleId) return;
-    if (!(await confirmDiscard('Switch particle system'))) return;
-    setPickedId(id);
-    setParticleEditorAssetId(id);
-  }, [particleId, confirmDiscard]);
+  const selectParticle = useCallback((id) => {
+    if (id !== particleId) setParticleEditorAssetId(id);
+  }, [particleId]);
 
   const onCreate = useCallback(async () => {
-    if (!(await confirmDiscard('Create a new particle system'))) return;
+    if (!(await allowAssetChange('particleEditor'))) return;
     try {
       setStatus('Creating particle system…');
       const result = await createNewParticle({ name: 'New Particle System' });
-      setPickedId(result.asset.id);
-      setParticleEditorAssetId(result.asset.id);
+      setParticleEditorAssetId(result.asset.id, { force: true });
     } catch (err) {
       notify(err.message || 'Create failed');
     }
-  }, [confirmDiscard, createNewParticle, notify, setStatus]);
+  }, [createNewParticle, notify, setStatus]);
 
   const onDuplicate = useCallback(async () => {
     if (!particleId || !baseline) return;
-    if (!(await confirmDiscard('Duplicate this particle system'))) return;
+    if (!(await allowAssetChange('particleEditor'))) return;
     try {
       setStatus('Duplicating particle system…');
       const result = await duplicateParticle(particleId);
-      setPickedId(result.asset.id);
-      setParticleEditorAssetId(result.asset.id);
+      setParticleEditorAssetId(result.asset.id, { force: true });
     } catch (err) {
       notify(err.message || 'Duplicate failed');
     }
-  }, [particleId, baseline, confirmDiscard, duplicateParticle, notify, setStatus]);
+  }, [particleId, baseline, duplicateParticle, notify, setStatus]);
 
   // The current draft, unsaved edits included, becomes a new particle system; the open one stays as last saved.
   const onSaveAs = useCallback(async () => {
@@ -194,8 +191,8 @@ export function ParticleEditorDockPanel({ api }) {
           definition: result.definition || { ...draft, id: result.asset.id, name },
         });
       }
-      setPickedId(result.asset.id);
-      setParticleEditorAssetId(result.asset.id);
+      // The unsaved edits are in the copy, so there is nothing to ask about.
+      setParticleEditorAssetId(result.asset.id, { force: true });
     } catch (err) {
       notify(err.message || 'Save As failed');
     }
@@ -279,7 +276,7 @@ export function ParticleEditorDockPanel({ api }) {
   );
 
   return (
-    <div className="bb-dock-panel bb-dock-panel--particle-editor" ref={rootRef}>
+    <div className="bb-dock-panel bb-dock-panel--particle-editor" ref={rootRef} tabIndex={-1}>
       <div className="bb-dock-panel__fill bb-particle-editor-dock">
         <ParticleEditor
           draft={draft}

@@ -6,11 +6,28 @@ import { ConvexBrushComponent } from '../components/ConvexBrushComponent.js';
 import { Actor } from '../core/Actor.js';
 import { captureBrushPiece } from '../editor/modularPieces/captureBrush.js';
 import { createDraftStore, createPieceRow, rowName, rowErrors } from '../editor/modularPieces/draftStore.js';
+import ModularPieceWindow from '../editor/modularPieces/ModularPieceWindow.jsx';
 import { PieceList } from '../editor/modularPieces/PieceList.jsx';
 import { createLazyThumbnailRenderer, ISOMETRIC_YAW, previewYaw } from '../editor/modularPieces/thumbnailRenderer.js';
 import { PYRAMID } from './fixtures/modularPieceGeometry.js';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+
+// The editor services the floating window reads; the list and its shortcuts stay real.
+vi.mock('../io/projectsClient.js', () => ({ fetchActiveProject: async () => ({ id: 'keys' }) }));
+const savedPieces = vi.hoisted(() => ({ partials: [], failed: [] }));
+vi.mock('../editor/modularPieces/existingPieces.js', () => ({
+  loadExistingModularPieces: async () => ({ partials: savedPieces.partials, failed: savedPieces.failed }),
+}));
+vi.mock('../editor/modularPieces/measurePreviewMaps.js', async (importOriginal) => ({
+  ...(await importOriginal()),
+  loadMeasurePreviewMaps: () => {},
+}));
+vi.mock('../editor/EditorContext.jsx', () => ({ useEditor: () => ({ world: null, selectedActorIds: [] }) }));
+vi.mock('../editor/assets/AssetBrowserContext.jsx', () => ({
+  useAssetBrowser: () => ({ registry: { folders: [], assets: [] }, refreshRegistry: async () => {} }),
+}));
+vi.mock('../ui/dialogs/EditorDialogContext.jsx', () => ({ useEditorDialogs: () => ({ confirm: async () => false }) }));
 
 function memoryStorage() {
   const map = new Map();
@@ -85,17 +102,57 @@ describe('modular piece draft list', () => {
     expect(store.getSnapshot().rows[0].params.width).toBe(300);
   });
 
-  it('keeps the list and default grid between sessions', () => {
+  it('keeps the list between sessions', () => {
     const storage = memoryStorage();
     const store = createDraftStore({ storage, key: 'k' });
-    store.setDefaultGrid({ measure: '1024' });
-    store.addRow({ color: '#123456', autoName: false, name: 'Pillar' });
+    store.addRow({ color: '#123456', autoName: false, name: 'Pillar', grid: { measure: '1024' } });
     store.markExported([{ rowId: store.getSnapshot().rows[0].id, prefabId: 'prefab_a', folder: 'Engine Content/Modular Pieces' }]);
     const reopened = createDraftStore({ storage, key: 'k' }).getSnapshot();
     expect(reopened.rows[0]).toMatchObject({ name: 'Pillar', color: '#123456', exports: [{ prefabId: 'prefab_a' }] });
     expect(reopened.rows[0].grid).toMatchObject({ style: 'measure', measure: '1024' });
-    expect(reopened.defaultGrid.measure).toBe('1024');
     expect(createDraftStore({ storage: memoryStorage() }).getSnapshot().rows).toEqual([]);
+  });
+
+  it('keeps export links through undo and redo of edits and deletes', () => {
+    const storage = memoryStorage();
+    const store = createDraftStore({ storage, key: 'k' });
+    const id = store.addRow();
+    store.updateRows([id], { params: { width: 256 } });
+    store.markExported([{ rowId: id, prefabId: 'prefab_a', folder: 'Engine Content/Modular Pieces' }]);
+    const links = [{ prefabId: 'prefab_a', folder: 'Engine Content/Modular Pieces' }];
+    const row = () => store.getSnapshot().rows[0];
+
+    store.undo();
+    expect(row().params.width).toBe(128);
+    expect(row().exports).toEqual(links);
+    store.redo();
+    expect(row().exports).toEqual(links);
+
+    store.select(id, { checked: true });
+    store.deleteSelected();
+    store.undo();
+    expect(row().exports).toEqual(links);
+    expect(createDraftStore({ storage, key: 'k' }).getSnapshot().rows[0].exports).toEqual(links);
+  });
+
+  it('does not let undo take a reload back', () => {
+    const store = createDraftStore();
+    store.addRow({ name: 'Loose', autoName: false });
+    const saved = {
+      id: 'prefab_wall',
+      shape: 'box',
+      exports: [{ prefabId: 'prefab_wall', folder: 'Engine Content/Modular Pieces' }],
+    };
+
+    store.syncSavedPieces([saved]);
+    expect(store.getSnapshot()).toMatchObject({ canUndo: false, canRedo: false });
+    store.undo();
+    expect(store.getSnapshot().rows).toHaveLength(2);
+
+    // A reload that finds nothing new leaves the history usable.
+    store.updateRows(['prefab_wall'], { params: { width: 300 } });
+    store.syncSavedPieces([saved]);
+    expect(store.getSnapshot().canUndo).toBe(true);
   });
 
   it('reports invalid dimensions instead of silently changing them', () => {
@@ -169,6 +226,86 @@ describe('modular piece preview renderer', () => {
     broken.draw();
     broken.draw();
     expect(unavailable).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('modular piece window shortcuts', () => {
+  let container;
+  let root;
+  const levelKeys = vi.fn();
+
+  const click = (element) => act(async () => { element.click(); });
+  const press = (element, key, mods = {}) => act(async () => {
+    element.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...mods }));
+  });
+  const button = (label) => [...document.body.querySelectorAll('button')]
+    .find((item) => item.textContent.trim() === label || item.getAttribute('aria-label') === label);
+  const count = () => container.querySelector('.bb-modpiece__count').textContent;
+
+  async function openWindow() {
+    window.localStorage.clear();
+    container = document.createElement('div');
+    document.body.append(container);
+    root = createRoot(container);
+    await act(async () => { root.render(React.createElement(ModularPieceWindow)); });
+  }
+
+  async function openWithOneSelectedPiece() {
+    await openWindow();
+    await click(button('Add Piece'));
+    await click(container.querySelector('.bb-modpiece__row [type="checkbox"]'));
+    window.addEventListener('keydown', levelKeys);
+  }
+
+  afterEach(async () => {
+    window.removeEventListener('keydown', levelKeys);
+    levelKeys.mockClear();
+    await act(async () => root?.unmount());
+    container?.remove();
+  });
+
+  it('says which saved pieces could not be read when the window opens', async () => {
+    savedPieces.failed = ['Broken', 'Missing'];
+    try {
+      await openWindow();
+      expect(container.querySelector('.bb-modpiece__status').textContent).toBe('Could not read 2 saved pieces.');
+    } finally {
+      savedPieces.failed = [];
+    }
+  });
+
+  it('leaves the list alone for keys pressed in the export dialog, which Escape closes', async () => {
+    await openWithOneSelectedPiece();
+    await click(button('Export All'));
+    const dialog = document.body.querySelector('[role="dialog"]');
+    expect(dialog.parentElement.contains(document.activeElement)).toBe(true);
+
+    const cancel = button('Cancel');
+    await press(cancel, 'Delete');
+    await press(cancel, 'd', { ctrlKey: true });
+    expect(count()).toBe('1 pieces');
+    await press(document.activeElement, 'Escape');
+    expect(document.body.querySelector('[role="dialog"]')).toBeNull();
+    expect(levelKeys).not.toHaveBeenCalled();
+
+    await press(document.activeElement, 'Delete');
+    expect(count()).toBe('0 pieces');
+    expect(levelKeys).not.toHaveBeenCalled();
+  });
+
+  it('closes the large preview with Escape and ignores list shortcuts while it is open', async () => {
+    await openWithOneSelectedPiece();
+    const thumb = container.querySelector('.bb-modpiece__thumb');
+    await act(async () => { thumb.dispatchEvent(new MouseEvent('dblclick', { bubbles: true })); });
+    const viewer = document.body.querySelector('.bb-modpiece-viewer');
+    expect(viewer.contains(document.activeElement)).toBe(true);
+
+    await press(document.activeElement, 'Delete');
+    expect(count()).toBe('1 pieces');
+    await press(document.activeElement, 'Escape');
+    expect(document.body.querySelector('.bb-modpiece-viewer')).toBeNull();
+    expect(container.querySelector('.bb-modpiece').contains(document.activeElement)).toBe(true);
+    expect(levelKeys).not.toHaveBeenCalled();
   });
 });
 

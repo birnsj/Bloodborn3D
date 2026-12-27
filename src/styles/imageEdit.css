@@ -216,9 +216,6 @@
   background: var(--bb-bg-panel-header);
   border-top: 1px solid var(--bb-border);
 }
-.bb-ie__footer > .bb-ie__btn {
-  flex: 0 1 auto;
-}
 .bb-ie__message { flex: 1 1 12rem; min-width: 0; color: var(--bb-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bb-ie__message.is-ok { color: #7ed49a; }
 .bb-ie__message.is-error { color: #e08a8a; }

@@ -25,6 +25,7 @@ import { helpProps, tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 import { EditorIdentityBar } from '../layout/EditorIdentityBar.jsx';
 import { EditorActionBar } from '../layout/EditorActionBar.jsx';
 import { useDraftUndo } from '../useDraftUndo.js';
+import { useDraftUndoHotkey } from '../useDraftUndoHotkey.js';
 import {
   IconCancel,
   IconCopy,
@@ -40,6 +41,7 @@ import {
   CollapsibleGroupToolbar,
 } from '../../ui/Collapsible.jsx';
 import { DraftSliderField } from '../details/draftSliderField.jsx';
+import { FieldMemoryScope } from '../details/worldSettingFieldMemory.js';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
 import { AssetSelect } from '../assets/AssetSelect.jsx';
 import { useEditor } from '../EditorContext.jsx';
@@ -58,6 +60,7 @@ import { pickDefaultLensflareAssetId } from './useOpenLensflareEditor.js';
 import { registerSaveAllModule } from '../saveAllRegistry.js';
 import { useDraftSaveHotkey } from '../useDraftSaveHotkey.js';
 import { useAssetCloseGuard } from '../useAssetCloseGuard.js';
+import { allowAssetChange } from '../persistence/assetCloseGuard.js';
 
 const TEX_OPTIONS_FALLBACK = [
   { id: 'tex_flare_main', name: 'Lensflare Main' },
@@ -96,7 +99,7 @@ export function LensflareWorkspace({ api = null } = {}) {
   } = useAssetBrowser();
   const { selectedActorIds, world, updateSelectedLight } = useEditor();
   const { setWorkspace } = useLayout();
-  const { confirm, prompt } = useEditorDialogs();
+  const { prompt } = useEditorDialogs();
 
   const [sessionId, setSessionId] = useState(getLensflareEditorAssetId);
   const [baseline, setBaseline] = useState(null);
@@ -119,6 +122,7 @@ export function LensflareWorkspace({ api = null } = {}) {
     return recipeIdFromTextureAssetId(textureAssetId) || generateRecipeId;
   }, [generateRecipeId, generateRecipeOverride]);
   const loadTokenRef = useRef(0);
+  const loadedIdRef = useRef('');
   const fileInputRef = useRef(null);
   const replaceElementIndexRef = useRef(null);
 
@@ -206,10 +210,13 @@ export function LensflareWorkspace({ api = null } = {}) {
 
   useEffect(() => {
     if (!selectedAssetId && library[0]) {
-      setLensflareEditorAssetId(library[0].id);
+      setLensflareEditorAssetId(library[0].id, { force: true });
       selectAsset?.(library[0].id);
+    } else if (!sessionId && selectedAssetId) {
+      // Pin the default, so opening it by name later is not treated as a change of asset.
+      setLensflareEditorAssetId(selectedAssetId, { force: true });
     }
-  }, [selectedAssetId, library, selectAsset]);
+  }, [selectedAssetId, sessionId, library, selectAsset]);
 
   useEffect(() => {
     const entry = library.find((a) => a.id === selectedAssetId);
@@ -217,8 +224,11 @@ export function LensflareWorkspace({ api = null } = {}) {
       setBaseline(null);
       setDraft(null);
       setLoading(false);
+      loadedIdRef.current = '';
       return undefined;
     }
+    // A registry refresh rebuilds the library; it must not replace unsaved edits.
+    if (dirtyRef.current && loadedIdRef.current === entry.id) return undefined;
     const token = ++loadTokenRef.current;
     setLoading(true);
     void getLensflareDefinition(entry.id).then((def) => {
@@ -226,25 +236,18 @@ export function LensflareWorkspace({ api = null } = {}) {
       const normalized = normalizeLensflareDefinition(def || { id: entry.id, name: entry.name });
       setBaseline(normalized);
       setDraft(normalized);
+      loadedIdRef.current = entry.id;
       clearHistory();
       setLoading(false);
     });
     return undefined;
   }, [selectedAssetId, library, getLensflareDefinition, clearHistory]);
 
-  const discardOk = useCallback(async (title, message, confirmLabel) => {
-    if (!dirtyRef.current) return true;
-    return confirm(message, { title, confirmLabel });
-  }, [confirm]);
-
   const onSelect = useCallback(async (id) => {
     if (id === selectedAssetId) return;
-    if (!(await discardOk('Unsaved lensflare', 'Discard unsaved changes and switch lensflare?', 'Switch'))) {
-      return;
-    }
-    setLensflareEditorAssetId(id || null);
+    if (!(await setLensflareEditorAssetId(id || null))) return;
     selectAsset?.(id || null);
-  }, [discardOk, selectAsset, selectedAssetId]);
+  }, [selectAsset, selectedAssetId]);
 
   const writeDraft = useCallback((next) => {
     draftRef.current = next;
@@ -272,10 +275,13 @@ export function LensflareWorkspace({ api = null } = {}) {
     const prev = draftRef.current;
     if (!prev) return;
     history.push(prev);
+    // After a removal the count can name an element that still exists; ids must stay unique.
+    let serial = prev.elements.length;
+    while (prev.elements.some((el) => el.id === `flare_${serial}`)) serial += 1;
     const elements = [
       ...prev.elements,
       {
-        id: `flare_${prev.elements.length}`,
+        id: `flare_${serial}`,
         textureAssetId: 'tex_flare_hex',
         color: '#aaccff',
         size: 80,
@@ -310,24 +316,20 @@ export function LensflareWorkspace({ api = null } = {}) {
   }, [history, writeDraft]);
 
   const onCreate = useCallback(async () => {
-    if (!(await discardOk('Unsaved lensflare', 'Discard unsaved changes and create a new lensflare?', 'Create'))) {
-      return;
-    }
+    if (!(await allowAssetChange('lensflareEditor'))) return;
     const created = await createNewLensflare({
       name: 'New Lensflare',
       elements: createLensflareFromPreset('soft'),
     });
-    if (created?.asset?.id) setLensflareEditorAssetId(created.asset.id);
-  }, [createNewLensflare, discardOk]);
+    if (created?.asset?.id) setLensflareEditorAssetId(created.asset.id, { force: true });
+  }, [createNewLensflare]);
 
   const onDuplicate = useCallback(async () => {
     if (!draft?.id) return;
-    if (!(await discardOk('Unsaved lensflare', 'Discard unsaved changes and duplicate the saved asset?', 'Duplicate'))) {
-      return;
-    }
+    if (!(await allowAssetChange('lensflareEditor'))) return;
     const created = await duplicateLensflare(draft.id);
-    if (created?.asset?.id) setLensflareEditorAssetId(created.asset.id);
-  }, [discardOk, draft, duplicateLensflare]);
+    if (created?.asset?.id) setLensflareEditorAssetId(created.asset.id, { force: true });
+  }, [draft, duplicateLensflare]);
 
   const onSave = useCallback(async () => {
     if (!draft?.id || !dirtyRef.current) return;
@@ -356,7 +358,8 @@ export function LensflareWorkspace({ api = null } = {}) {
     setSaving(true);
     try {
       const created = await createNewLensflare(saveAsPayload(lensflareDefinitionForDuplicate(draft), name));
-      if (created?.asset?.id) setLensflareEditorAssetId(created.asset.id);
+      // The unsaved edits are in the copy, so there is nothing to ask about.
+      if (created?.asset?.id) setLensflareEditorAssetId(created.asset.id, { force: true });
     } catch (err) {
       notify(err.message || 'Save As failed');
     } finally {
@@ -380,6 +383,11 @@ export function LensflareWorkspace({ api = null } = {}) {
     label: 'Lensflare',
     dirty,
     save: () => saveRef.current?.(),
+    discard: () => {
+      if (baseline) writeDraft(normalizeLensflareDefinition(baseline));
+      clearHistory();
+      dirtyRef.current = false;
+    },
   });
 
   useDraftSaveHotkey({
@@ -405,23 +413,7 @@ export function LensflareWorkspace({ api = null } = {}) {
     if (next) writeDraft(normalizeLensflareDefinition(next));
   }, [redoHistory, writeDraft]);
 
-  useEffect(() => {
-    const onKey = (e) => {
-      if (!(e.ctrlKey || e.metaKey)) return;
-      if (!rootRef.current?.contains(e.target)) return;
-      const key = e.key.toLowerCase();
-      if (key === 'z') {
-        e.preventDefault();
-        if (e.shiftKey) onRedo();
-        else onUndo();
-      } else if (key === 'y') {
-        e.preventDefault();
-        onRedo();
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onRedo, onUndo]);
+  useDraftUndoHotkey({ rootRef, undo: onUndo, redo: onRedo });
 
   const draftGesture = {
     onBegin: () => history.beginGesture(draftRef.current),
@@ -642,9 +634,16 @@ export function LensflareWorkspace({ api = null } = {}) {
                     <input
                       className="bb-input"
                       value={draft.name}
-                      onChange={(e) => patchDraft({ name: e.target.value })}
+                      // One undo step per visit to the field, not one per character.
+                      onChange={(e) => {
+                        draftGesture.onBegin();
+                        patchDraft({ name: e.target.value });
+                      }}
+                      onBlur={draftGesture.onCommit}
+                      onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
                     />
                   </label>
+                  <FieldMemoryScope owner={`lensflare:${draft.id}`}>
                   <DraftSliderField
                     label="Spread"
                     helpId="lensflare.identity.spread"
@@ -656,6 +655,7 @@ export function LensflareWorkspace({ api = null } = {}) {
                     onChange={(v) => patchDraft({ spread: Number(v) || 0 })}
                     {...draftGesture}
                   />
+                  </FieldMemoryScope>
                   <dl className="bb-asset-preview__fields">
                     <div><dt>ID</dt><dd>{draft.id}</dd></div>
                     <div><dt>Elements</dt><dd>{draft.elements.length}</dd></div>
@@ -789,10 +789,11 @@ export function LensflareWorkspace({ api = null } = {}) {
                           onBlur={() => history.commitGesture(draftRef.current)}
                         />
                       </label>
+                      <FieldMemoryScope owner={`lensflare:${draft.id}::element:${el.id || index}`}>
                       <DraftSliderField
                         label="Size (px)"
                         helpId="lensflare.element.size"
-                        fieldKey={`lensflare.element.${index}.size`}
+                        fieldKey="lensflare.element.size"
                         value={el.size}
                         min={1}
                         max={1024}
@@ -803,7 +804,7 @@ export function LensflareWorkspace({ api = null } = {}) {
                       <DraftSliderField
                         label="Distance"
                         helpId="lensflare.element.distance"
-                        fieldKey={`lensflare.element.${index}.distance`}
+                        fieldKey="lensflare.element.distance"
                         value={el.distance}
                         min={0}
                         max={1}
@@ -814,7 +815,7 @@ export function LensflareWorkspace({ api = null } = {}) {
                       <DraftSliderField
                         label="Opacity"
                         helpId="lensflare.element.opacity"
-                        fieldKey={`lensflare.element.${index}.opacity`}
+                        fieldKey="lensflare.element.opacity"
                         value={el.opacity ?? 1}
                         min={0}
                         max={1}
@@ -825,7 +826,7 @@ export function LensflareWorkspace({ api = null } = {}) {
                       <DraftSliderField
                         label="Falloff"
                         helpId="lensflare.element.falloff"
-                        fieldKey={`lensflare.element.${index}.falloff`}
+                        fieldKey="lensflare.element.falloff"
                         value={el.falloff ?? 0.7}
                         min={0}
                         max={1}
@@ -833,6 +834,7 @@ export function LensflareWorkspace({ api = null } = {}) {
                         onChange={(v) => patchElement(index, { falloff: Number(v) || 0 })}
                         {...draftGesture}
                       />
+                      </FieldMemoryScope>
                     </div>
                   </Collapsible>
                 );

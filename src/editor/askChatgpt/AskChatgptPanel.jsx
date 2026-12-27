@@ -16,14 +16,8 @@ import {
   toggleAskFloatVisible,
   updateAskFloatGeometry,
 } from './askChatgptStore.js';
-
-function readUiScale(el) {
-  const app = el?.closest?.('.bb-app');
-  const scaleRaw = app
-    ? Number(getComputedStyle(app).getPropertyValue('--bb-ui-scale'))
-    : 1;
-  return Number.isFinite(scaleRaw) && scaleRaw > 0 ? scaleRaw : 1;
-}
+import { readUiScale } from '../../ui/uiScale.js';
+import { usePointerDrag } from '../../ui/pointerDrag.js';
 
 /**
  * Floating Ask panel (shell-global). Hidden in Play.
@@ -31,8 +25,7 @@ function readUiScale(el) {
 export function AskChatgptPanel() {
   const { mode } = useEditor();
   const [state, setState] = useState(() => loadAskChatgptStateFromStorage());
-  const dragRef = useRef(null);
-  const resizeRef = useRef(null);
+  const startDrag = usePointerDrag();
   const panelRef = useRef(null);
   const getHostEl = useCallback(
     () => panelRef.current?.closest?.('.bb-app') || document.querySelector('.bb-app'),
@@ -79,36 +72,24 @@ export function AskChatgptPanel() {
     if (!chrome.allowMove) return;
     e.preventDefault();
     const scale = readUiScale(e.currentTarget);
-    dragRef.current = {
-      startX: e.clientX,
-      startY: e.clientY,
-      origX: pos.x == null
-        ? window.innerWidth - askFloatSize(state).w * scale - 16
-        : pos.x,
-      origY: pos.y,
-      scale,
-    };
-    const onMove = (ev) => {
-      const d = dragRef.current;
-      if (!d) return;
-      const dx = (ev.clientX - d.startX) / d.scale;
-      const dy = (ev.clientY - d.startY) / d.scale;
-      setPos({
-        x: Math.round(d.origX + dx),
-        y: Math.max(0, Math.round(d.origY + dy)),
-      });
-    };
-    const onUp = () => {
-      dragRef.current = null;
-      window.removeEventListener('pointermove', onMove);
-      window.removeEventListener('pointerup', onUp);
-      setPos((current) => {
-        updateAskFloatGeometry({ x: current.x, y: current.y });
-        return current;
-      });
-    };
-    window.addEventListener('pointermove', onMove);
-    window.addEventListener('pointerup', onUp);
+    const startX = e.clientX;
+    const startY = e.clientY;
+    const origX = pos.x == null
+      ? window.innerWidth - askFloatSize(state).w * scale - 16
+      : pos.x;
+    const origY = pos.y;
+    let latest = pos;
+    const maxX = Math.max(0, window.innerWidth / scale - askFloatSize(state).w);
+    startDrag({
+      onMove: (ev) => {
+        latest = {
+          x: Math.round(Math.max(0, Math.min(maxX, origX + (ev.clientX - startX) / scale))),
+          y: Math.max(0, Math.round(origY + (ev.clientY - startY) / scale)),
+        };
+        setPos(latest);
+      },
+      onEnd: () => updateAskFloatGeometry({ x: latest.x, y: latest.y }),
+    });
   };
 
   const onResizeCornerDown = (e) => {
@@ -118,39 +99,25 @@ export function AskChatgptPanel() {
     e.stopPropagation();
     const scale = readUiScale(e.currentTarget);
     const size = askFloatSize(state);
-    resizeRef.current = {
-      startX: e.clientX,
-      startY: e.clientY,
-      origW: size.w,
-      origH: size.h,
-      scale,
-    };
-    const onMove = (ev) => {
-      const r = resizeRef.current;
-      if (!r) return;
-      const dw = (ev.clientX - r.startX) / r.scale;
-      const dh = (ev.clientY - r.startY) / r.scale;
-      updateAskFloatGeometry({
-        w: r.origW + dw,
-        h: r.origH + dh,
-      });
-    };
-    const onUp = () => {
-      resizeRef.current = null;
-      window.removeEventListener('pointermove', onMove);
-      window.removeEventListener('pointerup', onUp);
-    };
-    window.addEventListener('pointermove', onMove);
-    window.addEventListener('pointerup', onUp);
+    const startX = e.clientX;
+    const startY = e.clientY;
+    startDrag({
+      onMove: (ev) => updateAskFloatGeometry({
+        w: size.w + (ev.clientX - startX) / scale,
+        h: size.h + (ev.clientY - startY) / scale,
+      }),
+    });
   };
 
   if (mode === 'play' || !askFloatVisible(state)) return null;
 
   const size = askFloatSize(state);
+  // A saved position can be off-screen (older drags, or a smaller window): bring it back.
+  const maxLeft = Math.max(0, window.innerWidth / readUiScale(document.querySelector('.bb-app')) - size.w);
   const style = chrome.applyFrameStyle({
     ...(pos.x == null
       ? { top: `${pos.y}px`, right: '16px' }
-      : { top: `${pos.y}px`, left: `${pos.x}px` }),
+      : { top: `${pos.y}px`, left: `${Math.max(0, Math.min(pos.x, maxLeft))}px` }),
     width: `${size.w}px`,
     height: `${size.h}px`,
   });

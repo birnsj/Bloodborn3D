@@ -9,6 +9,7 @@ import { skyImageBeforeConversion } from '../skybox/skyImageBeforeConversion.js'
 import { createSkyboxDefinition, skyboxRegistryMeta } from '../skybox/SkyboxDefinition.js';
 import { normalizeAssetEntry } from '../assets/AssetRegistry.js';
 import { cleanupMounted, click, mount, openSection, setValue } from './helpers/reactTestUtils.js';
+import { skyWorksMocks as mocks } from './helpers/skyWorksMocks.js';
 
 const assets = [
   { id: 'tex_original', kind: 'texture', name: 'Wide dusk', path: 'Project Content/Environments/wide.jpg' },
@@ -45,70 +46,6 @@ describe('sky image before conversion', () => {
     expect(skyImageBeforeConversion(assets, null)).toBeNull();
   });
 });
-
-const mocks = vi.hoisted(() => ({
-  importTexture: vi.fn(),
-  updateTextureMeta: vi.fn(),
-  convert: vi.fn(),
-  registry: { assets: [] },
-}));
-
-vi.mock('../editor/assets/AssetBrowserContext.jsx', () => ({
-  useAssetBrowser: () => ({
-    registry: mocks.registry,
-    importTexture: mocks.importTexture,
-    updateTextureMeta: mocks.updateTextureMeta,
-    selectAsset: () => {},
-    createNewSkybox: async () => {},
-    duplicateSkybox: async () => {},
-    removeSkybox: async () => {},
-    saveSkyboxDefinition: async () => ({}),
-    getPrefabDefinition: async () => null,
-    setStatus: () => {},
-    notify: () => {},
-  }),
-}));
-
-vi.mock('../editor/skybox/convertLdrImageToHdr.js', () => ({
-  convertLdrImageUrlToHdr: (...args) => mocks.convert(...args),
-}));
-
-vi.mock('../io/skySceneFileApi.js', () => ({
-  skySceneExists: async () => true,
-  loadSkySceneFile: async () => ({ schemaVersion: 2, name: 'sky_preview-scene', actors: [] }),
-  saveSkySceneFile: async () => ({ ok: true }),
-}));
-
-vi.mock('../editor/EditorContext.jsx', () => ({
-  useEditor: () => ({
-    world: null,
-    mode: 'edit',
-    placeEnvironment: null,
-    isSkyScene: false,
-    beginSkySceneSession: async () => null,
-    endSkySceneSession: async () => null,
-    saveLevel: async () => {},
-    saveSkySceneAs: async () => null,
-    levelName: null,
-    isDirty: false,
-  }),
-}));
-
-vi.mock('../editor/layout/LayoutContext.jsx', () => ({
-  useLayout: () => ({ setWorkspaceLeaveGuard: () => {} }),
-}));
-
-vi.mock('../editor/assets/useAssetReferences.js', () => ({
-  useAssetReferences: () => ({ confirmDelete: async () => true, findReferences: async () => {}, referencesMenuItem: () => null }),
-}));
-
-vi.mock('../ui/dialogs/EditorDialogContext.jsx', () => ({
-  useEditorDialogs: () => ({ confirm: async () => true, prompt: async () => null }),
-}));
-
-vi.mock('../editor/skybox/SkyboxPreviewCanvas.jsx', () => ({ SkyboxPreviewCanvas: () => null }));
-vi.mock('../editor/skybox/SkySceneWorkspacePreview.jsx', () => ({ SkySceneWorkspacePreview: () => null }));
-vi.mock('../editor/skybox/SkyboxToolBar.jsx', () => ({ SkyboxToolBar: () => null }));
 
 const { ConvertSkyHdrSection } = await import('../editor/skybox/ConvertSkyHdrSection.jsx');
 const { SkyboxWorkspace } = await import('../editor/skybox/SkyboxWorkspace.jsx');

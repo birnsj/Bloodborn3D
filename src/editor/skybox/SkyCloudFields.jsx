@@ -4,6 +4,7 @@ import { useOptionalEditorContextMenu } from '../../ui/contextMenu/useOptionalEd
 import { AssetSelect } from '../assets/AssetSelect.jsx';
 import { AssetThumbnail } from '../assets/AssetThumbnail.jsx';
 import { DraftSliderField } from '../details/draftSliderField.jsx';
+import { FieldMemoryScope } from '../details/worldSettingFieldMemory.js';
 import {
   SKYBOX_CLOUD_OPACITY_MAX,
   SKYBOX_CLOUD_OPACITY_MIN,
@@ -80,6 +81,7 @@ export function SkyCloudFields({
           />
         </div>
       </div>
+      <FieldMemoryScope owner={`skybox:${draft?.id || ''}`}>
       <DraftSliderField
         label="Cloud opacity"
         fieldKey="skybox.cloudOpacity"
@@ -102,6 +104,7 @@ export function SkyCloudFields({
         onChange={(v) => onPatch?.({ cloudScrollSpeed: Number(v) })}
         {...draftGesture}
       />
+      </FieldMemoryScope>
     </>
   );
 }

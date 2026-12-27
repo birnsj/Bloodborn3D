@@ -151,7 +151,8 @@ export function OpenArtResults() {
       if (result.texture?.id) selectAsset(result.texture.id);
       patch({ contentFolder: 'Project Content/Textures' });
       setStatus(`Imported texture ${result.texture?.id}`);
-      notify(`Imported texture “${result.texture?.name || result.texture?.id}”`);
+      const cleanup = result.cleanupError ? `, but its background was not removed: ${result.cleanupError}` : '';
+      notify(`Imported texture “${result.texture?.name || result.texture?.id}”${cleanup}`);
     } catch (err) {
       notify(err.message || String(err));
     }

@@ -18,6 +18,7 @@ import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { Collapsible, CollapsibleGroup, CollapsibleGroupToolbar } from '../../ui/Collapsible.jsx';
 import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 import { SettingSliderNumber } from '../details/worldSettingSlider.jsx';
+import { FieldMemoryScope } from '../details/worldSettingFieldMemory.js';
 import { EditorIdentityBar } from '../layout/EditorIdentityBar.jsx';
 import { runEdit } from './videoEditorActions.js';
 import { useVideoEditor } from './videoEditorStore.js';
@@ -110,6 +111,7 @@ function ClipFields({ seq, clipId, assetName }) {
   const maxFor = (type) => (prev ? maxTransitionFrames(prev, clip, type) : 0);
 
   return (
+    <FieldMemoryScope owner={`clip:${clipId}`}>
     <div className="bb-ve-inspector__body">
       <Collapsible title="Clip" storageKey="videoEditor.inspector.clip" defaultOpen>
         <TextField label="Name" value={clip.name || assetName || ''} onCommit={(name) => set('Rename clip', { name })} />
@@ -196,6 +198,7 @@ function ClipFields({ seq, clipId, assetName }) {
         </Collapsible>
       ) : null}
     </div>
+    </FieldMemoryScope>
   );
 }
 

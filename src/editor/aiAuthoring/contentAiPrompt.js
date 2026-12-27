@@ -2,6 +2,8 @@
  * Content Browser identity suggestions — rename only (tags read-only unless a write path exists).
  */
 
+import { extractJsonObject } from '../../core/aiPromptText.js';
+
 export const CONTENT_AI_SCHEMA_SUMMARY = `
 Return ONE JSON object only:
 {
@@ -30,22 +32,8 @@ export function buildContentAiMessages({ prompt, asset = null, refine = false } 
   ];
 }
 
-function extractJson(text) {
-  const raw = String(text || '').trim();
-  const fence = raw.match(/```(?:json)?\s*([\s\S]*?)```/i);
-  const body = fence ? fence[1].trim() : raw;
-  const start = body.indexOf('{');
-  const end = body.lastIndexOf('}');
-  if (start < 0 || end <= start) return null;
-  try {
-    return JSON.parse(body.slice(start, end + 1));
-  } catch {
-    return null;
-  }
-}
-
 export function parseAndValidateContentAi(rawText) {
-  const parsed = extractJson(rawText);
+  const parsed = extractJsonObject(rawText);
   if (!parsed || typeof parsed !== 'object') {
     return { ok: false, error: 'Model did not return naming JSON' };
   }

@@ -1,21 +1,19 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { SHAPE_LABELS } from '../../geometry/modularPiece/shapes.js';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { WindowCloseButton } from '../../ui/WindowCloseButton.jsx';
 import { rowName } from './draftStore.js';
 import { PreviewActionButtons } from './PreviewActionButtons.jsx';
-import { PREVIEW_YAW_STEP, previewYaw } from './thumbnailRenderer.js';
+import { usePreviewOrbit } from './usePreviewOrbit.js';
 
 export const VIEWER_SIZE_PX = 384;
 
 /** Larger copy of the row preview. Rotate and Reset match the row controls. */
 export function PiecePreviewViewer({ row, renderer, onClose, mapsEpoch = 0 }) {
   const canvasRef = useRef(null);
-  const dragRef = useRef(null);
-  const facing = previewYaw(row.shape);
-  const [locked, setLocked] = useState(true);
-  const [yaw, setYaw] = useState(facing);
+  const rootRef = useRef(null);
+  const { locked, yaw, reset, rotate, toggleLock, dragHandlers } = usePreviewOrbit(row.shape);
 
   useEffect(() => {
     renderer?.draw(canvasRef.current, row, { yaw, isometric: locked });
@@ -29,15 +27,21 @@ export function PiecePreviewViewer({ row, renderer, onClose, mapsEpoch = 0 }) {
     return () => document.removeEventListener('keydown', onKey);
   }, [onClose]);
 
-  const resetPreview = () => {
-    setYaw(previewYaw(row.shape));
-    setLocked(true);
+  useEffect(() => {
+    rootRef.current?.focus();
+  }, []);
+
+  // Keys from inside the preview stop at the editor window, so Escape is also handled here.
+  const onKeyDown = (event) => {
+    if (event.key !== 'Escape') return;
+    event.stopPropagation();
+    onClose();
   };
 
   if (typeof document === 'undefined') return null;
 
   return createPortal(
-    <div className="bb-modpiece-viewer" role="presentation">
+    <div ref={rootRef} className="bb-modpiece-viewer" role="presentation" tabIndex={-1} onKeyDown={onKeyDown}>
       <button
         type="button"
         className="bb-modpiece-viewer__backdrop"
@@ -63,29 +67,14 @@ export function PiecePreviewViewer({ row, renderer, onClose, mapsEpoch = 0 }) {
             height={VIEWER_SIZE_PX}
             aria-label={`${SHAPE_LABELS[row.shape]} preview`}
             {...helpProps('modularPiece.previewDrag')}
-            onPointerDown={(event) => {
-              if (locked || event.button !== 0) return;
-              dragRef.current = { x: event.clientX, yaw };
-              event.currentTarget.setPointerCapture(event.pointerId);
-            }}
-            onPointerMove={(event) => {
-              const drag = dragRef.current;
-              if (drag) setYaw(drag.yaw - (event.clientX - drag.x) * 0.02);
-            }}
-            onPointerUp={() => { dragRef.current = null; }}
-            onPointerCancel={() => { dragRef.current = null; }}
+            {...dragHandlers}
           />
           <PreviewActionButtons
             locked={locked}
             className="bb-modpiece-viewer__actions"
-            onToggleLock={() => {
-              setLocked((on) => {
-                if (!on) setYaw(previewYaw(row.shape));
-                return !on;
-              });
-            }}
-            onRotate={() => setYaw((current) => current + PREVIEW_YAW_STEP)}
-            onReset={resetPreview}
+            onToggleLock={toggleLock}
+            onRotate={rotate}
+            onReset={reset}
           />
         </div>
       </section>

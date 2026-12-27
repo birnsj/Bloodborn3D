@@ -249,7 +249,8 @@ function createNoiseSheetMaterial() {
         float radial = 1.0 - smoothstep(0.15, 0.92, length(vUv - 0.5) * 2.0);
         vec3 p = vWorldPos * uScale + vec3(uTime * uSpeed, uTime * uSpeed * 0.37, -uTime * uSpeed * 0.21);
         float n = fogNoise(p);
-        // Coverage 0.5 keeps the previous mask; higher coverage fills more of the sheet.
+        // Coverage 0.5 masks with smoothstep(0.12, 0.58); higher coverage moves the
+        // range down, so more of the sheet fills.
         float lo = mix(0.40, -0.16, uNoiseCoverage);
         float hi = mix(0.85, 0.31, uNoiseCoverage);
         float a = radial * uStrength * uOpacity * smoothstep(lo, hi, n);
@@ -321,8 +322,8 @@ function createVolumetricMaterial() {
         // Coverage 0.5 leaves the stretched pattern unchanged.
         float shaped = clamp(n + (uNoiseCoverage - 0.5) * 0.8, 0.0, 1.0);
         float modulated = mix(1.0 - uNoiseStrength, 1.0 + uNoiseStrength, shaped);
-        // Opacity 0.74 matches the previous full volumetric noise amount.
-        float amount = clamp(uNoiseOpacity / 0.74, 0.0, 1.5);
+        // The default noise opacity gives the full volumetric noise amount.
+        float amount = clamp(uNoiseOpacity / ${DEFAULT_NOISE_OPACITY.toFixed(6)}, 0.0, 1.5);
         return mix(1.0, modulated, amount);
       }
       void main() {

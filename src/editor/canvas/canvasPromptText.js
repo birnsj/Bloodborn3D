@@ -122,7 +122,7 @@ export async function generateCanvasTextPrompt({
     throw err;
   }
 
-  const { chat } = await estimateAndChat({
+  const ask = (images) => estimateAndChat({
     provider,
     model: prefs.model,
     systemPrompt: systemPromptForCanvasTextPurpose(purposeId),
@@ -131,11 +131,16 @@ export async function generateCanvasTextPrompt({
       content: buildCanvasTextUserMessage({
         purposeId,
         text: userText,
-        hasImages: vision.length > 0,
+        hasImages: images.length > 0,
       }),
     }],
-    images: vision,
-    imageCount: vision.length,
+    images,
+    imageCount: images.length,
+  });
+  const { chat } = await ask(vision).catch((err) => {
+    // A local model without vision can still work from the typed brief.
+    if (err?.code !== 'VISION_NEEDS_MODEL' || !userText) throw err;
+    return ask([]);
   });
 
   const reply = String(chat?.reply || '').trim();

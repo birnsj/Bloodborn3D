@@ -182,7 +182,7 @@ The controls column of the window now follows the Texture Editor sidebar and Det
 
 ### Saving an unedited picture (designer report 2026-12-07: "why cant I save a texture to project art" / "you have to change something")
 
-Save as New Texture and Save to Project Art used to stay disabled ("No changes yet.") until a control was changed, so an unedited texture could not be saved to Project Art. Both now save a copy of the picture as it is. **Apply to Result** still needs a change, because it would replace the OpenArt result with identical pixels. The saved copy is still named `<name> (edited)` even when nothing was changed. Browser-checked: Verify Checker, no edits, Save to Project Art saved `Verify Checker (edited)`. Covered by `src/tests/imageEditSaveUnchanged.test.js`.
+Save as New Texture and Save to Project Art used to stay disabled ("No changes yet.") until a control was changed, so an unedited texture could not be saved to Project Art. Both now save a copy of the picture as it is. **Apply to Result** still needs a change, because it would replace the OpenArt result with identical pixels. The saved copy is still named `<name> (edited)` even when nothing was changed. Browser-checked: Verify Checker, no edits, Save to Project Art saved `Verify Checker (edited)`. Covered by `src/tests/imageEditSaveState.test.js`.
 
 ### Button rows wrap in a narrow Image Editor (2026-12-07)
 

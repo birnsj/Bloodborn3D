@@ -2,15 +2,9 @@ import {
   useCallback,
   useEffect,
   useMemo,
-  useRef,
   useState,
 } from 'react';
 import { tutorialProps } from '../../ui/hoverHelp/helpProps.js';
-import {
-  clearSelectedRegion,
-  getAiAssetsUiState,
-  setSelectedRegion,
-} from '../aiAssets/aiAssetsUiStore.js';
 import {
   addItemsAsGenerationReferences,
   sendProjectArtToGeneration,
@@ -26,7 +20,6 @@ import {
 import { DetailMetaRow } from './projectArtPanelChrome.jsx';
 import {
   PROJECT_ART_DETAIL_TABS,
-  clamp,
   formatArtDate,
   summarizeFormValues,
 } from './projectArtPanelHelpers.js';
@@ -41,7 +34,7 @@ import {
   projectArtUpdateItem,
 } from './projectArtStore.js';
 import { ProjectArtRegionOverlay } from './ProjectArtRegionOverlay.jsx';
-import { regionWithMovedCorner } from './regionCorners.js';
+import { useRegionSelect } from './useRegionSelect.js';
 
 export function ArtPreviewDetail({
   item,
@@ -60,14 +53,24 @@ export function ArtPreviewDetail({
   const [activeTab, setActiveTab] = useState('details');
   const [workingPrompt, setWorkingPrompt] = useState('');
   const [savedPromptId, setSavedPromptId] = useState(null);
-  const [regionMode, setRegionMode] = useState(false);
-  const [editMode, setEditMode] = useState(false);
-  // Normalized region (0..1 of natural image size) for the current item.
-  const [region, setRegion] = useState(null);
-  // Live rectangle while dragging (same normalized units).
-  const [dragRegion, setDragRegion] = useState(null);
-  const imgRef = useRef(null);
-  const dragStartRef = useRef(null);
+  const {
+    imgRef,
+    region,
+    dragRegion,
+    regionMode,
+    setRegionMode,
+    editMode,
+    setEditMode,
+    imageLayout,
+    bumpLayout,
+    stageHandlers,
+    onCornerMove,
+    clearRegion: onClearRegion,
+  } = useRegionSelect({
+    item,
+    observeKey: draft ? item?.id : null,
+    clearStoreWithoutRegion: true,
+  });
 
   useEffect(() => {
     setDraft(item ? {
@@ -78,139 +81,7 @@ export function ArtPreviewDetail({
     setWorkingPrompt(saved);
     setSavedPromptId(item?.associatedPromptIds?.[0] || null);
     setActiveTab('details');
-    // Regions belong to one item: restore a stored region for this item (e.g.
-    // after switching workspace tabs), otherwise clear.
-    setRegionMode(false);
-    setEditMode(false);
-    setDragRegion(null);
-    dragStartRef.current = null;
-    const stored = getAiAssetsUiState().selectedRegion;
-    if (stored && item?.id && stored.itemId === item.id) {
-      setRegion(stored);
-    } else {
-      setRegion(null);
-      clearSelectedRegion();
-    }
   }, [item?.id]);
-
-  // Map a pointer event to normalized coords of the image content box
-  // (object-fit: contain letterboxes inside the element rect).
-  const pointToNormalized = useCallback((event) => {
-    const img = imgRef.current;
-    if (!img || !img.naturalWidth || !img.naturalHeight) return null;
-    const rect = img.getBoundingClientRect();
-    if (!rect.width || !rect.height) return null;
-    const scale = Math.min(rect.width / img.naturalWidth, rect.height / img.naturalHeight);
-    const w = img.naturalWidth * scale;
-    const h = img.naturalHeight * scale;
-    const left = rect.left + (rect.width - w) / 2;
-    const top = rect.top + (rect.height - h) / 2;
-    return {
-      x: clamp((event.clientX - left) / w, 0, 1),
-      y: clamp((event.clientY - top) / h, 0, 1),
-    };
-  }, []);
-
-  const rectFromPoints = (a, b) => ({
-    x: Math.min(a.x, b.x),
-    y: Math.min(a.y, b.y),
-    width: Math.abs(a.x - b.x),
-    height: Math.abs(a.y - b.y),
-  });
-
-  const onStagePointerDown = useCallback((event) => {
-    if (!regionMode || event.button !== 0) return;
-    const point = pointToNormalized(event);
-    if (!point) return;
-    event.preventDefault();
-    dragStartRef.current = point;
-    setDragRegion({ ...point, width: 0, height: 0 });
-    event.currentTarget.setPointerCapture?.(event.pointerId);
-  }, [regionMode, pointToNormalized]);
-
-  const onStagePointerMove = useCallback((event) => {
-    const start = dragStartRef.current;
-    if (!start) return;
-    const point = pointToNormalized(event);
-    if (point) setDragRegion(rectFromPoints(start, point));
-  }, [pointToNormalized]);
-
-  const onStagePointerUp = useCallback((event) => {
-    const start = dragStartRef.current;
-    if (!start) return;
-    dragStartRef.current = null;
-    try {
-      event.currentTarget.releasePointerCapture?.(event.pointerId);
-    } catch {
-      // ignore
-    }
-    const point = pointToNormalized(event);
-    setDragRegion(null);
-    if (!point || !item) return;
-    const rect = rectFromPoints(start, point);
-    // Ignore accidental clicks; keep the previous region.
-    if (rect.width < 0.01 || rect.height < 0.01) return;
-    const img = imgRef.current;
-    const committed = {
-      itemId: item.id,
-      relativePath: item.relativePath,
-      title: item.title,
-      ...rect,
-      naturalWidth: img?.naturalWidth || 0,
-      naturalHeight: img?.naturalHeight || 0,
-    };
-    setRegion(committed);
-    setSelectedRegion(committed);
-    setRegionMode(false);
-    setEditMode(false);
-  }, [pointToNormalized, item]);
-
-  const onCornerMove = useCallback((index, event) => {
-    const point = pointToNormalized(event);
-    if (!point) return;
-    setRegion((prev) => {
-      if (!prev) return prev;
-      const next = regionWithMovedCorner(prev, index, point);
-      if (next !== prev) setSelectedRegion(next);
-      return next;
-    });
-  }, [pointToNormalized]);
-
-  const onClearRegion = useCallback(() => {
-    setRegion(null);
-    setDragRegion(null);
-    setEditMode(false);
-    dragStartRef.current = null;
-    clearSelectedRegion();
-  }, []);
-
-  // Image content-box metrics for region overlays (avoid reading refs during render).
-  const [imageLayout, setImageLayout] = useState(null);
-  const bumpLayout = useCallback(() => {
-    const img = imgRef.current;
-    if (!img?.naturalWidth || !img.clientWidth || !img.clientHeight) {
-      setImageLayout(null);
-      return;
-    }
-    const scale = Math.min(img.clientWidth / img.naturalWidth, img.clientHeight / img.naturalHeight);
-    const w = img.naturalWidth * scale;
-    const h = img.naturalHeight * scale;
-    setImageLayout({
-      w,
-      h,
-      offX: img.offsetLeft + (img.clientWidth - w) / 2,
-      offY: img.offsetTop + (img.clientHeight - h) / 2,
-    });
-  }, []);
-  const hasDraft = Boolean(draft);
-  useEffect(() => {
-    const img = imgRef.current;
-    if (!hasDraft || !img || typeof ResizeObserver === 'undefined') return undefined;
-    bumpLayout();
-    const observer = new ResizeObserver(bumpLayout);
-    observer.observe(img);
-    return () => observer.disconnect();
-  }, [item?.id, hasDraft, bumpLayout]);
 
   const prov = item?.provenance || {};
   const assetCategory = prov.assetCategory || 'environment_concept';
@@ -353,10 +224,7 @@ export function ArtPreviewDetail({
             className={`bb-project-art-detail__hero-stage${
               regionMode ? ' bb-project-art-detail__region-mode' : ''
             }${editMode ? ' is-editing' : ''}`}
-            onPointerDown={onStagePointerDown}
-            onPointerMove={onStagePointerMove}
-            onPointerUp={onStagePointerUp}
-            onPointerCancel={onStagePointerUp}
+            {...stageHandlers}
             onContextMenu={(event) => {
               // RMB opens the image menu; Select Region / Edit Region stay LMB-only.
               openProjectArtPreviewImageMenu(event, {

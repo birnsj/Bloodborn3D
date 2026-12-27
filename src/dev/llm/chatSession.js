@@ -20,6 +20,7 @@ import {
 } from '../../providers/llm/llmProviders.js';
 import { readOpenAiKeyDoc } from '../openai/openaiSession.js';
 import { readLlmPrefs } from './llmPrefs.js';
+import { ollamaModelSeesImages } from './llmProbe.js';
 import { claimSpend, requestNeverLeft } from '../spend/spendGate.js';
 
 /** @type {Map<string, object>} */
@@ -141,6 +142,14 @@ export async function approveAndChat({
         baseUrlOverride || prefs.baseUrls?.[providerId],
         providerId,
       );
+      if (providerId === LLM_PROVIDERS.ollama && images?.length
+        && await ollamaModelSeesImages({ baseUrl: chatBase, model: record.model, fetchImpl }) === false) {
+        const err = new Error(
+          `${record.model} cannot see images. Pick a vision model under Edit → Settings → Local AI.`,
+        );
+        err.code = 'VISION_NEEDS_MODEL';
+        throw err;
+      }
     } else {
       const doc = await readOpenAiKeyDoc(projectRoot);
       if (!doc.apiKey) {

@@ -18,6 +18,7 @@ import { Collapsible, CollapsibleGroup } from '../../ui/Collapsible.jsx';
 import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { DraftSliderField } from '../details/draftSliderField.jsx';
+import { FieldMemoryScope } from '../details/worldSettingFieldMemory.js';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
 import { createId } from '../../core/ids.js';
 import { AiAuthoringPanel } from '../aiAuthoring/AiAuthoringPanel.jsx';
@@ -35,39 +36,6 @@ function FieldGroup({ title, children }) {
       <p className="bb-particle-field-group__title">{title}</p>
       {children}
     </div>
-  );
-}
-
-function ParticleSlider({
-  label,
-  helpId,
-  fieldKey,
-  value,
-  min,
-  max,
-  step,
-  disabled,
-  onChange,
-  onGestureBegin,
-  onGestureCommit,
-  onGestureCancel,
-}) {
-  return (
-    <DraftSliderField
-      label={label}
-      helpId={helpId}
-      fieldKey={fieldKey}
-      value={value}
-      min={min}
-      max={max}
-      step={step}
-      disabled={disabled}
-      labelClassName=""
-      onChange={onChange}
-      onBegin={onGestureBegin}
-      onCommit={onGestureCommit}
-      onCancel={onGestureCancel}
-    />
   );
 }
 
@@ -207,6 +175,7 @@ export function ParticleDefinitionForm({
   };
 
   const scrubEm = (key, value) => patchEmitter({ [key]: value });
+  const gesture = { onBegin: onGestureBegin, onCommit: onGestureCommit, onCancel: onGestureCancel };
 
   const addEmitter = () => {
     const next = createParticleEmitterDefinition({ name: `Emitter ${emitters.length + 1}` });
@@ -236,6 +205,7 @@ export function ParticleDefinitionForm({
   const spriteSheets = spriteSheetsById(textures);
 
   return (
+    <FieldMemoryScope owner={`particle:${draft.id}`}>
     <CollapsibleGroup>
       {children}
       <AiAuthoringPanel
@@ -353,6 +323,7 @@ export function ParticleDefinitionForm({
       </Collapsible>
       {em && (
         <Collapsible title="Selected emitter" storageKey="particle.selectedEmitter" defaultOpen>
+          <FieldMemoryScope owner={`emitter:${em.id}`}>
           <FieldGroup title="Emitter">
             <label className="bb-field" {...helpProps('particle.emitterName')}>
               <span>Emitter name</span>
@@ -375,11 +346,11 @@ export function ParticleDefinitionForm({
             </label>
           </FieldGroup>
           <FieldGroup title="Emission">
-            <ParticleSlider label="Max particles" helpId="particle.maxParticles" fieldKey="particle.maxParticles" value={em.maxParticles} min={1} max={4096} step={1} disabled={disabled} onChange={(v) => scrubEm('maxParticles', Math.round(v))} onGestureBegin={onGestureBegin} onGestureCommit={onGestureCommit} onGestureCancel={onGestureCancel} />
-            <ParticleSlider label="Emission rate" helpId="particle.emissionRate" fieldKey="particle.emissionRate" value={em.emissionRate} min={0} max={2000} step={1} disabled={disabled} onChange={(v) => scrubEm('emissionRate', v)} onGestureBegin={onGestureBegin} onGestureCommit={onGestureCommit} onGestureCancel={onGestureCancel} />
-            <ParticleSlider label="Duration (0 = loop)" helpId="particle.duration" fieldKey="particle.duration" value={em.duration} min={0} max={600} step={0.1} disabled={disabled} onChange={(v) => scrubEm('duration', v)} onGestureBegin={onGestureBegin} onGestureCommit={onGestureCommit} onGestureCancel={onGestureCancel} />
-            <ParticleSlider label="Burst count" helpId="particle.burstCount" fieldKey="particle.burstCount" value={em.burstCount} min={0} max={4096} step={1} disabled={disabled} onChange={(v) => scrubEm('burstCount', Math.round(v))} onGestureBegin={onGestureBegin} onGestureCommit={onGestureCommit} onGestureCancel={onGestureCancel} />
-            <ParticleSlider label="Burst interval (s)" helpId="particle.burstInterval" fieldKey="particle.burstInterval" value={em.burstInterval} min={0} max={60} step={0.05} disabled={disabled} onChange={(v) => scrubEm('burstInterval', v)} onGestureBegin={onGestureBegin} onGestureCommit={onGestureCommit} onGestureCancel={onGestureCancel} />
+            <DraftSliderField labelClassName="" label="Max particles" helpId="particle.maxParticles" fieldKey="particle.maxParticles" value={em.maxParticles} min={1} max={4096} step={1} disabled={disabled} onChange={(v) => scrubEm('maxParticles', Math.round(v))} {...gesture} />
+            <DraftSliderField labelClassName="" label="Emission rate" helpId="particle.emissionRate" fieldKey="particle.emissionRate" value={em.emissionRate} min={0} max={2000} step={1} disabled={disabled} onChange={(v) => scrubEm('emissionRate', v)} {...gesture} />
+            <DraftSliderField labelClassName="" label="Duration (0 = loop)" helpId="particle.duration" fieldKey="particle.duration" value={em.duration} min={0} max={600} step={0.1} disabled={disabled} onChange={(v) => scrubEm('duration', v)} {...gesture} />
+            <DraftSliderField labelClassName="" label="Burst count" helpId="particle.burstCount" fieldKey="particle.burstCount" value={em.burstCount} min={0} max={4096} step={1} disabled={disabled} onChange={(v) => scrubEm('burstCount', Math.round(v))} {...gesture} />
+            <DraftSliderField labelClassName="" label="Burst interval (s)" helpId="particle.burstInterval" fieldKey="particle.burstInterval" value={em.burstInterval} min={0} max={60} step={0.05} disabled={disabled} onChange={(v) => scrubEm('burstInterval', v)} {...gesture} />
           </FieldGroup>
           <FieldGroup title="Shape and motion">
             <label className="bb-field" {...helpProps('particle.shape')}>
@@ -410,15 +381,15 @@ export function ParticleDefinitionForm({
                 ))}
               </select>
             </label>
-            <ParticleSlider label="Shape radius" helpId="particle.shapeRadius" fieldKey="particle.shapeRadius" value={em.shapeRadius} min={0} max={100} step={0.01} disabled={disabled} onChange={(v) => scrubEm('shapeRadius', v)} onGestureBegin={onGestureBegin} onGestureCommit={onGestureCommit} onGestureCancel={onGestureCancel} />
-            <ParticleSlider label="Spread (°)" helpId="particle.spread" fieldKey="particle.spread" value={em.spread} min={0} max={180} step={1} disabled={disabled} onChange={(v) => scrubEm('spread', v)} onGestureBegin={onGestureBegin} onGestureCommit={onGestureCommit} onGestureCancel={onGestureCancel} />
-            <ParticleSlider label="Speed min" helpId="particle.speedMin" fieldKey="particle.speedMin" value={em.speedMin} min={0} max={50} step={0.05} disabled={disabled} onChange={(v) => scrubEm('speedMin', v)} onGestureBegin={onGestureBegin} onGestureCommit={onGestureCommit} onGestureCancel={onGestureCancel} />
-            <ParticleSlider label="Speed max" helpId="particle.speedMax" fieldKey="particle.speedMax" value={em.speedMax} min={0} max={50} step={0.05} disabled={disabled} onChange={(v) => scrubEm('speedMax', v)} onGestureBegin={onGestureBegin} onGestureCommit={onGestureCommit} onGestureCancel={onGestureCancel} />
-            <ParticleSlider label="Lifetime min" helpId="particle.lifetimeMin" fieldKey="particle.lifetimeMin" value={em.lifetimeMin} min={0.05} max={30} step={0.05} disabled={disabled} onChange={(v) => scrubEm('lifetimeMin', v)} onGestureBegin={onGestureBegin} onGestureCommit={onGestureCommit} onGestureCancel={onGestureCancel} />
-            <ParticleSlider label="Lifetime max" helpId="particle.lifetimeMax" fieldKey="particle.lifetimeMax" value={em.lifetimeMax} min={0.05} max={30} step={0.05} disabled={disabled} onChange={(v) => scrubEm('lifetimeMax', v)} onGestureBegin={onGestureBegin} onGestureCommit={onGestureCommit} onGestureCancel={onGestureCancel} />
-            <ParticleSlider label="Gravity" helpId="particle.gravity" fieldKey="particle.gravity" value={em.gravity} min={-50} max={50} step={0.05} disabled={disabled} onChange={(v) => scrubEm('gravity', v)} onGestureBegin={onGestureBegin} onGestureCommit={onGestureCommit} onGestureCancel={onGestureCancel} />
-            <ParticleSlider label="Drag" helpId="particle.drag" fieldKey="particle.drag" value={em.drag} min={0} max={5} step={0.01} disabled={disabled} onChange={(v) => scrubEm('drag', v)} onGestureBegin={onGestureBegin} onGestureCommit={onGestureCommit} onGestureCancel={onGestureCancel} />
-            <ParticleSlider label="Turbulence" helpId="particle.turbulence" fieldKey="particle.turbulence" value={em.turbulence} min={0} max={50} step={0.05} disabled={disabled} onChange={(v) => scrubEm('turbulence', v)} onGestureBegin={onGestureBegin} onGestureCommit={onGestureCommit} onGestureCancel={onGestureCancel} />
+            <DraftSliderField labelClassName="" label="Shape radius" helpId="particle.shapeRadius" fieldKey="particle.shapeRadius" value={em.shapeRadius} min={0} max={100} step={0.01} disabled={disabled} onChange={(v) => scrubEm('shapeRadius', v)} {...gesture} />
+            <DraftSliderField labelClassName="" label="Spread (°)" helpId="particle.spread" fieldKey="particle.spread" value={em.spread} min={0} max={180} step={1} disabled={disabled} onChange={(v) => scrubEm('spread', v)} {...gesture} />
+            <DraftSliderField labelClassName="" label="Speed min" helpId="particle.speedMin" fieldKey="particle.speedMin" value={em.speedMin} min={0} max={50} limitMax={em.speedMax} step={0.05} disabled={disabled} onChange={(v) => scrubEm('speedMin', v)} {...gesture} />
+            <DraftSliderField labelClassName="" label="Speed max" helpId="particle.speedMax" fieldKey="particle.speedMax" value={em.speedMax} min={0} max={50} limitMin={em.speedMin} step={0.05} disabled={disabled} onChange={(v) => scrubEm('speedMax', v)} {...gesture} />
+            <DraftSliderField labelClassName="" label="Lifetime min" helpId="particle.lifetimeMin" fieldKey="particle.lifetimeMin" value={em.lifetimeMin} min={0.05} max={30} limitMax={em.lifetimeMax} step={0.05} disabled={disabled} onChange={(v) => scrubEm('lifetimeMin', v)} {...gesture} />
+            <DraftSliderField labelClassName="" label="Lifetime max" helpId="particle.lifetimeMax" fieldKey="particle.lifetimeMax" value={em.lifetimeMax} min={0.05} max={30} limitMin={em.lifetimeMin} step={0.05} disabled={disabled} onChange={(v) => scrubEm('lifetimeMax', v)} {...gesture} />
+            <DraftSliderField labelClassName="" label="Gravity" helpId="particle.gravity" fieldKey="particle.gravity" value={em.gravity} min={-50} max={50} step={0.05} disabled={disabled} onChange={(v) => scrubEm('gravity', v)} {...gesture} />
+            <DraftSliderField labelClassName="" label="Drag" helpId="particle.drag" fieldKey="particle.drag" value={em.drag} min={0} max={5} step={0.01} disabled={disabled} onChange={(v) => scrubEm('drag', v)} {...gesture} />
+            <DraftSliderField labelClassName="" label="Turbulence" helpId="particle.turbulence" fieldKey="particle.turbulence" value={em.turbulence} min={0} max={50} step={0.05} disabled={disabled} onChange={(v) => scrubEm('turbulence', v)} {...gesture} />
             <label className="bb-field" {...helpProps('particle.angularVelocity')}>
               <span>Angular vel min / max</span>
               <div className="bb-particle-curve__row">
@@ -544,8 +515,10 @@ export function ParticleDefinitionForm({
               onChange={(velocityOverLife) => patchEmitter({ velocityOverLife })}
             />
           </FieldGroup>
+          </FieldMemoryScope>
         </Collapsible>
       )}
     </CollapsibleGroup>
+    </FieldMemoryScope>
   );
 }

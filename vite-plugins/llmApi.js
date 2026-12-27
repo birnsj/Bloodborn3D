@@ -159,7 +159,7 @@ export function llmApiPlugin() {
           sendJson(res, 404, { ok: false, error: `Unknown action: ${action}`, code: 'NOT_FOUND' });
         } catch (err) {
           const status = err?.code === 'APPROVAL_REQUIRED' ? 400
-            : err?.code === 'NO_API_KEY' || err?.code === 'NO_MODEL' ? 400
+            : ['NO_API_KEY', 'NO_MODEL', 'VISION_NEEDS_MODEL'].includes(err?.code) ? 400
               : err?.code === 'ESTIMATE_NOT_FOUND' || err?.code === 'ESTIMATE_EXPIRED' ? 400
                 : err?.status && err.status >= 400 && err.status < 600 ? err.status
                   : 500;

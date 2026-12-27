@@ -262,9 +262,11 @@ describe('Skybox in World Settings, Play and the player', () => {
     expect(normalizeWorldScene({ skyboxAssetId: '' }).skyboxAssetId).toBeNull();
     expect(normalizeWorldScene(null).skyboxRotation).toBe(0);
     expect(normalizeWorldScene(null).skyboxOffset).toBe(0);
-    expect(normalizeWorldScene({ skyboxRotation: 400, skyboxOffset: 12000 })).toMatchObject({
+    expect(normalizeWorldScene(null).skyboxSkyOffset).toBe(0);
+    expect(normalizeWorldScene({ skyboxRotation: 400, skyboxOffset: 12000, skyboxSkyOffset: -12000 })).toMatchObject({
       skyboxRotation: 360,
       skyboxOffset: 10000,
+      skyboxSkyOffset: -10000,
     });
     expect(baseScene.skyboxAssetId).toBe('sky_w');
     expect(normalizeWorldScene(JSON.parse(JSON.stringify(baseScene))).skyboxAssetId).toBe('sky_w');

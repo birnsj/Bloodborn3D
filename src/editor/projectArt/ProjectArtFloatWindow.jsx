@@ -4,11 +4,7 @@ import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
 import { useLayout } from '../layout/LayoutContext.jsx';
 import { ProjectArtFloatActions } from './ProjectArtFloatActions.jsx';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
-import {
-  clearSelectedRegion,
-  getAiAssetsUiState,
-  setSelectedRegion,
-} from '../aiAssets/aiAssetsUiStore.js';
+import { getAiAssetsUiState } from '../aiAssets/aiAssetsUiStore.js';
 import { sendRegionToGeneration } from './generationHandoff.js';
 import { getPromptTemplate } from './promptTemplates.js';
 import { projectArtFullImageUrl } from './projectArtStore.js';
@@ -28,20 +24,10 @@ import {
 import { WindowChromeButtons } from '../../ui/WindowChromeButtons.jsx';
 import { useFloatingWindowChrome } from '../../ui/useFloatingWindowChrome.js';
 import { ProjectArtRegionOverlay } from './ProjectArtRegionOverlay.jsx';
-import { regionWithMovedCorner } from './regionCorners.js';
 import { useProjectArtFloatImageMenu } from './useProjectArtFloatImageMenu.js';
-
-function clamp01(n) {
-  return Math.min(1, Math.max(0, Number(n) || 0));
-}
-
-function readUiScale(el) {
-  const app = el?.closest?.('.bb-app');
-  const scaleRaw = app
-    ? Number(getComputedStyle(app).getPropertyValue('--bb-ui-scale'))
-    : 1;
-  return Number.isFinite(scaleRaw) && scaleRaw > 0 ? scaleRaw : 1;
-}
+import { useRegionSelect } from './useRegionSelect.js';
+import { readUiScale } from '../../ui/uiScale.js';
+import { usePointerDrag } from '../../ui/pointerDrag.js';
 
 /**
  * One Project Art floating preview window.
@@ -50,21 +36,32 @@ export function ProjectArtFloatWindow({ win, focused = false, zIndex = 214 }) {
   const { notify, setStatus, registry, refreshRegistry } = useAssetBrowser();
   const { setWorkspace } = useLayout();
   const [natural, setNatural] = useState({ w: 0, h: 0 });
-  const [regionMode, setRegionMode] = useState(false);
-  const [editMode, setEditMode] = useState(false);
-  const [region, setRegion] = useState(null);
-  const [dragRegion, setDragRegion] = useState(null);
-  const [imageLayout, setImageLayout] = useState(null);
   const [sending, setSending] = useState(false);
   const [faceIntent, setFaceIntent] = useState(() => getFaceTextureIntent());
   const [dragPos, setDragPos] = useState(null);
   const pos = dragPos ?? { x: win.x, y: win.y ?? 72 };
+  const {
+    imgRef,
+    region,
+    dragRegion,
+    regionMode,
+    setRegionMode,
+    editMode,
+    setEditMode,
+    imageLayout,
+    bumpLayout,
+    stageHandlers,
+    onCornerMove,
+    clearRegion: onClearRegion,
+  } = useRegionSelect({
+    item: win.item,
+    armRegion: win.armRegion,
+    observeKey: win.item ? `${win.item.id}:${win.w}x${win.h}` : null,
+    stopPropagation: true,
+  });
 
-  const imgRef = useRef(null);
   const panelRef = useRef(null);
-  const dragStartRef = useRef(null);
-  const panelDragRef = useRef(null);
-  const resizeRef = useRef(null);
+  const startDrag = usePointerDrag();
   const userSizedRef = useRef(false);
   const getHostEl = useCallback(
     () => panelRef.current?.closest?.('.bb-app') || document.querySelector('.bb-app'),
@@ -94,16 +91,6 @@ export function ProjectArtFloatWindow({ win, focused = false, zIndex = 214 }) {
   useEffect(() => {
     userSizedRef.current = false;
     setNatural({ w: 0, h: 0 });
-    setRegionMode(Boolean(win.armRegion));
-    setEditMode(false);
-    setDragRegion(null);
-    dragStartRef.current = null;
-    const stored = getAiAssetsUiState().selectedRegion;
-    if (stored && win.item?.id && stored.itemId === win.item.id) {
-      setRegion(stored);
-    } else {
-      setRegion(null);
-    }
   }, [win.item?.id, win.armRegion]);
 
   useEffect(() => {
@@ -126,36 +113,7 @@ export function ProjectArtFloatWindow({ win, focused = false, zIndex = 214 }) {
     };
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
-  }, [focused, regionMode, editMode, win.id]);
-
-  const bumpLayout = useCallback(() => {
-    const img = imgRef.current;
-    if (!img?.naturalWidth || !img.clientWidth || !img.clientHeight) {
-      setImageLayout(null);
-      return;
-    }
-    const scale = Math.min(
-      img.clientWidth / img.naturalWidth,
-      img.clientHeight / img.naturalHeight,
-    );
-    const w = img.naturalWidth * scale;
-    const h = img.naturalHeight * scale;
-    setImageLayout({
-      w,
-      h,
-      offX: img.offsetLeft + (img.clientWidth - w) / 2,
-      offY: img.offsetTop + (img.clientHeight - h) / 2,
-    });
-  }, []);
-
-  useEffect(() => {
-    const img = imgRef.current;
-    if (!img || typeof ResizeObserver === 'undefined') return undefined;
-    bumpLayout();
-    const observer = new ResizeObserver(bumpLayout);
-    observer.observe(img);
-    return () => observer.disconnect();
-  }, [win.item?.id, win.w, win.h, bumpLayout]);
+  }, [focused, regionMode, editMode, win.id, setEditMode, setRegionMode]);
 
   useLayoutEffect(() => {
     if (chrome.isMaximized || chrome.isMinimized) return undefined;
@@ -200,97 +158,6 @@ export function ProjectArtFloatWindow({ win, focused = false, zIndex = 214 }) {
     chrome.isMaximized,
     chrome.isMinimized,
   ]);
-
-  const pointToNormalized = useCallback((event) => {
-    const img = imgRef.current;
-    if (!img || !img.naturalWidth || !img.naturalHeight) return null;
-    const rect = img.getBoundingClientRect();
-    if (!rect.width || !rect.height) return null;
-    const scale = Math.min(rect.width / img.naturalWidth, rect.height / img.naturalHeight);
-    const w = img.naturalWidth * scale;
-    const h = img.naturalHeight * scale;
-    const left = rect.left + (rect.width - w) / 2;
-    const top = rect.top + (rect.height - h) / 2;
-    return {
-      x: clamp01((event.clientX - left) / w),
-      y: clamp01((event.clientY - top) / h),
-    };
-  }, []);
-
-  const rectFromPoints = (a, b) => ({
-    x: Math.min(a.x, b.x),
-    y: Math.min(a.y, b.y),
-    width: Math.abs(a.x - b.x),
-    height: Math.abs(a.y - b.y),
-  });
-
-  const onStagePointerDown = useCallback((event) => {
-    if (!regionMode || event.button !== 0) return;
-    const point = pointToNormalized(event);
-    if (!point) return;
-    event.preventDefault();
-    event.stopPropagation();
-    dragStartRef.current = point;
-    setDragRegion({ ...point, width: 0, height: 0 });
-    event.currentTarget.setPointerCapture?.(event.pointerId);
-  }, [regionMode, pointToNormalized]);
-
-  const onStagePointerMove = useCallback((event) => {
-    const start = dragStartRef.current;
-    if (!start) return;
-    const point = pointToNormalized(event);
-    if (point) setDragRegion(rectFromPoints(start, point));
-  }, [pointToNormalized]);
-
-  const onStagePointerUp = useCallback((event) => {
-    const start = dragStartRef.current;
-    if (!start) return;
-    dragStartRef.current = null;
-    try {
-      event.currentTarget.releasePointerCapture?.(event.pointerId);
-    } catch {
-      /* ignore */
-    }
-    const point = pointToNormalized(event);
-    setDragRegion(null);
-    const item = win.item;
-    if (!point || !item) return;
-    const rect = rectFromPoints(start, point);
-    if (rect.width < 0.01 || rect.height < 0.01) return;
-    const img = imgRef.current;
-    const committed = {
-      itemId: item.id,
-      relativePath: item.relativePath,
-      title: item.title,
-      ...rect,
-      naturalWidth: img?.naturalWidth || 0,
-      naturalHeight: img?.naturalHeight || 0,
-    };
-    setRegion(committed);
-    setSelectedRegion(committed);
-    setRegionMode(false);
-    setEditMode(false);
-  }, [pointToNormalized, win.item]);
-
-  const onCornerMove = useCallback((index, event) => {
-    const point = pointToNormalized(event);
-    if (!point) return;
-    setRegion((prev) => {
-      if (!prev) return prev;
-      const next = regionWithMovedCorner(prev, index, point);
-      if (next !== prev) setSelectedRegion(next);
-      return next;
-    });
-  }, [pointToNormalized]);
-
-  const onClearRegion = useCallback(() => {
-    setRegion(null);
-    setDragRegion(null);
-    setEditMode(false);
-    dragStartRef.current = null;
-    const stored = getAiAssetsUiState().selectedRegion;
-    if (!stored || stored.itemId === win.item?.id) clearSelectedRegion();
-  }, [win.item?.id]);
 
   const onSendRegion = useCallback(async () => {
     const item = win.item;
@@ -338,39 +205,29 @@ export function ProjectArtFloatWindow({ win, focused = false, zIndex = 214 }) {
     e.preventDefault();
     focusProjectArtFloat(win.id);
     const scale = readUiScale(e.currentTarget);
-    panelDragRef.current = {
-      startX: e.clientX,
-      startY: e.clientY,
-      origX: pos.x == null
-        ? Math.max(8, window.innerWidth - win.w * scale - 24)
-        : pos.x,
-      origY: pos.y ?? 72,
-      scale,
-    };
-    const onMove = (ev) => {
-      const d = panelDragRef.current;
-      if (!d) return;
-      const dx = (ev.clientX - d.startX) / d.scale;
-      const dy = (ev.clientY - d.startY) / d.scale;
-      setDragPos(clampProjectArtFloatPosition({
-        x: d.origX + dx,
-        y: d.origY + dy,
-        w: win.w,
-        viewportW: window.innerWidth,
-        viewportH: window.innerHeight,
-      }));
-    };
-    const onUp = () => {
-      panelDragRef.current = null;
-      window.removeEventListener('pointermove', onMove);
-      window.removeEventListener('pointerup', onUp);
-      setDragPos((current) => {
-        if (current) updateProjectArtFloatGeometry({ x: current.x, y: current.y }, win.id);
-        return null;
-      });
-    };
-    window.addEventListener('pointermove', onMove);
-    window.addEventListener('pointerup', onUp);
+    const startX = e.clientX;
+    const startY = e.clientY;
+    const origX = pos.x == null
+      ? Math.max(8, window.innerWidth - win.w * scale - 24)
+      : pos.x;
+    const origY = pos.y ?? 72;
+    let latest = null;
+    startDrag({
+      onMove: (ev) => {
+        latest = clampProjectArtFloatPosition({
+          x: origX + (ev.clientX - startX) / scale,
+          y: origY + (ev.clientY - startY) / scale,
+          w: win.w,
+          viewportW: window.innerWidth,
+          viewportH: window.innerHeight,
+        });
+        setDragPos(latest);
+      },
+      onEnd: () => {
+        if (latest) updateProjectArtFloatGeometry({ x: latest.x, y: latest.y }, win.id);
+        setDragPos(null);
+      },
+    });
   };
 
   const onResizeCornerDown = (e) => {
@@ -381,30 +238,14 @@ export function ProjectArtFloatWindow({ win, focused = false, zIndex = 214 }) {
     focusProjectArtFloat(win.id);
     const scale = readUiScale(e.currentTarget);
     userSizedRef.current = true;
-    resizeRef.current = {
-      startX: e.clientX,
-      startY: e.clientY,
-      origW: win.w,
-      origH: win.h,
-      scale,
-    };
-    const onMove = (ev) => {
-      const r = resizeRef.current;
-      if (!r) return;
-      const dw = (ev.clientX - r.startX) / r.scale;
-      const dh = (ev.clientY - r.startY) / r.scale;
-      updateProjectArtFloatGeometry({
-        w: r.origW + dw,
-        h: r.origH + dh,
-      }, win.id);
-    };
-    const onUp = () => {
-      resizeRef.current = null;
-      window.removeEventListener('pointermove', onMove);
-      window.removeEventListener('pointerup', onUp);
-    };
-    window.addEventListener('pointermove', onMove);
-    window.addEventListener('pointerup', onUp);
+    const startX = e.clientX;
+    const startY = e.clientY;
+    startDrag({
+      onMove: (ev) => updateProjectArtFloatGeometry({
+        w: win.w + (ev.clientX - startX) / scale,
+        h: win.h + (ev.clientY - startY) / scale,
+      }, win.id),
+    });
   };
 
   if (typeof document === 'undefined' || !win?.item) return null;
@@ -440,7 +281,6 @@ export function ProjectArtFloatWindow({ win, focused = false, zIndex = 214 }) {
           e.stopPropagation();
           focusProjectArtFloat(win.id);
         }}
-        {...helpProps('projectArt.floatViewer')}
       >
         <header
           className="bb-dialog__header bb-dialog__header--window bb-project-art-preview__bar"
@@ -468,7 +308,6 @@ export function ProjectArtFloatWindow({ win, focused = false, zIndex = 214 }) {
             <div
               className="bb-project-art-preview__face-banner"
               role="status"
-              {...helpProps('projectArt.floatViewer.faceTexture')}
             >
               <span>
                 Generating for face
@@ -484,6 +323,7 @@ export function ProjectArtFloatWindow({ win, focused = false, zIndex = 214 }) {
                   clearFaceTextureIntent();
                   setStatus?.('Face texture cancelled');
                 }}
+                {...helpProps('projectArt.floatViewer.faceTexture')}
               >
                 Cancel
               </button>
@@ -494,12 +334,8 @@ export function ProjectArtFloatWindow({ win, focused = false, zIndex = 214 }) {
               regionMode ? ' bb-project-art-detail__region-mode' : ''
             }${editMode ? ' is-editing' : ''}`}
             style={{ '--tex-aspect': String(aspect) }}
-            onPointerDown={onStagePointerDown}
-            onPointerMove={onStagePointerMove}
-            onPointerUp={onStagePointerUp}
-            onPointerCancel={onStagePointerUp}
+            {...stageHandlers}
             onContextMenu={onImageContextMenu}
-            {...helpProps('projectArt.floatViewer.stage')}
           >
             <div className="bb-asset-preview__surface bb-asset-preview__surface--image bb-project-art-preview__surface">
               {url ? (

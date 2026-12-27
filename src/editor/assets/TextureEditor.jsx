@@ -20,6 +20,7 @@ import { useEditor } from '../EditorContext.jsx';
 import { TEXTURE_TILE_EDITOR_UNITS } from '../../geometry/uvMapping.js';
 import { registerSaveAllModule } from '../saveAllRegistry.js';
 import { useDraftSaveHotkey } from '../useDraftSaveHotkey.js';
+import { useDraftUndoHotkey } from '../useDraftUndoHotkey.js';
 import { SAVE_AS_LABEL } from '../saveAs.js';
 import { EditorIdentityBar } from '../layout/EditorIdentityBar.jsx';
 import { EditorActionBar } from '../layout/EditorActionBar.jsx';
@@ -93,30 +94,23 @@ export function TextureEditor({
       if (typeof draft?.save !== 'function') throw new Error('Could not save the texture');
       await draft.save();
     },
+    discard: () => draft?.revert?.(),
   });
 
-  useEffect(() => {
-    const onKey = (e) => {
-      if (!(e.ctrlKey || e.metaKey)) return;
-      if (!rootRef.current?.contains(e.target)) return;
-      const key = e.key.toLowerCase();
-      if (key === 'z') {
-        e.preventDefault();
-        if (e.shiftKey) draft?.redo?.();
-        else draft?.undo?.();
-      } else if (key === 'y') {
-        e.preventDefault();
-        draft?.redo?.();
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [draft]);
+  useDraftUndoHotkey({
+    rootRef,
+    undo: () => draft?.undo?.(),
+    redo: () => draft?.redo?.(),
+  });
 
   useEffect(() => {
     if (!onClose) return undefined;
     const onKey = (e) => {
       if (e.key !== 'Escape') return;
+      // Only Escape pressed in this editor; dialogs and the rest of the app keep their own.
+      if (!rootRef.current?.contains(e.target) || document.querySelector('.bb-dialog-root')) return;
+      // In a field, Escape cancels that edit.
+      if (e.target.closest?.('input, textarea, select')) return;
       e.preventDefault();
       e.stopPropagation();
       onClose();
@@ -151,6 +145,8 @@ export function TextureEditor({
     <div
       className="bb-texture-editor"
       ref={rootRef}
+      // Escape and undo act on whatever has focus (useDraftUndoHotkey keeps it here on a click).
+      tabIndex={-1}
       data-texture-editor={asset.id}
       {...tutorialProps('details.textureEditor')}
     >

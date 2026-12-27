@@ -430,6 +430,7 @@ export async function openArtGenerate({ confirmSpend = false } = {}) {
     throw err;
   }
 
+  const promptTemplateId = currentPromptTemplateId();
   setState({
     phase: 'submitting',
     busy: true,
@@ -491,7 +492,7 @@ export async function openArtGenerate({ confirmSpend = false } = {}) {
       submitLocked: false,
       // Clear spent estimate so a second Generate gets a fresh cost estimate.
       estimate: null,
-      staging: downloaded.staging,
+      staging: downloaded.staging && { ...downloaded.staging, promptTemplateId },
       job: downloaded.job || waited.job,
       previewUrl: stagingId ? openArtStagingPreviewUrl(stagingId) : null,
     });
@@ -524,8 +525,16 @@ export async function openArtRefreshCredits() {
   }
 }
 
-async function knockOutTransparentCloudPlate(imported) {
-  const templateId = getAiAssetsUiState().selectedPromptTemplateId;
+function currentPromptTemplateId() {
+  const ai = getAiAssetsUiState();
+  return ai.selectedPromptTemplateId || ai.generationOrigin?.promptTemplateId || null;
+}
+
+async function knockOutTransparentCloudPlate(imported, staging) {
+  // The picture keeps the template it was generated with; the picker may have moved on since.
+  const templateId = staging?.promptTemplateId !== undefined
+    ? staging.promptTemplateId
+    : currentPromptTemplateId();
   if (templateId !== 'transparent_clouds') return;
   const id = imported?.texture?.id;
   const url = imported?.previewUrl
@@ -534,7 +543,7 @@ async function knockOutTransparentCloudPlate(imported) {
   const res = await fetch(url);
   if (!res.ok) return;
   const bytes = new Uint8Array(await res.arrayBuffer());
-  const converted = await makeParticleSheetTransparentPng(bytes);
+  const converted = await makeParticleSheetTransparentPng(bytes, { keepExistingAlpha: true });
   if (!converted) return;
   await replaceTextureFile(id, new Blob([converted], { type: 'image/png' }));
 }
@@ -546,13 +555,19 @@ export async function openArtImportTexture({ folder = null } = {}) {
   }
   setState({ busy: true, error: null });
   try {
-    const imported = await importOpenArtStaging({
-      stagingId: state.staging.stagingId,
+    const { staging } = state;
+    let imported = await importOpenArtStaging({
+      stagingId: staging.stagingId,
       createMaterial: false,
       textureName: suggestName(state.prompt, 'OpenArt Texture'),
       folder,
     });
-    await knockOutTransparentCloudPlate(imported);
+    // The texture is saved by now, so a failed clean-up must not read as a failed import.
+    try {
+      await knockOutTransparentCloudPlate(imported, staging);
+    } catch (err) {
+      imported = { ...imported, cleanupError: err?.message || String(err) };
+    }
     setState({ busy: false, imported: { ...imported, kind: 'texture' } });
     return imported;
   } catch (err) {

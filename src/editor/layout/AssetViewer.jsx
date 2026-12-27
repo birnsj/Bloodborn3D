@@ -233,11 +233,13 @@ export function AssetViewer({ docked = false } = {}) {
       openLensflareEditor(asset.id);
       return;
     }
+    // A dirty editor asks before changing asset (`changed` is then a promise), so the window
+    // is only captioned with the new asset when the change happened at once.
     if (asset?.type === 'texture') {
-      setTextureEditorAssetId(asset.id);
+      const changed = setTextureEditorAssetId(asset.id);
       const api = dockApiRef?.current;
       if (api) {
-        openTextureEditorPanel(api, asset, {
+        openTextureEditorPanel(api, changed === true ? asset : null, {
           scale: viewScaleFactor(layout.uiScale),
           openAlreadyTabbed,
         });
@@ -246,10 +248,10 @@ export function AssetViewer({ docked = false } = {}) {
       return;
     }
     if (asset?.type === 'material') {
-      setMaterialEditorAssetId(asset.id);
+      const changed = setMaterialEditorAssetId(asset.id);
       const api = dockApiRef?.current;
       if (api) {
-        openMaterialEditorPanel(api, asset, {
+        openMaterialEditorPanel(api, changed === true ? asset : null, {
           scale: viewScaleFactor(layout.uiScale),
           openAlreadyTabbed,
         });
@@ -258,10 +260,10 @@ export function AssetViewer({ docked = false } = {}) {
       return;
     }
     if (asset?.type === 'particle') {
-      setParticleEditorAssetId(asset.id);
+      const changed = setParticleEditorAssetId(asset.id);
       const api = dockApiRef?.current;
       if (api) {
-        openParticleEditorPanel(api, asset, {
+        openParticleEditorPanel(api, changed === true ? asset : null, {
           scale: viewScaleFactor(layout.uiScale),
           openAlreadyTabbed,
         });

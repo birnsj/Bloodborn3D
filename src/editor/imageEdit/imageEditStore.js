@@ -9,6 +9,7 @@
  * Result, or after the paid upscale hands off to OpenArt).
  */
 import { useSyncExternalStore } from 'react';
+import { routeAssetChange } from '../persistence/assetCloseGuard.js';
 
 // A counter, not a clock: two opens in the same millisecond must still be two sessions.
 let seq = 0;
@@ -29,9 +30,11 @@ export function subscribeImageEdit(fn) {
   return () => listeners.delete(fn);
 }
 
+/** Unsaved edits on the open picture are asked about first (see routeAssetChange). */
 export function openImageEdit(source) {
   if (!source?.url) throw new Error('No image to edit');
-  emit({ ...state, source: { ...source }, openedAt: ++seq });
+  const next = { ...source };
+  return routeAssetChange('imageEditor', () => emit({ ...state, source: next, openedAt: ++seq }));
 }
 
 export function closeImageEdit() {

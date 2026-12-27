@@ -59,6 +59,8 @@ function EditorDialogProviderInner({ children }) {
   const browseCreateProjectParentRef = useRef(async () => {});
   const queueRef = useRef([]);
   const inputRef = useRef(null);
+  const defaultButtonRef = useRef(null);
+  const cancelButtonRef = useRef(null);
   const activeRef = useRef(null);
   activeRef.current = active;
 
@@ -157,6 +159,14 @@ function EditorDialogProviderInner({ children }) {
     return () => window.clearTimeout(id);
   }, [active]);
 
+  // Every dialog (queued ones reuse the same buttons) starts on its default button. Without a
+  // Save choice the primary button discards, so Cancel is the default there.
+  useEffect(() => {
+    if (!active || ['prompt', 'color', 'newMap', 'createProject'].includes(active.kind)) return;
+    const noSave = active.kind === 'unsavedClose' && active.canSave === false;
+    (noSave ? cancelButtonRef : defaultButtonRef).current?.focus();
+  }, [active]);
+
   useEffect(() => {
     if (!active || active.kind !== 'color') return;
     const initial = normalizeIconColor(active.initialValue) || '#8490a4';
@@ -190,9 +200,11 @@ function EditorDialogProviderInner({ children }) {
         && current.kind !== 'newMap'
         && current.kind !== 'createProject'
       ) {
+        // A focused dialog button (Cancel, Don't Save) acts on Enter itself.
+        if (e.target?.closest?.('.bb-dialog-root button')) return;
         e.preventDefault();
         if (current.kind === 'confirm') dismiss(true);
-        else if (current.kind === 'unsavedClose') dismiss(current.canSave === false ? 'discard' : 'save');
+        else if (current.kind === 'unsavedClose') dismiss(current.canSave === false ? null : 'save');
         else dismiss(undefined);
       }
     };
@@ -549,6 +561,7 @@ function EditorDialogProviderInner({ children }) {
             || active.kind === 'createProject'
           ) && (
             <button
+              ref={cancelButtonRef}
               type="button"
               className="bb-btn"
               onClick={() => dismiss(null)}
@@ -577,7 +590,7 @@ function EditorDialogProviderInner({ children }) {
           <button
             type="button"
             className={`bb-btn${active.tone === 'danger' ? ' bb-btn--record' : ' bb-btn--primary'}`}
-            autoFocus={active.kind !== 'prompt' && active.kind !== 'color' && active.kind !== 'newMap' && active.kind !== 'createProject'}
+            ref={defaultButtonRef}
             onClick={() => {
               if (active.kind === 'prompt') {
                 dismiss(inputRef.current?.value ?? '');

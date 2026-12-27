@@ -1,19 +1,14 @@
 /**
- * Level Skybox Offset: raise or lower the sky without tilting the horizon.
- *
- * Image skies are infinite, so Offset (editor units) is converted here to a
- * panorama V shift. A sky scene uses the same Offset as a world-Y move.
+ * Level sky Offset math. A zero Sky offset keeps the panorama Sky Works draws.
+ * A non-zero Sky offset shifts that panorama in V so the horizon stays level.
+ * Object offset stays a world-Y move for sky-scene objects and the cloud sphere.
  * Runtime only: no React, no editor imports.
  */
 
 import * as THREE from 'three';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
+import { SKYBOX_OFFSET_EU_PER_V, SKYBOX_OFFSET_V_LIMIT } from '../core/skyOffset.js';
 import { markOwnedGpuResource } from './gpuResources.js';
-
-/** Editor units that move the sampled panorama by one full V. */
-export const SKYBOX_OFFSET_EU_PER_V = 4000;
-/** Keep a little of the poles so a large Offset cannot empty the sky. */
-export const SKYBOX_OFFSET_V_LIMIT = 0.45;
 
 /**
  * Panorama V shift for a level Offset. Positive Offset raises the sky on screen,
@@ -48,17 +43,75 @@ void main() {
 }
 `;
 
-/**
- * Copy an equirect into a new target with the Offset V shift applied.
- * Caller owns and must dispose the returned target.
- * @param {THREE.WebGLRenderer} renderer
- * @param {THREE.Texture} source
- * @param {number} offsetEu
- * @returns {THREE.WebGLRenderTarget|null}
- */
-export function bakeSkyboxOffsetEquirect(renderer, source, offsetEu) {
-  const shift = skyboxOffsetVShift(offsetEu);
-  if (!renderer || !source || shift === 0) return null;
+/** Copies an equirect with the Sky-offset V shift. One material and quad serve every bake. */
+export class SkyboxOffsetBaker {
+  constructor() {
+    this._material = null;
+    this._quad = null;
+  }
+
+  _ensureQuad() {
+    if (this._quad) return this._quad;
+    this._material = new THREE.ShaderMaterial({
+      uniforms: {
+        tSource: { value: null },
+        uShift: { value: 0 },
+      },
+      vertexShader: OFFSET_VERTEX,
+      fragmentShader: OFFSET_FRAGMENT,
+      depthTest: false,
+      depthWrite: false,
+    });
+    this._quad = new FullScreenQuad(this._material);
+    return this._quad;
+  }
+
+  /**
+   * Copy an equirect into a new target with the offset applied.
+   * Caller owns and must dispose the returned target.
+   * @param {THREE.WebGLRenderer} renderer
+   * @param {THREE.Texture} source
+   * @param {number} offsetEu
+   * @returns {THREE.WebGLRenderTarget|null}
+   */
+  bake(renderer, source, offsetEu) {
+    const shift = skyboxOffsetVShift(offsetEu);
+    if (!renderer || !source || shift === 0) return null;
+    const quad = this._ensureQuad();
+    const target = createShiftedTarget(source);
+    this._material.uniforms.tSource.value = source;
+    this._material.uniforms.uShift.value = shift;
+
+    const prevTarget = renderer.getRenderTarget();
+    const prevTone = renderer.toneMapping;
+    const prevOutput = renderer.outputColorSpace;
+    const prevAutoClear = renderer.autoClear;
+    try {
+      renderer.toneMapping = THREE.NoToneMapping;
+      renderer.outputColorSpace = source.colorSpace || THREE.LinearSRGBColorSpace;
+      renderer.autoClear = true;
+      renderer.setRenderTarget(target);
+      quad.render(renderer);
+    } finally {
+      renderer.setRenderTarget(prevTarget);
+      renderer.toneMapping = prevTone;
+      renderer.outputColorSpace = prevOutput;
+      renderer.autoClear = prevAutoClear;
+      // Do not keep a sky image alive after it is replaced.
+      this._material.uniforms.tSource.value = null;
+    }
+    return target;
+  }
+
+  dispose() {
+    // FullScreenQuad.dispose() frees the shared quad geometry, so only the material is released.
+    this._material?.dispose();
+    this._material = null;
+    this._quad = null;
+  }
+}
+
+function createShiftedTarget(source) {
   const width = Math.max(2, source.image?.width || 1024);
   const height = Math.max(1, source.image?.height || 512);
   const hdr = source.type === THREE.HalfFloatType || source.type === THREE.FloatType;
@@ -76,37 +129,6 @@ export function bakeSkyboxOffsetEquirect(renderer, source, offsetEu) {
   target.texture.colorSpace = source.colorSpace || THREE.LinearSRGBColorSpace;
   target.texture.wrapS = THREE.RepeatWrapping;
   target.texture.wrapT = THREE.ClampToEdgeWrapping;
-
-  const material = new THREE.ShaderMaterial({
-    uniforms: {
-      tSource: { value: source },
-      uShift: { value: shift },
-    },
-    vertexShader: OFFSET_VERTEX,
-    fragmentShader: OFFSET_FRAGMENT,
-    depthTest: false,
-    depthWrite: false,
-  });
-  const quad = new FullScreenQuad(material);
-
-  const prevTarget = renderer.getRenderTarget();
-  const prevTone = renderer.toneMapping;
-  const prevOutput = renderer.outputColorSpace;
-  const prevAutoClear = renderer.autoClear;
-  try {
-    renderer.toneMapping = THREE.NoToneMapping;
-    renderer.outputColorSpace = source.colorSpace || THREE.LinearSRGBColorSpace;
-    renderer.autoClear = true;
-    renderer.setRenderTarget(target);
-    quad.render(renderer);
-  } finally {
-    renderer.setRenderTarget(prevTarget);
-    renderer.toneMapping = prevTone;
-    renderer.outputColorSpace = prevOutput;
-    renderer.autoClear = prevAutoClear;
-    // FullScreenQuad.dispose() frees the shared quad geometry, so only the material is released.
-    material.dispose();
-  }
   return target;
 }
 

@@ -7,7 +7,7 @@ import { PLAY_CONTROLLER_LABELS } from '../../core/worldPlay.js';
 import { Collapsible, CollapsibleGroup, CollapsibleGroupToolbar } from '../../ui/Collapsible.jsx';
 import { InspectorSearchBody } from '../../ui/InspectorSearchBody.jsx';
 import { useEditorContextMenu } from '../../ui/contextMenu/EditorContextMenu.jsx';
-import { DraftSliderField } from '../details/draftSliderField.jsx';
+import { FieldMemoryScope } from '../details/worldSettingFieldMemory.js';
 import { helpProps, tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 import {
   MeshyPreviewStats,
@@ -15,9 +15,14 @@ import {
 } from '../meshy/meshyPreviewChrome.jsx';
 import { PreviewIkControls } from '../meshy/PreviewIkControls.jsx';
 import { previewRigLabel } from '../meshy/detectSkeletonRig.js';
-import { PlayCameraFields } from '../play/PlayCameraFields.jsx';
 import { CollisionShapeFields } from './CollisionShapeFields.jsx';
 import { RagdollFineTuneFields } from './RagdollFineTuneFields.jsx';
+import {
+  CharacterHeightSlider,
+  CharacterPlayFields,
+  ReleaseRange,
+  ReleaseSliderField,
+} from './CharacterSliderFields.jsx';
 import { isSkeletalMeshAsset } from './skeletalMeshAssets.js';
 import { AssetSelect } from '../assets/AssetSelect.jsx';
 import { AiAuthoringPanel } from '../aiAuthoring/AiAuthoringPanel.jsx';
@@ -53,7 +58,7 @@ function RagdollScrub({
   helpId = null,
 }) {
   return (
-    <DraftSliderField
+    <ReleaseSliderField
       label={label}
       helpId={helpId}
       fieldKey={`characters.ragdoll.${label}`}
@@ -63,7 +68,7 @@ function RagdollScrub({
       step={step}
       disabled={disabled}
       labelClassName="bb-field-caption"
-      onChange={onChange}
+      onSave={onChange}
     />
   );
 }
@@ -392,12 +397,14 @@ export function CharactersInspectorPanel({
           </Collapsible>
 
           <Collapsible title="Play / Camera" storageKey="characters.play" defaultOpen>
-            <PlayCameraFields
+            <FieldMemoryScope owner={`controller:${controller.id}`}>
+            <CharacterPlayFields
+              key={controller.id}
               play={controller.play || DEFAULT_CHARACTER_PLAY}
               disabled={busy}
-              sliders
-              onChange={(partial) => onChangeControllerPlay?.(partial)}
+              onSave={onChangeControllerPlay}
             />
+            </FieldMemoryScope>
           </Collapsible>
 
           <Collapsible title="Preview" storageKey="characters.preview" defaultOpen>
@@ -438,6 +445,7 @@ export function CharactersInspectorPanel({
         placeholder="Search inspector"
         ariaLabel="Search inspector"
       >
+      <FieldMemoryScope owner={`character:${character?.id || ''}`}>
       <CollapsibleGroup showControls={false} storagePrefixes={['characters.']}>
         <div className="bb-characters__inspector-toolbar">
           {characterActions}
@@ -623,11 +631,11 @@ export function CharactersInspectorPanel({
 
         <Collapsible title="Play / Camera" storageKey="characters.play" defaultOpen>
           <div {...tutorialProps('characters.play')}>
-            <PlayCameraFields
+            <CharacterPlayFields
+              key={character.id}
               play={character.play || DEFAULT_CHARACTER_PLAY}
               disabled={busy}
-              sliders
-              onChange={(partial) => onChangePlay?.(partial)}
+              onSave={onChangePlay}
             />
           </div>
         </Collapsible>
@@ -642,18 +650,11 @@ export function CharactersInspectorPanel({
 
         <Collapsible title="Settings" storageKey="characters.settings" defaultOpen={false}>
           <div {...tutorialProps('characters.settings')}>
-          <DraftSliderField
-            label="Height (m)"
-            fieldKey="characters.height"
-            labelClassName="bb-field-caption"
-            min={0.1}
-            max={4}
-            step={0.01}
+          <CharacterHeightSlider
+            key={character.id}
+            heightMeters={character.heightMeters}
             disabled={busy}
-            value={character.heightMeters ?? 1.7}
-            onChange={(v) => {
-              onChangeHeight?.(Number.isFinite(v) && v > 0 ? v : null);
-            }}
+            onSave={onChangeHeight}
           />
           </div>
         </Collapsible>
@@ -702,51 +703,56 @@ export function CharactersInspectorPanel({
                 <span>Show shot trace</span>
               </label>
 
-              <label
-                className="bb-characters__ragdoll-force-slider"
-                {...helpProps('characters.ragdollForceAmount')}
+              <ReleaseRange
+                value={forceUnits}
+                onSave={(v) => onChangeRagdoll?.({ impulseStrength: v })}
               >
-                <span className="bb-characters__ragdoll-force-slider-label">Force</span>
-                <input
-                  type="range"
-                  className="bb-characters__ragdoll-force-range"
-                  disabled={busy}
-                  min={0}
-                  max={1.5}
-                  step={0.01}
-                  value={forceUnits}
-                  aria-label="Force"
-                  onChange={(e) => {
-                    onChangeRagdoll?.({ impulseStrength: Number(e.target.value) });
-                  }}
-                />
-                <span className="bb-characters__ragdoll-force-slider-value bb-characters__ragdoll-force-ref">
-                  <input
-                    type="number"
-                    className="bb-input bb-characters__ragdoll-force-units"
-                    disabled={busy}
-                    min={0}
-                    max={1.5}
-                    step={0.01}
-                    value={Number(forceUnits.toFixed(2))}
-                    aria-label="Force units"
-                    title="Force units (saved on the character)"
-                    onChange={(e) => {
-                      const n = Number(e.target.value);
-                      if (!Number.isFinite(n)) return;
-                      onChangeRagdoll?.({
-                        impulseStrength: Math.min(1.5, Math.max(0, n)),
-                      });
-                    }}
-                  />
-                  <span
-                    className="bb-characters__ragdoll-force-ms"
-                    title={`${RAGDOLL_SHOVE_SPEED_PER_UNIT} m/s per Force unit — weapon shove reference`}
+                {(shown, range) => (
+                  <label
+                    className="bb-characters__ragdoll-force-slider"
+                    {...helpProps('characters.ragdollForceAmount')}
                   >
-                    {`~${forceShoveMs < 10 ? forceShoveMs.toFixed(1) : Math.round(forceShoveMs)} m/s`}
-                  </span>
-                </span>
-              </label>
+                    <span className="bb-characters__ragdoll-force-slider-label">Force</span>
+                    <input
+                      type="range"
+                      className="bb-characters__ragdoll-force-range"
+                      disabled={busy}
+                      min={0}
+                      max={1.5}
+                      step={0.01}
+                      value={shown}
+                      aria-label="Force"
+                      {...range}
+                    />
+                    <span className="bb-characters__ragdoll-force-slider-value bb-characters__ragdoll-force-ref">
+                      <input
+                        type="number"
+                        className="bb-input bb-characters__ragdoll-force-units"
+                        disabled={busy}
+                        min={0}
+                        max={1.5}
+                        step={0.01}
+                        value={Number(shown.toFixed(2))}
+                        aria-label="Force units"
+                        title="Force units (saved on the character)"
+                        onChange={(e) => {
+                          const n = Number(e.target.value);
+                          if (!Number.isFinite(n)) return;
+                          onChangeRagdoll?.({
+                            impulseStrength: Math.min(1.5, Math.max(0, n)),
+                          });
+                        }}
+                      />
+                      <span
+                        className="bb-characters__ragdoll-force-ms"
+                        title={`${RAGDOLL_SHOVE_SPEED_PER_UNIT} m/s per Force unit — weapon shove reference`}
+                      >
+                        {`~${forceShoveMs < 10 ? forceShoveMs.toFixed(1) : Math.round(forceShoveMs)} m/s`}
+                      </span>
+                    </span>
+                  </label>
+                )}
+              </ReleaseRange>
               <div className="bb-characters__ragdoll-force-actions" role="group" aria-label="Force actions">
                 <button
                   type="button"
@@ -791,30 +797,35 @@ export function CharactersInspectorPanel({
                 <span>Auto reset</span>
               </label>
 
-              <label
-                className="bb-characters__ragdoll-force-slider"
-                {...helpProps('characters.ragdollSimLength')}
+              <ReleaseRange
+                value={Number.isFinite(ragdollSettings.settleStillSeconds)
+                  ? ragdollSettings.settleStillSeconds
+                  : 2.75}
+                onSave={(v) => onChangeRagdoll?.({ settleStillSeconds: v })}
               >
-                <span className="bb-characters__ragdoll-force-slider-label">Sim length</span>
-                <input
-                  type="range"
-                  className="bb-characters__ragdoll-force-range"
-                  disabled={busy || ragdollAutoReset === false}
-                  min={0.25}
-                  max={8}
-                  step={0.25}
-                  value={Number.isFinite(ragdollSettings.settleStillSeconds)
-                    ? ragdollSettings.settleStillSeconds
-                    : 2.75}
-                  aria-label="Sim length"
-                  onChange={(e) => {
-                    onChangeRagdoll?.({ settleStillSeconds: Number(e.target.value) });
-                  }}
-                />
-                <span className="bb-characters__ragdoll-force-slider-value">
-                  {Number(ragdollSettings.settleStillSeconds || 2.75).toFixed(2)}s
-                </span>
-              </label>
+                {(shown, range) => (
+                  <label
+                    className="bb-characters__ragdoll-force-slider"
+                    {...helpProps('characters.ragdollSimLength')}
+                  >
+                    <span className="bb-characters__ragdoll-force-slider-label">Sim length</span>
+                    <input
+                      type="range"
+                      className="bb-characters__ragdoll-force-range"
+                      disabled={busy || ragdollAutoReset === false}
+                      min={0.25}
+                      max={8}
+                      step={0.25}
+                      value={shown}
+                      aria-label="Sim length"
+                      {...range}
+                    />
+                    <span className="bb-characters__ragdoll-force-slider-value">
+                      {Number(shown || 2.75).toFixed(2)}s
+                    </span>
+                  </label>
+                )}
+              </ReleaseRange>
 
               <label
                 className="bb-characters__ragdoll-force-slider"
@@ -1048,6 +1059,7 @@ export function CharactersInspectorPanel({
           </div>
         </Collapsible>
       </CollapsibleGroup>
+      </FieldMemoryScope>
       </InspectorSearchBody>
     </aside>
   );

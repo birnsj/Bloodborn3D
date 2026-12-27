@@ -13,8 +13,8 @@ import {
   disposePmremTarget,
   loadEnvironmentEquirect,
 } from './environmentMapCache.js';
-import { bakeSkyboxOffsetEquirect } from './skyboxVerticalOffset.js';
 import { markOwnedGpuResource, ownTextureCopy } from './gpuResources.js';
+import { SkyboxOffsetBaker, skyboxOffsetVShift } from './skyboxVerticalOffset.js';
 import { applySkyLookUniforms, createProceduralSky } from './proceduralSky.js';
 import {
   DEFAULT_WORLD_AMBIENT,
@@ -53,6 +53,7 @@ export class WorldEnvironmentController {
     this._authoredEquirect = null;
     this._offsetEquirect = null;
     this._offsetKey = null;
+    this._offsetBaker = new SkyboxOffsetBaker();
     this._loadToken = 0;
     this._sky = null;
     this._grounded = null;
@@ -104,9 +105,6 @@ export class WorldEnvironmentController {
     }
     // The level keeps its authored fields; a resolved Skybox only overrides what is applied.
     this._settings = worldSceneWithSkybox(authored, skybox);
-    this._syncSkyboxOffset();
-    this._applyLighting();
-    this._applyBackgroundAndSky();
     this._syncAuthoredEnvironment();
   }
 
@@ -137,8 +135,9 @@ export class WorldEnvironmentController {
     this._removeSky();
     this._removeGrounded();
     this._removeProbe();
-    this._clearOffsetEquirect();
     this._clearAuthoredEquirect();
+    this._clearOffsetEquirect();
+    this._offsetBaker.dispose();
     disposePmremTarget(this._authoredPmrem);
     this._authoredPmrem = null;
     this._authoredAssetId = null;
@@ -198,9 +197,12 @@ export class WorldEnvironmentController {
     this._ensureSky(showSky);
     this._ensureGrounded(Boolean(s.groundedSkybox?.enabled));
 
-    if (type === 'environment' && (this._offsetEquirect?.texture || this.activeEnvironment)) {
-      // Offset shifts the visible panorama. Lighting stays on the unshifted PMREM.
-      this.scene.background = this._offsetEquirect?.texture || this.activeEnvironment;
+    // Sky offset 0 keeps the sharp panorama Sky Works draws. Lighting stays on the PMREM.
+    const panorama = type === 'environment'
+      ? this._offsetEquirect?.texture || this._authoredEquirect || this.activeEnvironment
+      : null;
+    if (panorama) {
+      this.scene.background = panorama;
     } else if (type === 'sky' && this._sky) {
       // Sky mesh provides the backdrop; clear color stays authored for any gaps.
       this.scene.background = new THREE.Color(s.background);
@@ -307,7 +309,6 @@ export class WorldEnvironmentController {
     if (!assetId) {
       this._loadToken += 1;
       this._clearAuthoredPmrem();
-      this._syncSkyboxOffset();
       this._applyLighting();
       this._applyBackgroundAndSky();
       this._syncProbe();
@@ -324,19 +325,21 @@ export class WorldEnvironmentController {
     const url = this._resolveUrl(assetId);
     if (!url) {
       this._clearAuthoredPmrem();
-      this._syncSkyboxOffset();
       this._applyLighting();
       this._applyBackgroundAndSky();
       this._syncProbe();
       return;
     }
 
+    // Show the new settings on the current maps while the next image loads.
+    this._syncSkyboxOffset();
+    this._applyLighting();
+    this._applyBackgroundAndSky();
     const token = ++this._loadToken;
     loadEnvironmentEquirect(url).then((equirect) => {
       if (token !== this._loadToken) return;
       if (!equirect) {
         this._clearAuthoredPmrem();
-        this._syncSkyboxOffset();
         this._applyLighting();
         this._applyBackgroundAndSky();
         this._syncProbe();
@@ -356,8 +359,8 @@ export class WorldEnvironmentController {
   }
 
   _clearAuthoredPmrem() {
-    this._clearOffsetEquirect();
     this._clearAuthoredEquirect();
+    this._clearOffsetEquirect();
     disposePmremTarget(this._authoredPmrem);
     this._authoredPmrem = null;
     this._authoredAssetId = null;
@@ -369,24 +372,29 @@ export class WorldEnvironmentController {
   }
 
   _clearOffsetEquirect() {
+    // three frees the cube map it builds from a background on the texture's dispose event,
+    // which disposing the render target alone never sends.
+    this._offsetEquirect?.texture?.dispose?.();
     this._offsetEquirect?.dispose?.();
     this._offsetEquirect = null;
     this._offsetKey = null;
   }
 
-  /** Rebuild the Offset-shifted sky when the level Offset or the loaded image changes. */
+  /** Rebuild the Sky-offset panorama when that offset or the loaded image changes. */
   _syncSkyboxOffset() {
-    const offset = Number(this._settings.skyboxOffset) || 0;
+    const offset = Number(this._settings.skyboxSkyOffset) || 0;
+    // Offsets past the visible limit share one shift, so they share one bake.
+    const shift = skyboxOffsetVShift(offset);
     const source = this._authoredEquirect;
-    if (!offset || !source || !this.renderer || !this._authoredPmrem?.texture) {
+    const showsPanorama = this._settings.backgroundType === 'environment';
+    if (!shift || !showsPanorama || !source || !this.renderer || !this._authoredPmrem?.texture) {
       this._clearOffsetEquirect();
       return;
     }
-    const key = `${source.uuid}:${offset}`;
+    const key = `${source.uuid}:${shift}`;
     if (this._offsetKey === key && this._offsetEquirect?.texture) return;
-    const next = bakeSkyboxOffsetEquirect(this.renderer, source, offset);
+    const next = this._offsetBaker.bake(this.renderer, source, offset);
     this._clearOffsetEquirect();
-    if (!next) return;
     this._offsetEquirect = next;
     this._offsetKey = key;
   }

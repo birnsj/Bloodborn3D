@@ -11,12 +11,6 @@ export function promptUsesChosenAsset(prompt) {
     || /\b(assign|apply|put) (this|the chosen)\b/.test(text);
 }
 
-export function chosenAssetPromptLine(asset, role) {
-  if (!asset?.id) return '';
-  const name = asset.name || asset.id;
-  return `Chosen ${role}: id=${asset.id} name=${name}. If the request says use this, change texture, or assign it, use this id.`;
-}
-
 export function pinLevelAiChosenMaterial(result, { prompt, materialId, actorIds } = {}) {
   if (!materialId || !promptUsesChosenAsset(prompt)) return result;
   const ids = (actorIds || []).map((id) => String(id || '').trim()).filter(Boolean);

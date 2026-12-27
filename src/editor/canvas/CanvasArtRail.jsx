@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
 import { useEditorContextMenu } from '../../ui/contextMenu/EditorContextMenu.jsx';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
@@ -13,13 +13,10 @@ import { useProjectArtCollections } from '../projectArt/panel/useProjectArtColle
 import { useProjectArtExternalLibrary } from '../projectArt/panel/useProjectArtExternalLibrary.js';
 import { useProjectArtImport } from '../projectArt/panel/useProjectArtImport.js';
 import {
-  getProjectArtState,
   getSelectedItems,
-  projectArtBootstrap,
   projectArtPreviewUrl,
-  refreshExternalLibraries,
-  subscribeProjectArt,
 } from '../projectArt/projectArtStore.js';
+import { useProjectArtRailStore } from '../projectArt/panel/useProjectArtRailStore.js';
 
 const THUMB_SIZE_KEY = 'bloodbound.canvas.artThumbSize';
 const THUMB_SIZE_MIN = 40;
@@ -43,33 +40,18 @@ function loadThumbSize() {
  * (no tags), size slider, then a tight thumb strip to drag onto the board.
  */
 export function CanvasArtRail() {
-  const [store, setStore] = useState(() => getProjectArtState());
   const [thumbSize, setThumbSize] = useState(loadThumbSize);
   const { confirm, prompt, alert } = useEditorDialogs();
   const { openFromEvent } = useEditorContextMenu();
   const { notify, setStatus } = useAssetBrowser();
+  const store = useProjectArtRailStore(notify);
   const fileRef = useRef(null);
-  const loadedRef = useRef(false);
 
   const folderDrop = useProjectArtFolderDrop({
     items: listArtItemsForFolderDrop(store),
     notify,
     setStatus,
   });
-
-  useEffect(() => subscribeProjectArt(setStore), []);
-  useEffect(() => {
-    if (loadedRef.current) return undefined;
-    loadedRef.current = true;
-    projectArtBootstrap().catch((err) => notify(err.message));
-    return undefined;
-  }, [notify]);
-  useEffect(() => {
-    refreshExternalLibraries().catch(() => {});
-    const onFocus = () => { refreshExternalLibraries().catch(() => {}); };
-    window.addEventListener('focus', onFocus);
-    return () => window.removeEventListener('focus', onFocus);
-  }, []);
 
   const { collections, tagCounts, entries } = useProjectArtLibraryView({ store });
   const selectedItems = getSelectedItems();

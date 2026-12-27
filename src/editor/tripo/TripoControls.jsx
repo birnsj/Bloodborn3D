@@ -33,6 +33,7 @@ import {
 } from '../../core/characterHeightPresets.js';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { DraftSliderField } from '../details/draftSliderField.jsx';
+import { FieldMemoryScope } from '../details/worldSettingFieldMemory.js';
 import { useEditorSettings } from '../EditorSettingsContext.jsx';
 import { useSendToWhiteboard } from '../canvas/useSendToWhiteboard.js';
 import {
@@ -489,23 +490,26 @@ export function TripoControls() {
                 </select>
               </label>
 
-              <DraftSliderField
-                label="Height (m)"
-                helpId="tripo.characterAge"
-                fieldKey="tripo.characterHeight"
-                labelClassName="bb-field-caption"
-                min={0.1}
-                max={10}
-                step={0.05}
-                disabled={ui.busy}
-                value={resolveCharacterStatureMeters({
-                  userSet: ui.characterHeightUserSet,
-                  userMeters: ui.characterHeightMeters,
-                  ageId: ui.characterAge,
-                  settings: heightOverrides,
-                }) || 1.75}
-                onChange={(v) => tripoSetCharacterHeightMeters(v)}
-              />
+              {/* Undo and Lock are per age, since picking an age replaces the height. */}
+              <FieldMemoryScope owner={`tripo:${ui.characterAge || 'adult'}`}>
+                <DraftSliderField
+                  label="Height (m)"
+                  helpId="tripo.characterAge"
+                  fieldKey="tripo.characterHeight"
+                  labelClassName="bb-field-caption"
+                  min={0.1}
+                  max={10}
+                  step={0.05}
+                  disabled={ui.busy}
+                  value={resolveCharacterStatureMeters({
+                    userSet: ui.characterHeightUserSet,
+                    userMeters: ui.characterHeightMeters,
+                    ageId: ui.characterAge,
+                    settings: heightOverrides,
+                  }) || 1.75}
+                  onChange={(v) => tripoSetCharacterHeightMeters(v)}
+                />
+              </FieldMemoryScope>
 
               <label className="bb-field bb-field--row">
                 <input

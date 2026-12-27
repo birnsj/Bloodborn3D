@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useSnapshotGesture } from './useSnapshotGesture.js';
 import { useEditor } from '../EditorContext.jsx';
 import { Collapsible } from '../../ui/Collapsible.jsx';
 import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
@@ -25,7 +25,11 @@ export function PrimScrubNumber({
   max,
 }) {
   const { updateSelectedPrimitiveMesh, commitPrimitiveMeshGesture } = useEditor();
-  const beforeRef = useRef(null);
+  const gesture = useSnapshotGesture({
+    snapshot: () => primitiveMesh && primitiveMeshAuthorableSnapshot(primitiveMesh),
+    commit: (before) => commitPrimitiveMeshGesture?.(before, label),
+    restore: (before) => updateSelectedPrimitiveMesh(before, { undoable: false }),
+  });
   return (
     <ScrubNumberInput
       className="bb-input"
@@ -34,25 +38,13 @@ export function PrimScrubNumber({
       max={max}
       disabled={disabled}
       value={Number.isFinite(value) ? value : 0}
-      onGestureStart={() => {
-        if (!primitiveMesh || beforeRef.current) return;
-        beforeRef.current = primitiveMeshAuthorableSnapshot(primitiveMesh);
-      }}
+      onGestureStart={gesture.begin}
       onChange={(v) => {
         const partial = typeof map === 'function' ? map(v) : { [field]: v };
         updateSelectedPrimitiveMesh(partial, { undoable: false });
       }}
-      onCommit={() => {
-        const before = beforeRef.current;
-        beforeRef.current = null;
-        if (before) commitPrimitiveMeshGesture?.(before, label);
-      }}
-      onCancel={() => {
-        const before = beforeRef.current;
-        beforeRef.current = null;
-        if (!before) return;
-        updateSelectedPrimitiveMesh(before, { undoable: false });
-      }}
+      onCommit={gesture.commit}
+      onCancel={gesture.cancel}
     />
   );
 }

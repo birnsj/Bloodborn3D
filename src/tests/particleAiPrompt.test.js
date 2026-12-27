@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   buildParticleAiMessages,
-  extractJsonObject,
   particleDefinitionFromAiResponse,
 } from '../particles/particleAiPrompt.js';
+import { extractJsonObject } from '../core/aiPromptText.js';
 import { generateParticleEffectFromPrompt } from '../particles/particleAiGenerate.js';
 import { createParticleSystemDefinition } from '../particles/ParticleSystemDefinition.js';
 

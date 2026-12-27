@@ -2,9 +2,10 @@
  * Decode an imported AI particle sheet, knock out the plate, and re-encode PNG.
  * Returns null when nothing needed knocking out or the picture cannot be decoded.
  */
-import { knockOutParticleSheetBackground } from '../../particles/particleSheetTransparency.js';
+import { hasMeaningfulTransparency, knockOutParticleSheetBackground } from '../../particles/particleSheetTransparency.js';
 
-export async function makeParticleSheetTransparentPng(bytes) {
+/** `keepExistingAlpha` leaves a picture alone when it already has a transparent background. */
+export async function makeParticleSheetTransparentPng(bytes, { keepExistingAlpha = false } = {}) {
   if (typeof createImageBitmap !== 'function' || typeof document === 'undefined') {
     return null;
   }
@@ -25,6 +26,7 @@ export async function makeParticleSheetTransparentPng(bytes) {
     ctx.drawImage(bitmap, 0, 0);
     bitmap.close?.();
     const image = ctx.getImageData(0, 0, width, height);
+    if (keepExistingAlpha && hasMeaningfulTransparency(image.data, width, height)) return null;
     const knocked = knockOutParticleSheetBackground(image.data, width, height);
     if (!knocked.changed) return null;
     image.data.set(knocked.rgba);

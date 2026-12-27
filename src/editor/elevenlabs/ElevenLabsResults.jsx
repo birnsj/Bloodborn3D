@@ -3,6 +3,7 @@ import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { DraftSliderField } from '../details/draftSliderField.jsx';
+import { FieldMemoryScope } from '../details/worldSettingFieldMemory.js';
 import { formatAudioTime } from '../../ui/audioTime.js';
 import { validateTrimRegion } from '../../ui/audioWav.js';
 import { ElevenLabsAudioPreview } from './ElevenLabsAudioPreview.jsx';
@@ -320,32 +321,35 @@ function ElevenLabsStagingTools({ previewUrl, busy, hasStaging, notify, setStatu
             Reset Region
           </button>
         </div>
-        <div className="bb-elevenlabs-fades">
-          <DraftSliderField
-            label="Fade in (ms)"
-            helpId="ai.elevenlabs.fadeIn"
-            fieldKey="elevenlabs.fadeIn"
-            labelClassName="bb-field-caption"
-            min={0}
-            max={500}
-            step={10}
-            value={Number(fadeInMs) || 0}
-            disabled={busy}
-            onChange={(n) => setFadeInMs(n)}
-          />
-          <DraftSliderField
-            label="Fade out (ms)"
-            helpId="ai.elevenlabs.fadeOut"
-            fieldKey="elevenlabs.fadeOut"
-            labelClassName="bb-field-caption"
-            min={0}
-            max={500}
-            step={10}
-            value={Number(fadeOutMs) || 0}
-            disabled={busy}
-            onChange={(n) => setFadeOutMs(n)}
-          />
-        </div>
+        {/* A new sound starts with no Undo value or Lock from the last one. */}
+        <FieldMemoryScope owner={`sound:${previewUrl}`}>
+          <div className="bb-elevenlabs-fades">
+            <DraftSliderField
+              label="Fade in (ms)"
+              helpId="ai.elevenlabs.fadeIn"
+              fieldKey="elevenlabs.fadeIn"
+              labelClassName="bb-field-caption"
+              min={0}
+              max={500}
+              step={10}
+              value={Number(fadeInMs) || 0}
+              disabled={busy}
+              onChange={(n) => setFadeInMs(n)}
+            />
+            <DraftSliderField
+              label="Fade out (ms)"
+              helpId="ai.elevenlabs.fadeOut"
+              fieldKey="elevenlabs.fadeOut"
+              labelClassName="bb-field-caption"
+              min={0}
+              max={500}
+              step={10}
+              value={Number(fadeOutMs) || 0}
+              disabled={busy}
+              onChange={(n) => setFadeOutMs(n)}
+            />
+          </div>
+        </FieldMemoryScope>
       </ElevenLabsPanel>
     </>
   );

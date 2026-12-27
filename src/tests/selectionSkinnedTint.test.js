@@ -4,20 +4,17 @@
  * 0.01-scale armatures.
  */
 import * as THREE from 'three';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { SceneView } from '../runtime/SceneView.js';
 import { stampViewportDisplayContent } from '../runtime/viewport/viewportDisplay.js';
 import { createNpcCharacterMarker } from '../runtime/sceneView/npcCharacterMarker.js';
+import { createFakeRenderer } from './helpers/fakeRenderer.js';
+
+vi.mock('../runtime/studioEnvironment.js', () => ({ installStudioEnvironment: () => null }));
 
 function makeView() {
-  const view = Object.create(SceneView.prototype);
-  view.viewportColors = { selection: 0xffcc33 };
-  view.selectionHighlightOpacity = 0.5;
-  view._showSelectionChrome = () => true;
-  view._objectHighlightOverlays = [];
-  view._clearObjectHighlights = SceneView.prototype._clearObjectHighlights;
-  view._addObjectHighlight = SceneView.prototype._addObjectHighlight;
-  view._createObjectHighlightOverlay = SceneView.prototype._createObjectHighlightOverlay;
+  const view = new SceneView({ editMode: true, sharedRenderer: createFakeRenderer() });
+  view.viewportColors.selection = 0xffcc33;
   return view;
 }
 

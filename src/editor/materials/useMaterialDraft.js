@@ -18,8 +18,9 @@ import {
   materialDraftFingerprint,
   materialDraftToSavePayload,
 } from './materialDraft.js';
+import { useDraftUndo } from '../useDraftUndo.js';
 
-const UNDO_LIMIT = 50;
+const sameMaterialDraft = (a, b) => materialDraftFingerprint(a) === materialDraftFingerprint(b);
 
 /**
  * Draft copy of one material. Edits stay local until Save; Cancel restores the
@@ -37,15 +38,16 @@ export function useMaterialDraft(materialId) {
   const [draft, setDraft] = useState(null);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [historyCounts, setHistoryCounts] = useState({ undo: 0, redo: 0 });
   // Raw definition of the parent when the open material is an instance (null otherwise).
   const [parent, setParent] = useState(null);
   const parentRef = useRef(null);
 
   const loadTokenRef = useRef(0);
-  const gestureBeforeRef = useRef(null);
-  const undoRef = useRef([]);
-  const redoRef = useRef([]);
+  const history = useDraftUndo({ isSame: sameMaterialDraft });
+  const {
+    clear: clearHistory, push: pushHistory, beginGesture: beginHistory, commitGesture: commitHistory,
+    cancelGesture: cancelHistory, undo: undoHistory, redo: redoHistory,
+  } = history;
   const draftRef = useRef(draft);
   const dirty = isMaterialDraftDirty(baseline, draft);
   const dirtyRef = useRef(dirty);
@@ -55,17 +57,6 @@ export function useMaterialDraft(materialId) {
     draftRef.current = draft;
     dirtyRef.current = dirty;
   });
-
-  const syncHistoryCounts = useCallback(() => {
-    setHistoryCounts({ undo: undoRef.current.length, redo: redoRef.current.length });
-  }, []);
-
-  const clearHistory = useCallback(() => {
-    undoRef.current = [];
-    redoRef.current = [];
-    gestureBeforeRef.current = null;
-    syncHistoryCounts();
-  }, [syncHistoryCounts]);
 
   const confirmDiscard = useCallback(async (actionLabel = 'Continue') => {
     if (!dirtyRef.current) return true;
@@ -153,46 +144,33 @@ export function useMaterialDraft(materialId) {
   }), []);
 
   const beginGesture = useCallback(() => {
-    if (gestureBeforeRef.current || !draftRef.current) return;
-    gestureBeforeRef.current = cloneMaterialDraft(draftRef.current);
-  }, []);
+    beginHistory(draftRef.current);
+  }, [beginHistory]);
 
   const commitGesture = useCallback(() => {
-    const before = gestureBeforeRef.current;
-    gestureBeforeRef.current = null;
-    const after = draftRef.current;
-    if (!before || !after) return;
-    if (materialDraftFingerprint(before) === materialDraftFingerprint(after)) return;
-    undoRef.current.push(before);
-    if (undoRef.current.length > UNDO_LIMIT) undoRef.current.shift();
-    redoRef.current = [];
-    syncHistoryCounts();
-  }, [syncHistoryCounts]);
+    commitHistory(draftRef.current);
+  }, [commitHistory]);
 
   const cancelGesture = useCallback(() => {
-    const before = gestureBeforeRef.current;
-    gestureBeforeRef.current = null;
-    if (!before) return;
-    setDraft(cloneMaterialDraft(before));
-  }, []);
+    const before = cancelHistory();
+    if (before) setDraft(cloneMaterialDraft(before));
+  }, [cancelHistory]);
 
   const undo = useCallback(() => {
-    const before = undoRef.current.pop();
-    if (!before || !draftRef.current) return;
-    redoRef.current.push(cloneMaterialDraft(draftRef.current));
+    if (!draftRef.current) return;
+    const before = undoHistory(draftRef.current);
+    if (!before) return;
     setDraft(cloneMaterialDraft(before));
-    syncHistoryCounts();
     setStatus('Material edit undone');
-  }, [setStatus, syncHistoryCounts]);
+  }, [setStatus, undoHistory]);
 
   const redo = useCallback(() => {
-    const next = redoRef.current.pop();
-    if (!next || !draftRef.current) return;
-    undoRef.current.push(cloneMaterialDraft(draftRef.current));
+    if (!draftRef.current) return;
+    const next = redoHistory(draftRef.current);
+    if (!next) return;
     setDraft(cloneMaterialDraft(next));
-    syncHistoryCounts();
     setStatus('Material edit redone');
-  }, [setStatus, syncHistoryCounts]);
+  }, [setStatus, redoHistory]);
 
   // Used after the PBR generator applies maps: the saved asset becomes the new baseline.
   const adoptSaved = useCallback((saved) => {
@@ -222,20 +200,16 @@ export function useMaterialDraft(materialId) {
   const resetFieldOverride = useCallback((key) => {
     const before = draftRef.current;
     if (!before || !isMaterialInstance(before)) return;
-    undoRef.current.push(cloneMaterialDraft(before));
-    redoRef.current = [];
+    pushHistory(before);
     setDraft(rebaseInstanceDraft(resetOverride(before, key), parentRef.current));
-    syncHistoryCounts();
-  }, [syncHistoryCounts]);
+  }, [pushHistory]);
 
   const resetAllFieldOverrides = useCallback(() => {
     const before = draftRef.current;
     if (!before || !isMaterialInstance(before)) return;
-    undoRef.current.push(cloneMaterialDraft(before));
-    redoRef.current = [];
+    pushHistory(before);
     setDraft(rebaseInstanceDraft(resetAllOverrides(before), parentRef.current));
-    syncHistoryCounts();
-  }, [syncHistoryCounts]);
+  }, [pushHistory]);
 
   // Turns the saved standalone material into an instance of parentDef (same id, so users keep working).
   const convertToInstance = useCallback(async (parentDef, overrides) => {
@@ -279,8 +253,8 @@ export function useMaterialDraft(materialId) {
     loading,
     saving,
     dirty,
-    canUndo: historyCounts.undo > 0,
-    canRedo: historyCounts.redo > 0,
+    canUndo: history.canUndo,
+    canRedo: history.canRedo,
     confirmDiscard,
     cancel,
     save,

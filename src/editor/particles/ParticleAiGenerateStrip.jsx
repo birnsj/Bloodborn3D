@@ -24,7 +24,7 @@ import { writeLatestParticleOpenArt } from './particleOpenArtLatest.js';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { Collapsible } from '../../ui/Collapsible.jsx';
 import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
-import { SettingSliderNumber } from '../details/worldSettingSlider.jsx';
+import { DraftSliderField } from '../details/draftSliderField.jsx';
 import { ParticleOpenArtFlipbookTemplate } from './ParticleOpenArtFlipbookTemplate.jsx';
 import { ParticleOpenArtProgress } from './ParticleOpenArtProgress.jsx';
 import {
@@ -49,32 +49,6 @@ import {
   runParticleOpenArtGenerate,
   texturesFromParticleOpenArtImport,
 } from './particleOpenArtGenerate.js';
-
-function GenerationSlider({
-  label,
-  value,
-  disabled,
-  helpId,
-  max = 100,
-  onChange,
-}) {
-  return (
-    <div className="bb-particle-ai__slider bb-field--slider" {...helpProps(helpId)}>
-      <span>{label}</span>
-      <SettingSliderNumber
-        fieldKey={`particle.openArt.${label}`}
-        label={label}
-        value={value}
-        min={0}
-        max={max}
-        step={1}
-        disabled={disabled}
-        onLive={onChange}
-        onUndo={onChange}
-      />
-    </div>
-  );
-}
 
 function PaletteSlider({
   hue,
@@ -975,8 +949,13 @@ export function ParticleAiGenerateStrip({
           setFlipbookFps={setFlipbookFps}
         />
         <div className="bb-particle-ai__sliders">
-          <GenerationSlider
+          <DraftSliderField
+            className="bb-particle-ai__slider bb-field--slider"
+            labelClassName=""
             label="Chaos"
+            fieldKey="particle.openArt.Chaos"
+            min={0}
+            step={1}
             value={openArtChaos}
             disabled={genDisabled}
             helpId="particle.openArtChaos"
@@ -986,11 +965,17 @@ export function ParticleAiGenerateStrip({
               refreshFxPreset({ ...currentFxFlags, chaos: next });
             }}
           />
-          <GenerationSlider
+          <DraftSliderField
+            className="bb-particle-ai__slider bb-field--slider"
+            labelClassName=""
             label="Size"
+            fieldKey="particle.openArt.Size"
+            min={0}
+            step={1}
             value={openArtSize}
             disabled={genDisabled}
             helpId="particle.openArtSize"
+            max={100}
             onChange={(next) => {
               setOpenArtSize(next);
               refreshFxPreset({ ...currentFxFlags, size: next });

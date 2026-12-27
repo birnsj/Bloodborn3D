@@ -1,5 +1,5 @@
-import { useCallback, useRef } from 'react';
 import { useEditor } from '../EditorContext.jsx';
+import { useSnapshotGesture } from './useSnapshotGesture.js';
 import {
   normalizeWorldScene,
   normalizeWorldRenderer,
@@ -20,46 +20,23 @@ export function useWorldNumericGesture(kind) {
     updateWorldAmbient,
     commitWorldAmbientGesture,
   } = useEditor();
-  const beforeRef = useRef(null);
+  const update = kind === 'renderer' ? updateWorldRenderer
+    : kind === 'ambient' ? updateWorldAmbient : updateWorldScene;
+  const gesture = useSnapshotGesture({
+    snapshot: () => {
+      if (!world) return null;
+      if (kind === 'renderer') return structuredClone(normalizeWorldRenderer(world.renderer));
+      if (kind === 'ambient') return structuredClone(normalizeWorldAmbient(world.ambient));
+      return structuredClone(normalizeWorldScene(world.scene));
+    },
+    commit: (before, label) => {
+      if (kind === 'renderer') commitWorldRendererGesture?.(before, label);
+      else if (kind === 'ambient') commitWorldAmbientGesture?.(before, label);
+      else commitWorldSceneGesture?.(before, label);
+    },
+    restore: (before) => update?.(before, { undoable: false, replace: true }),
+  });
+  const live = (partial) => update?.(partial, { undoable: false });
 
-  const begin = useCallback(() => {
-    if (!world || beforeRef.current) return;
-    if (kind === 'renderer') {
-      beforeRef.current = structuredClone(normalizeWorldRenderer(world.renderer));
-    } else if (kind === 'ambient') {
-      beforeRef.current = structuredClone(normalizeWorldAmbient(world.ambient));
-    } else {
-      beforeRef.current = structuredClone(normalizeWorldScene(world.scene));
-    }
-  }, [world, kind]);
-
-  const live = useCallback((partial) => {
-    if (kind === 'renderer') updateWorldRenderer?.(partial, { undoable: false });
-    else if (kind === 'ambient') updateWorldAmbient?.(partial, { undoable: false });
-    else updateWorldScene?.(partial, { undoable: false });
-  }, [kind, updateWorldScene, updateWorldRenderer, updateWorldAmbient]);
-
-  const commit = useCallback((label) => {
-    const before = beforeRef.current;
-    beforeRef.current = null;
-    if (!before) return;
-    if (kind === 'renderer') commitWorldRendererGesture?.(before, label);
-    else if (kind === 'ambient') commitWorldAmbientGesture?.(before, label);
-    else commitWorldSceneGesture?.(before, label);
-  }, [kind, commitWorldSceneGesture, commitWorldRendererGesture, commitWorldAmbientGesture]);
-
-  const cancel = useCallback(() => {
-    const before = beforeRef.current;
-    beforeRef.current = null;
-    if (!before) return;
-    if (kind === 'renderer') {
-      updateWorldRenderer?.(before, { undoable: false, replace: true });
-    } else if (kind === 'ambient') {
-      updateWorldAmbient?.(before, { undoable: false, replace: true });
-    } else {
-      updateWorldScene?.(before, { undoable: false, replace: true });
-    }
-  }, [kind, updateWorldScene, updateWorldRenderer, updateWorldAmbient]);
-
-  return { begin, live, commit, cancel };
+  return { ...gesture, live };
 }

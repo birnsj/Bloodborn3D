@@ -29,31 +29,27 @@ import {
 } from '../aiAssets/aiAssetsUiStore.js';
 import {
   getPrimarySelectedItem,
-  getProjectArtState,
   getSelectedItems,
-  projectArtBootstrap,
   projectArtFullImageUrl,
   projectArtPreviewUrl,
   rangeShift,
-  refreshExternalLibraries,
   selectOnly,
-  subscribeProjectArt,
   toggleCtrl,
 } from '../projectArt/projectArtStore.js';
+import { useProjectArtRailStore } from '../projectArt/panel/useProjectArtRailStore.js';
 
 /**
  * Project Art pane under the Level Editor Content Browser: library nav, thumbs, RMB generation.
  */
 export function LevelProjectArtRail() {
-  const [store, setStore] = useState(() => getProjectArtState());
   const [aiUi, setAiUi] = useState(() => getAiAssetsUiState());
   const galleryRef = useRef(null);
   const [thumbSize, onThumbSize, thumbMax] = useProjectArtRailThumbSize(galleryRef);
   const { confirm, prompt, alert } = useEditorDialogs();
   const { openFromEvent } = useEditorContextMenu();
   const { notify, setStatus } = useAssetBrowser();
+  const store = useProjectArtRailStore(notify);
   const fileRef = useRef(null);
-  const loadedRef = useRef(false);
 
   const folderDrop = useProjectArtFolderDrop({
     items: listArtItemsForFolderDrop(store),
@@ -61,20 +57,7 @@ export function LevelProjectArtRail() {
     setStatus,
   });
 
-  useEffect(() => subscribeProjectArt(setStore), []);
   useEffect(() => subscribeAiAssetsUi(setAiUi), []);
-  useEffect(() => {
-    if (loadedRef.current) return undefined;
-    loadedRef.current = true;
-    projectArtBootstrap().catch((err) => notify(err.message));
-    return undefined;
-  }, [notify]);
-  useEffect(() => {
-    refreshExternalLibraries().catch(() => {});
-    const onFocus = () => { refreshExternalLibraries().catch(() => {}); };
-    window.addEventListener('focus', onFocus);
-    return () => window.removeEventListener('focus', onFocus);
-  }, []);
   useEffect(() => {
     if (aiUi.generationReferencesWarning) {
       notify(aiUi.generationReferencesWarning);

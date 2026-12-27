@@ -8,6 +8,8 @@ import { CanvasError, createCanvas, normalizeCanvas } from '../../core/canvasDoc
 export class CanvasDocument {
   constructor(canvas = createCanvas()) {
     this.canvas = canvas;
+    /** The document as last loaded, started or saved: what Don't Save goes back to. */
+    this.savedCanvas = canvas;
     this.listeners = new Set();
     this.version = 0;
     this.dirty = false;
@@ -34,6 +36,7 @@ export class CanvasDocument {
 
   load(raw) {
     this.canvas = normalizeCanvas(raw);
+    this.savedCanvas = this.canvas;
     this.liveBase = null;
     this.history.undoStack.length = 0;
     this.history.redoStack.length = 0;
@@ -43,6 +46,7 @@ export class CanvasDocument {
 
   reset(options) {
     this.canvas = createCanvas(options);
+    this.savedCanvas = this.canvas;
     this.liveBase = null;
     this.history.undoStack.length = 0;
     this.history.redoStack.length = 0;
@@ -51,6 +55,17 @@ export class CanvasDocument {
   }
 
   markSaved() {
+    this.savedCanvas = this.canvas;
+    this.dirty = false;
+    this.touch();
+  }
+
+  /** Drop unsaved edits (and their undo steps). */
+  revert() {
+    this.canvas = this.savedCanvas;
+    this.liveBase = null;
+    this.history.undoStack.length = 0;
+    this.history.redoStack.length = 0;
     this.dirty = false;
     this.touch();
   }

@@ -1,4 +1,5 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
+import { useSnapshotGesture } from './useSnapshotGesture.js';
 import { useEditor } from '../EditorContext.jsx';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
 import { Collapsible } from '../../ui/Collapsible.jsx';
@@ -406,6 +407,15 @@ export function StaticMeshDetailsSection({
   );
 }
 
+function useStaticMeshGesture(staticMesh, label) {
+  const { updateSelectedStaticMesh, commitStaticMeshGesture } = useEditor();
+  return useSnapshotGesture({
+    snapshot: () => staticMesh && staticMeshAuthorableSnapshot(staticMesh),
+    commit: (before) => commitStaticMeshGesture?.(before, label),
+    restore: (before) => updateSelectedStaticMesh(before, { undoable: false }),
+  });
+}
+
 export function StaticScrubNumber({
   staticMesh,
   field,
@@ -416,8 +426,8 @@ export function StaticScrubNumber({
   disabled,
   label,
 }) {
-  const { updateSelectedStaticMesh, commitStaticMeshGesture } = useEditor();
-  const beforeRef = useRef(null);
+  const { updateSelectedStaticMesh } = useEditor();
+  const gesture = useStaticMeshGesture(staticMesh, label || `Edit ${field}`);
   const value = axis
     ? (staticMesh[field]?.[axis] ?? 0)
     : (staticMesh[field] ?? 0);
@@ -430,10 +440,7 @@ export function StaticScrubNumber({
       min={min}
       max={max}
       step={step}
-      onGestureStart={() => {
-        if (!staticMesh || beforeRef.current) return;
-        beforeRef.current = staticMeshAuthorableSnapshot(staticMesh);
-      }}
+      onGestureStart={gesture.begin}
       onChange={(next) => {
         if (axis) {
           updateSelectedStaticMesh({
@@ -443,24 +450,15 @@ export function StaticScrubNumber({
           updateSelectedStaticMesh({ [field]: next }, { undoable: false });
         }
       }}
-      onCommit={() => {
-        const before = beforeRef.current;
-        beforeRef.current = null;
-        if (before) commitStaticMeshGesture?.(before, label || `Edit ${field}`);
-      }}
-      onCancel={() => {
-        const before = beforeRef.current;
-        beforeRef.current = null;
-        if (!before) return;
-        updateSelectedStaticMesh(before, { undoable: false });
-      }}
+      onCommit={gesture.commit}
+      onCancel={gesture.cancel}
     />
   );
 }
 
 export function StaticLodDistanceScrub({ index, disabled, staticMesh, value }) {
-  const { updateSelectedStaticMesh, commitStaticMeshGesture } = useEditor();
-  const beforeRef = useRef(null);
+  const { updateSelectedStaticMesh } = useEditor();
+  const gesture = useStaticMeshGesture(staticMesh, 'Edit LOD distance');
   return (
     <ScrubNumberInput
       className="bb-input"
@@ -469,26 +467,15 @@ export function StaticLodDistanceScrub({ index, disabled, staticMesh, value }) {
       value={value}
       min={0}
       step={25}
-      onGestureStart={() => {
-        if (!staticMesh || beforeRef.current) return;
-        beforeRef.current = staticMeshAuthorableSnapshot(staticMesh);
-      }}
+      onGestureStart={gesture.begin}
       onChange={(next) => {
         const lodLevels = (staticMesh.lodLevels || []).map((r, j) => (
           j === index ? { ...r, distance: next } : r
         ));
         updateSelectedStaticMesh({ lodLevels }, { undoable: false });
       }}
-      onCommit={() => {
-        const before = beforeRef.current;
-        beforeRef.current = null;
-        if (before) commitStaticMeshGesture?.(before, 'Edit LOD distance');
-      }}
-      onCancel={() => {
-        const before = beforeRef.current;
-        beforeRef.current = null;
-        if (before) updateSelectedStaticMesh(before, { undoable: false });
-      }}
+      onCommit={gesture.commit}
+      onCancel={gesture.cancel}
     />
   );
 }

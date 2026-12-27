@@ -96,6 +96,27 @@ describe('sky scene backdrop (spike)', () => {
     expect(backdrop.scene.position.y).toBeCloseTo(0);
   });
 
+  it('turns the sky about world up, so looking up or down does not tilt it', () => {
+    const backdrop = new SkySceneBackdrop();
+    backdrop.setContent(buildSpikeSkyScene({ count: 1 }));
+    backdrop.setSkyTurn(90, 0);
+    const camera = new THREE.PerspectiveCamera(60, 1, 0.5, 500);
+    camera.rotation.set(0.6, 0, 0, 'YXZ');
+
+    backdrop.begin(null);
+    backdrop.draw({ render() {} }, camera, new THREE.Scene());
+    backdrop.end();
+
+    const expected = new THREE.Quaternion()
+      .setFromAxisAngle(new THREE.Vector3(0, 1, 0), THREE.MathUtils.degToRad(-90))
+      .multiply(camera.quaternion);
+    expect(backdrop.camera.quaternion.angleTo(expected)).toBeLessThan(1e-6);
+    // The horizon stays level: the camera's right axis has no vertical part.
+    const right = new THREE.Vector3(1, 0, 0).applyQuaternion(backdrop.camera.quaternion);
+    expect(right.y).toBeCloseTo(0);
+    backdrop.dispose();
+  });
+
   it('follows the world look of a parented play camera so sky objects stay put', () => {
     const backdrop = new SkySceneBackdrop();
     backdrop.setContent(buildSpikeSkyScene({ count: 1 }));

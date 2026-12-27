@@ -9,6 +9,8 @@ import { useFloatingWindowChrome } from '../ui/useFloatingWindowChrome.js';
 import { helpProps } from '../ui/hoverHelp/helpProps.js';
 import { IconAcademy } from '../ui/icons.jsx';
 import { PanelSearch } from '../ui/PanelSearch.jsx';
+import { readUiScale } from '../ui/uiScale.js';
+import { usePointerDrag } from '../ui/pointerDrag.js';
 
 const SECTIONS = [
   {
@@ -68,14 +70,6 @@ const ACADEMY_H_MAX = 720;
 const ACADEMY_W_DEFAULT = 360;
 const ACADEMY_H_DEFAULT = 480;
 
-function readUiScale(el) {
-  const app = el?.closest?.('.bb-app');
-  const scaleRaw = app
-    ? Number(getComputedStyle(app).getPropertyValue('--bb-ui-scale'))
-    : 1;
-  return Number.isFinite(scaleRaw) && scaleRaw > 0 ? scaleRaw : 1;
-}
-
 function clampSize(w, h) {
   return {
     w: Math.min(ACADEMY_W_MAX, Math.max(ACADEMY_W_MIN, Math.round(w))),
@@ -109,8 +103,7 @@ export function TutorialsPanel() {
   } = useTutorials();
 
   const rootRef = useRef(null);
-  const dragRef = useRef(null);
-  const resizeRef = useRef(null);
+  const startDrag = usePointerDrag();
   const getHostEl = useCallback(
     () => rootRef.current?.closest?.('.bb-dock-host')
       || rootRef.current?.closest?.('.bb-app')
@@ -188,29 +181,15 @@ export function TutorialsPanel() {
     const grabY = e.clientY - panelRect.top;
     const maxX = Math.max(8, host.clientWidth - panel.offsetWidth - 8);
     const maxY = Math.max(8, host.clientHeight - panel.offsetHeight - 8);
-    dragRef.current = { grabX, grabY, hostRect, scale, maxX, maxY };
 
-    const localPos = (clientX, clientY) => {
-      const d = dragRef.current;
-      if (!d) return { x: 8, y: 8 };
-      const x = (clientX - d.hostRect.left - d.grabX) / d.scale;
-      const y = (clientY - d.hostRect.top - d.grabY) / d.scale;
-      return {
-        x: Math.max(8, Math.min(d.maxX, x)),
-        y: Math.max(8, Math.min(d.maxY, y)),
-      };
-    };
+    const localPos = (clientX, clientY) => ({
+      x: Math.max(8, Math.min(maxX, (clientX - hostRect.left - grabX) / scale)),
+      y: Math.max(8, Math.min(maxY, (clientY - hostRect.top - grabY) / scale)),
+    });
 
     setPos(localPos(e.clientX, e.clientY));
 
-    const onMove = (ev) => setPos(localPos(ev.clientX, ev.clientY));
-    const onUp = () => {
-      dragRef.current = null;
-      window.removeEventListener('pointermove', onMove);
-      window.removeEventListener('pointerup', onUp);
-    };
-    window.addEventListener('pointermove', onMove);
-    window.addEventListener('pointerup', onUp);
+    startDrag({ onMove: (ev) => setPos(localPos(ev.clientX, ev.clientY)) });
   };
 
   const onResizeCornerDown = (e) => {
@@ -219,27 +198,14 @@ export function TutorialsPanel() {
     e.preventDefault();
     e.stopPropagation();
     const uiScale = readUiScale(e.currentTarget);
-    resizeRef.current = {
-      startX: e.clientX,
-      startY: e.clientY,
-      startW: size.w,
-      startH: size.h,
-      uiScale,
-    };
-    const onMove = (ev) => {
-      const r = resizeRef.current;
-      if (!r) return;
-      const dx = (ev.clientX - r.startX) / r.uiScale;
-      const dy = (ev.clientY - r.startY) / r.uiScale;
-      setSize(clampSize(r.startW + dx, r.startH + dy));
-    };
-    const onUp = () => {
-      resizeRef.current = null;
-      window.removeEventListener('pointermove', onMove);
-      window.removeEventListener('pointerup', onUp);
-    };
-    window.addEventListener('pointermove', onMove);
-    window.addEventListener('pointerup', onUp);
+    const startX = e.clientX;
+    const startY = e.clientY;
+    startDrag({
+      onMove: (ev) => setSize(clampSize(
+        size.w + (ev.clientX - startX) / uiScale,
+        size.h + (ev.clientY - startY) / uiScale,
+      )),
+    });
   };
 
   if (mode === 'play' || !visible) return null;

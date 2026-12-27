@@ -9,9 +9,7 @@ param(
   [Parameter(Mandatory = $true)][string]$Light,
   [Parameter(Mandatory = $true)][string]$Dark,
   [Parameter(Mandatory = $true)][string]$Border,
-  [Parameter(Mandatory = $true)][string]$Ink,
-  [Parameter(Mandatory = $true)][string]$GridSpec,
-  [string]$Style = 'mixed'
+  [Parameter(Mandatory = $true)][string]$Ink
 )
 
 $ErrorActionPreference = 'Stop'
@@ -31,7 +29,6 @@ $darkRgb = Get-Rgb $Dark
 $borderRgb = Get-Rgb $Border
 $inkRgb = Get-Rgb $Ink
 $lightColor = [System.Drawing.Color]::FromArgb(255, $lightRgb[0], $lightRgb[1], $lightRgb[2])
-$darkColor = [System.Drawing.Color]::FromArgb(255, $darkRgb[0], $darkRgb[1], $darkRgb[2])
 $borderColor = [System.Drawing.Color]::FromArgb(255, $borderRgb[0], $borderRgb[1], $borderRgb[2])
 $inkColor = [System.Drawing.Color]::FromArgb(255, $inkRgb[0], $inkRgb[1], $inkRgb[2])
 $borderPx = [Math]::Max(2, [Math]::Round($SizePx / 128.0))
@@ -43,41 +40,8 @@ $g.TextRenderingHint = [System.Drawing.Text.TextRenderingHint]::AntiAliasGridFit
 $g.PixelOffsetMode = [System.Drawing.Drawing2D.PixelOffsetMode]::Half
 
 $lightBrush = New-Object System.Drawing.SolidBrush $lightColor
-$darkBrush = New-Object System.Drawing.SolidBrush $darkColor
 $borderBrush = New-Object System.Drawing.SolidBrush $borderColor
 $inkBrush = New-Object System.Drawing.SolidBrush $inkColor
-
-if ($Style -eq 'meter') {
-  $g.FillRectangle($lightBrush, 0, 0, $SizePx, $SizePx)
-  $gridRgb = Get-Rgb '6d7380'
-  $gridColor = [System.Drawing.Color]::FromArgb(255, $gridRgb[0], $gridRgb[1], $gridRgb[2])
-  $gridBrush = New-Object System.Drawing.SolidBrush $gridColor
-  for ($eu = 10; $eu -lt 100; $eu += 10) {
-    $pos = [int][Math]::Round($eu / 100.0 * $SizePx)
-    $g.FillRectangle($gridBrush, $pos, 0, 1, $SizePx)
-    $g.FillRectangle($gridBrush, 0, $pos, $SizePx, 1)
-  }
-  $gridBrush.Dispose()
-  $meterBorder = [Math]::Max(1, [Math]::Round($SizePx / 512.0))
-  $g.FillRectangle($borderBrush, 0, 0, $SizePx, $meterBorder)
-  $g.FillRectangle($borderBrush, 0, $SizePx - $meterBorder, $SizePx, $meterBorder)
-  $g.FillRectangle($borderBrush, 0, 0, $meterBorder, $SizePx)
-  $g.FillRectangle($borderBrush, $SizePx - $meterBorder, 0, $meterBorder, $SizePx)
-  $meterFont = New-Object System.Drawing.Font 'Segoe UI', ([Math]::Max(10, $SizePx / 6.0)), ([System.Drawing.FontStyle]::Bold), ([System.Drawing.GraphicsUnit]::Pixel)
-  $inset = [Math]::Max($meterBorder + 2, [Math]::Round($SizePx * 0.08))
-  $g.DrawString($Title, $meterFont, $inkBrush, $inset, ($SizePx - $inset - $meterFont.Height))
-  $dir = Split-Path -Parent $OutPath
-  if ($dir -and -not (Test-Path $dir)) { New-Item -ItemType Directory -Path $dir | Out-Null }
-  $bmp.Save($OutPath, [System.Drawing.Imaging.ImageFormat]::Png)
-  $meterFont.Dispose()
-  $lightBrush.Dispose()
-  $darkBrush.Dispose()
-  $borderBrush.Dispose()
-  $inkBrush.Dispose()
-  $g.Dispose()
-  $bmp.Dispose()
-  return
-}
 
 function Mix-Rgb([int[]]$from, [int[]]$to, [double]$amount) {
   return ,[int[]]@(
@@ -142,7 +106,6 @@ $titleFont.Dispose()
 $bodyFont.Dispose()
 $format.Dispose()
 $lightBrush.Dispose()
-$darkBrush.Dispose()
 $borderBrush.Dispose()
 $inkBrush.Dispose()
 $g.Dispose()

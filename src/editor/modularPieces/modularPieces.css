@@ -78,10 +78,6 @@
   background: var(--bb-bg-panel-elevated);
 }
 
-.bb-modpiece__spacing {
-  flex: 1 1 auto;
-}
-
 .bb-modpiece__bulk .bb-input {
   width: auto;
 }

@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createElement as h } from 'react';
 import { World } from '../core/World.js';
 import { act } from 'react';
-import { cleanupMounted, click, mount, setValue } from './helpers/reactTestUtils.js';
+import { cleanupMounted, click, fieldRow, mount, setValue } from './helpers/reactTestUtils.js';
 import { resetWorldSettingFieldMemory } from '../editor/details/worldSettingFieldMemory.js';
 
 const editor = vi.hoisted(() => ({
@@ -45,11 +45,6 @@ afterEach(async () => {
   editor.world = null;
   editor.revision = 0;
 });
-
-function fieldRow(container, labelText) {
-  return [...container.querySelectorAll('.bb-field')]
-    .find((node) => node.querySelector('.bb-field__label')?.textContent.trim() === labelText);
-}
 
 function sliderOf(container, labelText) {
   return fieldRow(container, labelText)?.querySelector('.bb-world-slider__range') || null;
@@ -115,5 +110,18 @@ describe('World Settings sliders', () => {
     await click(fieldRow(container, 'Edit intensity').querySelector('[aria-label="Unlock Edit intensity"]'));
     await rerender(h(WorldSettings));
     expect(sliderOf(container, 'Edit intensity').disabled).toBe(false);
+  });
+
+  it('stops Sky offset where the image stops moving and lets Objects offset type the saved range', async () => {
+    editor.world = new World({ name: 'slider-test' });
+    const { container } = await mount(h(WorldSettings));
+    const range = (label) => {
+      const slider = sliderOf(container, label);
+      const box = fieldRow(container, label).querySelector('.bb-world-slider__input');
+      return { slider: [slider.min, slider.max], box: [box.min, box.max] };
+    };
+
+    expect(range('Sky offset (eu)')).toEqual({ slider: ['-1800', '1800'], box: ['-1800', '1800'] });
+    expect(range('Objects offset (eu)')).toEqual({ slider: ['-2000', '2000'], box: ['-10000', '10000'] });
   });
 });

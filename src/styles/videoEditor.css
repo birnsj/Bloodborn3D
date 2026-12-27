@@ -48,7 +48,6 @@
 .bb-ve-textbtn:hover:not(:disabled) { background: var(--bb-bg-hover); border-color: var(--bb-border-strong); }
 .bb-ve-btn:disabled,
 .bb-ve-textbtn:disabled { opacity: 0.45; cursor: default; }
-.bb-ve-btn--primary { background: var(--bb-brand-soft); border-color: var(--bb-brand); color: var(--bb-text-bright); }
 .bb-ve-textbtn { height: 20px; padding: 0 8px; font-size: var(--bb-font-size-sm); }
 .bb-ve-select { padding: 0 6px; }
 
@@ -280,8 +279,6 @@
   border-bottom: 1px solid var(--bb-border);
 }
 .bb-ve-toolbar { display: flex; align-items: center; gap: 2px; }
-.bb-ve-toolbar--right { margin-left: auto; gap: 6px; }
-
 .bb-ve-toolbtn {
   display: inline-flex;
   align-items: center;

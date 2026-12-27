@@ -14,6 +14,8 @@ import {
   stickyNotesVisible,
 } from './stickyNotesModel.js';
 import { StickyNoteView } from './StickyNoteView.jsx';
+import { readUiScale } from '../../ui/uiScale.js';
+import { usePointerDrag } from '../../ui/pointerDrag.js';
 
 /**
  * Editor-only 2D sticky reminders over the Level dock workspace
@@ -24,8 +26,7 @@ export function StickyNotesLayer() {
   const { mode, levelName } = useEditor();
   const [doc, setDoc] = useState(() => setNotesForLevel({}, levelName, []));
   const [ready, setReady] = useState(false);
-  const dragRef = useRef(null);
-  const resizeRef = useRef(null);
+  const startDrag = usePointerDrag();
 
   const notes = notesForLevel(doc, levelName);
   const levelNameRef = useRef(levelName);
@@ -109,62 +110,31 @@ export function StickyNotesLayer() {
     const rect = layer.getBoundingClientRect();
     const grabX = e.clientX - rect.left - (note.x / 100) * rect.width;
     const grabY = e.clientY - rect.top - (note.y / 100) * rect.height;
-    dragRef.current = { id: note.id, grabX, grabY, rect };
-
-    const onMove = (ev) => {
-      const d = dragRef.current;
-      if (!d) return;
-      const x = ((ev.clientX - d.rect.left - d.grabX) / d.rect.width) * 100;
-      const y = ((ev.clientY - d.rect.top - d.grabY) / d.rect.height) * 100;
-      patchNote(d.id, {
-        x: Math.min(92, Math.max(0, x)),
-        y: Math.min(92, Math.max(0, y)),
-      });
-    };
-    const onUp = () => {
-      dragRef.current = null;
-      window.removeEventListener('pointermove', onMove);
-      window.removeEventListener('pointerup', onUp);
-    };
-    window.addEventListener('pointermove', onMove);
-    window.addEventListener('pointerup', onUp);
+    startDrag({
+      onMove: (ev) => {
+        const x = ((ev.clientX - rect.left - grabX) / rect.width) * 100;
+        const y = ((ev.clientY - rect.top - grabY) / rect.height) * 100;
+        patchNote(note.id, {
+          x: Math.min(92, Math.max(0, x)),
+          y: Math.min(92, Math.max(0, y)),
+        });
+      },
+    });
   };
 
   const onResizeCornerDown = (e, note) => {
     if (e.button !== 0) return;
     e.preventDefault();
     e.stopPropagation();
-    const app = e.currentTarget.closest('.bb-app');
-    const scaleRaw = app
-      ? Number(getComputedStyle(app).getPropertyValue('--bb-ui-scale'))
-      : 1;
-    const uiScale = Number.isFinite(scaleRaw) && scaleRaw > 0 ? scaleRaw : 1;
-    resizeRef.current = {
-      id: note.id,
-      startX: e.clientX,
-      startY: e.clientY,
-      startW: note.w,
-      startH: note.h,
-      uiScale,
-    };
-
-    const onMove = (ev) => {
-      const r = resizeRef.current;
-      if (!r) return;
-      const dx = (ev.clientX - r.startX) / r.uiScale;
-      const dy = (ev.clientY - r.startY) / r.uiScale;
-      patchNote(r.id, {
-        w: Math.round(r.startW + dx),
-        h: Math.round(r.startH + dy),
-      });
-    };
-    const onUp = () => {
-      resizeRef.current = null;
-      window.removeEventListener('pointermove', onMove);
-      window.removeEventListener('pointerup', onUp);
-    };
-    window.addEventListener('pointermove', onMove);
-    window.addEventListener('pointerup', onUp);
+    const uiScale = readUiScale(e.currentTarget);
+    const startX = e.clientX;
+    const startY = e.clientY;
+    startDrag({
+      onMove: (ev) => patchNote(note.id, {
+        w: Math.round(note.w + (ev.clientX - startX) / uiScale),
+        h: Math.round(note.h + (ev.clientY - startY) / uiScale),
+      }),
+    });
   };
 
   if (mode === 'play' || !ready || !stickyNotesVisible(doc)) return null;

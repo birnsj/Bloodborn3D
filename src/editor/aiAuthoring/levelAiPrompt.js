@@ -2,6 +2,8 @@
  * Level Details AI — validated command-plan JSON only (no freeform code).
  */
 
+import { chosenAssetPromptLine, extractJsonObject } from '../../core/aiPromptText.js';
+
 export const LEVEL_AI_ALLOWED_OPS = Object.freeze([
   'rename',
   'setTransform',
@@ -50,9 +52,12 @@ export function buildLevelAiMessages({
   if (selectionSummary) {
     parts.push(`Editor selection context:\n${JSON.stringify(selectionSummary)}`);
   }
-  if (chosenAsset?.id) {
-    parts.push(`Chosen material: id=${chosenAsset.id} name=${chosenAsset.name || chosenAsset.id}. If the request says use this, change texture, or assign it, setBrushMaterial to this id.`);
-  }
+  const chosenLine = chosenAssetPromptLine(
+    chosenAsset,
+    'material',
+    'If the request says use this, change texture, or assign it, setBrushMaterial to this id.',
+  );
+  if (chosenLine) parts.push(chosenLine);
   if (refine) parts.push('Refine the previous plan intent.');
   parts.push(String(prompt || '').trim() || 'Rename the selection to Marker.');
   parts.push('Respond with JSON only.');
@@ -62,26 +67,12 @@ export function buildLevelAiMessages({
   ];
 }
 
-function extractJson(text) {
-  const raw = String(text || '').trim();
-  const fence = raw.match(/```(?:json)?\s*([\s\S]*?)```/i);
-  const body = fence ? fence[1].trim() : raw;
-  const start = body.indexOf('{');
-  const end = body.lastIndexOf('}');
-  if (start < 0 || end <= start) return null;
-  try {
-    return JSON.parse(body.slice(start, end + 1));
-  } catch {
-    return null;
-  }
-}
-
 /**
  * @param {string} rawText
  * @param {{ allowedActorIds?: Set<string>|string[] }} [opts]
  */
 export function parseAndValidateLevelAi(rawText, opts = {}) {
-  const parsed = extractJson(rawText);
+  const parsed = extractJsonObject(rawText);
   if (!parsed || typeof parsed !== 'object') {
     return { ok: false, error: 'Model did not return a command plan' };
   }

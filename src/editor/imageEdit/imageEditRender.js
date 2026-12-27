@@ -9,6 +9,7 @@ import {
   normalizeRecipe,
   orientedSize,
 } from './imageEditRecipe.js';
+import { loadImageElement } from '../../ui/loadImageElement.js';
 
 function makeCanvas(width, height) {
   const canvas = document.createElement('canvas');
@@ -19,12 +20,7 @@ function makeCanvas(width, height) {
 
 /** Load an image from a same-origin URL. */
 export function loadImage(url) {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.onload = () => resolve(img);
-    img.onerror = () => reject(new Error('This image could not be loaded.'));
-    img.src = url;
-  });
+  return loadImageElement(url, 'This image could not be loaded.');
 }
 
 /** The source with flip and rotation applied (full size, so Save never loses detail). */

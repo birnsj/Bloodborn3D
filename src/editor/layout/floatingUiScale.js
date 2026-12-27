@@ -15,7 +15,7 @@
  * after Dockview's pointer handler.
  */
 
-import { readFloatingUiScale } from './floatingDragGrab.js';
+import { parseCssPx, readUiScale } from '../../ui/uiScale.js';
 
 const HOST_CLASS = 'dv-floating-overlay-host';
 const OVERLAY_CLASS = 'dv-resize-container';
@@ -24,11 +24,6 @@ let installed = false;
 let pointerDepth = 0;
 /** @type {HTMLElement | null} */
 let resizeOverlay = null;
-
-function parseCssPx(value) {
-  const match = /^(-?\d+(?:\.\d+)?)px$/.exec(String(value || '').trim());
-  return match ? Number(match[1]) : null;
-}
 
 /** True for the floating overlay host or a floating window frame under the scaled shell. */
 export function isFloatingScaleTarget(el) {
@@ -62,14 +57,10 @@ export function layoutPxFromScreenWrite(screenPx, scale) {
   return n / s;
 }
 
-function scaleOf(el) {
-  return readFloatingUiScale(el);
-}
-
 function shouldReportLayoutRect(el) {
   if (pointerDepth > 0) return false;
   if (!isFloatingScaleTarget(el)) return false;
-  return scaleOf(el) !== 1;
+  return readUiScale(el) !== 1;
 }
 
 /**
@@ -77,7 +68,7 @@ function shouldReportLayoutRect(el) {
  * style. Convert position and size to layout pixels so the window follows the
  * cursor at the current UI scale.
  */
-export function correctFloatingResizeWrite(overlay, scale = scaleOf(overlay)) {
+export function correctFloatingResizeWrite(overlay, scale = readUiScale(overlay)) {
   if (!overlay?.style) return false;
   const s = Number(scale) > 0 ? Number(scale) : 1;
   if (s === 1) return false;
@@ -146,7 +137,7 @@ export function installFloatingUiScaleCorrection(target = globalThis.window) {
   proto.getBoundingClientRect = function getBoundingClientRect() {
     const rect = original.call(this);
     if (!shouldReportLayoutRect(this)) return rect;
-    return screenRectToLayoutRect(rect, scaleOf(this));
+    return screenRectToLayoutRect(rect, readUiScale(this));
   };
 
   const down = (event) => onPointerDown(event);

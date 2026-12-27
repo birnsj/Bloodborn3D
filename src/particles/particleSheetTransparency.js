@@ -303,6 +303,16 @@ function knockOutFlood(rgba, width, height, backgrounds) {
   return changed;
 }
 
+/** True when a real share of the picture is already see-through, so there is no plate to remove. */
+export function hasMeaningfulTransparency(rgba, width, height) {
+  const pixels = Math.max(0, Math.floor(width) * Math.floor(height));
+  let clear = 0;
+  for (let i = 0; i < pixels; i += 1) {
+    if (rgba[i * 4 + 3] < 250) clear += 1;
+  }
+  return pixels > 0 && clear / pixels >= 0.01;
+}
+
 /**
  * @param {Uint8ClampedArray|Uint8Array} rgba
  * @param {number} width

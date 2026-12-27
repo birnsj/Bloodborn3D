@@ -14,7 +14,7 @@ import { promptSaveAsName } from '../saveAs.js';
 import { EditorIdentityBar } from '../layout/EditorIdentityBar.jsx';
 
 /** Texture Editor, a tab beside the Viewport tab (drag the tab to float it; tab close dismisses). */
-export function TextureEditorDockPanel() {
+export function TextureEditorDockPanel({ api }) {
   const {
     registry,
     materialDefs,
@@ -38,6 +38,12 @@ export function TextureEditorDockPanel() {
 
   const multiCount = selectedAssetIds?.length || 1;
 
+  // Set from the open asset, so a switch that waited on the unsaved prompt still renames the tab.
+  const tabName = asset?.name || null;
+  useEffect(() => {
+    if (api && tabName) api.setTitle?.(tabName);
+  }, [api, tabName]);
+
   // A copy of the image with the draft sampling; the open texture keeps its saved settings.
   const onSaveAs = async (meta) => {
     if (!asset?.id) return;
@@ -48,7 +54,8 @@ export function TextureEditorDockPanel() {
     if (!newId) return;
     await renameAssetDisplayName(newId, name);
     if (meta?.sampler || meta?.transform) await updateTextureMeta(newId, meta);
-    setTextureEditorAssetId(newId);
+    // The draft sampling is in the copy, so there is nothing to ask about.
+    setTextureEditorAssetId(newId, { force: true });
     notify(`Saved texture as ${name}`);
   };
 
@@ -60,7 +67,8 @@ export function TextureEditorDockPanel() {
     }
     void Promise.resolve(closePanelByKey(api, 'textureEditor')).then((ok) => {
       if (ok === false) return;
-      setTextureEditorAssetId(null);
+      // closePanelByKey already asked; the editor may not have unmounted yet.
+      setTextureEditorAssetId(null, { force: true });
       persistDockLayout?.();
     });
   };

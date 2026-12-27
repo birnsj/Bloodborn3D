@@ -210,10 +210,35 @@ describe('llm chat session', () => {
       images: [{ mime: 'image/png', dataUrl }],
       fetchImpl,
     });
-    const body = JSON.parse(fetchImpl.mock.calls[0][1].body);
+    const chatCall = fetchImpl.mock.calls.find(([url]) => String(url).endsWith('/chat/completions'));
+    const body = JSON.parse(chatCall[1].body);
     const user = body.messages.find((m) => m.role === 'user');
     expect(Array.isArray(user.content)).toBe(true);
     expect(user.content.some((part) => part.type === 'image_url' && part.image_url?.url === dataUrl)).toBe(true);
+  });
+
+  it('refuses images for an Ollama model whose card has no vision', async () => {
+    await writeLlmPrefs(root, { provider: 'ollama', model: 'llama3.2:3b' });
+    const estimate = createChatEstimate({
+      provider: 'ollama',
+      model: 'llama3.2:3b',
+      messages: [{ role: 'user', content: 'describe this' }],
+      imageCount: 1,
+    });
+    const fetchImpl = vi.fn(async () => ({
+      ok: true,
+      json: async () => ({ capabilities: ['completion'] }),
+    }));
+    await expect(approveAndChat({
+      projectRoot: root,
+      estimateId: estimate.estimateId,
+      confirmSpend: true,
+      images: [{ mime: 'image/png', dataUrl: 'data:image/png;base64,aaa' }],
+      fetchImpl,
+    })).rejects.toMatchObject({ code: 'VISION_NEEDS_MODEL' });
+    expect(fetchImpl.mock.calls.map(([url]) => String(url))).toEqual([
+      expect.stringMatching(/\/api\/show$/),
+    ]);
   });
 
   it('keeps domain system messages and does not inject Ask system', async () => {

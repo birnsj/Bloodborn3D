@@ -11,6 +11,7 @@ import { CropOverlay } from './CropOverlay.jsx';
 import { FULL_RECT } from './cropGeometry.js';
 import { DEFAULT_GRID, gridCellScreenPx } from './gridSnap.js';
 import { AdjustField, NumberField } from './ImageEditFields.jsx';
+import { FieldMemoryScope } from '../details/worldSettingFieldMemory.js';
 import { ImageEditPromptSection } from './ImageEditPromptSection.jsx';
 import { ImageEditSendSection } from './ImageEditSendSection.jsx';
 import { ImageEditUpscaleSection } from './ImageEditUpscaleSection.jsx';
@@ -19,7 +20,9 @@ import { RegionSelectLayer } from './RegionSelectLayer.jsx';
 import { SpriteSheetOverlay } from './SpriteSheetOverlay.jsx';
 import { SpriteSheetSection } from './SpriteSheetSection.jsx';
 import { EditorIdentityBar } from '../layout/EditorIdentityBar.jsx';
+import { EditorActionBar } from '../layout/EditorActionBar.jsx';
 import { useDraftUndo } from '../useDraftUndo.js';
+import { useDraftUndoHotkey } from '../useDraftUndoHotkey.js';
 import { useAssetCloseGuard } from '../useAssetCloseGuard.js';
 import {
   IconReload,
@@ -176,6 +179,10 @@ function ImageEditSession({ source }) {
   const recipeGesture = {
     onBegin: () => history.beginGesture(recipeRef.current),
     onCommit: () => history.commitGesture(recipeRef.current),
+    onCancel: () => {
+      const before = history.cancelGesture();
+      if (before) writeRecipe(before);
+    },
   };
 
   const undoRecipe = useCallback(() => {
@@ -193,12 +200,11 @@ function ImageEditSession({ source }) {
   const tooLarge = out ? outputTooLarge(out) : false;
   // An upscaled picture counts as a change even though the recipe is back to its defaults.
   const unchanged = isIdentityRecipe(recipe) && !upscaled;
+  // The edit last saved as a copy: the picture is unsaved only while it differs from that.
+  const [savedEdit, setSavedEdit] = useState(null);
+  const unsaved = !unchanged
+    && !(savedEdit?.picture === upscaled && savedEdit.recipe === JSON.stringify(recipe));
   const sheetEd = useSpriteSheetEditor({ source, img: loadedImg, registry, updateTextureMeta, notify });
-  useAssetCloseGuard('imageEditor', {
-    label: 'Image',
-    dirty: !unchanged || Boolean(sheetEd.dirty),
-    canSave: false,
-  });
   const cropRect = recipe.crop || FULL_RECT;
   const imgAspect = oriented ? oriented.width / oriented.height : 1;
 
@@ -252,6 +258,13 @@ function ImageEditSession({ source }) {
       notify?.(text);
     },
     setMessage,
+  });
+  // A send hands the picture on and may switch workspace before it finishes, so it must not
+  // prompt then. Sprite sheet edits are not sent and still do.
+  useAssetCloseGuard('imageEditor', {
+    label: 'Image',
+    dirty: (unsaved && !send.pending && !upscale.handingOff) || Boolean(sheetEd.dirty),
+    canSave: false,
   });
   const [reverseBusy, setReverseBusy] = useState(false);
   const busy = saving || Boolean(upscale.pending) || Boolean(send.pending) || reverseBusy;
@@ -403,6 +416,7 @@ function ImageEditSession({ source }) {
         }
         setMessage({ ok: true, text: `Saved “${title}” to Project Art.` });
       }
+      setSavedEdit({ picture: upscaled, recipe: JSON.stringify(recipe) });
       notify?.(`Saved edited image “${title}”`, { dialog: false });
     } catch (err) {
       setMessage({ ok: false, text: err?.message || 'Could not save the edited image.' });
@@ -411,31 +425,7 @@ function ImageEditSession({ source }) {
     }
   };
 
-  useEffect(() => {
-    const onKey = (e) => {
-      if (!(e.ctrlKey || e.metaKey)) return;
-      if (!(e.target instanceof Node) || !panelRef.current?.contains(e.target)) return;
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target.isContentEditable) return;
-      const key = e.key.toLowerCase();
-      if (key === 'z') {
-        if (e.shiftKey) {
-          if (!history.canRedo) return;
-          e.preventDefault();
-          redoRecipe();
-        } else {
-          if (!history.canUndo) return;
-          e.preventDefault();
-          undoRecipe();
-        }
-      } else if (key === 'y') {
-        if (!history.canRedo) return;
-        e.preventDefault();
-        redoRecipe();
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [history.canRedo, history.canUndo, redoRecipe, undoRecipe]);
+  useDraftUndoHotkey({ rootRef: panelRef, undo: undoRecipe, redo: redoRecipe });
 
   return (
     <div ref={panelRef} className="bb-dock-panel bb-ie-panel">
@@ -512,76 +502,63 @@ function ImageEditSession({ source }) {
           <EditorIdentityBar editorId="imageEditor" />
           <CollapsibleGroup showControls={false} storagePrefixes={['imageEditor.']}>
             <div className="bb-ie__toolbar">
-              <div className="bb-editor-actions" role="toolbar" aria-label="Image Works actions">
-                <div className="bb-editor-actions__group" role="group" aria-label="Image draft">
-                  <button
-                    type="button"
-                    className="bb-btn bb-btn--icon bb-btn--material-lg"
-                    title={saving ? 'Saving…' : 'Save as New Texture'}
-                    aria-label="Save as New Texture"
-                    disabled={!ready || busy || tooLarge}
-                    onClick={() => save('texture')}
-                    {...helpProps('imageEdit.saveTexture')}
-                  >
-                    <IconSave width={20} height={20} />
-                  </button>
-                  <button
-                    type="button"
-                    className="bb-btn bb-btn--icon bb-btn--primary bb-btn--material-lg"
-                    title="Save to Project Art"
-                    aria-label="Save to Project Art"
-                    disabled={!ready || busy || tooLarge}
-                    onClick={() => save('projectArt')}
-                    {...helpProps('imageEdit.saveProjectArt')}
-                  >
-                    <IconSaveAs width={20} height={20} />
-                  </button>
-                  {typeof source.apply === 'function' ? (
-                    <button
-                      type="button"
-                      className="bb-btn bb-btn--icon bb-btn--material-lg"
-                      title={saving ? 'Applying…' : 'Apply to Result'}
-                      aria-label="Apply to Result"
-                      disabled={!ready || unchanged || busy || tooLarge}
-                      onClick={() => save('result')}
-                      {...helpProps('imageEdit.applyResult')}
-                    >
-                      <IconSave width={20} height={20} />
-                    </button>
-                  ) : null}
-                  <button
-                    type="button"
-                    className="bb-btn bb-btn--icon bb-btn--material-lg"
-                    title="Undo"
-                    aria-label="Undo"
-                    disabled={!history.canUndo || busy}
-                    onClick={undoRecipe}
-                  >
-                    <IconUndo width={20} height={20} />
-                  </button>
-                  <button
-                    type="button"
-                    className="bb-btn bb-btn--icon bb-btn--material-lg"
-                    title="Redo"
-                    aria-label="Redo"
-                    disabled={!history.canRedo || busy}
-                    onClick={redoRecipe}
-                  >
-                    <IconRedo width={20} height={20} />
-                  </button>
-                  <button
-                    type="button"
-                    className="bb-btn bb-btn--icon"
-                    title="Reset"
-                    aria-label="Reset"
-                    disabled={unchanged || busy}
-                    onClick={reset}
-                    {...helpProps('imageEdit.reset')}
-                  >
-                    <IconReload />
-                  </button>
-                </div>
-              </div>
+              <EditorActionBar
+                label="Image Works actions"
+                groups={[{
+                  label: 'Image draft',
+                  actions: [
+                    {
+                      label: 'Save as New Texture',
+                      title: saving ? 'Saving…' : undefined,
+                      large: true,
+                      disabled: !ready || busy || tooLarge,
+                      onClick: () => save('texture'),
+                      help: helpProps('imageEdit.saveTexture'),
+                      icon: <IconSave width={20} height={20} />,
+                    },
+                    {
+                      label: 'Save to Project Art',
+                      primary: true,
+                      large: true,
+                      disabled: !ready || busy || tooLarge,
+                      onClick: () => save('projectArt'),
+                      help: helpProps('imageEdit.saveProjectArt'),
+                      icon: <IconSaveAs width={20} height={20} />,
+                    },
+                    typeof source.apply === 'function' && {
+                      label: 'Apply to Result',
+                      title: saving ? 'Applying…' : undefined,
+                      large: true,
+                      // Unchanged, it would replace the staged result with identical pixels.
+                      disabled: !ready || unchanged || busy || tooLarge,
+                      onClick: () => save('result'),
+                      help: helpProps('imageEdit.applyResult'),
+                      icon: <IconSave width={20} height={20} />,
+                    },
+                    {
+                      label: 'Undo',
+                      large: true,
+                      disabled: !history.canUndo || busy,
+                      onClick: undoRecipe,
+                      icon: <IconUndo width={20} height={20} />,
+                    },
+                    {
+                      label: 'Redo',
+                      large: true,
+                      disabled: !history.canRedo || busy,
+                      onClick: redoRecipe,
+                      icon: <IconRedo width={20} height={20} />,
+                    },
+                    {
+                      label: 'Reset',
+                      disabled: unchanged || busy,
+                      onClick: reset,
+                      help: helpProps('imageEdit.reset'),
+                      icon: <IconReload />,
+                    },
+                  ],
+                }]}
+              />
               <CollapsibleGroupToolbar
                 mode="collapse"
                 className="bb-collapse-group__actions bb-ie__collapse-actions"
@@ -673,8 +650,8 @@ function ImageEditSession({ source }) {
             <SpriteSheetSection sheetEd={sheetEd} img={loadedImg} ready={ready} locked={!unchanged} />
             <Collapsible title="Size" storageKey="imageEditor.size">
               <div className="bb-ie__group">
-                <NumberField label="Width" suffix="px" value={out?.width ?? 0} disabled={!ready} onChange={commitWidth} onGestureStart={recipeGesture.onBegin} onCommit={recipeGesture.onCommit} help="imageEdit.width" />
-                <NumberField label="Height" suffix="px" value={out?.height ?? 0} disabled={!ready} onChange={commitHeight} onGestureStart={recipeGesture.onBegin} onCommit={recipeGesture.onCommit} help="imageEdit.height" />
+                <NumberField label="Width" suffix="px" value={out?.width ?? 0} disabled={!ready} onChange={commitWidth} onGestureStart={recipeGesture.onBegin} onCommit={recipeGesture.onCommit} onCancel={recipeGesture.onCancel} help="imageEdit.width" />
+                <NumberField label="Height" suffix="px" value={out?.height ?? 0} disabled={!ready} onChange={commitHeight} onGestureStart={recipeGesture.onBegin} onCommit={recipeGesture.onCommit} onCancel={recipeGesture.onCancel} help="imageEdit.height" />
                 <label className="bb-ie__check" {...helpProps('imageEdit.lockAspect')}>
                   <input type="checkbox" checked={lockSize} onChange={(e) => setLockSize(e.target.checked)} />
                   <span>Keep proportions</span>
@@ -687,11 +664,13 @@ function ImageEditSession({ source }) {
             </Collapsible>
 
             <Collapsible title="Adjust" storageKey="imageEditor.adjust">
+              <FieldMemoryScope owner={`image:${source.url}`}>
               <div className="bb-ie__group">
-                <AdjustField label="Brightness" value={recipe.brightness} onChange={(v) => update({ brightness: v })} onBegin={recipeGesture.onBegin} onCommit={recipeGesture.onCommit} help="imageEdit.brightness" />
-                <AdjustField label="Contrast" value={recipe.contrast} onChange={(v) => update({ contrast: v })} onBegin={recipeGesture.onBegin} onCommit={recipeGesture.onCommit} help="imageEdit.contrast" />
-                <AdjustField label="Saturation" value={recipe.saturation} onChange={(v) => update({ saturation: v })} onBegin={recipeGesture.onBegin} onCommit={recipeGesture.onCommit} help="imageEdit.saturation" />
+                <AdjustField label="Brightness" value={recipe.brightness} onChange={(v) => update({ brightness: v })} onBegin={recipeGesture.onBegin} onCommit={recipeGesture.onCommit} onCancel={recipeGesture.onCancel} help="imageEdit.brightness" />
+                <AdjustField label="Contrast" value={recipe.contrast} onChange={(v) => update({ contrast: v })} onBegin={recipeGesture.onBegin} onCommit={recipeGesture.onCommit} onCancel={recipeGesture.onCancel} help="imageEdit.contrast" />
+                <AdjustField label="Saturation" value={recipe.saturation} onChange={(v) => update({ saturation: v })} onBegin={recipeGesture.onBegin} onCommit={recipeGesture.onCommit} onCancel={recipeGesture.onCancel} help="imageEdit.saturation" />
               </div>
+              </FieldMemoryScope>
             </Collapsible>
 
             <ImageEditUpscaleSection

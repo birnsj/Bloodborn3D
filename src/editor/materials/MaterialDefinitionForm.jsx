@@ -13,7 +13,8 @@ import {
 } from '../../assets/textureUvChannels.js';
 import { Collapsible, CollapsibleGroup } from '../../ui/Collapsible.jsx';
 import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
-import { SettingSliderNumber } from '../details/worldSettingSlider.jsx';
+import { DraftSliderField } from '../details/draftSliderField.jsx';
+import { FieldMemoryScope } from '../details/worldSettingFieldMemory.js';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import {
   suppressNativeImageMenu,
@@ -309,6 +310,7 @@ export function MaterialDefinitionForm({
   );
 
   return (
+    <FieldMemoryScope owner={`material:${draft.id}`}>
     <div className="bb-material-def">
       <CollapsibleGroup storagePrefixes={['materials.form.']}>
         <AiAuthoringPanel
@@ -672,6 +674,7 @@ export function MaterialDefinitionForm({
         </Collapsible>
       </CollapsibleGroup>
     </div>
+    </FieldMemoryScope>
   );
 }
 
@@ -717,29 +720,22 @@ function MaterialScrub({
     );
   }
   return (
-    <div className="bb-field bb-field--slider" {...(helpId ? helpProps(helpId) : {})}>
-      <span className="bb-field__label">{label}</span>
-      <SettingSliderNumber
-        fieldKey={`material.${field || label}`}
-        label={label}
-        value={numeric}
-        disabled={disabled}
-        step={step}
-        min={rangeMin}
-        max={rangeMax}
-        numberMin={numberMin}
-        numberMax={numberMax}
-        onBegin={onGestureBegin}
-        onLive={onChange}
-        onCommit={onGestureCommit}
-        onCancel={onGestureCancel}
-        onUndo={(previous) => {
-          onGestureBegin?.();
-          onChange?.(previous);
-          onGestureCommit?.();
-        }}
-      />
-    </div>
+    <DraftSliderField
+      label={label}
+      helpId={helpId}
+      fieldKey={`material.${field || label}`}
+      value={numeric}
+      disabled={disabled}
+      step={step}
+      min={rangeMin}
+      max={rangeMax}
+      numberMin={numberMin}
+      numberMax={numberMax}
+      onChange={onChange}
+      onBegin={onGestureBegin}
+      onCommit={onGestureCommit}
+      onCancel={onGestureCancel}
+    />
   );
 }
 

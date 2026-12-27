@@ -6,7 +6,7 @@
  * the sky itself: the Skybox actor's asset first, then the level's `scene.skyboxAssetId`.
  */
 
-import { activeSkyboxAssetId } from './skyboxActorRule.js';
+import { levelSkyboxId, levelSkyTurn } from './levelSkyRule.js';
 import { normalizeSkyboxLighting, normalizeSkySceneLevel } from '../skybox/SkyboxDefinition.js';
 
 /** Public URL folder for sky scene level files (kept out of the Levels list). */
@@ -26,21 +26,18 @@ export function skySceneLevelUrl(levelName) {
  * in degrees. `offset` is this level's Skybox vertical offset in editor units.
  */
 export function activeSkySceneTarget(world, resolveSkyboxDefinition) {
-  const skyboxId = activeSkyboxAssetId(world) || world?.scene?.skyboxAssetId || null;
+  const skyboxId = levelSkyboxId(world);
   if (!skyboxId) return null;
   const def = resolveSkyboxDefinition?.(skyboxId) || null;
   const levelName = normalizeSkySceneLevel(def?.skySceneLevel);
   if (!levelName) return null;
   const parallax = Number(def.parallaxScale);
   const rotation = Number(def.rotation);
-  const levelRotation = Number(world?.scene?.skyboxRotation);
-  const offset = Number(world?.scene?.skyboxOffset);
   return {
     levelName,
     parallaxScale: Number.isFinite(parallax) ? parallax : 0,
     lighting: def.skySceneUseLighting === true ? normalizeSkyboxLighting(def.lighting) : null,
     rotation: Number.isFinite(rotation) ? rotation : 0,
-    levelRotation: Number.isFinite(levelRotation) ? levelRotation : 0,
-    offset: Number.isFinite(offset) ? offset : 0,
+    ...levelSkyTurn(world),
   };
 }

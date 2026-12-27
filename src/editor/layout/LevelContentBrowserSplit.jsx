@@ -8,47 +8,7 @@ import {
   loadLevelProjectArtHeight,
   saveLevelProjectArtHeight,
 } from './levelProjectArtSplitPrefs.js';
-
-function RowResizeHandle({ onDelta, ariaLabel, title }) {
-  const dragging = useRef(false);
-
-  const onPointerDown = useCallback((e) => {
-    e.preventDefault();
-    dragging.current = true;
-    e.currentTarget.setPointerCapture?.(e.pointerId);
-    e.currentTarget.classList.add('is-dragging');
-  }, []);
-
-  const onPointerMove = useCallback((e) => {
-    if (!dragging.current) return;
-    onDelta?.(e.movementY);
-  }, [onDelta]);
-
-  const onPointerUp = useCallback((e) => {
-    if (!dragging.current) return;
-    dragging.current = false;
-    e.currentTarget.classList.remove('is-dragging');
-    try {
-      e.currentTarget.releasePointerCapture?.(e.pointerId);
-    } catch {
-      // ignore
-    }
-  }, []);
-
-  return (
-    <div
-      className="bb-resize-h bb-level-content-split__splitter"
-      role="separator"
-      aria-orientation="horizontal"
-      aria-label={ariaLabel}
-      title={title || ariaLabel}
-      onPointerDown={onPointerDown}
-      onPointerMove={onPointerMove}
-      onPointerUp={onPointerUp}
-      onPointerCancel={onPointerUp}
-    />
-  );
-}
+import { SplitterHandle } from '../../ui/SplitterHandle.jsx';
 
 /**
  * Content Browser folder tree with an optional Project Art rail underneath.
@@ -86,7 +46,9 @@ export function LevelContentBrowserSplit() {
         <ContentBrowser docked headActions={galleryToggle} />
       </div>
       <div onPointerUp={persistSplit} onPointerCancel={persistSplit}>
-        <RowResizeHandle
+        <SplitterHandle
+          axis="y"
+          className="bb-level-content-split__splitter"
           ariaLabel="Resize Project Art"
           title="Resize Project Art"
           onDelta={onSplitDelta}

@@ -25,12 +25,14 @@ import { MaterialConvertPanel } from './MaterialConvertPanel.jsx';
 import { MaterialEditor } from './MaterialEditor.jsx';
 import { PbrGeneratorPanel } from './PbrGeneratorPanel.jsx';
 import { useDraftSaveHotkey } from '../useDraftSaveHotkey.js';
+import { useDraftUndoHotkey } from '../useDraftUndoHotkey.js';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
 import { promptSaveAsName, saveAsPayload } from '../saveAs.js';
 import { materialDraftToSavePayload } from './materialDraft.js';
 import { MaterialEditorActions } from './MaterialEditorActions.jsx';
 import { EditorIdentityBar } from '../layout/EditorIdentityBar.jsx';
 import { useAssetCloseGuard } from '../useAssetCloseGuard.js';
+import { allowAssetChange } from '../persistence/assetCloseGuard.js';
 
 const NEW_MATERIAL_BASE_COLOR = '#8a9099';
 
@@ -103,7 +105,19 @@ export function MaterialEditorDockPanel({ api }) {
     save,
     enabled: !pbrOpen && !convertOpen,
   });
-  useAssetCloseGuard('materialEditor', { label: 'Material', dirty, save });
+  // The generator and convert screens have no draft edits to step through, but still keep Ctrl+Z.
+  const draftShown = !pbrOpen && !convertOpen;
+  useDraftUndoHotkey({
+    rootRef,
+    undo: draftShown ? undo : null,
+    redo: draftShown ? redo : null,
+  });
+  useAssetCloseGuard('materialEditor', { label: 'Material', dirty, save, discard: cancel });
+
+  // Pin the default material, so opening it by name later is not treated as a change of asset.
+  useEffect(() => {
+    if (!sessionId && materialId) setMaterialEditorAssetId(materialId, { force: true });
+  }, [sessionId, materialId]);
 
   const items = useMemo(() => listByKind(registry, ASSET_KINDS.material)
     .map((entry) => toCatalogAsset(entry, materialDefs[entry.id] || null))
@@ -117,34 +131,32 @@ export function MaterialEditorDockPanel({ api }) {
     if (api && tabName) api.setTitle?.(tabName);
   }, [api, tabName]);
 
-  const selectMaterial = useCallback(async (id) => {
-    if (id === materialId) return;
-    if (!(await confirmDiscard('Switch material'))) return;
-    setMaterialEditorAssetId(id);
-  }, [materialId, confirmDiscard]);
+  const selectMaterial = useCallback((id) => {
+    if (id !== materialId) setMaterialEditorAssetId(id);
+  }, [materialId]);
 
   const onCreate = useCallback(async () => {
-    if (!(await confirmDiscard('Create a new material'))) return;
+    if (!(await allowAssetChange('materialEditor'))) return;
     try {
       setStatus('Creating material…');
       const result = await createNewMaterial({ name: 'New Material', baseColor: NEW_MATERIAL_BASE_COLOR });
-      setMaterialEditorAssetId(result.asset.id);
+      setMaterialEditorAssetId(result.asset.id, { force: true });
     } catch (err) {
       notify(err.message || 'Create failed');
     }
-  }, [confirmDiscard, createNewMaterial, notify, setStatus]);
+  }, [createNewMaterial, notify, setStatus]);
 
   const onDuplicate = useCallback(async () => {
     if (!materialId || !baseline) return;
-    if (!(await confirmDiscard('Duplicate this material'))) return;
+    if (!(await allowAssetChange('materialEditor'))) return;
     try {
       setStatus('Duplicating material…');
       const result = await duplicateMaterial(materialId);
-      setMaterialEditorAssetId(result.asset.id);
+      setMaterialEditorAssetId(result.asset.id, { force: true });
     } catch (err) {
       notify(err.message || 'Duplicate failed');
     }
-  }, [materialId, baseline, confirmDiscard, duplicateMaterial, notify, setStatus]);
+  }, [materialId, baseline, duplicateMaterial, notify, setStatus]);
 
   // The current draft, unsaved edits included, becomes a new material; the open one stays as last saved.
   const onSaveAs = useCallback(async () => {
@@ -154,7 +166,8 @@ export function MaterialEditorDockPanel({ api }) {
     try {
       setStatus('Saving material as…');
       const result = await createNewMaterial(saveAsPayload(materialDraftToSavePayload(draft), name));
-      setMaterialEditorAssetId(result.asset.id);
+      // The unsaved edits are in the copy, so there is nothing to ask about.
+      setMaterialEditorAssetId(result.asset.id, { force: true });
     } catch (err) {
       notify(err.message || 'Save As failed');
     }
@@ -165,20 +178,19 @@ export function MaterialEditorDockPanel({ api }) {
     const parentId = instance ? instance.parentId : materialId;
     const parentName = instance ? (instance.parent?.name || 'Material') : (baseline?.name || 'Material');
     if (!parentId || (instance && !instance.parent)) return;
-    if (!(await confirmDiscard('Create an instance'))) return;
+    if (!(await allowAssetChange('materialEditor'))) return;
     try {
       setStatus('Creating material instance…');
       const result = await createNewMaterial({ name: `${parentName} Instance`, parentId, overrides: {} });
-      setMaterialEditorAssetId(result.asset.id);
+      setMaterialEditorAssetId(result.asset.id, { force: true });
     } catch (err) {
       notify(err.message || 'Create instance failed');
     }
-  }, [instance, materialId, baseline, confirmDiscard, createNewMaterial, notify, setStatus]);
+  }, [instance, materialId, baseline, createNewMaterial, notify, setStatus]);
 
-  const onOpenParent = useCallback(async (parentId) => {
-    if (!(await confirmDiscard('Open the parent material'))) return;
+  const onOpenParent = useCallback((parentId) => {
     setMaterialEditorAssetId(parentId);
-  }, [confirmDiscard]);
+  }, []);
 
   // Parents a standalone material could be converted to: other standalone materials with the same shading model.
   const convertCandidates = useMemo(() => listByKind(registry, ASSET_KINDS.material)
@@ -219,7 +231,7 @@ export function MaterialEditorDockPanel({ api }) {
 
   if (convertOpen && baseline) {
     return (
-      <div className="bb-dock-panel bb-dock-panel--material-editor">
+      <div className="bb-dock-panel bb-dock-panel--material-editor" ref={rootRef} tabIndex={-1}>
         <EditorIdentityBar editorId="materialEditor" />
         <div className="bb-dock-panel__fill bb-material-editor-dock">
           <MaterialConvertPanel
@@ -237,7 +249,7 @@ export function MaterialEditorDockPanel({ api }) {
 
   if (pbrOpen && baseline) {
     return (
-      <div className="bb-dock-panel bb-dock-panel--material-editor">
+      <div className="bb-dock-panel bb-dock-panel--material-editor" ref={rootRef} tabIndex={-1}>
         <div className="bb-dock-panel__fill bb-material-editor-dock">
           <PbrGeneratorPanel
             material={baseline}
@@ -286,7 +298,7 @@ export function MaterialEditorDockPanel({ api }) {
   );
 
   return (
-    <div className="bb-dock-panel bb-dock-panel--material-editor" ref={rootRef}>
+    <div className="bb-dock-panel bb-dock-panel--material-editor" ref={rootRef} tabIndex={-1}>
       <div className="bb-dock-panel__fill bb-material-editor-dock">
         <MaterialEditor
           draft={draft}

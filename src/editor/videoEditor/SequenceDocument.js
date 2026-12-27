@@ -11,6 +11,8 @@ import { SequenceError, createSequence, normalizeSequence } from '../../core/vid
 export class SequenceDocument {
   constructor(sequence = createSequence()) {
     this.sequence = sequence;
+    /** The sequence as last loaded, started or saved: what Don't Save goes back to. */
+    this.savedSequence = sequence;
     this.listeners = new Set();
     this.version = 0;
     this.dirty = false;
@@ -38,6 +40,7 @@ export class SequenceDocument {
   /** Load a saved sequence (strictly validated); clears history. */
   load(raw) {
     this.sequence = normalizeSequence(raw);
+    this.savedSequence = this.sequence;
     this.liveBase = null;
     this.history.undoStack.length = 0;
     this.history.redoStack.length = 0;
@@ -48,6 +51,7 @@ export class SequenceDocument {
   /** Start a fresh empty sequence. */
   reset(options) {
     this.sequence = createSequence(options);
+    this.savedSequence = this.sequence;
     this.liveBase = null;
     this.history.undoStack.length = 0;
     this.history.redoStack.length = 0;
@@ -56,6 +60,17 @@ export class SequenceDocument {
   }
 
   markSaved() {
+    this.savedSequence = this.sequence;
+    this.dirty = false;
+    this.touch();
+  }
+
+  /** Drop unsaved edits (and their undo steps). */
+  revert() {
+    this.sequence = this.savedSequence;
+    this.liveBase = null;
+    this.history.undoStack.length = 0;
+    this.history.redoStack.length = 0;
     this.dirty = false;
     this.touch();
   }

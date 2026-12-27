@@ -3,8 +3,8 @@ import {
   createFloatingGrabTracker,
   forceFloatingOverlayLeftTop,
   readFloatingOverlayOrigin,
-  readFloatingUiScale,
 } from '../editor/layout/floatingDragGrab.js';
+import { readUiScale } from '../ui/uiScale.js';
 
 /** Minimal DOM stand-ins: overlay > tab-bar void, overlay > group. */
 function makeWindow({
@@ -112,7 +112,7 @@ describe('floating window grab (tab bar)', () => {
         : ''),
     });
     try {
-      expect(readFloatingUiScale(win.overlay)).toBe(0.5);
+      expect(readUiScale(win.overlay)).toBe(0.5);
       tracker.onPointerDown(down(win.titleTarget, 300, 200));
       // 40 screen px at 0.5 scale → 80 layout px.
       tracker.onPointerMove(move(340, 220));

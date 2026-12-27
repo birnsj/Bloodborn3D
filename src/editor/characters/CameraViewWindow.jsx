@@ -2,21 +2,14 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { WindowChromeButtons } from '../../ui/WindowChromeButtons.jsx';
 import { useFloatingWindowChrome } from '../../ui/useFloatingWindowChrome.js';
+import { readUiScale } from '../../ui/uiScale.js';
+import { usePointerDrag } from '../../ui/pointerDrag.js';
 
 const MIN_W = 220;
 const MIN_H = 160;
 const DEFAULT_W = 320;
 const DEFAULT_H = 232;
 const BAR_H = 32;
-
-/** .bb-app uses transform: scale(); client coords are scaled, CSS left/top are not. */
-function readUiScale(el) {
-  const app = el?.closest?.('.bb-app');
-  const scaleRaw = app
-    ? Number(getComputedStyle(app).getPropertyValue('--bb-ui-scale'))
-    : 1;
-  return Number.isFinite(scaleRaw) && scaleRaw > 0 ? scaleRaw : 1;
-}
 
 /**
  * Floating window that hosts the Controllers camera-view canvas.
@@ -30,8 +23,7 @@ export function CameraViewWindow({
 }) {
   const canvasRef = useRef(null);
   const panelRef = useRef(null);
-  const dragRef = useRef(null);
-  const resizeRef = useRef(null);
+  const startDrag = usePointerDrag();
   const [pos, setPos] = useState(null);
   const [size, setSize] = useState({ w: DEFAULT_W, h: DEFAULT_H });
   const getHostEl = useCallback(
@@ -84,32 +76,16 @@ export function CameraViewWindow({
     const grabY = event.clientY - panelRect.top;
     const maxX = Math.max(8, host.clientWidth - panel.offsetWidth - 8);
     const maxY = Math.max(8, host.clientHeight - panel.offsetHeight - 8);
-    dragRef.current = { grabX, grabY, hostRect, scale, maxX, maxY };
 
-    const localPos = (clientX, clientY) => {
-      const d = dragRef.current;
-      if (!d) return { x: 8, y: 8 };
-      const x = (clientX - d.hostRect.left - d.grabX) / d.scale;
-      const y = (clientY - d.hostRect.top - d.grabY) / d.scale;
-      return {
-        x: Math.max(8, Math.min(d.maxX, x)),
-        y: Math.max(8, Math.min(d.maxY, y)),
-      };
-    };
+    const localPos = (clientX, clientY) => ({
+      x: Math.max(8, Math.min(maxX, (clientX - hostRect.left - grabX) / scale)),
+      y: Math.max(8, Math.min(maxY, (clientY - hostRect.top - grabY) / scale)),
+    });
 
     // Snap left/top under the cursor immediately so the first move does not jump.
     setPos(localPos(event.clientX, event.clientY));
 
-    const onMove = (ev) => {
-      setPos(localPos(ev.clientX, ev.clientY));
-    };
-    const onUp = () => {
-      dragRef.current = null;
-      window.removeEventListener('pointermove', onMove);
-      window.removeEventListener('pointerup', onUp);
-    };
-    window.addEventListener('pointermove', onMove);
-    window.addEventListener('pointerup', onUp);
+    startDrag({ onMove: (ev) => setPos(localPos(ev.clientX, ev.clientY)) });
   };
 
   const onResizeCornerDown = (event) => {
@@ -128,35 +104,20 @@ export function CameraViewWindow({
     };
     if (!pos) setPos(startPos);
 
-    resizeRef.current = {
-      startX: event.clientX,
-      startY: event.clientY,
-      startW: size.w,
-      startH: size.h,
-      startPosX: startPos.x,
-      startPosY: startPos.y,
-      scale,
-      maxW: Math.max(MIN_W, host.clientWidth - startPos.x - 8),
-      maxH: Math.max(MIN_H, host.clientHeight - startPos.y - 8),
-    };
-
-    const onMove = (ev) => {
-      const r = resizeRef.current;
-      if (!r) return;
-      const dx = (ev.clientX - r.startX) / r.scale;
-      const dy = (ev.clientY - r.startY) / r.scale;
-      setSize({
-        w: Math.max(MIN_W, Math.min(r.maxW, Math.round(r.startW + dx))),
-        h: Math.max(MIN_H, Math.min(r.maxH, Math.round(r.startH + dy))),
-      });
-    };
-    const onUp = () => {
-      resizeRef.current = null;
-      window.removeEventListener('pointermove', onMove);
-      window.removeEventListener('pointerup', onUp);
-    };
-    window.addEventListener('pointermove', onMove);
-    window.addEventListener('pointerup', onUp);
+    const startX = event.clientX;
+    const startY = event.clientY;
+    const maxW = Math.max(MIN_W, host.clientWidth - startPos.x - 8);
+    const maxH = Math.max(MIN_H, host.clientHeight - startPos.y - 8);
+    startDrag({
+      onMove: (ev) => {
+        const dx = (ev.clientX - startX) / scale;
+        const dy = (ev.clientY - startY) / scale;
+        setSize({
+          w: Math.max(MIN_W, Math.min(maxW, Math.round(size.w + dx))),
+          h: Math.max(MIN_H, Math.min(maxH, Math.round(size.h + dy))),
+        });
+      },
+    });
   };
 
   if (!open) return null;

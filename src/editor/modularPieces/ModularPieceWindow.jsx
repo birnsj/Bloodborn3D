@@ -32,6 +32,8 @@ const MODULAR_IDENTITY = editorIdentity('modularPieces');
 
 const close = () => setModularPieceEditorOpen(false);
 
+const unreadPiecesMessage = (failed) => `Could not read ${failed.length} saved piece${failed.length === 1 ? '' : 's'}.`;
+
 const isTextEntry = (element) => (
   element?.tagName === 'TEXTAREA'
   || (element?.tagName === 'INPUT' && !['checkbox', 'radio', 'button'].includes(element.type))
@@ -99,9 +101,11 @@ function PieceEditorBody({ storageKey }) {
     return () => renderer.release();
   }, [minimized, renderer]);
 
+  // Take the keys on open, and back when a preview or dialog closes, so they never fall to the level.
+  const modalOpen = Boolean(previewRow || exportRows);
   useEffect(() => {
-    rootRef.current?.focus();
-  }, []);
+    if (!modalOpen) rootRef.current?.focus();
+  }, [modalOpen]);
 
   useEffect(() => {
     const stop = subscribeMeasureMaps(() => setMapsEpoch((value) => value + 1));
@@ -114,7 +118,7 @@ function PieceEditorBody({ storageKey }) {
       const { partials, failed } = await loadExistingModularPieces();
       store.syncSavedPieces(partials);
       if (failed.length) {
-        setStatus(`Could not read ${failed.length} saved piece${failed.length === 1 ? '' : 's'}.`);
+        setStatus(unreadPiecesMessage(failed));
       } else if (!quiet) {
         setStatus('');
       }
@@ -126,8 +130,10 @@ function PieceEditorBody({ storageKey }) {
   useEffect(() => {
     let cancelled = false;
     loadExistingModularPieces()
-      .then(({ partials }) => {
-        if (!cancelled) store.syncSavedPieces(partials);
+      .then(({ partials, failed }) => {
+        if (cancelled) return;
+        store.syncSavedPieces(partials);
+        if (failed.length) setStatus(unreadPiecesMessage(failed));
       })
       .catch((error) => {
         if (!cancelled) setStatus(error?.message || 'Could not read the saved modular pieces.');
@@ -141,6 +147,8 @@ function PieceEditorBody({ storageKey }) {
     if (mod && key === 's') return;
     // Level shortcuts must not act on the scene while this window has focus.
     event.stopPropagation();
+    // React bubbles portal keys (dialog, preview, menus) here; they are not list shortcuts.
+    if (modalOpen || !event.currentTarget.contains(event.target)) return;
     if (isTextEntry(event.target)) return;
     if (mod && key === 'z') {
       event.preventDefault();

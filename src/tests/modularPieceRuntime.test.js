@@ -17,6 +17,7 @@ import { RAPIER } from '../runtime/physics/rapierModule.js';
 import { PYRAMID } from './fixtures/modularPieceGeometry.js';
 import { actorContentFingerprint } from '../runtime/actorVisualFingerprint.js';
 import { assignModularPieceMaterial } from '../editor/history/modularPieceCommands.js';
+import { HistoryStack } from '../editor/history/HistoryStack.js';
 
 function pieceActor(partial, position = { x: 0, y: 0, z: 0 }) {
   const actor = new Actor({ name: 'Piece' });
@@ -119,6 +120,25 @@ describe('modular piece material assignment', () => {
     expect(pieceOf(piece)).toMatchObject({ materialId: 'mat_new', textureAssetId: null });
     commands[0].undo();
     expect(pieceOf(piece)).toMatchObject({ materialId: 'mat_old', textureAssetId: 'tex_old' });
+  });
+
+  it('takes one undo step for several pieces', () => {
+    const world = new World({ name: 'assign-many' });
+    const pieces = [pieceActor({ materialId: 'mat_a' }), pieceActor({ materialId: 'mat_b' })];
+    pieces.forEach((piece) => world.addActor(piece));
+    const history = new HistoryStack();
+    const changed = assignModularPieceMaterial({
+      world,
+      actorIds: pieces.map((piece) => piece.id),
+      materialId: 'mat_new',
+      executeCommand: (command) => history.execute(command),
+    });
+    expect(changed).toBe(2);
+    expect(history.undoStack).toHaveLength(1);
+    history.undo();
+    expect(pieces.map((piece) => pieceOf(piece).materialId)).toEqual(['mat_a', 'mat_b']);
+    history.redo();
+    expect(pieces.map((piece) => pieceOf(piece).materialId)).toEqual(['mat_new', 'mat_new']);
   });
 });
 

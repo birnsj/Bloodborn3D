@@ -13,6 +13,8 @@ import {
   upscaleDoneText,
 } from './imageUpscale.js';
 
+const HANDOFF_PENDING = 'Setting up OpenArt';
+
 /** The upscaler's 4x picture shrunk to `scale` times `from`, so a 2x keeps the AI detail. */
 async function shrinkUpscale(blob, from, scale) {
   const url = URL.createObjectURL(blob);
@@ -104,7 +106,7 @@ export function useImageUpscale({
 
   const upscalePaid = async () => {
     if (!oriented || pending) return;
-    setPending('Setting up OpenArt');
+    setPending(HANDOFF_PENDING);
     setMessage({ ok: true, text: 'Setting up the OpenArt upscale… nothing is spent.' });
     try {
       const file = await currentPictureFile(editedFileName(source.fileName || source.name, 'image/png'));
@@ -119,6 +121,8 @@ export function useImageUpscale({
 
   return {
     pending,
+    /** The picture is on its way to OpenArt for the paid upscale. */
+    handingOff: pending === HANDOFF_PENDING,
     upscaler,
     recheck,
     scale,

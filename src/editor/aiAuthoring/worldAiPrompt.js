@@ -2,6 +2,8 @@
  * World Settings AI: sparse patches only — applied via existing SetWorld* commands.
  */
 
+import { extractJsonObject } from '../../core/aiPromptText.js';
+
 export const WORLD_AI_SCHEMA_SUMMARY = `
 Return ONE JSON object only (no markdown) with optional sparse patches:
 {
@@ -47,20 +49,6 @@ export function buildWorldAiMessages({ prompt, worldSummary = null, refine = fal
   ];
 }
 
-function extractJson(text) {
-  const raw = String(text || '').trim();
-  const fence = raw.match(/```(?:json)?\s*([\s\S]*?)```/i);
-  const body = fence ? fence[1].trim() : raw;
-  const start = body.indexOf('{');
-  const end = body.lastIndexOf('}');
-  if (start < 0 || end <= start) return null;
-  try {
-    return JSON.parse(body.slice(start, end + 1));
-  } catch {
-    return null;
-  }
-}
-
 const PLAY_KEYS = new Set([
   'cameraMode', 'moveSpeed', 'sprintMultiplier', 'lookSensitivity',
   'jumpForce', 'gravity', 'eyeHeight', 'capsuleHeight', 'capsuleRadius',
@@ -73,7 +61,7 @@ const AMBIENT_KEYS = new Set(['color', 'intensity']);
  * @param {string} rawText
  */
 export function parseAndValidateWorldAi(rawText) {
-  const parsed = extractJson(rawText);
+  const parsed = extractJsonObject(rawText);
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
     return { ok: false, error: 'Model did not return a world patch JSON object' };
   }

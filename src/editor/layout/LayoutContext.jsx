@@ -32,7 +32,7 @@ import {
   dockablePanelForWorkspace,
   isDockHostWorkspace,
 } from './workspaceToolDock.js';
-import { allowCloseAllAssetEditors } from '../persistence/assetCloseGuard.js';
+import { allowCloseAllAssetEditors, whenAssetEditorsMayClose } from '../persistence/assetCloseGuard.js';
 import {
   FACTORY_LAYOUT_ID,
   snapshotFingerprint,
@@ -555,13 +555,23 @@ export function LayoutProvider({ children }) {
     return result;
   }, [manager, captureCurrentSnapshot, bumpLayouts]);
 
-  const loadNamedLayout = useCallback((id) => {
-    const result = manager.loadLayout(id);
-    if (!result.ok) return result;
-    applySnapshotToSession(result.layout);
-    bumpLayouts();
-    return result;
-  }, [manager, applySnapshotToSession, bumpLayouts]);
+  // Applying a layout to a live Level dock closes its editors, so dirty ones are asked first
+  // (Cancel leaves the layout as it is).
+  const applyManagedLayout = useCallback((change) => {
+    const run = () => {
+      const result = change();
+      if (!result.ok) return result;
+      applySnapshotToSession(result.layout);
+      bumpLayouts();
+      return result;
+    };
+    return dockApiRef.current ? whenAssetEditorsMayClose(run) : run();
+  }, [applySnapshotToSession, bumpLayouts]);
+
+  const loadNamedLayout = useCallback(
+    (id) => applyManagedLayout(() => manager.loadLayout(id)),
+    [manager, applyManagedLayout],
+  );
 
   const renameNamedLayout = useCallback((id, name) => {
     const result = manager.renameLayout(id, name);
@@ -569,20 +579,15 @@ export function LayoutProvider({ children }) {
     return result;
   }, [manager, bumpLayouts]);
 
-  const deleteNamedLayout = useCallback((id) => {
-    const result = manager.deleteLayout(id);
-    if (!result.ok) return result;
-    applySnapshotToSession(result.layout);
-    bumpLayouts();
-    return result;
-  }, [manager, applySnapshotToSession, bumpLayouts]);
+  const deleteNamedLayout = useCallback(
+    (id) => applyManagedLayout(() => manager.deleteLayout(id)),
+    [manager, applyManagedLayout],
+  );
 
-  const resetLayout = useCallback(() => {
-    const result = manager.resetToFactory();
-    applySnapshotToSession(result.layout);
-    bumpLayouts();
-    return result;
-  }, [manager, applySnapshotToSession, bumpLayouts]);
+  const resetLayout = useCallback(
+    () => applyManagedLayout(() => manager.resetToFactory()),
+    [manager, applyManagedLayout],
+  );
 
   const setUiScale = useCallback((uiScale) => {
     patch({ uiScale });

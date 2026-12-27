@@ -21,7 +21,10 @@ import {
   environmentAuthorableSnapshot,
   normalizeEnvironmentFields,
 } from '../components/EnvironmentComponent.js';
-import { normalizeWorldScene } from '../core/World.js';
+import { normalizeWorldScene, World } from '../core/World.js';
+import { createFakeRenderer } from './helpers/fakeRenderer.js';
+
+vi.mock('../runtime/studioEnvironment.js', () => ({ installStudioEnvironment: () => null }));
 
 function skyboxActor(assetId = null) {
   return createEnvironmentActor({ envType: 'skybox', name: 'Skybox', skyboxAssetId: assetId });
@@ -164,5 +167,17 @@ describe('Skybox actor precedence in the runtime (SceneView)', () => {
     sky.visible = false;
     view._syncSceneFromWorld();
     expect(view.worldEnvironment.setPlaceableSkyActive).toHaveBeenLastCalledWith(false);
+  });
+
+  it('syncs the sky scene and clouds once per world sync', () => {
+    const view = new SceneView({ editMode: false, sharedRenderer: createFakeRenderer() });
+    const synced = vi.spyOn(view, '_syncSkySceneTarget');
+    const world = new World({ name: 'sync' });
+
+    view.syncFromWorld(world);
+    expect(synced.mock.calls).toEqual([[world]]);
+
+    view.syncIncremental(world);
+    expect(synced.mock.calls).toEqual([[world], [world]]);
   });
 });

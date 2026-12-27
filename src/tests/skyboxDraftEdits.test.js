@@ -62,6 +62,7 @@ vi.mock('../editor/skybox/SkyboxToolBar.jsx', () => ({ SkyboxToolBar: () => null
 
 const { SkyboxWorkspace } = await import('../editor/skybox/SkyboxWorkspace.jsx');
 const { setSkyboxEditorAssetId } = await import('../editor/skybox/skyboxEditorSession.js');
+const { installAssetClosePrompt, resetAssetCloseGuardsForTests } = await import('../editor/persistence/assetCloseGuard.js');
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -132,6 +133,7 @@ afterEach(async () => {
   await act(async () => { root?.unmount(); });
   container?.remove();
   vi.unstubAllGlobals();
+  resetAssetCloseGuardsForTests();
 });
 
 describe('Skybox workspace color boxes', () => {
@@ -165,11 +167,25 @@ describe('Skybox workspace draft', () => {
     expect(statusText()).toBe('Saved');
   });
 
-  it('loads the other Skybox when the selection changes, even with unsaved edits', async () => {
+  it('asks before another Skybox replaces unsaved edits, and keeps them on Cancel', async () => {
+    const prompt = vi.fn(async () => 'cancel');
+    installAssetClosePrompt(prompt);
     await mount();
     await typeName('Edited Sky');
-    setSkyboxEditorAssetId('sky_other');
-    await render();
+    await act(async () => { await setSkyboxEditorAssetId('sky_other'); });
+    expect(prompt).toHaveBeenCalledTimes(1);
+    expect(nameInput().value).toBe('Edited Sky');
+    expect(statusText()).toBe('Unsaved');
+  });
+
+  it('loads the other Skybox on Don\'t Save, and the draft is gone when coming back', async () => {
+    installAssetClosePrompt(async () => 'discard');
+    await mount();
+    await typeName('Edited Sky');
+    await act(async () => { await setSkyboxEditorAssetId('sky_other'); });
     expect(nameInput().value).toBe('Other Sky');
+    await act(async () => { await setSkyboxEditorAssetId('sky_draft'); });
+    expect(nameInput().value).toBe('Draft Sky');
+    expect(statusText()).toBe('Saved');
   });
 });

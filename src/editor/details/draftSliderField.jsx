@@ -14,6 +14,8 @@ export function DraftSliderField({
   sliderMax,
   numberMin,
   numberMax,
+  limitMin,
+  limitMax,
   step,
   disabled,
   helpId,
@@ -36,6 +38,8 @@ export function DraftSliderField({
         sliderMax={sliderMax}
         numberMin={numberMin}
         numberMax={numberMax}
+        limitMin={limitMin}
+        limitMax={limitMax}
         step={step}
         disabled={disabled}
         onBegin={onBegin}

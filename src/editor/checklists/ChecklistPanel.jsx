@@ -26,17 +26,11 @@ import { WindowChromeButtons } from '../../ui/WindowChromeButtons.jsx';
 import { useFloatingWindowChrome } from '../../ui/useFloatingWindowChrome.js';
 import { helpProps, tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 import { PanelSearch } from '../../ui/PanelSearch.jsx';
+import { readUiScale } from '../../ui/uiScale.js';
+import { usePointerDrag } from '../../ui/pointerDrag.js';
 
 /** Stable empty list so memoized callbacks do not change identity every render. */
 const NO_ITEMS = [];
-
-function readUiScale(el) {
-  const app = el?.closest?.('.bb-app');
-  const scaleRaw = app
-    ? Number(getComputedStyle(app).getPropertyValue('--bb-ui-scale'))
-    : 1;
-  return Number.isFinite(scaleRaw) && scaleRaw > 0 ? scaleRaw : 1;
-}
 
 /**
  * Editor-only floating checklist (project + per-level).
@@ -47,13 +41,14 @@ function readUiScale(el) {
 export function ChecklistPanel() {
   const { mode, levelName } = useEditor();
   const [doc, setDoc] = useState(() => setProjectItems({}, []));
+  // Latest document for commitDoc, so several edits in one tick build on each other.
+  const docRef = useRef(doc);
   const [ready, setReady] = useState(false);
   const [tab, setTab] = useState('project');
   const [query, setQuery] = useState('');
   // The task being typed stays listed even once its text stops matching the search.
   const [editingId, setEditingId] = useState(null);
-  const dragRef = useRef(null);
-  const resizeRef = useRef(null);
+  const startDrag = usePointerDrag();
   const panelRef = useRef(null);
   const getHostEl = useCallback(
     () => panelRef.current?.closest?.('.bb-dock-host')
@@ -89,6 +84,7 @@ export function ChecklistPanel() {
     (async () => {
       const loaded = await fetchChecklistsDoc();
       if (cancelled) return;
+      docRef.current = loaded;
       setDoc(loaded);
       setReady(true);
     })();
@@ -98,12 +94,12 @@ export function ChecklistPanel() {
   }, []);
 
   const commitDoc = useCallback((mutator) => {
-    setDoc((prev) => {
-      const next = mutator(prev);
-      // Memory + localStorage immediately; disk PUT debounced inside persistChecklistsDoc.
-      void persistChecklistsDoc(next);
-      return next;
-    });
+    // Not inside a state updater: persisting announces the change to other components.
+    const next = mutator(docRef.current);
+    docRef.current = next;
+    setDoc(next);
+    // Memory + localStorage immediately; disk PUT debounced inside persistChecklistsDoc.
+    void persistChecklistsDoc(next);
   }, []);
 
   useEffect(() => {
@@ -125,7 +121,9 @@ export function ChecklistPanel() {
 
   useEffect(() => {
     const onChanged = (e) => {
-      if (e?.detail) setDoc(e.detail);
+      if (!e?.detail) return;
+      docRef.current = e.detail;
+      setDoc(e.detail);
     };
     window.addEventListener(CHECKLISTS_CHANGED_EVENT, onChanged);
     return () => window.removeEventListener(CHECKLISTS_CHANGED_EVENT, onChanged);
@@ -182,33 +180,17 @@ export function ChecklistPanel() {
     const grabY = e.clientY - panelRect.top;
     const maxX = Math.max(8, host.clientWidth - panel.offsetWidth - 8);
     const maxY = Math.max(8, host.clientHeight - panel.offsetHeight - 8);
-    dragRef.current = { grabX, grabY, hostRect, scale, maxX, maxY };
 
-    const localPos = (clientX, clientY) => {
-      const d = dragRef.current;
-      if (!d) return { x: 8, y: 8 };
-      const x = (clientX - d.hostRect.left - d.grabX) / d.scale;
-      const y = (clientY - d.hostRect.top - d.grabY) / d.scale;
-      return {
-        x: Math.max(8, Math.min(d.maxX, x)),
-        y: Math.max(8, Math.min(d.maxY, y)),
-      };
-    };
+    const localPos = (clientX, clientY) => ({
+      x: Math.max(8, Math.min(maxX, (clientX - hostRect.left - grabX) / scale)),
+      y: Math.max(8, Math.min(maxY, (clientY - hostRect.top - grabY) / scale)),
+    });
 
     // Switch from right-anchored default to left/top immediately so the first
     // move does not jump (and cursor stays under the grab point).
     setPos(localPos(e.clientX, e.clientY));
 
-    const onMove = (ev) => {
-      setPos(localPos(ev.clientX, ev.clientY));
-    };
-    const onUp = () => {
-      dragRef.current = null;
-      window.removeEventListener('pointermove', onMove);
-      window.removeEventListener('pointerup', onUp);
-    };
-    window.addEventListener('pointermove', onMove);
-    window.addEventListener('pointerup', onUp);
+    startDrag({ onMove: (ev) => setPos(localPos(ev.clientX, ev.clientY)) });
   };
 
   const onResizeCornerDown = (e) => {
@@ -218,31 +200,15 @@ export function ChecklistPanel() {
     e.stopPropagation();
     const size = checklistsSize(doc);
     const uiScale = readUiScale(e.currentTarget);
-    resizeRef.current = {
-      startX: e.clientX,
-      startY: e.clientY,
-      startW: size.w,
-      startH: size.h,
-      uiScale,
-    };
-
-    const onMove = (ev) => {
-      const r = resizeRef.current;
-      if (!r) return;
-      const dx = (ev.clientX - r.startX) / r.uiScale;
-      const dy = (ev.clientY - r.startY) / r.uiScale;
-      commitDoc((prev) => setChecklistsSize(prev, {
-        w: Math.round(r.startW + dx),
-        h: Math.round(r.startH + dy),
-      }));
-    };
-    const onUp = () => {
-      resizeRef.current = null;
-      window.removeEventListener('pointermove', onMove);
-      window.removeEventListener('pointerup', onUp);
-    };
-    window.addEventListener('pointermove', onMove);
-    window.addEventListener('pointerup', onUp);
+    const startX = e.clientX;
+    const startY = e.clientY;
+    startDrag({
+      onMove: (ev) => {
+        const w = Math.round(size.w + (ev.clientX - startX) / uiScale);
+        const h = Math.round(size.h + (ev.clientY - startY) / uiScale);
+        commitDoc((prev) => setChecklistsSize(prev, { w, h }));
+      },
+    });
   };
 
   if (mode === 'play' || !ready || !visible) return null;

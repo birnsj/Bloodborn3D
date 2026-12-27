@@ -8,6 +8,7 @@ import {
   createMaterialDefinition,
   normalizeMaterialDefinition,
 } from './MaterialDefinition.js';
+import { chosenAssetPromptLine, extractJsonObject } from '../core/aiPromptText.js';
 
 const ALLOWED_MAP_KEYS = [
   'baseColorMapId',
@@ -166,9 +167,7 @@ export function buildMaterialAiMessages({
       ].filter(Boolean).join('\n')
       : 'Prefer leaving map ids null unless the user names a known texture asset id.',
     `Known texture asset ids (optional): ${tex}`,
-    chosenAsset?.id
-      ? `Chosen texture: id=${chosenAsset.id} name=${chosenAsset.name || chosenAsset.id}. If the request says use this or change texture, set baseColorMapId to this id.`
-      : '',
+    chosenAssetPromptLine(chosenAsset, 'texture', 'If the request says use this or change texture, set baseColorMapId to this id.'),
   ].filter(Boolean).join('\n\n');
 
   const userParts = [];
@@ -184,21 +183,6 @@ export function buildMaterialAiMessages({
     { role: 'system', content: system },
     { role: 'user', content: userParts.join('\n\n') },
   ];
-}
-
-export function extractJsonObject(text) {
-  const raw = String(text || '').trim();
-  if (!raw) return null;
-  const fence = raw.match(/```(?:json)?\s*([\s\S]*?)```/i);
-  const body = fence ? fence[1].trim() : raw;
-  const start = body.indexOf('{');
-  const end = body.lastIndexOf('}');
-  if (start < 0 || end <= start) return null;
-  try {
-    return JSON.parse(body.slice(start, end + 1));
-  } catch {
-    return null;
-  }
 }
 
 function cleanMaterialAiPayload(parsed) {

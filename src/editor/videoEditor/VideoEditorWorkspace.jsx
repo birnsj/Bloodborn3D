@@ -10,7 +10,7 @@ import { startPlaybackClock } from './playbackClock.js';
 import { pause, placeSource, zoomToFit } from './videoEditorActions.js';
 import { handleVideoEditorKey } from './videoEditorKeys.js';
 import { saveSequence } from './sequenceFiles.js';
-import { getVideoEditorState, setMessage, useVideoEditor } from './videoEditorStore.js';
+import { getVideoEditorState, sequenceDoc, setMessage, useVideoEditor } from './videoEditorStore.js';
 import { useAssetCloseGuard } from '../useAssetCloseGuard.js';
 
 const SPLIT_MIN = 28;
@@ -37,7 +37,14 @@ export function VideoEditorWorkspace() {
     if (!asset && getVideoEditorState().dirty) throw new Error('Could not save the sequence');
     return asset;
   }, [refreshRegistry]);
-  useAssetCloseGuard('videoEditor', { label: 'Movie Works sequence', dirty: st.dirty, save });
+  // The sequence outlives this window, so Don't Save has to revert it.
+  useAssetCloseGuard('videoEditor', {
+    label: 'Movie Works sequence',
+    dirty: st.dirty,
+    save,
+    discard: () => sequenceDoc.revert(),
+    discardOnClose: true,
+  });
 
   useEffect(() => startPlaybackClock(), []);
   // Leaving the workspace stops playback so media elements are not left running unseen.

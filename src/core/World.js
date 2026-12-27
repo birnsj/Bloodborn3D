@@ -11,6 +11,7 @@ import { normalizeAuthoringLayersState } from './authoringLayers.js';
 import { normalizeSkyLook, SKY_LOOK_DEFAULTS } from './skyLook.js';
 import { emptyOutlinerLayout, normalizeOutlinerLayout } from './outlinerLayout.js';
 import { emptyCameraBookmarks, normalizeCameraBookmarksDoc } from './cameraBookmarks.js';
+import { SKYBOX_OFFSET_SAVE_LIMIT_EU } from './skyOffset.js';
 import {
   DEFAULT_WORLD_PLAY,
   PLAY_CONTROLLER_DESCRIPTIONS,
@@ -159,10 +160,15 @@ export const DEFAULT_WORLD_SCENE = Object.freeze({
    */
   skyboxRotation: 0,
   /**
-   * Vertical offset in editor units for this level's Skybox. Positive raises the sky,
-   * so it can sit above walls, and the horizon stays level. 0 keeps the authored height.
+   * Vertical offset in editor units for this level's sky-scene objects and cloud sphere.
+   * Positive raises them so they can sit above walls. 0 keeps the authored height.
    */
   skyboxOffset: 0,
+  /**
+   * Vertical offset in editor units for this level's image sky. Positive raises the
+   * panorama and the horizon stays level. 0 keeps the Sky Works mapping.
+   */
+  skyboxSkyOffset: 0,
   /** First-class IBL gain when an authored env map is assigned. */
   environmentIntensity: 1,
   environmentRotation: Object.freeze({ x: 0, y: 0, z: 0 }),
@@ -399,6 +405,7 @@ export function normalizeWorldScene(value) {
     skyboxAssetId: DEFAULT_WORLD_SCENE.skyboxAssetId,
     skyboxRotation: DEFAULT_WORLD_SCENE.skyboxRotation,
     skyboxOffset: DEFAULT_WORLD_SCENE.skyboxOffset,
+    skyboxSkyOffset: DEFAULT_WORLD_SCENE.skyboxSkyOffset,
     environmentIntensity: DEFAULT_WORLD_SCENE.environmentIntensity,
     environmentRotation: { ...DEFAULT_WORLD_SCENE.environmentRotation },
     lightProbeEnabled: DEFAULT_WORLD_SCENE.lightProbeEnabled,
@@ -433,7 +440,8 @@ export function normalizeWorldScene(value) {
     out.skyboxAssetId = String(value.skyboxAssetId);
   }
   out.skyboxRotation = clampRange(value.skyboxRotation, -360, 360, out.skyboxRotation);
-  out.skyboxOffset = clampRange(value.skyboxOffset, -10000, 10000, out.skyboxOffset);
+  out.skyboxOffset = clampRange(value.skyboxOffset, -SKYBOX_OFFSET_SAVE_LIMIT_EU, SKYBOX_OFFSET_SAVE_LIMIT_EU, out.skyboxOffset);
+  out.skyboxSkyOffset = clampRange(value.skyboxSkyOffset, -SKYBOX_OFFSET_SAVE_LIMIT_EU, SKYBOX_OFFSET_SAVE_LIMIT_EU, out.skyboxSkyOffset);
   const envIntensity = Number(value.environmentIntensity);
   if (Number.isFinite(envIntensity)) out.environmentIntensity = Math.max(0, envIntensity);
   out.environmentRotation = normalizeEulerDegrees(

@@ -6,7 +6,8 @@ import { requestPanelOpen } from '../layout/panelOpenRequest.js';
 import { viewScaleFactor } from '../layout/viewScale.js';
 import { ASSET_KINDS, listByKind } from '../../assets/AssetRegistry.js';
 import { DEFAULT_MATERIAL_ID } from '../assets/defaultPreviewAssets.js';
-import { setMaterialEditorAssetId } from './materialEditorSession.js';
+import { getMaterialEditorAssetId, setMaterialEditorAssetId } from './materialEditorSession.js';
+import { assetEditorNeedsClosePrompt } from '../persistence/assetCloseGuard.js';
 import { useEditorSettings } from '../EditorSettingsContext.jsx';
 import { isToolDockWorkspace } from '../layout/workspaceToolDock.js';
 import { getLiveToolDockApi } from '../layout/liveToolDockApi.js';
@@ -31,8 +32,10 @@ export function useOpenMaterialEditor() {
   const openAlreadyTabbed = settings.openAlreadyTabbed === true;
 
   return useCallback((assetId = null) => {
-    const id = assetId || pickDefaultAssetId(registry);
-    setMaterialEditorAssetId(id);
+    // Just showing the window must not swap a dirty draft for the default asset.
+    const keep = !assetId && assetEditorNeedsClosePrompt('materialEditor');
+    const id = keep ? getMaterialEditorAssetId() : (assetId || pickDefaultAssetId(registry));
+    if (!keep) setMaterialEditorAssetId(id);
     const opts = {
       scale: viewScaleFactor(layout.uiScale),
       openAlreadyTabbed,

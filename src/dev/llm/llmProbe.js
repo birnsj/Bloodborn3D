@@ -143,6 +143,28 @@ export async function probeProvider({
 }
 
 /**
+ * Whether the local model reads images, from Ollama's model card (/api/show, no generation).
+ * @returns {Promise<boolean|null>} null when the server does not say
+ */
+export async function ollamaModelSeesImages({ baseUrl, model, fetchImpl = globalThis.fetch } = {}) {
+  try {
+    const u = new URL(normalizeLlmBaseUrl(baseUrl, 'ollama'));
+    u.pathname = '/api/show';
+    u.search = '';
+    const res = await fetchImpl(u.toString(), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model }),
+    });
+    if (!res.ok) return null;
+    const { capabilities } = await res.json();
+    return Array.isArray(capabilities) ? capabilities.includes('vision') : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Pull an Ollama model (streams NDJSON). Requires confirmPull.
  * @param {object} args
  */

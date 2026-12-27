@@ -6,7 +6,11 @@ import { Actor } from '../../core/Actor.js';
 import { World } from '../../core/World.js';
 import { ModularPieceComponent } from '../../components/ModularPieceComponent.js';
 import { createPrefabFromActors } from '../../prefabs/prefabOps.js';
-import { resolveMeasureAssets } from '../../materials/modularGridSpec.js';
+import {
+  LEGACY_GRID_MATERIAL_PREFIX,
+  normalizeGridSettings,
+  resolveMeasureAssets,
+} from '../../materials/modularGridSpec.js';
 import { actionFor } from './exportPlan.js';
 
 /** A modular piece is a one-actor prefab. */
@@ -28,6 +32,52 @@ export function buildPiecePrefab({ row, name, materialId, textureAssetId, prefab
   return result.definition;
 }
 
+const isPieceComponent = (component) => component?.type === ModularPieceComponent.componentType;
+
+/**
+ * A material assigned to the saved prefab outlives an overwrite while the measuring grid is
+ * unchanged. Retired generated-grid materials still move to the saved measuring map.
+ */
+function savedMaterial(piece, fresh) {
+  const sameGrid = normalizeGridSettings(piece.grid).measure === normalizeGridSettings(fresh.grid).measure;
+  if (!sameGrid || String(piece.materialId || '').startsWith(LEGACY_GRID_MATERIAL_PREFIX)) return {};
+  return { materialId: piece.materialId ?? null, textureAssetId: piece.textureAssetId ?? null };
+}
+
+/**
+ * Lay a freshly built piece over the saved prefab. Placed instances are matched by template id,
+ * so ids must survive an overwrite, and so must anything the list row does not carry.
+ */
+export function mergePieceIntoDefinition(existing, built) {
+  const fresh = built.actors[0];
+  const freshPiece = fresh.components.find(isPieceComponent);
+  const next = structuredClone(existing);
+  const target = next.actors.find((actor) => actor.components?.some(isPieceComponent))
+    || next.actors.find((actor) => !actor.parentId);
+  if (!target) return { ...built, createdAt: existing.createdAt };
+
+  const piece = target.components?.find(isPieceComponent);
+  if (piece) {
+    target.name = fresh.name;
+    target.components = target.components.map((component) => (component === piece
+      ? {
+        ...component,
+        ...freshPiece,
+        ...savedMaterial(component, freshPiece),
+        id: component.id,
+        enabled: component.enabled,
+        collidable: component.collidable,
+      }
+      : component));
+  } else {
+    // A same-named prefab that was never a piece: replace it, but keep the root linked.
+    next.actors = [{ ...fresh, id: target.id, parentId: null }];
+    next.rootTemplateIds = [target.id];
+    next.nestedPrefabIds = [];
+  }
+  return { ...next, name: built.name, updatedAt: built.updatedAt };
+}
+
 async function ensureFolder(folder, known, createFolder) {
   const segments = folder.split('/');
   for (let depth = 1; depth < segments.length; depth += 1) {
@@ -39,7 +89,7 @@ async function ensureFolder(folder, known, createFolder) {
 }
 
 /**
- * @param {object} args.api createPrefab, updatePrefab, createFolder, bakeThumbnail
+ * @param {object} args.api createPrefab, fetchPrefab, updatePrefab, createFolder, bakeThumbnail
  */
 export async function runExport({
   plan,
@@ -72,7 +122,10 @@ export async function runExport({
         prefabId: overwrite ? item.conflict.prefabId : undefined,
       });
       const saved = overwrite
-        ? await api.updatePrefab(item.conflict.prefabId, definition)
+        ? await api.updatePrefab(
+          item.conflict.prefabId,
+          mergePieceIntoDefinition(await api.fetchPrefab(item.conflict.prefabId), definition),
+        )
         : await api.createPrefab({ ...definition, folder: destinations.pieces });
       latest = saved.registry || latest;
       result.exported.push({

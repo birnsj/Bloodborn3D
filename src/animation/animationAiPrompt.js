@@ -2,6 +2,8 @@
  * Animation clip AI — metadata suggestions (name / source prompt). No new timeline.
  */
 
+import { extractJsonObject } from '../core/aiPromptText.js';
+
 export const ANIMATION_AI_SCHEMA_SUMMARY = `
 Return ONE JSON object only:
 {
@@ -31,22 +33,8 @@ export function buildAnimationAiMessages({ prompt, clip = null, refine = false }
   ];
 }
 
-function extractJson(text) {
-  const raw = String(text || '').trim();
-  const fence = raw.match(/```(?:json)?\s*([\s\S]*?)```/i);
-  const body = fence ? fence[1].trim() : raw;
-  const start = body.indexOf('{');
-  const end = body.lastIndexOf('}');
-  if (start < 0 || end <= start) return null;
-  try {
-    return JSON.parse(body.slice(start, end + 1));
-  } catch {
-    return null;
-  }
-}
-
 export function parseAndValidateAnimationAi(rawText) {
-  const parsed = extractJson(rawText);
+  const parsed = extractJsonObject(rawText);
   if (!parsed || typeof parsed !== 'object') {
     return { ok: false, error: 'Model did not return animation metadata JSON' };
   }

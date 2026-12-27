@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef } from 'react';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
 import { useEditorContextMenu } from '../../ui/contextMenu/EditorContextMenu.jsx';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
@@ -13,47 +13,29 @@ import { ProjectArtRailGalleryHead } from '../projectArt/panel/ProjectArtRailThu
 import { useProjectArtRailThumbSize } from '../projectArt/useProjectArtRailThumbSize.js';
 import { addItemsAsGenerationReferences } from '../projectArt/generationHandoff.js';
 import {
-  getProjectArtState,
   getSelectedItems,
-  projectArtBootstrap,
   projectArtPreviewUrl,
-  refreshExternalLibraries,
-  subscribeProjectArt,
 } from '../projectArt/projectArtStore.js';
+import { useProjectArtRailStore } from '../projectArt/panel/useProjectArtRailStore.js';
 
 /**
  * Full Project Art pane in the AI Assets left rail (filters, Projects tree with
  * Collapse All, Drive, collections) plus a thumb strip to drag onto generation refs.
  */
 export function AiAssetsProjectArtNav() {
-  const [store, setStore] = useState(() => getProjectArtState());
   const galleryRef = useRef(null);
   const [thumbSize, onThumbSize, thumbMax] = useProjectArtRailThumbSize(galleryRef);
   const { confirm, prompt, alert } = useEditorDialogs();
   const { openFromEvent } = useEditorContextMenu();
   const { notify, setStatus } = useAssetBrowser();
+  const store = useProjectArtRailStore(notify);
   const fileRef = useRef(null);
-  const loadedRef = useRef(false);
 
   const folderDrop = useProjectArtFolderDrop({
     items: listArtItemsForFolderDrop(store),
     notify,
     setStatus,
   });
-
-  useEffect(() => subscribeProjectArt(setStore), []);
-  useEffect(() => {
-    if (loadedRef.current) return undefined;
-    loadedRef.current = true;
-    projectArtBootstrap().catch((err) => notify(err.message));
-    return undefined;
-  }, [notify]);
-  useEffect(() => {
-    refreshExternalLibraries().catch(() => {});
-    const onFocus = () => { refreshExternalLibraries().catch(() => {}); };
-    window.addEventListener('focus', onFocus);
-    return () => window.removeEventListener('focus', onFocus);
-  }, []);
 
   const { collections, tagCounts, entries } = useProjectArtLibraryView({ store });
   const selectedItems = getSelectedItems();

@@ -97,6 +97,19 @@ afterEach(async () => {
 });
 
 describe('Level toolbar purpose groups', () => {
+  it('keeps the Quality and Play menus outside the part that scrolls', async () => {
+    await mount();
+    const tools = bar().querySelector('.bb-level-toolbar__tools');
+    expect(tools.querySelector('[aria-label="File"]')).not.toBeNull();
+    expect(tools.querySelector('[aria-label="View"]')).not.toBeNull();
+    // A scrolling box clips anything that drops below it.
+    expect(tools.querySelector('.bb-btn--quality')).toBeNull();
+    expect(tools.querySelector('.bb-play-window')).toBeNull();
+    const end = bar().querySelector('.bb-level-toolbar__end');
+    expect(end.querySelector('.bb-btn--quality')).not.toBeNull();
+    expect(end.querySelector('.bb-play-window')).not.toBeNull();
+  });
+
   it('keeps the same tools in named groups and does not add mode buttons to the bar', async () => {
     await mount();
     const groups = [...bar().querySelectorAll('[role="group"]')].map((el) => el.getAttribute('aria-label'));

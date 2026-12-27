@@ -65,11 +65,15 @@ export function sectionTitles(container) {
     .map((h) => h.textContent.trim());
 }
 
+/** The `.bb-field` row whose `.bb-field__label` text matches. */
+export function fieldRow(container, labelText) {
+  return [...container.querySelectorAll('.bb-field')]
+    .find((l) => l.querySelector('.bb-field__label')?.textContent.trim() === labelText);
+}
+
 /** Form control inside a `.bb-field` whose `.bb-field__label` text matches. */
 export function fieldControl(container, labelText, selector = 'input, select') {
-  const label = [...container.querySelectorAll('.bb-field')]
-    .find((l) => l.querySelector('.bb-field__label')?.textContent.trim() === labelText);
-  return label?.querySelector(selector) || null;
+  return fieldRow(container, labelText)?.querySelector(selector) || null;
 }
 
 /** The three X/Y/Z number inputs that follow a `.bb-field-caption` such as "Location". */

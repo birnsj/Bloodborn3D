@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
-import { DraftSliderField } from '../details/draftSliderField.jsx';
+import { ReleaseSliderField } from './CharacterSliderFields.jsx';
+import { FieldMemoryScope } from '../details/worldSettingFieldMemory.js';
 import {
   RAGDOLL_BUILD_OPTIONS,
   RAGDOLL_HEIGHT_OPTIONS,
@@ -183,8 +184,9 @@ export function RagdollFineTuneFields({
       </label>
 
       {selected && effective ? (
-        <>
-          <DraftSliderField
+        <FieldMemoryScope owner={`joint:${selected.key}`}>
+          <ReleaseSliderField
+            key={`min:${selected.key}`}
             label="Bend min (°)"
             helpId="characters.ragdollBendMin"
             fieldKey="characters.ragdollBendMin"
@@ -192,11 +194,13 @@ export function RagdollFineTuneFields({
             min={-180}
             max={180}
             step={1}
+            limitMax={maxDeg}
             disabled={busy}
             labelClassName=""
-            onChange={(v) => setJointLimitsDeg(v, maxDeg)}
+            onSave={(v) => setJointLimitsDeg(v, maxDeg)}
           />
-          <DraftSliderField
+          <ReleaseSliderField
+            key={`max:${selected.key}`}
             label="Bend max (°)"
             helpId="characters.ragdollBendMax"
             fieldKey="characters.ragdollBendMax"
@@ -204,9 +208,10 @@ export function RagdollFineTuneFields({
             min={-180}
             max={180}
             step={1}
+            limitMin={minDeg}
             disabled={busy}
             labelClassName=""
-            onChange={(v) => setJointLimitsDeg(minDeg, v)}
+            onSave={(v) => setJointLimitsDeg(minDeg, v)}
           />
           <p className="bb-muted bb-characters__ragdoll-fine-hint">
             Default {defMin}° … {defMax}°
@@ -221,7 +226,7 @@ export function RagdollFineTuneFields({
           >
             Reset joint
           </button>
-        </>
+        </FieldMemoryScope>
       ) : null}
 
       <p className="bb-muted bb-characters__ragdoll-fine-hint">

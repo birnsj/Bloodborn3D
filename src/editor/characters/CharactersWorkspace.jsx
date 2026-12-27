@@ -78,7 +78,9 @@ import {
 } from './charactersPreviewDrop.js';
 import { characterMapDropFromDataTransfer } from './characterMapDrop.js';
 import { useCharacterOwnedMap } from './useCharacterOwnedMap.js';
+import { useDraftUndoHotkey } from '../useDraftUndoHotkey.js';
 import { useAssetCloseGuard } from '../useAssetCloseGuard.js';
+import { allowAssetChange } from '../persistence/assetCloseGuard.js';
 import { OwnedMapInspector } from '../ownedMap/OwnedMapInspector.jsx';
 
 /**
@@ -238,6 +240,7 @@ export function CharactersWorkspace() {
       if (!prefab) throw new Error('Could not save the character Prefab');
       return prefab;
     },
+    discard: () => characterMap.discard(),
   });
 
   useEffect(() => {
@@ -353,6 +356,7 @@ export function CharactersWorkspace() {
       initialValue: 'Character',
     });
     if (!name) return;
+    if (!(await allowAssetChange('charactersEditor'))) return;
     const meshId = skeletalMeshes[0].id;
     setBusy(true);
     try {
@@ -361,7 +365,7 @@ export function CharactersWorkspace() {
         meshAssetId: meshId,
       });
       await refresh();
-      setCharactersSelection(result.character.id);
+      setCharactersSelection(result.character.id, { force: true });
     } catch (err) {
       await alert(err.message || String(err));
     } finally {
@@ -393,7 +397,8 @@ export function CharactersWorkspace() {
         copyMapFrom: source.id,
       });
       await refresh();
-      setCharactersSelection(result.character.id);
+      // The Prefab was saved above, so there is nothing to ask about.
+      setCharactersSelection(result.character.id, { force: true });
     } catch (err) {
       await alert(err.message || String(err));
     } finally {
@@ -407,7 +412,7 @@ export function CharactersWorkspace() {
   const onRename = async (item = null) => {
     const target = item || selected;
     if (!target) return;
-    if (item?.id && item.id !== selectedId) setCharactersSelection(item.id);
+    if (item?.id && item.id !== selectedId && !(await setCharactersSelection(item.id))) return;
     const name = await prompt('Character name', {
       title: 'Rename Character',
       initialValue: target.name,
@@ -689,14 +694,12 @@ export function CharactersWorkspace() {
     }
   };
 
-  const onChangeHeight = (heightMeters) => {
-    void patchCharacter({ heightMeters });
-  };
+  const onChangeHeight = (heightMeters) => patchCharacter({ heightMeters });
 
-  const onChangePlay = (partial) => {
+  const onChangePlay = async (partial) => {
     if (!selected) return;
     const play = mergeCharacterPlay(selected.play, partial);
-    void patchCharacter({ play });
+    await patchCharacter({ play });
   };
 
   const persistController = useCallback((patch) => {
@@ -805,7 +808,7 @@ export function CharactersWorkspace() {
     setBusy(true);
     try {
       await deleteCharacter(target.id);
-      if (selectedId === target.id) setCharactersSelection(null);
+      if (selectedId === target.id) setCharactersSelection(null, { force: true });
       await refresh();
     } catch (err) {
       await alert(err.message || String(err));
@@ -843,31 +846,11 @@ export function CharactersWorkspace() {
     ]);
   };
 
-  useEffect(() => {
-    const onKey = (e) => {
-      if (!(e.ctrlKey || e.metaKey) || !selected) return;
-      if (!(e.target instanceof Node) || !rootRef.current?.contains(e.target)) return;
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target.isContentEditable) return;
-      const key = e.key.toLowerCase();
-      if (key === 'z') {
-        if (e.shiftKey) {
-          if (!characterMap.canRedo) return;
-          e.preventDefault();
-          characterMap.session.redo();
-        } else {
-          if (!characterMap.canUndo) return;
-          e.preventDefault();
-          characterMap.session.undo();
-        }
-      } else if (key === 'y') {
-        if (!characterMap.canRedo) return;
-        e.preventDefault();
-        characterMap.session.redo();
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [characterMap, selected]);
+  useDraftUndoHotkey({
+    rootRef,
+    undo: () => { if (selected && characterMap.canUndo) characterMap.session.undo(); },
+    redo: () => { if (selected && characterMap.canRedo) characterMap.session.redo(); },
+  });
 
   return (
     <div ref={rootRef} className="bb-workspace bb-characters" {...tutorialProps('workspace.characters')}>

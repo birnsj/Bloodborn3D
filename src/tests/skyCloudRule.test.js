@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { World } from '../core/World.js';
+import { createEnvironmentActor } from '../editor/environmentFactory.js';
 import { activeSkyCloudTarget } from '../rules/skyCloudRule.js';
 
 const skyboxes = {
@@ -14,15 +16,12 @@ const skyboxes = {
 const resolve = (id) => skyboxes[id] || null;
 
 function worldWith({ worldSkybox = null, actorSkybox = null, skyboxRotation = 0, skyboxOffset = 0 } = {}) {
-  const actors = [];
+  const world = new World({ name: 'clouds' });
+  Object.assign(world.scene, { skyboxAssetId: worldSkybox, skyboxRotation, skyboxOffset });
   if (actorSkybox) {
-    actors.push({
-      getComponent: (type) => (type === 'Environment'
-        ? { envType: 'skybox', skyboxAssetId: actorSkybox }
-        : null),
-    });
+    world.addActor(createEnvironmentActor({ envType: 'skybox', name: 'Skybox', skyboxAssetId: actorSkybox }));
   }
-  return { scene: { skyboxAssetId: worldSkybox, skyboxRotation, skyboxOffset }, actors };
+  return world;
 }
 
 describe('sky cloud rule', () => {

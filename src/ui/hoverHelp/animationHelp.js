@@ -3,12 +3,12 @@
 export const ANIMATION_HELP = {
   'workspace.animation': {
     title: 'Motion Shop',
-    body: 'Motion library: left clip list, center preview + Animation Editor, right inspector (side panels full height). Opens as a floating window over Level Editor, Project Art, AI Assets, or Whiteboard, and can dock into that shell. Resizable editor under the preview (play / scrub / Duplicate / Save as / Trim / Recommend / Match ends / Speed / Reverse / Strip root). Avatars owns the body/rig; this window owns prompting and saved clips.',
+    body: 'Motion library: left clip list, center preview + Animation Editor, right inspector (side panels full height). Opens as a floating window over Level Editor, Project Art, AI Assets, or Whiteboard, and can dock into that shell. Resizable editor under the preview (play / scrub / Trim / Recommend / Match ends / Speed / Reverse / Strip root). Duplicate, Save As and Rename are on the inspector action bar. Avatars owns the body/rig; this window owns prompting and saved clips.',
     tips: 'Keyframe / track timeline editing comes later. Clips store under public/animations/. Drag the split above the editor to resize.',
   },
   'animation.editorPane': {
     title: 'Animation Editor',
-    body: 'Center column under the preview (between Library and Inspector). Transport for the selected library clip, Duplicate / Save as / Rename, and grouped tools: Set In / Out + Recommend; Blend + Match ends; Speed / Reverse / Strip root; then Stop (clear marks) and Okay (bake In–Out). The scrubber shows loop-end ticks when Loop is on, In/Out marks, and a Loop seam Good/Fair/Poor readout. Edits overwrite the saved clip after confirm. Drag the bar above it to resize. No keyframe timeline yet.',
+    body: 'Center column under the preview (between Library and Inspector). Transport for the selected library clip and grouped tools: Set In / Out + Recommend; Blend + Match ends; Speed / Reverse / Strip root; then Stop (clear marks) and Okay (bake In–Out). The scrubber shows loop-end ticks when Loop is on, In/Out marks, and a Loop seam Good/Fair/Poor readout. Edits overwrite the saved clip after confirm. Duplicate, Save As and Rename are on the action bar in the Inspector on the right. Drag the bar above it to resize. No keyframe timeline yet.',
   },
   'animation.trimIn': {
     title: 'Set In',
@@ -101,7 +101,7 @@ export const ANIMATION_HELP = {
   },
   'animation.inspector': {
     title: 'Animation inspector',
-    body: 'Collapsible Target character, Preview (Light + Disable root motion), Mesh info, Text to Motion, and Selected clip. The bottom Animation Editor has play/scrub and Duplicate / Save as. Show lists Rig, Weights, Grid, Orbit, Sky, and Measuring. View chip sets Wireframe.',
+    body: 'Collapsible Target character, Preview (Light + Disable root motion), Mesh info, Text to Motion, and Selected clip. The action bar has Duplicate, Save As and Rename; the bottom Animation Editor has play/scrub and clip edits. Show lists Rig, Weights, Grid, Orbit, Sky, and Measuring. View chip sets Wireframe.',
   },
   'animation.collapseSections': {
     title: 'Collapse All / Expand All',

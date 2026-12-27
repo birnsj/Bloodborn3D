@@ -8,67 +8,7 @@ import { createElement as h } from 'react';
 import { createSkyboxDefinition, skyboxRegistryMeta } from '../skybox/SkyboxDefinition.js';
 import { normalizeAssetEntry } from '../assets/AssetRegistry.js';
 import { buttonByText, cleanupMounted, click, mount } from './helpers/reactTestUtils.js';
-
-const skyMocks = vi.hoisted(() => ({
-  registry: { assets: [] },
-}));
-
-vi.mock('../editor/assets/AssetBrowserContext.jsx', () => ({
-  useAssetBrowser: () => ({
-    registry: skyMocks.registry,
-    importTexture: async () => null,
-    updateTextureMeta: async () => {},
-    selectAsset: () => {},
-    createNewSkybox: async () => {},
-    duplicateSkybox: async () => {},
-    removeSkybox: async () => {},
-    saveSkyboxDefinition: async () => ({}),
-    getPrefabDefinition: async () => null,
-    setStatus: () => {},
-    notify: () => {},
-  }),
-}));
-
-vi.mock('../editor/skybox/convertLdrImageToHdr.js', () => ({
-  convertLdrImageUrlToHdr: async () => null,
-}));
-
-vi.mock('../io/skySceneFileApi.js', () => ({
-  skySceneExists: async () => true,
-  loadSkySceneFile: async () => ({ schemaVersion: 2, name: 'sky_preview-scene', actors: [] }),
-  saveSkySceneFile: async () => ({ ok: true }),
-}));
-
-vi.mock('../editor/EditorContext.jsx', () => ({
-  useEditor: () => ({
-    world: null,
-    mode: 'edit',
-    placeEnvironment: null,
-    isSkyScene: false,
-    beginSkySceneSession: async () => null,
-    endSkySceneSession: async () => null,
-    saveLevel: async () => {},
-    saveSkySceneAs: async () => null,
-    levelName: null,
-    isDirty: false,
-  }),
-}));
-
-vi.mock('../editor/layout/LayoutContext.jsx', () => ({
-  useLayout: () => ({ setWorkspaceLeaveGuard: () => {} }),
-}));
-
-vi.mock('../editor/assets/useAssetReferences.js', () => ({
-  useAssetReferences: () => ({ confirmDelete: async () => true, findReferences: async () => {}, referencesMenuItem: () => null }),
-}));
-
-vi.mock('../ui/dialogs/EditorDialogContext.jsx', () => ({
-  useEditorDialogs: () => ({ confirm: async () => true, prompt: async () => null }),
-}));
-
-vi.mock('../editor/skybox/SkyboxPreviewCanvas.jsx', () => ({ SkyboxPreviewCanvas: () => null }));
-vi.mock('../editor/skybox/SkySceneWorkspacePreview.jsx', () => ({ SkySceneWorkspacePreview: () => null }));
-vi.mock('../editor/skybox/SkyboxToolBar.jsx', () => ({ SkyboxToolBar: () => null }));
+import { skyWorksMocks } from './helpers/skyWorksMocks.js';
 
 vi.mock('../editor/materials/MaterialPreviewParts.jsx', () => ({
   MaterialPreviewStage: () => null,
@@ -104,7 +44,7 @@ describe('Works titles sit above the right panel', () => {
       imageAssetId: null,
       updatedAt: 1,
     });
-    skyMocks.registry = {
+    skyWorksMocks.registry = {
       schemaVersion: 1,
       folders: [],
       assets: [

@@ -14,7 +14,21 @@ const state = {
   registry: null,
   world: { name: 'Test Room' },
   mode: 'edit',
+  mapDirty: false,
+  confirm: async () => true,
 };
+
+// The real session, with a switch to mark the sky map as having unsaved edits.
+vi.mock('../editor/ownedMap/useOwnedMapSession.js', async (importOriginal) => {
+  const real = await importOriginal();
+  return {
+    ...real,
+    useOwnedMapSession: (options) => {
+      const map = real.useOwnedMapSession(options);
+      return state.mapDirty ? { ...map, dirty: true } : map;
+    },
+  };
+});
 
 vi.mock('../io/skySceneFileApi.js', () => ({
   skySceneExists: vi.fn(async () => true),
@@ -51,7 +65,7 @@ vi.mock('../editor/assets/AssetBrowserContext.jsx', () => ({
 }));
 
 vi.mock('../ui/dialogs/EditorDialogContext.jsx', () => ({
-  useEditorDialogs: () => ({ confirm: async () => true, prompt: async () => null }),
+  useEditorDialogs: () => ({ confirm: (...args) => state.confirm(...args), prompt: async () => null }),
 }));
 
 vi.mock('../editor/skybox/SkyboxPreviewCanvas.jsx', () => ({
@@ -70,6 +84,7 @@ const { SkyboxWorkspace } = await import('../editor/skybox/SkyboxWorkspace.jsx')
 const { setSkyboxEditorAssetId } = await import('../editor/skybox/skyboxEditorSession.js');
 const { loadSkySceneFile } = await import('../io/skySceneFileApi.js');
 const { isSkyWorksMapEditing } = await import('../editor/ownedMap/skyWorksMapEditingStore.js');
+const { installAssetClosePrompt, resetAssetCloseGuardsForTests } = await import('../editor/persistence/assetCloseGuard.js');
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -108,6 +123,8 @@ async function mount() {
 beforeEach(() => {
   state.world = { name: 'Test Room' };
   state.mode = 'edit';
+  state.mapDirty = false;
+  state.confirm = async () => true;
   loadSkySceneFile.mockClear();
   setSkyboxEditorAssetId('sky_linked');
 });
@@ -118,6 +135,47 @@ afterEach(() => {
   root = null;
   container = null;
   setSkyboxEditorAssetId(null);
+  resetAssetCloseGuardsForTests();
+});
+
+function linkedSky(extra = {}) {
+  return createSkyboxDefinition({
+    id: 'sky_linked', name: 'Linked Sky', skySceneLevel: 'sky_linked-scene', updatedAt: 1, ...extra,
+  });
+}
+
+function doneButton() {
+  return [...container.querySelectorAll('button')].find((b) => b.getAttribute('aria-label') === 'Done editing');
+}
+
+describe('Sky Works unsaved sky scene', () => {
+  it('asks before Done editing closes a sky map with unsaved edits', async () => {
+    state.mapDirty = true;
+    state.confirm = vi.fn(async () => false);
+    state.registry = registryWith(linkedSky());
+    await mount();
+    await act(async () => { doneButton().click(); });
+    expect(state.confirm).toHaveBeenCalledTimes(1);
+    expect(isSkyWorksMapEditing()).toBe(true);
+    state.confirm = vi.fn(async () => true);
+    await act(async () => { root.render(h(SkyboxWorkspace)); });
+    await act(async () => { doneButton().click(); });
+    expect(isSkyWorksMapEditing()).toBe(false);
+  });
+
+  it('keeps the sky map open when a skybox change is cancelled, and closes it on Don\'t Save', async () => {
+    state.mapDirty = true;
+    state.registry = registryWith(linkedSky(), createSkyboxDefinition({ id: 'sky_plain', name: 'Plain Sky', updatedAt: 1 }));
+    await mount();
+    const prompt = vi.fn(async () => 'cancel');
+    installAssetClosePrompt(prompt);
+    await act(async () => { await setSkyboxEditorAssetId('sky_plain'); });
+    expect(prompt).toHaveBeenCalledTimes(1);
+    expect(isSkyWorksMapEditing()).toBe(true);
+    installAssetClosePrompt(async () => 'discard');
+    await act(async () => { await setSkyboxEditorAssetId('sky_plain'); });
+    expect(isSkyWorksMapEditing()).toBe(false);
+  });
 });
 
 describe('Sky Works owned sky map auto open', () => {

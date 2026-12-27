@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   CONTENT_SCOPE_ENGINE,
@@ -9,6 +9,7 @@ import {
 import { isValidFolderName } from '../../assets/contentFolders.js';
 import {
   createPrefab,
+  fetchPrefabDefinition,
   runAssetFolderOp,
   updatePrefab,
   uploadPrefabPreview,
@@ -29,6 +30,7 @@ import { runExport } from './exportWriter.js';
 
 const exportApi = {
   createPrefab,
+  fetchPrefab: fetchPrefabDefinition,
   updatePrefab,
   createFolder: runAssetFolderOp,
   bakeThumbnail: (asset, definition) => enqueuePrefabThumbnailBake(asset, definition, uploadPrefabPreview),
@@ -81,6 +83,18 @@ export function ExportDialog({ rows, onClose, onExported }) {
   const [progress, setProgress] = useState('');
   const [result, setResult] = useState(null);
   const running = Boolean(progress);
+  const rootRef = useRef(null);
+
+  // Keep keys in the dialog; starting an export disables the button that had them.
+  useEffect(() => {
+    rootRef.current?.focus();
+  }, [running, result]);
+
+  const onKeyDown = (event) => {
+    if (event.key !== 'Escape' || running) return;
+    event.stopPropagation();
+    onClose();
+  };
 
   const problems = validateDestinations(destinations);
   const plan = useMemo(
@@ -102,10 +116,13 @@ export function ExportDialog({ rows, onClose, onExported }) {
     if (replacing.length) {
       const names = replacing.slice(0, 8).map((item) => item.conflict.existingName).join(', ');
       const more = replacing.length > 8 ? `, and ${replacing.length - 8} more` : '';
+      // The confirm box listens on the window, which keys from inside this dialog never reach.
+      document.activeElement?.blur();
       const ok = await confirm(
-        `Replace ${replacing.length} saved prefab(s): ${names}${more}? Their current contents are lost.`,
+        `Replace ${replacing.length} saved prefab(s): ${names}${more}? Their piece settings are replaced; placed copies stay linked.`,
         { title: 'Overwrite prefabs', confirmLabel: 'Overwrite', tone: 'danger' },
       );
+      rootRef.current?.focus();
       if (!ok) return;
     }
     setProgress('Preparing…');
@@ -129,7 +146,7 @@ export function ExportDialog({ rows, onClose, onExported }) {
   };
 
   return createPortal(
-    <div className="bb-modpiece-export" role="presentation">
+    <div ref={rootRef} className="bb-modpiece-export" role="presentation" tabIndex={-1} onKeyDown={onKeyDown}>
       <div className="bb-modpiece-export__card" role="dialog" aria-modal="true" aria-label="Export modular pieces">
         <h2>Export {rows.length} {rows.length === 1 ? 'piece' : 'pieces'}</h2>
 

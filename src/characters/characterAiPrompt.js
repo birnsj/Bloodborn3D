@@ -2,6 +2,7 @@
  * Character AI authoring — existing schema fields only.
  */
 import { normalizeCharacter, normalizeCharacterRagdoll } from './characterSchema.js';
+import { extractJsonObject } from '../core/aiPromptText.js';
 
 export const CHARACTER_AI_SCHEMA_SUMMARY = `
 Return ONE JSON object only (sparse patch):
@@ -38,26 +39,12 @@ export function buildCharacterAiMessages({ prompt, character = null, refine = fa
   ];
 }
 
-function extractJson(text) {
-  const raw = String(text || '').trim();
-  const fence = raw.match(/```(?:json)?\s*([\s\S]*?)```/i);
-  const body = fence ? fence[1].trim() : raw;
-  const start = body.indexOf('{');
-  const end = body.lastIndexOf('}');
-  if (start < 0 || end <= start) return null;
-  try {
-    return JSON.parse(body.slice(start, end + 1));
-  } catch {
-    return null;
-  }
-}
-
 /**
  * @param {string} rawText
  * @param {object|null} current
  */
 export function parseAndValidateCharacterAi(rawText, current = null) {
-  const parsed = extractJson(rawText);
+  const parsed = extractJsonObject(rawText);
   if (!parsed || typeof parsed !== 'object') {
     return { ok: false, error: 'Model did not return character patch JSON' };
   }

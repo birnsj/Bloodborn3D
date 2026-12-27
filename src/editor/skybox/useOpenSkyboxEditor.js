@@ -5,7 +5,8 @@ import { openSkyboxEditorPanel } from '../layout/dockLayout.js';
 import { requestPanelOpen } from '../layout/panelOpenRequest.js';
 import { viewScaleFactor } from '../layout/viewScale.js';
 import { ASSET_KINDS, listByKind } from '../../assets/AssetRegistry.js';
-import { setSkyboxEditorAssetId } from './skyboxEditorSession.js';
+import { getSkyboxEditorAssetId, setSkyboxEditorAssetId } from './skyboxEditorSession.js';
+import { assetEditorNeedsClosePrompt } from '../persistence/assetCloseGuard.js';
 import { useEditorSettings } from '../EditorSettingsContext.jsx';
 import { isToolDockWorkspace } from '../layout/workspaceToolDock.js';
 import { getLiveToolDockApi } from '../layout/liveToolDockApi.js';
@@ -29,8 +30,10 @@ export function useOpenSkyboxEditor() {
   const openAlreadyTabbed = settings.openAlreadyTabbed === true;
 
   return useCallback((assetId = null) => {
-    const id = assetId || pickDefaultSkyboxAssetId(registry);
-    setSkyboxEditorAssetId(id);
+    // Just showing the window must not swap a dirty draft for the default asset.
+    const keep = !assetId && assetEditorNeedsClosePrompt('skyboxEditor');
+    const id = keep ? getSkyboxEditorAssetId() : (assetId || pickDefaultSkyboxAssetId(registry));
+    if (!keep) setSkyboxEditorAssetId(id);
     if (id) selectAsset?.(id);
     const opts = {
       scale: viewScaleFactor(layout.uiScale),

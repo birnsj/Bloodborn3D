@@ -27,9 +27,7 @@ export function ProjectArtRegionOverlay({
   imageLayout,
   drawing = false,
   editMode = false,
-  onCornerPointerDown,
   onCornerPointerMove,
-  onCornerPointerUp,
 }) {
   const dragIndexRef = useRef(-1);
   if (!region || !imageLayout) return null;
@@ -87,7 +85,6 @@ export function ProjectArtRegionOverlay({
               event.stopPropagation();
               dragIndexRef.current = index;
               event.currentTarget.setPointerCapture?.(event.pointerId);
-              onCornerPointerDown?.(index, event);
             }}
             onPointerMove={(event) => {
               if (dragIndexRef.current !== index) return;
@@ -101,12 +98,10 @@ export function ProjectArtRegionOverlay({
               } catch {
                 /* ignore */
               }
-              onCornerPointerUp?.(index, event);
             }}
-            onPointerCancel={(event) => {
+            onPointerCancel={() => {
               if (dragIndexRef.current !== index) return;
               dragIndexRef.current = -1;
-              onCornerPointerUp?.(index, event);
             }}
           />
         );

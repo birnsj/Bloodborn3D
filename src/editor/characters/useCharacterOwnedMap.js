@@ -10,9 +10,11 @@ export function useCharacterOwnedMap({ characterId, getPrefabDefinition, setStat
   const loadedIdRef = useRef('');
   const prefabIdRef = useRef('');
   const prefabNameRef = useRef('Character');
+  const loadTokenRef = useRef(0);
 
   useEffect(() => {
     let cancelled = false;
+    loadTokenRef.current += 1;
     loadedIdRef.current = '';
     prefabIdRef.current = '';
     if (!characterId) return undefined;
@@ -49,6 +51,18 @@ export function useCharacterOwnedMap({ characterId, getPrefabDefinition, setStat
     return result.prefab;
   }, [characterId, map.session]);
 
+  /** Don't Save: clean at once, then put the saved Prefab back unless another character loads. */
+  const discard = useCallback(() => {
+    const id = loadedIdRef.current;
+    if (!id) return;
+    const token = loadTokenRef.current;
+    map.session.markSaved();
+    void loadCharacterPrefab(id).then((result) => {
+      if (token !== loadTokenRef.current) return;
+      map.session.load(levelDataFromPrefab(result.prefab, prefabNameRef.current));
+    }).catch((err) => setStatus?.(err.message || 'Could not reload the character Prefab.'));
+  }, [map.session, setStatus]);
+
   const placeDrop = useCallback(async (drop, position = { x: 80, y: 0, z: 80 }) => {
     if (!drop || drop.action !== 'place') return null;
     if (drop.assetKind === 'prefab') {
@@ -70,6 +84,7 @@ export function useCharacterOwnedMap({ characterId, getPrefabDefinition, setStat
     canRedo: map.canRedo,
     selectedActorIds: map.selectedActorIds,
     save,
+    discard,
     reload: async () => {
       if (!characterId) return;
       const result = await loadCharacterPrefab(characterId);

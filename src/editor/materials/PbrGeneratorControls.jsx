@@ -1,40 +1,12 @@
 import { Collapsible, CollapsibleGroup } from '../../ui/Collapsible.jsx';
 import { helpProps, tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 import { IconCancel, IconSave } from '../../ui/icons.jsx';
-import { SettingSliderNumber } from '../details/worldSettingSlider.jsx';
+import { DraftSliderField } from '../details/draftSliderField.jsx';
 import {
   DEFAULT_AO_PARAMS,
   DEFAULT_NORMAL_PARAMS,
   DEFAULT_ROUGHNESS_PARAMS,
 } from './pbrGeneratorState.js';
-
-function SliderRow({
-  fieldKey,
-  label,
-  value,
-  min,
-  max,
-  step,
-  disabled,
-  onChange,
-}) {
-  return (
-    <div className="bb-field bb-field--slider">
-      <span className="bb-field__label">{label}</span>
-      <SettingSliderNumber
-        fieldKey={fieldKey}
-        label={label}
-        value={value}
-        disabled={disabled}
-        step={step}
-        min={min}
-        max={max}
-        onLive={onChange}
-        onUndo={onChange}
-      />
-    </div>
-  );
-}
 
 function CheckRow({ label, checked, disabled, onChange, helpId }) {
   return (
@@ -131,7 +103,7 @@ export function PbrGeneratorControls({
           </Collapsible>
 
           <Collapsible title="Normal" storageKey="materials.pbr.normal" helpId="materials.pbrParams" defaultOpen>
-            <SliderRow
+            <DraftSliderField
               fieldKey="pbr.normal.strength"
               label="Surface detail strength"
               value={session.normal.strength}
@@ -141,7 +113,7 @@ export function PbrGeneratorControls({
               disabled={disabled}
               onChange={(strength) => onPatchNormal({ strength })}
             />
-            <SliderRow
+            <DraftSliderField
               fieldKey="pbr.normal.fineDetail"
               label="Fine detail"
               value={session.normal.fineDetail}
@@ -151,7 +123,7 @@ export function PbrGeneratorControls({
               disabled={disabled}
               onChange={(fineDetail) => onPatchNormal({ fineDetail })}
             />
-            <SliderRow
+            <DraftSliderField
               fieldKey="pbr.normal.largeScale"
               label="Large-scale relief"
               value={session.normal.largeScale}
@@ -161,7 +133,7 @@ export function PbrGeneratorControls({
               disabled={disabled}
               onChange={(largeScale) => onPatchNormal({ largeScale })}
             />
-            <SliderRow
+            <DraftSliderField
               fieldKey="pbr.normal.smoothing"
               label="Smoothing"
               value={session.normal.smoothing}
@@ -208,7 +180,7 @@ export function PbrGeneratorControls({
               </select>
             </label>
             {session.roughness.mode === 'uniform' ? (
-              <SliderRow
+              <DraftSliderField
                 fieldKey="pbr.roughness.uniformValue"
                 label="Uniform roughness"
                 value={session.roughness.uniformValue}
@@ -220,7 +192,7 @@ export function PbrGeneratorControls({
               />
             ) : (
               <>
-                <SliderRow
+                <DraftSliderField
                   fieldKey="pbr.roughness.overall"
                   label="Overall roughness"
                   value={session.roughness.overall}
@@ -230,7 +202,7 @@ export function PbrGeneratorControls({
                   disabled={disabled}
                   onChange={(overall) => onPatchRoughness({ overall })}
                 />
-                <SliderRow
+                <DraftSliderField
                   fieldKey="pbr.roughness.contrast"
                   label="Contrast"
                   value={session.roughness.contrast}
@@ -240,7 +212,7 @@ export function PbrGeneratorControls({
                   disabled={disabled}
                   onChange={(contrast) => onPatchRoughness({ contrast })}
                 />
-                <SliderRow
+                <DraftSliderField
                   fieldKey="pbr.roughness.detail"
                   label="Detail intensity"
                   value={session.roughness.detail}
@@ -256,7 +228,7 @@ export function PbrGeneratorControls({
                   disabled={disabled}
                   onChange={(invert) => onPatchRoughness({ invert })}
                 />
-                <SliderRow
+                <DraftSliderField
                   fieldKey="pbr.roughness.min"
                   label="Min roughness"
                   value={session.roughness.min}
@@ -266,7 +238,7 @@ export function PbrGeneratorControls({
                   disabled={disabled}
                   onChange={(min) => onPatchRoughness({ min })}
                 />
-                <SliderRow
+                <DraftSliderField
                   fieldKey="pbr.roughness.max"
                   label="Max roughness"
                   value={session.roughness.max}
@@ -300,7 +272,7 @@ export function PbrGeneratorControls({
               disabled={disabled}
               onChange={(enabled) => onPatchAo({ enabled })}
             />
-            <SliderRow
+            <DraftSliderField
               fieldKey="pbr.ao.strength"
               label="AO strength"
               value={session.ao.strength}
@@ -310,7 +282,7 @@ export function PbrGeneratorControls({
               disabled={disabled}
               onChange={(strength) => onPatchAo({ strength })}
             />
-            <SliderRow
+            <DraftSliderField
               fieldKey="pbr.ao.radius"
               label="AO radius"
               value={session.ao.radius}

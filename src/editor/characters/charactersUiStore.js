@@ -1,6 +1,7 @@
 /** Lightweight selection state for Characters workspace + Meshy handoff. */
 
 import { DEFAULT_CONTROLLER_ASSET_ID } from '../../assets/playControllerAssets.js';
+import { routeAssetChange } from '../persistence/assetCloseGuard.js';
 
 const LISTENERS = new Set();
 
@@ -24,10 +25,20 @@ export function subscribeCharactersUi(listener) {
   return () => LISTENERS.delete(listener);
 }
 
-export function setCharactersSelection(id) {
-  state = { ...state, selectedId: id || null };
-  emit();
-  return state;
+/**
+ * Unsaved Prefab edits are asked about first (see routeAssetChange). `force` is for callers that
+ * already asked, or whose Prefab has nothing left to save.
+ * @returns {true | Promise<boolean>}
+ */
+export function setCharactersSelection(id, { force = false } = {}) {
+  const next = id || null;
+  const apply = () => {
+    state = { ...state, selectedId: next };
+    emit();
+  };
+  if (!force && next !== state.selectedId) return routeAssetChange('charactersEditor', apply);
+  apply();
+  return true;
 }
 
 export function setControllersSelection(id) {

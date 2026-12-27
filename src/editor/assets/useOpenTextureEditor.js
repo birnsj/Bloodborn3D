@@ -5,7 +5,8 @@ import { openTextureEditorPanel } from '../layout/dockLayout.js';
 import { requestPanelOpen } from '../layout/panelOpenRequest.js';
 import { viewScaleFactor } from '../layout/viewScale.js';
 import { ASSET_KINDS, listByKind } from '../../assets/AssetRegistry.js';
-import { setTextureEditorAssetId } from './textureEditorSession.js';
+import { getTextureEditorAssetId, setTextureEditorAssetId } from './textureEditorSession.js';
+import { assetEditorNeedsClosePrompt } from '../persistence/assetCloseGuard.js';
 import { useEditorSettings } from '../EditorSettingsContext.jsx';
 import { isToolDockWorkspace } from '../layout/workspaceToolDock.js';
 import { getLiveToolDockApi } from '../layout/liveToolDockApi.js';
@@ -28,8 +29,10 @@ export function useOpenTextureEditor() {
   const openAlreadyTabbed = settings.openAlreadyTabbed === true;
 
   return useCallback((assetId = null) => {
-    const id = assetId || pickDefaultTextureAssetId(registry);
-    setTextureEditorAssetId(id);
+    // Just showing the window must not swap a dirty draft for the default asset.
+    const keep = !assetId && assetEditorNeedsClosePrompt('textureEditor');
+    const id = keep ? getTextureEditorAssetId() : (assetId || pickDefaultTextureAssetId(registry));
+    if (!keep) setTextureEditorAssetId(id);
     const opts = {
       scale: viewScaleFactor(layout.uiScale),
       openAlreadyTabbed,

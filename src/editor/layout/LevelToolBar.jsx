@@ -165,6 +165,8 @@ export function LevelToolBar() {
 
   return (
     <div className="bb-level-toolbar" role="toolbar" aria-label="Level tools">
+      {/* Only this part scrolls. A scrolling box clips its menus, so Quality and Play stay outside it. */}
+      <div className="bb-level-toolbar__tools">
       <div className="bb-seg" role="group" aria-label="File">
         <button
           type="button"
@@ -435,6 +437,7 @@ export function LevelToolBar() {
           Checklist
         </button>
       </ToolbarGroup>
+      </div>
 
       <div className="bb-level-toolbar__end">
         <div className="bb-seg bb-recorder-seg">

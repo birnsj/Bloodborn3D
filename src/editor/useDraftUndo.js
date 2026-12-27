@@ -13,8 +13,11 @@ function same(a, b) {
 /**
  * Draft-local undo stack for editors that keep edits until Save.
  * Slider drags call beginGesture / commitGesture so one drag is one step.
+ *
+ * @param {object} [options]
+ * @param {(before: object, after: object) => boolean} [options.isSame] true when a gesture changed nothing
  */
-export function useDraftUndo() {
+export function useDraftUndo({ isSame = same } = {}) {
   const undoRef = useRef([]);
   const redoRef = useRef([]);
   const gestureRef = useRef(null);
@@ -47,12 +50,12 @@ export function useDraftUndo() {
   const commitGesture = useCallback((current) => {
     const before = gestureRef.current;
     gestureRef.current = null;
-    if (before == null || current == null || same(before, current)) return;
+    if (before == null || current == null || isSame(before, current)) return;
     undoRef.current.push(before);
     if (undoRef.current.length > LIMIT) undoRef.current.shift();
     redoRef.current = [];
     sync();
-  }, [sync]);
+  }, [isSame, sync]);
 
   const cancelGesture = useCallback(() => {
     const before = gestureRef.current;

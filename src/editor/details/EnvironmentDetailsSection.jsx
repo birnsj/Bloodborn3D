@@ -1,4 +1,5 @@
-import { useMemo, useRef } from 'react';
+import { useMemo } from 'react';
+import { useSnapshotGesture } from './useSnapshotGesture.js';
 import { useEditor } from '../EditorContext.jsx';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
 import { Collapsible } from '../../ui/Collapsible.jsx';
@@ -17,6 +18,15 @@ import {
 } from '../../components/EnvironmentComponent.js';
 import { recaptureReflectionProbes } from '../../runtime/createThreeEnvironment.js';
 
+function useEnvironmentGesture(environment, label) {
+  const { updateSelectedEnvironment, commitEnvironmentGesture } = useEditor();
+  return useSnapshotGesture({
+    snapshot: () => environment && environmentAuthorableSnapshot(environment),
+    commit: (before) => commitEnvironmentGesture?.(before, label),
+    restore: (before) => updateSelectedEnvironment(before, { undoable: false }),
+  });
+}
+
 export function EnvSliderNumber({
   environment,
   field,
@@ -30,8 +40,8 @@ export function EnvSliderNumber({
   max,
   numberMax,
 }) {
-  const { updateSelectedEnvironment, commitEnvironmentGesture } = useEditor();
-  const beforeRef = useRef(null);
+  const { updateSelectedEnvironment } = useEditor();
+  const gesture = useEnvironmentGesture(environment, label);
   const write = (next, options) => {
     const partial = typeof map === 'function' ? map(next) : { [field]: next };
     updateSelectedEnvironment(partial, options);
@@ -47,22 +57,10 @@ export function EnvSliderNumber({
       max={max}
       numberMin={min}
       numberMax={numberMax}
-      onBegin={() => {
-        if (!environment || beforeRef.current) return;
-        beforeRef.current = environmentAuthorableSnapshot(environment);
-      }}
+      onBegin={gesture.begin}
       onLive={(next) => write(next, { undoable: false })}
-      onCommit={() => {
-        const before = beforeRef.current;
-        beforeRef.current = null;
-        if (before) commitEnvironmentGesture?.(before, label);
-      }}
-      onCancel={() => {
-        const before = beforeRef.current;
-        beforeRef.current = null;
-        if (!before) return;
-        updateSelectedEnvironment(before, { undoable: false });
-      }}
+      onCommit={gesture.commit}
+      onCancel={gesture.cancel}
       onUndo={(previous) => write(previous, { label: `Undo ${label}` })}
     />
   );
@@ -79,8 +77,8 @@ export function EnvScrubNumber({
   min,
   max,
 }) {
-  const { updateSelectedEnvironment, commitEnvironmentGesture } = useEditor();
-  const beforeRef = useRef(null);
+  const { updateSelectedEnvironment } = useEditor();
+  const gesture = useEnvironmentGesture(environment, label);
   return (
     <ScrubNumberInput
       className="bb-input"
@@ -89,25 +87,13 @@ export function EnvScrubNumber({
       max={max}
       disabled={disabled}
       value={Number.isFinite(value) ? value : 0}
-      onGestureStart={() => {
-        if (!environment || beforeRef.current) return;
-        beforeRef.current = environmentAuthorableSnapshot(environment);
-      }}
+      onGestureStart={gesture.begin}
       onChange={(v) => {
         const partial = typeof map === 'function' ? map(v) : { [field]: v };
         updateSelectedEnvironment(partial, { undoable: false });
       }}
-      onCommit={() => {
-        const before = beforeRef.current;
-        beforeRef.current = null;
-        if (before) commitEnvironmentGesture?.(before, label);
-      }}
-      onCancel={() => {
-        const before = beforeRef.current;
-        beforeRef.current = null;
-        if (!before) return;
-        updateSelectedEnvironment(before, { undoable: false });
-      }}
+      onCommit={gesture.commit}
+      onCancel={gesture.cancel}
     />
   );
 }

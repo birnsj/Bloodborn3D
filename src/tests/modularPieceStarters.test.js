@@ -35,8 +35,6 @@ describe('modular piece starter kit', () => {
   it('maps every starter to Measure 2048', () => {
     expect(STARTER_GRID.measure).toBe('2048');
     expect(STARTER_GRID.texelsPerMeter).toBe(2048);
-    // A 3 m wall face is three 1 m tiles. One 2048 map is not stretched across it.
-    expect(300 / 100).toBe(3);
 
     const registry = JSON.parse(fs.readFileSync(path.join(ASSETS, 'registry.json'), 'utf8'));
     const assets = measureAssets(STARTER_GRID);

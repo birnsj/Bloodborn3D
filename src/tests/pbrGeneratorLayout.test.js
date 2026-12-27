@@ -6,7 +6,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createElement as h, useState } from 'react';
 import { act } from 'react';
-import { cleanupMounted, click, mount, openSection, setValue } from './helpers/reactTestUtils.js';
+import { cleanupMounted, click, fieldRow, mount, openSection, setValue } from './helpers/reactTestUtils.js';
 import { createDefaultPbrSession } from '../editor/materials/pbrGeneratorState.js';
 import { resetWorldSettingFieldMemory } from '../editor/details/worldSettingFieldMemory.js';
 
@@ -20,11 +20,6 @@ afterEach(async () => {
   await cleanupMounted();
   resetWorldSettingFieldMemory();
 });
-
-function fieldRow(container, labelText) {
-  return [...container.querySelectorAll('.bb-field')]
-    .find((node) => node.querySelector('.bb-field__label')?.textContent.trim() === labelText);
-}
 
 function ControlsHarness({ onSession }) {
   const [session, setSession] = useState(() => createDefaultPbrSession());

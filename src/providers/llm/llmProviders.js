@@ -46,7 +46,8 @@ export const LLM_PROVIDER_META = Object.freeze({
     downloadUrl: 'https://ollama.com/download/OllamaSetup.exe',
     chat: true,
     // Ollama's OpenAI-compatible /v1/chat/completions accepts image_url parts
-    // when the selected local model can see images.
+    // when the selected local model can see images. That is per model: the chat session checks the
+    // model card and answers VISION_NEEDS_MODEL.
     vision: true,
     listModels: true,
     pullModel: true,

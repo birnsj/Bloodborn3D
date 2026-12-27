@@ -1125,9 +1125,8 @@ describe('Visual FX OpenArt panel wiring', () => {
     expect(draft).toContain('resolveLatestParticleOpenArt');
     const panel = read('../editor/particles/ParticleEditorDockPanel.jsx');
     expect(panel).toContain('readLatestParticleOpenArt');
-    expect(panel).toContain('pickedId');
     expect(panel).toContain('resolveParticleEditorAssetId');
-    expect(panel).toContain('pickedId, sessionId, latestParticleId');
+    expect(panel).toContain('sessionId, latestParticleId');
     const open = read('../editor/particles/useOpenParticleEditor.js');
     expect(open).toContain('readLatestParticleOpenArt');
     expect(open).toContain('getParticleEditorAssetId()');

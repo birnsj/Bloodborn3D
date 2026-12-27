@@ -29,18 +29,14 @@ import {
   projectArtPreviewUrl,
 } from '../projectArt/projectArtStore.js';
 import { canvasDoc, getCanvasEditorState, setCanvasEditorUi, setCanvasMessage } from './canvasStore.js';
+import { loadImageElement } from '../../ui/loadImageElement.js';
 
 function loadImageSize(url) {
-  return new Promise((resolve) => {
-    if (!url) {
-      resolve(null);
-      return;
-    }
-    const img = new Image();
-    img.onload = () => resolve({ w: img.naturalWidth, h: img.naturalHeight });
-    img.onerror = () => resolve(null);
-    img.src = url;
-  });
+  if (!url) return Promise.resolve(null);
+  return loadImageElement(url).then(
+    (img) => ({ w: img.naturalWidth, h: img.naturalHeight }),
+    () => null,
+  );
 }
 
 export function changeCanvasBackground(background) {

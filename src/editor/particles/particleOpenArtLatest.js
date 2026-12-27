@@ -42,6 +42,7 @@ export function writeLatestParticleOpenArt(record) {
     textureId: record.textureId || null,
     kind: record.kind || null,
     prompt: record.prompt || '',
+    dismissed: record.dismissed === true,
     updatedAt: Date.now(),
   };
   store.setItem(PARTICLE_OPENART_LATEST_KEY, JSON.stringify(next));
@@ -50,6 +51,16 @@ export function writeLatestParticleOpenArt(record) {
 
 export function clearLatestParticleOpenArt() {
   storage()?.removeItem(PARTICLE_OPENART_LATEST_KEY);
+}
+
+/**
+ * The user threw this particle's unsaved edits away ("Don't Save" or Cancel). The record stays, so
+ * the sheet is not rebuilt from the library either, but it is never restored again.
+ */
+export function dismissLatestParticleOpenArt(savedDefinition) {
+  const latest = readLatestParticleOpenArt();
+  if (!latest || latest.particleId !== savedDefinition?.id) return null;
+  return writeLatestParticleOpenArt({ ...latest, definition: savedDefinition, dismissed: true });
 }
 
 function definitionUsesTexture(definition, textureId) {
@@ -74,7 +85,7 @@ function savedParticleUsingTexture(registry, textureId, exceptId = null) {
  * A saved particle keeps its file when that sheet was already saved as another FX.
  */
 export function shouldRestoreLatestParticleOpenArt(latest, savedDefinition, registry) {
-  if (!latest?.definition || !savedDefinition?.id) return false;
+  if (!latest?.definition || latest.dismissed || !savedDefinition?.id) return false;
   if (latest.particleId !== savedDefinition.id) return false;
   if (!latest.textureId) return true;
   if (definitionUsesTexture(savedDefinition, latest.textureId)) return true;

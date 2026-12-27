@@ -77,15 +77,3 @@ export const STARTER_PIECES = Object.freeze([
 export function starterPieceErrors(entry) {
   return validateShapeParams(entry.shape, normalizeShapeParams(entry.shape, entry.params));
 }
-
-/** Draft-list rows for the starter kit. Names stay as authored, not automatic. */
-export function starterPiecePartials() {
-  return STARTER_PIECES.map((entry) => ({
-    shape: entry.shape,
-    params: entry.params,
-    autoName: false,
-    name: entry.name,
-    grid: STARTER_GRID,
-    exports: [{ prefabId: entry.id, folder: STARTER_PIECE_FOLDER }],
-  }));
-}

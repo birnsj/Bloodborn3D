@@ -74,6 +74,12 @@ describe('modular piece export on disk', () => {
     .filter((entry) => entry.isFile())
     .map((entry) => entry.name);
 
+  async function readPrefab(id) {
+    const registry = await readRegistry();
+    const asset = registry.assets.find((entry) => entry.id === id);
+    return JSON.parse(fs.readFileSync(path.join(dir, asset.path), 'utf8'));
+  }
+
   async function exportRows(rows, actions = {}) {
     const registry = await readRegistry();
     return runExport({
@@ -81,7 +87,7 @@ describe('modular piece export on disk', () => {
       actions,
       destinations,
       registry,
-      api,
+      api: { ...api, fetchPrefab: readPrefab },
     });
   }
 
@@ -119,8 +125,13 @@ describe('modular piece export on disk', () => {
     expect(skipped.skipped).toBe(2);
     const kept = await exportRows(rows, { [rows[0].id]: 'keep' });
     expect(kept.exported.map((e) => e.name)).toEqual(['Box_128x128x128 (2)']);
+    const before = await readPrefab(first.exported[1].prefabId);
     const replaced = await exportRows(rows, { [rows[1].id]: 'overwrite' });
     expect(replaced.exported[0].prefabId).toBe(first.exported[1].prefabId);
+    // Placed copies are matched by template id, so it has to survive on disk.
+    const after = await readPrefab(first.exported[1].prefabId);
+    expect(after.actors[0].templateId || after.actors[0].id)
+      .toBe(before.actors[0].templateId || before.actors[0].id);
     expect(filesUnder(destinations.pieces)).toHaveLength(3);
     expect(filesUnder('Engine Content/Modular Pieces/Textures').filter((name) => name.startsWith('tex_measure_'))).toHaveLength(7);
   });

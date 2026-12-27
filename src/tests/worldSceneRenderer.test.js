@@ -25,6 +25,7 @@ describe('normalizeWorldScene / fog', () => {
       skyboxAssetId: null,
       skyboxRotation: 0,
       skyboxOffset: 0,
+      skyboxSkyOffset: 0,
       environmentIntensity: DEFAULT_WORLD_SCENE.environmentIntensity,
       environmentRotation: { ...DEFAULT_WORLD_SCENE.environmentRotation },
       lightProbeEnabled: false,

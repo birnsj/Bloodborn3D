@@ -8,7 +8,7 @@ import {
   ensureDefaultCanvas,
   saveCanvas,
 } from './canvasFiles.js';
-import { useCanvasEditor } from './canvasStore.js';
+import { canvasDoc, useCanvasEditor } from './canvasStore.js';
 import { useAssetCloseGuard } from '../useAssetCloseGuard.js';
 
 /**
@@ -36,6 +36,9 @@ export function CanvasWorkspace() {
       if (!asset) throw new Error('Could not save the canvas');
       return asset;
     },
+    // The board outlives this workspace, so Don't Save has to revert it.
+    discard: () => canvasDoc.revert(),
+    discardOnClose: true,
   });
 
   useEffect(() => {

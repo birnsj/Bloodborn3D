@@ -137,7 +137,3 @@ export async function reversePromptFromVisionImage(image, { provider: providerOv
   if (!reply) throw new Error('The model returned an empty prompt');
   return reply;
 }
-
-export async function reversePromptFromImageUrl(imageUrl, opts = {}) {
-  return reversePromptFromVisionImage(await urlToVisionImage(imageUrl), opts);
-}

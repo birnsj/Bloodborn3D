@@ -12,15 +12,7 @@ import {
   warpOutputSize,
 } from './regionCorners.js';
 import { warpQuadPixels } from './regionPerspectiveCrop.js';
-
-function loadImage(url) {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.onload = () => resolve(img);
-    img.onerror = () => reject(new Error(`Failed to load image for crop: ${url}`));
-    img.src = url;
-  });
-}
+import { loadImageElement } from '../../ui/loadImageElement.js';
 
 function clamp01(n) {
   return Math.min(1, Math.max(0, Number(n) || 0));
@@ -68,7 +60,7 @@ export async function cropImageRegionToFile({
     throw err;
   }
 
-  const img = await loadImage(imageUrl);
+  const img = await loadImageElement(imageUrl, `Failed to load image for crop: ${imageUrl}`);
   const nw = region.naturalWidth || img.naturalWidth;
   const nh = region.naturalHeight || img.naturalHeight;
 

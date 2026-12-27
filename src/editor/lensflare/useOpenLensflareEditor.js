@@ -5,7 +5,8 @@ import { openLensflareEditorPanel } from '../layout/dockLayout.js';
 import { requestPanelOpen } from '../layout/panelOpenRequest.js';
 import { viewScaleFactor } from '../layout/viewScale.js';
 import { ASSET_KINDS, listByKind } from '../../assets/AssetRegistry.js';
-import { setLensflareEditorAssetId } from './lensflareEditorSession.js';
+import { getLensflareEditorAssetId, setLensflareEditorAssetId } from './lensflareEditorSession.js';
+import { assetEditorNeedsClosePrompt } from '../persistence/assetCloseGuard.js';
 import { useEditorSettings } from '../EditorSettingsContext.jsx';
 import { isToolDockWorkspace } from '../layout/workspaceToolDock.js';
 import { getLiveToolDockApi } from '../layout/liveToolDockApi.js';
@@ -29,8 +30,10 @@ export function useOpenLensflareEditor() {
   const openAlreadyTabbed = settings.openAlreadyTabbed === true;
 
   return useCallback((assetId = null) => {
-    const id = assetId || pickDefaultLensflareAssetId(registry);
-    setLensflareEditorAssetId(id);
+    // Just showing the window must not swap a dirty draft for the default asset.
+    const keep = !assetId && assetEditorNeedsClosePrompt('lensflareEditor');
+    const id = keep ? getLensflareEditorAssetId() : (assetId || pickDefaultLensflareAssetId(registry));
+    if (!keep) setLensflareEditorAssetId(id);
     if (id) selectAsset?.(id);
     const opts = {
       scale: viewScaleFactor(layout.uiScale),

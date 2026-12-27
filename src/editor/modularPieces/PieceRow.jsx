@@ -11,31 +11,18 @@ import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 import { rowErrors, rowName } from './draftStore.js';
 import { PieceMenuSelect } from './PieceMenuSelect.jsx';
 import { PreviewActionButtons } from './PreviewActionButtons.jsx';
-import { PREVIEW_YAW_STEP, previewYaw, THUMBNAIL_SIZE_PX } from './thumbnailRenderer.js';
+import { THUMBNAIL_SIZE_PX } from './thumbnailRenderer.js';
+import { usePreviewOrbit } from './usePreviewOrbit.js';
 
 export const ROW_HEIGHT_PX = 160;
 
 function PieceThumbnail({ row, renderer, onOpenPreview, mapsEpoch }) {
   const canvasRef = useRef(null);
-  const dragRef = useRef(null);
-  const facing = previewYaw(row.shape);
-  const [locked, setLocked] = useState(true);
-  const [yaw, setYaw] = useState(facing);
-  const [seenShape, setSeenShape] = useState(row.shape);
-  if (seenShape !== row.shape) {
-    setSeenShape(row.shape);
-    setYaw(facing);
-    setLocked(true);
-  }
+  const { locked, yaw, reset, rotate, toggleLock, dragHandlers } = usePreviewOrbit(row.shape);
 
   useEffect(() => {
     renderer?.draw(canvasRef.current, row, { yaw, isometric: locked });
   }, [renderer, row, yaw, locked, mapsEpoch]);
-
-  const resetPreview = () => {
-    setYaw(previewYaw(row.shape));
-    setLocked(true);
-  };
 
   return (
     <div className="bb-modpiece__preview-cell">
@@ -48,28 +35,13 @@ function PieceThumbnail({ row, renderer, onOpenPreview, mapsEpoch }) {
           aria-label={`${SHAPE_LABELS[row.shape]} preview`}
           onDoubleClick={() => onOpenPreview?.(row.id)}
           {...helpProps('modularPiece.previewOpen')}
-          onPointerDown={(e) => {
-            if (locked || e.button !== 0) return;
-            dragRef.current = { x: e.clientX, yaw };
-            e.currentTarget.setPointerCapture(e.pointerId);
-          }}
-          onPointerMove={(e) => {
-            const drag = dragRef.current;
-            if (drag) setYaw(drag.yaw - (e.clientX - drag.x) * 0.02);
-          }}
-          onPointerUp={() => { dragRef.current = null; }}
-          onPointerCancel={() => { dragRef.current = null; }}
+          {...dragHandlers}
         />
         <PreviewActionButtons
           locked={locked}
-          onToggleLock={() => {
-            setLocked((on) => {
-              if (!on) setYaw(previewYaw(row.shape));
-              return !on;
-            });
-          }}
-          onRotate={() => setYaw((current) => current + PREVIEW_YAW_STEP)}
-          onReset={resetPreview}
+          onToggleLock={toggleLock}
+          onRotate={rotate}
+          onReset={reset}
         />
       </div>
     </div>

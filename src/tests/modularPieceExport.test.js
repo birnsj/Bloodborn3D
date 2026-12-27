@@ -8,6 +8,9 @@ import {
 } from '../editor/modularPieces/exportPlan.js';
 import { buildPiecePrefab, runExport } from '../editor/modularPieces/exportWriter.js';
 import { createPieceRow } from '../editor/modularPieces/draftStore.js';
+import { Actor } from '../core/Actor.js';
+import { World } from '../core/World.js';
+import { instantiatePrefab, syncPrefabInstances } from '../prefabs/prefabOps.js';
 
 const destinations = defaultDestinations('engine');
 
@@ -86,6 +89,9 @@ describe('modular piece export writing', () => {
         return { registry };
       }),
       updateMaterial: vi.fn(async () => ({ registry })),
+      fetchPrefab: vi.fn(async (id) => buildPiecePrefab({
+        row: createPieceRow({}), name: 'Saved', materialId: null, textureAssetId: null, prefabId: id,
+      })),
       createPrefab: vi.fn(async (body) => {
         calls.push('prefab');
         if (failPrefab) throw new Error('disk full');
@@ -139,6 +145,78 @@ describe('modular piece export writing', () => {
     const result = await exportRows(state, [createPieceRow({})]);
     expect(result).toMatchObject({ exported: [], skipped: 1 });
     expect(state.calls).toEqual([]);
+  });
+
+  it('keeps placed instances linked after an overwrite, with settings the row does not carry', async () => {
+    const state = fakeApi();
+    state.registry.assets.push(prefabAsset('prefab_box', 'Box_128x128x128'));
+    const saved = buildPiecePrefab({
+      row: createPieceRow({}), name: 'Box_128x128x128', materialId: 'mat_old', textureAssetId: null, prefabId: 'prefab_box',
+    });
+    saved.createdAt = 1234;
+    saved.actors[0].components[0].collidable = false;
+    saved.actors.push({ ...new Actor({ name: 'Lamp' }).toJSON(), id: 'tpl_lamp', parentId: saved.actors[0].id });
+    state.api.fetchPrefab = vi.fn(async () => structuredClone(saved));
+
+    const world = new World({ name: 'level' });
+    const placed = instantiatePrefab(saved, world, { position: { x: 500, y: 0, z: 0 } });
+
+    const row = createPieceRow({ params: { width: 256 }, autoName: false, name: 'Box_128x128x128' });
+    await exportRows(state, [row], { [row.id]: 'overwrite' });
+    const next = state.api.updatePrefab.mock.calls[0][1];
+
+    expect(next.rootTemplateIds).toEqual(saved.rootTemplateIds);
+    expect(next.actors.map((a) => a.id)).toEqual(saved.actors.map((a) => a.id));
+    expect(next.createdAt).toBe(1234);
+    expect(next.actors[0].components[0]).toMatchObject({
+      id: saved.actors[0].components[0].id,
+      collidable: false,
+      materialId: 'mat_old',
+      dimensionsEu: { x: 256, y: 128, z: 128 },
+    });
+
+    expect(syncPrefabInstances(world, next).updated).toBe(1);
+    expect(world.actors.map((a) => a.id).sort()).toEqual(placed.actors.map((a) => a.id).sort());
+    const root = world.getActor(placed.rootActorIds[0]);
+    expect(root.components[0].params.width).toBe(256);
+    expect(root.transform.position.x).toBe(500);
+  });
+
+  it('keeps a material assigned to the saved prefab unless the measuring grid changes', async () => {
+    const overwrite = async ({ saved, row }) => {
+      const state = fakeApi();
+      state.registry.assets.push(
+        prefabAsset('prefab_box', 'Box_128x128x128'),
+        { id: 'tex_measure_1024', kind: 'texture' },
+        { id: 'mat_measure_1024', kind: 'material' },
+      );
+      state.api.fetchPrefab = vi.fn(async () => buildPiecePrefab({
+        row: createPieceRow({}), name: 'Box_128x128x128', textureAssetId: null, prefabId: 'prefab_box', ...saved,
+      }));
+      const target = createPieceRow({ autoName: false, name: 'Box_128x128x128', ...row });
+      await exportRows(state, [target], { [target.id]: 'overwrite' });
+      const { materialId, textureAssetId } = state.api.updatePrefab.mock.calls[0][1].actors[0].components[0];
+      return { materialId, textureAssetId };
+    };
+
+    expect(await overwrite({ saved: { materialId: 'mat_brick' } }))
+      .toEqual({ materialId: 'mat_brick', textureAssetId: null });
+    expect(await overwrite({ saved: { materialId: null } }))
+      .toEqual({ materialId: null, textureAssetId: null });
+    expect(await overwrite({ saved: { materialId: 'mat_brick' }, row: { grid: { measure: '1024' } } }))
+      .toEqual({ materialId: 'mat_measure_1024', textureAssetId: 'tex_measure_1024' });
+    expect(await overwrite({ saved: { materialId: 'mat_modgrid_old', textureAssetId: 'tex_old' } }))
+      .toEqual({ materialId: 'mat_measure_2048', textureAssetId: 'tex_measure_2048' });
+  });
+
+  it('leaves the saved prefab alone when it cannot be read for an overwrite', async () => {
+    const state = fakeApi();
+    state.registry.assets.push(prefabAsset('prefab_box', 'Box_128x128x128'));
+    state.api.fetchPrefab = vi.fn(async () => { throw new Error('Prefab not found'); });
+    const row = createPieceRow({});
+    const result = await exportRows(state, [row], { [row.id]: 'overwrite' });
+    expect(result.failed.map((f) => f.message)).toEqual(['Prefab not found']);
+    expect(state.api.updatePrefab).not.toHaveBeenCalled();
   });
 
   it('overwrites in place, keeping the prefab id', async () => {

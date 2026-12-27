@@ -88,13 +88,6 @@ export const MEASURE_CHOICES = Object.freeze([
 
 export const DEFAULT_MEASURE_ID = '2048';
 
-export const DEFAULT_GRID_SETTINGS = Object.freeze({
-  style: 'measure',
-  measure: DEFAULT_MEASURE_ID,
-  spacingEu: MEASURE_CELL_EU,
-  texelsPerMeter: 2048,
-});
-
 export const MEASURE_TEXTURE_FOLDER = 'Engine Content/Modular Pieces/Textures';
 export const MEASURE_MATERIAL_FOLDER = 'Engine Content/Modular Pieces/Materials';
 export const MEASURE_MATERIAL_PREFIX = 'mat_measure_';
@@ -169,10 +162,6 @@ export function resolveMeasureAssets(settings, registry) {
 export function isMeasureMaterialId(id) {
   const value = String(id || '');
   return value.startsWith(MEASURE_MATERIAL_PREFIX) || value.startsWith(LEGACY_GRID_MATERIAL_PREFIX);
-}
-
-export function isModularGridMaterialId(id) {
-  return isMeasureMaterialId(id);
 }
 
 export function measureMaterialDefinition(entry, { textureId = entry.textureId } = {}) {

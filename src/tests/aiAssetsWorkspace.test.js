@@ -59,7 +59,7 @@ describe('Phase 2H.1C — AI Assets workspace catalog', () => {
     expect(nav).toContain('showTags={false}');
     expect(nav).toContain('addItemsAsGenerationReferences');
     expect(nav).toContain('setProjectArtItemsDragData');
-    expect(nav).toContain('projectArtBootstrap');
+    expect(nav).toContain('useProjectArtRailStore');
     const projectNav = readFileSync(
       join(dirname(fileURLToPath(import.meta.url)), '../editor/projectArt/panel/ProjectArtNav.jsx'),
       'utf8',

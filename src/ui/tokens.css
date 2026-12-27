@@ -22,6 +22,7 @@
   --bb-workspace-h: 38px;
   --bb-toolbar-h: 30px;
   --bb-statusbar-h: 22px;
+  --bb-scrollbar-color: #5c6575 #0c0e12;
 
   --bb-overlay-hover: rgba(255, 255, 255, 0.08);
   --bb-overlay-soft: rgba(255, 255, 255, 0.04);

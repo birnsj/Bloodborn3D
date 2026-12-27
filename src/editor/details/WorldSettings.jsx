@@ -18,6 +18,7 @@ import {
   WORLD_SHADOW_MAP_TYPES,
   WORLD_OUTPUT_COLOR_SPACES,
 } from '../../core/World.js';
+import { SKY_OFFSET_EFFECTIVE_LIMIT_EU, SKYBOX_OFFSET_SAVE_LIMIT_EU } from '../../core/skyOffset.js';
 import { PostProcessingSettings } from '../postprocessing/PostProcessingSettings.jsx';
 import { PlayCameraFields } from '../play/PlayCameraFields.jsx';
 import { normalizeHex } from './detailsUtils.js';
@@ -200,7 +201,8 @@ export function WorldSettings() {
         {scene.skyboxAssetId ? (
           <p className="bb-muted">
             The Skybox sets the background, environment map and exposure. Rotation yaws this
-            level&apos;s sky. Offset raises or lowers it and keeps the horizon level. The settings
+            level&apos;s sky. Objects offset raises or lowers sky-scene objects and clouds.
+            Sky offset raises or lowers the image sky. The settings
             below are kept but not used while a Skybox is chosen.
           </p>
         ) : null}
@@ -216,15 +218,28 @@ export function WorldSettings() {
           value={scene.skyboxRotation ?? 0}
         />
         <WorldSliderField
-          label="Offset (eu)"
+          label="Objects offset (eu)"
           helpId="world.scene.skyboxOffset"
           patch="skyboxOffset"
           fieldKey="scene.skyboxOffset"
           step={10}
           min={-2000}
           max={2000}
+          numberMin={-SKYBOX_OFFSET_SAVE_LIMIT_EU}
+          numberMax={SKYBOX_OFFSET_SAVE_LIMIT_EU}
           disabled={disabled}
           value={scene.skyboxOffset ?? 0}
+        />
+        <WorldSliderField
+          label="Sky offset (eu)"
+          helpId="world.scene.skyboxSkyOffset"
+          patch="skyboxSkyOffset"
+          fieldKey="scene.skyboxSkyOffset"
+          step={10}
+          min={-SKY_OFFSET_EFFECTIVE_LIMIT_EU}
+          max={SKY_OFFSET_EFFECTIVE_LIMIT_EU}
+          disabled={disabled}
+          value={scene.skyboxSkyOffset ?? 0}
         />
         <label className="bb-field" {...helpProps('world.scene.backgroundType')}>
           <span className="bb-field__label">Background mode</span>
@@ -388,6 +403,7 @@ export function WorldSettings() {
             skyboxAssetId: null,
             skyboxRotation: DEFAULT_WORLD_SCENE.skyboxRotation,
             skyboxOffset: DEFAULT_WORLD_SCENE.skyboxOffset,
+            skyboxSkyOffset: DEFAULT_WORLD_SCENE.skyboxSkyOffset,
             environmentAssetId: null,
             environmentIntensity: DEFAULT_WORLD_SCENE.environmentIntensity,
             environmentRotation: { ...DEFAULT_WORLD_SCENE.environmentRotation },

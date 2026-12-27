@@ -3,7 +3,7 @@
  * Level Editor Content Browser panel: Project Art rail under the folder tree when the setting is on.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createElement as h } from 'react';
+import { act, createElement as h } from 'react';
 import { buttonByText, cleanupMounted, click, mount } from './helpers/reactTestUtils.js';
 
 vi.mock('../editor/layout/ContentBrowser.jsx', () => ({
@@ -49,6 +49,22 @@ describe('Level Content Browser split', () => {
     expect(container.querySelector('.bb-level-content-split')).toBeTruthy();
     expect(container.querySelector('.bb-level-content-split__splitter')).toBeTruthy();
     expect(container.textContent).not.toMatch(/Size/i);
+  });
+
+  it('dragging the bar up makes Project Art taller', async () => {
+    const { container } = await mount(h(LevelContentBrowserSplit));
+    const split = container.querySelector('.bb-level-content-split');
+    const height = () => Number.parseFloat(split.style.getPropertyValue('--bb-level-art-h'));
+    const bar = container.querySelector('.bb-level-content-split__splitter');
+    const before = height();
+    const move = new MouseEvent('pointermove', { bubbles: true });
+    Object.defineProperty(move, 'movementY', { value: -20 });
+    await act(async () => {
+      bar.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, cancelable: true }));
+      bar.dispatchEvent(move);
+      bar.dispatchEvent(new MouseEvent('pointerup', { bubbles: true }));
+    });
+    expect(height()).toBe(before + 20);
   });
 
   it('keeps only the folder tree when the setting is off', async () => {

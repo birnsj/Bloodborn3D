@@ -7,7 +7,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createElement as h, useState } from 'react';
 import { act } from 'react';
-import { cleanupMounted, click, mount, openSection, setValue } from './helpers/reactTestUtils.js';
+import { cleanupMounted, click, fieldRow, mount, openSection, setValue } from './helpers/reactTestUtils.js';
 import { createMaterialDefinition } from '../materials/MaterialDefinition.js';
 import { resetWorldSettingFieldMemory } from '../editor/details/worldSettingFieldMemory.js';
 
@@ -41,16 +41,12 @@ vi.mock('../editor/aiAuthoring/AiAuthoringPanel.jsx', () => ({
 }));
 
 const { MaterialDefinitionForm } = await import('../editor/materials/MaterialDefinitionForm.jsx');
+const { MaterialReflectiveControls } = await import('../editor/details/MaterialReflectiveControls.jsx');
 
 afterEach(async () => {
   await cleanupMounted();
   resetWorldSettingFieldMemory();
 });
-
-function fieldRow(container, labelText) {
-  return [...container.querySelectorAll('.bb-field')]
-    .find((node) => node.querySelector('.bb-field__label')?.textContent.trim() === labelText);
-}
 
 function FormHarness({ initial, onDraft }) {
   const [draft, setDraft] = useState(initial);
@@ -60,6 +56,71 @@ function FormHarness({ initial, onDraft }) {
     onChange: (next) => setDraft(next),
   });
 }
+
+describe('face material Reflection controls', () => {
+  const face = createMaterialDefinition({ id: 'mat_face', name: 'Face', roughness: 0.75 });
+  const getFace = async () => face;
+
+  it('saves only after a real change, and cancel puts the drag start value back', async () => {
+    const save = vi.fn(async (id, payload) => payload);
+    const { container } = await mount(h(MaterialReflectiveControls, {
+      materialId: face.id,
+      getMaterialDefinition: getFace,
+      saveMaterialDefinition: save,
+    }));
+    await act(async () => {});
+
+    for (const input of container.querySelectorAll('input')) {
+      await act(async () => { input.focus(); });
+      await act(async () => {
+        input.dispatchEvent(new KeyboardEvent('keyup', { key: 'Tab', bubbles: true }));
+        input.blur();
+      });
+    }
+    expect(save).not.toHaveBeenCalled();
+
+    const slider = () => fieldRow(container, 'Roughness').querySelector('.bb-world-slider__range');
+    await setValue(slider(), '0.2');
+    await act(async () => {
+      slider().dispatchEvent(new MouseEvent('pointercancel', { bubbles: true }));
+    });
+    expect(slider().value).toBe('0.75');
+    expect(save).not.toHaveBeenCalled();
+
+    await setValue(slider(), '0.3');
+    await act(async () => {
+      slider().dispatchEvent(new KeyboardEvent('keyup', { bubbles: true }));
+    });
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(save.mock.calls[0][1].roughness).toBe(0.3);
+  });
+
+  it('keeps the Undo value when the first edit gives the face its own material', async () => {
+    const forked = { ...face, id: 'mat_face_own' };
+    let saved = forked;
+    function Surface() {
+      const [materialId, setMaterialId] = useState(face.id);
+      return h(MaterialReflectiveControls, {
+        materialId,
+        getMaterialDefinition: async (id) => (id === face.id ? face : saved),
+        saveMaterialDefinition: async (id, payload) => {
+          saved = { ...payload, id: forked.id };
+          setMaterialId(forked.id);
+          return saved;
+        },
+      });
+    }
+    const { container } = await mount(h(Surface));
+    await act(async () => {});
+    const row = () => fieldRow(container, 'Roughness');
+    await setValue(row().querySelector('.bb-world-slider__range'), '0.3');
+    await act(async () => {
+      row().querySelector('.bb-world-slider__range').dispatchEvent(new KeyboardEvent('keyup', { bubbles: true }));
+    });
+    await act(async () => {});
+    expect(row().querySelector('[aria-label="Undo Roughness"]').disabled).toBe(false);
+  });
+});
 
 describe('material form sliders', () => {
   it('leaves the map preview size slider off the material form', async () => {
@@ -124,6 +185,19 @@ describe('material form sliders', () => {
 
     await click(fieldRow(container, 'Roughness').querySelector('[aria-label="Unlock Roughness"]'));
     expect(fieldRow(container, 'Roughness').querySelector('.bb-world-slider__range').disabled).toBe(false);
+  });
+
+  it('keeps one material from locking another', async () => {
+    const first = createMaterialDefinition({ id: 'mat_one', name: 'One' });
+    const second = createMaterialDefinition({ id: 'mat_two', name: 'Two' });
+    const { container, rerender } = await mount(h(FormHarness, { key: 'one', initial: first }));
+    await click(fieldRow(container, 'Roughness').querySelector('[aria-label="Lock Roughness"]'));
+
+    await rerender(h(FormHarness, { key: 'two', initial: second }));
+    expect(fieldRow(container, 'Roughness').querySelector('.bb-world-slider__range').disabled).toBe(false);
+
+    await rerender(h(FormHarness, { key: 'one', initial: first }));
+    expect(fieldRow(container, 'Roughness').querySelector('.bb-world-slider__range').disabled).toBe(true);
   });
 
   it('puts the same slider row on the Maps numbers', async () => {

@@ -1,5 +1,7 @@
 /** Which particle system the Particle Editor window is editing. */
 
+import { routeAssetChange } from '../persistence/assetCloseGuard.js';
+
 const SESSION_KEY = 'bb.particleEditorAssetId';
 
 function readStoredAssetId() {
@@ -27,8 +29,20 @@ export function getParticleEditorAssetId() {
   return assetId;
 }
 
-export function setParticleEditorAssetId(id) {
+/**
+ * A dirty editor asks first (see routeAssetChange). `force` is for callers that already asked, or
+ * whose draft has nothing left to save.
+ * @returns {true | Promise<boolean>}
+ */
+export function setParticleEditorAssetId(id, { force = false } = {}) {
   const next = id || null;
+  if (assetId === next) return true;
+  if (!force) return routeAssetChange('particleEditor', () => apply(next));
+  apply(next);
+  return true;
+}
+
+function apply(next) {
   if (assetId === next) return;
   assetId = next;
   writeStoredAssetId(assetId);

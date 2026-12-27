@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
+import { useEditor } from '../EditorContext.jsx';
 import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { DraftSliderField } from './draftSliderField.jsx';
+import { FieldMemoryScope, moveWorldSettingValues } from './worldSettingFieldMemory.js';
 import {
   cloneMaterialDraft,
+  materialDraftFingerprint,
   materialDraftToSavePayload,
 } from '../materials/materialDraft.js';
 import {
@@ -28,6 +31,9 @@ export function MaterialReflectiveControls({
   const [loadedForId, setLoadedForId] = useState(null);
   const [saving, setSaving] = useState(false);
   const draftRef = useRef(null);
+  const savedRef = useRef(null);
+  const gestureStartRef = useRef(null);
+  const { levelName } = useEditor();
   // Raw parent when the face material is an instance: edits become overrides on the instance.
   const parentRef = useRef(null);
 
@@ -43,6 +49,7 @@ export function MaterialReflectiveControls({
       parentRef.current = loaded.parentDef;
       const d = resolveMaterialInstance(loaded.raw, loaded.parentDef).definition;
       const cloned = cloneMaterialDraft(d);
+      savedRef.current = cloned;
       draftRef.current = cloned;
       setDraft(cloned);
       setLoadedForId(materialId);
@@ -75,13 +82,15 @@ export function MaterialReflectiveControls({
     try {
       const saved = await saveMaterialDefinition(materialId, payload);
       const savedId = saved?.id || materialId;
-      if (savedId !== materialId && onMaterialIdChange) {
-        onMaterialIdChange(savedId);
+      if (savedId !== materialId) {
+        moveWorldSettingValues(levelName, `material:${materialId}`, `material:${savedId}`, 'material.reflection.');
+        onMaterialIdChange?.(savedId);
       }
       const effective = parentRef.current && isMaterialInstance(saved)
         ? resolveMaterialInstance(saved, parentRef.current).definition
         : saved;
       const cloned = cloneMaterialDraft(effective);
+      savedRef.current = cloned;
       draftRef.current = cloned;
       setDraft(cloned);
       setLoadedForId(savedId);
@@ -93,8 +102,22 @@ export function MaterialReflectiveControls({
   const scrubField = (label, field, helpId, opts = {}) => {
     const value = draft[field] ?? opts.fallback ?? 0;
     const write = (v) => applyLocal({ ...draftRef.current, [field]: v });
+    const begin = () => {
+      gestureStartRef.current = draftRef.current;
+    };
+    // The scrub box commits on every blur; saving (or forking a face material) needs a real change.
     const commit = () => {
-      if (draftRef.current) void persist(draftRef.current);
+      gestureStartRef.current = null;
+      if (!draftRef.current) return;
+      if (materialDraftFingerprint(draftRef.current) === materialDraftFingerprint(savedRef.current)) return;
+      void persist(draftRef.current);
+    };
+    const cancel = () => {
+      const before = gestureStartRef.current;
+      gestureStartRef.current = null;
+      if (!before) return;
+      draftRef.current = before;
+      setDraft(before);
     };
     if (opts.max != null) {
       return (
@@ -107,9 +130,10 @@ export function MaterialReflectiveControls({
           max={opts.max}
           step={opts.step ?? 0.05}
           disabled={busy || opts.disabled}
+          onBegin={begin}
           onChange={write}
           onCommit={commit}
-          onCancel={() => applyLocal(draft)}
+          onCancel={cancel}
         />
       );
     }
@@ -123,14 +147,17 @@ export function MaterialReflectiveControls({
           max={opts.max}
           disabled={busy || opts.disabled}
           value={value}
+          onGestureStart={begin}
           onChange={write}
           onCommit={commit}
+          onCancel={cancel}
         />
       </label>
     );
   };
 
   return (
+    <FieldMemoryScope owner={`material:${materialId}`}>
     <div className="bb-surface-reflective">
       <p className="bb-muted">
         Face material{draft.name ? `: ${draft.name}` : ''}
@@ -152,5 +179,6 @@ export function MaterialReflectiveControls({
         fallback: 0.05,
       })}
     </div>
+    </FieldMemoryScope>
   );
 }

@@ -11,6 +11,7 @@ import { TripoResults } from '../tripo/TripoResults.jsx';
 import { TripoMcpControls } from '../tripoMcp/TripoMcpControls.jsx';
 import { TripoMcpResults } from '../tripoMcp/TripoMcpResults.jsx';
 import { tutorialProps } from '../../ui/hoverHelp/helpProps.js';
+import { SplitterHandle } from '../../ui/SplitterHandle.jsx';
 import {
   getAiAssetsUiState,
   subscribeAiAssetsUi,
@@ -98,7 +99,8 @@ function GenerationWorkspace({
         </div>
       </aside>
 
-      <ColumnResizeHandle
+      <SplitterHandle
+        className="bb-ai-assets__splitter"
         ariaLabel="Resize providers column"
         onDelta={(delta) => {
           setNavW((w) => clamp(w + delta, NAV_MIN, NAV_MAX));
@@ -141,7 +143,8 @@ function GenerationWorkspace({
         </div>
       </section>
 
-      <ColumnResizeHandle
+      <SplitterHandle
+        className="bb-ai-assets__splitter"
         ariaLabel="Resize result preview column"
         title="Drag to resize Result Preview"
         onDelta={resizeResultsBy}
@@ -172,47 +175,6 @@ function GenerationWorkspace({
         </div>
       </section>
     </div>
-  );
-}
-
-function ColumnResizeHandle({ onDelta, ariaLabel, title }) {
-  const dragging = useRef(false);
-
-  const onPointerDown = useCallback((e) => {
-    e.preventDefault();
-    dragging.current = true;
-    e.currentTarget.setPointerCapture?.(e.pointerId);
-    e.currentTarget.classList.add('is-dragging');
-  }, []);
-
-  const onPointerMove = useCallback((e) => {
-    if (!dragging.current) return;
-    onDelta?.(e.movementX);
-  }, [onDelta]);
-
-  const onPointerUp = useCallback((e) => {
-    if (!dragging.current) return;
-    dragging.current = false;
-    e.currentTarget.classList.remove('is-dragging');
-    try {
-      e.currentTarget.releasePointerCapture?.(e.pointerId);
-    } catch {
-      // ignore
-    }
-  }, []);
-
-  return (
-    <div
-      className="bb-resize-v bb-ai-assets__splitter"
-      role="separator"
-      aria-orientation="vertical"
-      aria-label={ariaLabel}
-      title={title || ariaLabel}
-      onPointerDown={onPointerDown}
-      onPointerMove={onPointerMove}
-      onPointerUp={onPointerUp}
-      onPointerCancel={onPointerUp}
-    />
   );
 }
 

@@ -15464,250 +15464,6 @@
       "updatedAt": 1797895505496
     },
     {
-      "id": "tex_448933cd4007",
-      "kind": "texture",
-      "name": "Verify Wall Normal",
-      "folder": "Engine Content/Textures",
-      "path": "Engine Content/Textures/tex_448933cd4007.png",
-      "originalName": "verify_wall_normal.png",
-      "tags": [
-        "pbr-generated",
-        "normal",
-        "non-color"
-      ],
-      "meta": {
-        "format": "png",
-        "bytes": 13055,
-        "magic": "png",
-        "environmentMap": false
-      },
-      "createdAt": 1798097346788,
-      "updatedAt": 1798172043024
-    },
-    {
-      "id": "tex_7dfebdd31892",
-      "kind": "texture",
-      "name": "Verify Wall Roughness",
-      "folder": "Engine Content/Textures",
-      "path": "Engine Content/Textures/tex_7dfebdd31892.png",
-      "originalName": "verify_wall_roughness.png",
-      "tags": [
-        "pbr-generated",
-        "roughness",
-        "non-color"
-      ],
-      "meta": {
-        "format": "png",
-        "bytes": 7333,
-        "magic": "png",
-        "environmentMap": false
-      },
-      "createdAt": 1798097348012,
-      "updatedAt": 1798172043025
-    },
-    {
-      "id": "tex_5e0a619f8a29",
-      "kind": "texture",
-      "name": "Verify Wall Height",
-      "folder": "Engine Content/Textures",
-      "path": "Engine Content/Textures/tex_5e0a619f8a29.png",
-      "originalName": "verify_wall_height.png",
-      "tags": [
-        "pbr-generated",
-        "height",
-        "non-color"
-      ],
-      "meta": {
-        "format": "png",
-        "bytes": 13058,
-        "magic": "png",
-        "environmentMap": false
-      },
-      "createdAt": 1798097349154,
-      "updatedAt": 1798172043025
-    },
-    {
-      "id": "tex_c8187eb06e22",
-      "kind": "texture",
-      "name": "Verify Wall AO",
-      "folder": "Engine Content/Textures",
-      "path": "Engine Content/Textures/tex_c8187eb06e22.png",
-      "originalName": "verify_wall_ao.png",
-      "tags": [
-        "pbr-generated",
-        "ao",
-        "non-color"
-      ],
-      "meta": {
-        "format": "png",
-        "bytes": 45775,
-        "magic": "png",
-        "environmentMap": false
-      },
-      "createdAt": 1798097350300,
-      "updatedAt": 1798172043026
-    },
-    {
-      "id": "tex_7c15373ebb27",
-      "kind": "texture",
-      "name": "TEMP Size 1024 (1 m)",
-      "folder": "Project Content/Textures",
-      "path": "Project Content/Textures/tex_7c15373ebb27.png",
-      "originalName": "TEMP_Size_1024.png",
-      "tags": [
-        "temp",
-        "texture-size"
-      ],
-      "meta": {
-        "format": "png",
-        "bytes": 55535,
-        "magic": "png",
-        "environmentMap": false
-      },
-      "createdAt": 1798174343614,
-      "updatedAt": 1798174343614
-    },
-    {
-      "id": "tex_89f331b10017",
-      "kind": "texture",
-      "name": "TEMP Size 2048 (1 m)",
-      "folder": "Project Content/Textures",
-      "path": "Project Content/Textures/tex_89f331b10017.png",
-      "originalName": "TEMP_Size_2048.png",
-      "tags": [
-        "temp",
-        "texture-size"
-      ],
-      "meta": {
-        "format": "png",
-        "bytes": 159758,
-        "magic": "png",
-        "environmentMap": false
-      },
-      "createdAt": 1798174345688,
-      "updatedAt": 1798174345688
-    },
-    {
-      "id": "tex_b48be6ea85d4",
-      "kind": "texture",
-      "name": "TEMP Size 4096 (1 m)",
-      "folder": "Project Content/Textures",
-      "path": "Project Content/Textures/tex_b48be6ea85d4.png",
-      "originalName": "TEMP_Size_4096.png",
-      "tags": [
-        "temp",
-        "texture-size"
-      ],
-      "meta": {
-        "format": "png",
-        "bytes": 458655,
-        "magic": "png",
-        "environmentMap": false
-      },
-      "createdAt": 1798174346373,
-      "updatedAt": 1798174346373
-    },
-    {
-      "id": "tex_0ac5668c1a6e",
-      "kind": "texture",
-      "name": "TEMP Size 128 (1 m)",
-      "folder": "Project Content/Textures",
-      "path": "Project Content/Textures/tex_0ac5668c1a6e.png",
-      "originalName": "TEMP_Size_128.png",
-      "tags": [
-        "temp",
-        "texture-size"
-      ],
-      "meta": {
-        "format": "png",
-        "bytes": 2957,
-        "magic": "png",
-        "environmentMap": false
-      },
-      "createdAt": 1798174639828,
-      "updatedAt": 1798174639828
-    },
-    {
-      "id": "tex_02aceb3b1012",
-      "kind": "texture",
-      "name": "TEMP Size 256 (1 m)",
-      "folder": "Project Content/Textures",
-      "path": "Project Content/Textures/tex_02aceb3b1012.png",
-      "originalName": "TEMP_Size_256.png",
-      "tags": [
-        "temp",
-        "texture-size"
-      ],
-      "meta": {
-        "format": "png",
-        "bytes": 9061,
-        "magic": "png",
-        "environmentMap": false
-      },
-      "createdAt": 1798174640477,
-      "updatedAt": 1798174640477
-    },
-    {
-      "id": "tex_d5f60975736f",
-      "kind": "texture",
-      "name": "TEMP Size 512 (1 m)",
-      "folder": "Project Content/Textures",
-      "path": "Project Content/Textures/tex_d5f60975736f.png",
-      "originalName": "TEMP_Size_512.png",
-      "tags": [
-        "temp",
-        "texture-size"
-      ],
-      "meta": {
-        "format": "png",
-        "bytes": 22211,
-        "magic": "png",
-        "environmentMap": false
-      },
-      "createdAt": 1798174641922,
-      "updatedAt": 1798174641922
-    },
-    {
-      "id": "tex_4379ffcf2dd5",
-      "kind": "texture",
-      "name": "TEMP Size 32 (1 m)",
-      "folder": "Project Content/Textures",
-      "path": "Project Content/Textures/tex_4379ffcf2dd5.png",
-      "originalName": "TEMP_Size_32.png",
-      "tags": [
-        "temp",
-        "texture-size"
-      ],
-      "meta": {
-        "format": "png",
-        "bytes": 754,
-        "magic": "png",
-        "environmentMap": false
-      },
-      "createdAt": 1798174816936,
-      "updatedAt": 1798174891678
-    },
-    {
-      "id": "tex_cfbd35ad8eeb",
-      "kind": "texture",
-      "name": "TEMP Size 64 (1 m)",
-      "folder": "Project Content/Textures",
-      "path": "Project Content/Textures/tex_cfbd35ad8eeb.png",
-      "originalName": "TEMP_Size_64.png",
-      "tags": [
-        "temp",
-        "texture-size"
-      ],
-      "meta": {
-        "format": "png",
-        "bytes": 1082,
-        "magic": "png",
-        "environmentMap": false
-      },
-      "createdAt": 1798174817456,
-      "updatedAt": 1798174892353
-    },
-    {
       "id": "prefab_starter_wall_1m",
       "kind": "prefab",
       "name": "Wall 1 m",
@@ -16476,7 +16232,7 @@
         "backgroundColor": "#6b6f76",
         "groundColor": "#3c3c3c",
         "previewColor": "#6b6f76",
-        "rotation": 0,
+        "rotation": 15,
         "exposure": 1,
         "lighting": {
           "keyColor": "#ffffff",
@@ -16493,10 +16249,13 @@
         },
         "skySceneLevel": "sky_784d44e3fe3f-scene",
         "parallaxScale": 0,
-        "skySceneUseLighting": false
+        "skySceneUseLighting": false,
+        "cloudTextureAssetId": "tex_sky_clouds",
+        "cloudOpacity": 0.6,
+        "cloudScrollSpeed": 0.02
       },
       "createdAt": 1798314870568,
-      "updatedAt": 1798321675710
+      "updatedAt": 1798335812048
     },
     {
       "id": "tex_sky_clouds",

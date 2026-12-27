@@ -6,7 +6,7 @@
   "imageAssetId": "tex_41173c8622c0",
   "backgroundColor": "#6b6f76",
   "groundColor": "#3c3c3c",
-  "rotation": 0,
+  "rotation": 15,
   "exposure": 1,
   "lighting": {
     "keyColor": "#ffffff",
@@ -24,6 +24,9 @@
   "skySceneLevel": "sky_784d44e3fe3f-scene",
   "parallaxScale": 0,
   "skySceneUseLighting": false,
+  "cloudTextureAssetId": "tex_sky_clouds",
+  "cloudOpacity": 0.6,
+  "cloudScrollSpeed": 0.02,
   "createdAt": 1798314870568,
-  "updatedAt": 1798321675710
+  "updatedAt": 1798335812048
 }

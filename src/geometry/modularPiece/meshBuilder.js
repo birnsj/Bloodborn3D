@@ -7,7 +7,15 @@
  * is anchored at its own lower-left corner and is never mirrored.
  */
 
-import { roundCoord, vertexMap } from '../convexBrush.js';
+import {
+  cross,
+  dot,
+  faceNormal,
+  normalize,
+  roundCoord,
+  sub,
+  vertexMap,
+} from '../convexBrush.js';
 import { TEXTURE_TILE_EDITOR_UNITS } from '../uvMapping.js';
 import {
   archOpeningProfile,
@@ -21,18 +29,6 @@ import { buildCollisionParts } from './collisionParts.js';
 
 const TILE = TEXTURE_TILE_EDITOR_UNITS;
 const SMOOTH_LIMIT = Math.cos((30 * Math.PI) / 180);
-
-const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-const cross = (a, b) => [
-  a[1] * b[2] - a[2] * b[1],
-  a[2] * b[0] - a[0] * b[2],
-  a[0] * b[1] - a[1] * b[0],
-];
-const unit = (a) => {
-  const len = Math.hypot(a[0], a[1], a[2]) || 1;
-  return [a[0] / len, a[1] / len, a[2] / len];
-};
 
 const createSurface = (id) => ({ id, positions: [], normals: [], uvs: [] });
 
@@ -82,11 +78,11 @@ function fanStart(points) {
  * faces use -Z and +Z so the grid reads upright from the front.
  */
 function planarSurface(id, polygons, normal) {
-  const n = unit(normal);
+  const n = normalize(normal);
   const up = Math.abs(n[1]) > 0.999
     ? [0, 0, n[1] > 0 ? -1 : 1]
-    : unit([-n[1] * n[0], 1 - n[1] * n[1], -n[1] * n[2]]);
-  const right = unit(cross(up, n));
+    : normalize([-n[1] * n[0], 1 - n[1] * n[1], -n[1] * n[2]]);
+  const right = normalize(cross(up, n));
 
   let minU = Infinity;
   let minV = Infinity;
@@ -172,7 +168,7 @@ function coneSurfaces({ radius: r, height: h, segments: count }) {
     minV = Math.min(minV, v);
   }
   const uvAt = ([u, v]) => [(u - minU) / TILE, (v - minV) / TILE];
-  const normalAt = (angle) => unit([h * Math.sin(angle), r, h * Math.cos(angle)]);
+  const normalAt = (angle) => normalize([h * Math.sin(angle), r, h * Math.cos(angle)]);
 
   const side = createSurface('side');
   for (let i = 0; i < count; i += 1) {
@@ -211,7 +207,7 @@ function sphereSurfaces({ radius: r, segments: count }) {
       const t = -1 + (2 * j) / n;
       const a = Math.tan(quarter * s);
       const b = Math.tan(quarter * t);
-      const dir = unit([0, 1, 2].map((k) => axis[k] + right[k] * a + up[k] * b));
+      const dir = normalize([0, 1, 2].map((k) => axis[k] + right[k] * a + up[k] * b));
       return {
         p: [dir[0] * r, r + dir[1] * r, dir[2] * r],
         n: dir,
@@ -271,13 +267,13 @@ function passageSurface(path, depth) {
     const dx = path[i + 1][0] - path[i][0];
     const dy = path[i + 1][1] - path[i][1];
     // Zero-length legs happen when the spring line sits on the floor.
-    normals.push(dx || dy ? unit([dy, -dx, 0]) : null);
+    normals.push(dx || dy ? normalize([dy, -dx, 0]) : null);
   }
   const smoothed = (segment, neighbor) => {
     const own = normals[segment];
     const other = normals[neighbor];
     if (!other || dot(own, other) < SMOOTH_LIMIT) return own;
-    return unit([own[0] + other[0], own[1] + other[1], 0]);
+    return normalize([own[0] + other[0], own[1] + other[1], 0]);
   };
 
   const surface = createSurface('passage');
@@ -366,18 +362,11 @@ function cornerSurfaces({ legA, legB, height: h, thickness: t }) {
 
 function customSurfaces({ geometry }) {
   const points = vertexMap(geometry);
-  return geometry.faces.map((face) => {
-    const polygon = face.loop.map((id) => points.get(id));
-    const normal = [0, 0, 0];
-    for (let i = 0; i < polygon.length; i += 1) {
-      const a = polygon[i];
-      const b = polygon[(i + 1) % polygon.length];
-      normal[0] += (a[1] - b[1]) * (a[2] + b[2]);
-      normal[1] += (a[2] - b[2]) * (a[0] + b[0]);
-      normal[2] += (a[0] - b[0]) * (a[1] + b[1]);
-    }
-    return planarSurface(face.id, [polygon], normal);
-  });
+  return geometry.faces.map((face) => planarSurface(
+    face.id,
+    [face.loop.map((id) => points.get(id))],
+    faceNormal(geometry, face),
+  ));
 }
 
 const BUILDERS = {

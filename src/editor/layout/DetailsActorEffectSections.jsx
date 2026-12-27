@@ -1,4 +1,5 @@
 import { LightDetailsSection } from '../details/LightDetailsSection.jsx';
+import { FieldMemoryScope } from '../details/worldSettingFieldMemory.js';
 import { EnvironmentDetailsSection } from '../details/EnvironmentDetailsSection.jsx';
 import { PrimitiveMeshDetailsSection } from '../details/PrimitiveMeshDetailsSection.jsx';
 import { StaticMeshDetailsSection } from '../details/StaticMeshDetailsSection.jsx';
@@ -29,23 +30,25 @@ export function DetailsActorEffectSections({
 }) {
   return (
     <>
-      {light && (
-        <LightDetailsSection
-          light={light}
-          disabled={disabled}
-          world={world}
-          updateSelectedLight={updateSelectedLight}
-        />
-      )}
-      {environment && (
-        <EnvironmentDetailsSection
-          environment={environment}
-          actorId={actorId}
-          disabled={disabled}
-          world={world}
-          updateSelectedEnvironment={updateSelectedEnvironment}
-        />
-      )}
+      <FieldMemoryScope owner={`actor:${actorId}`}>
+        {light && (
+          <LightDetailsSection
+            light={light}
+            disabled={disabled}
+            world={world}
+            updateSelectedLight={updateSelectedLight}
+          />
+        )}
+        {environment && (
+          <EnvironmentDetailsSection
+            environment={environment}
+            actorId={actorId}
+            disabled={disabled}
+            world={world}
+            updateSelectedEnvironment={updateSelectedEnvironment}
+          />
+        )}
+      </FieldMemoryScope>
       {primitiveMesh && (
         <PrimitiveMeshDetailsSection
           primitiveMesh={primitiveMesh}

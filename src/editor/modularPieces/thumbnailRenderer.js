@@ -13,7 +13,6 @@ import { getMeasurePreviewCanvas, subscribeMeasureMaps } from './measurePreviewM
 export const THUMBNAIL_SIZE_PX = 192;
 /** Preview textures are smaller than exported ones; a thumbnail cannot show the difference. */
 const PREVIEW_TEXTURE_MAX_PX = 512;
-const MAX_CACHED_TEXTURES = 24;
 /** True isometric: 45° around Y, and elevation atan(1/√2) so the three axes match. */
 export const ISOMETRIC_YAW = Math.PI / 4;
 export const ISOMETRIC_ELEVATION = Math.atan(Math.SQRT1_2);
@@ -108,11 +107,6 @@ export function createThumbnailRenderer() {
     const scale = measure.uvScale ?? 1;
     texture.repeat.set(scale, scale);
     textures.set(key, texture);
-    if (textures.size > MAX_CACHED_TEXTURES) {
-      const [oldest, stale] = textures.entries().next().value;
-      stale.dispose();
-      textures.delete(oldest);
-    }
     return texture;
   };
 

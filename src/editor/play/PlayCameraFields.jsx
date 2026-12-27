@@ -1,4 +1,3 @@
-import { useRef } from 'react';
 import {
   DEFAULT_WORLD_PLAY,
   PLAY_CONTROLLER_IDS,
@@ -7,6 +6,7 @@ import {
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 import { SettingSliderNumber } from '../details/worldSettingSlider.jsx';
+import { useSnapshotGesture } from '../details/useSnapshotGesture.js';
 
 function PlayNumber({
   sliders,
@@ -16,6 +16,8 @@ function PlayNumber({
   min,
   max,
   step,
+  limitMin,
+  limitMax,
   disabled,
   play,
   onLive,
@@ -23,7 +25,15 @@ function PlayNumber({
   onCommitGesture,
   onChange,
 }) {
-  const beforeRef = useRef(null);
+  // `onLive` builds a play patch from a value; `onChange` takes the value itself.
+  const gesture = useSnapshotGesture({
+    snapshot: () => ({ play: structuredClone(play), value }),
+    commit: (before) => onCommitGesture?.(before.play, `Edit ${label}`),
+    restore: (before) => {
+      if (onPreview) onPreview(before.play, { replace: true });
+      else onChange?.(before.value);
+    },
+  });
   if (!sliders) {
     return (
       <ScrubNumberInput
@@ -45,26 +55,17 @@ function PlayNumber({
       min={min}
       max={max}
       step={step}
+      limitMin={limitMin}
+      limitMax={limitMax}
       disabled={disabled}
-      onBegin={() => {
-        if (!beforeRef.current) beforeRef.current = structuredClone(play);
-      }}
+      onBegin={gesture.begin}
       onLive={(next) => {
-        const partial = onLive(next);
-        if (onPreview) onPreview(partial);
-        else onChange?.(partial);
+        if (onPreview) onPreview(onLive(next));
+        else onChange?.(next);
       }}
-      onCommit={() => {
-        const before = beforeRef.current;
-        beforeRef.current = null;
-        if (before) onCommitGesture?.(before, `Edit ${label}`);
-      }}
-      onCancel={() => {
-        const before = beforeRef.current;
-        beforeRef.current = null;
-        if (before) onPreview?.(before, { replace: true });
-      }}
-      onUndo={(previous) => onChange?.(onLive(previous))}
+      onCommit={gesture.commit}
+      onCancel={gesture.cancel}
+      onUndo={onChange}
     />
   );
 }
@@ -249,6 +250,7 @@ export function PlayCameraFields({
                   max: 89,
                   step: 1,
                   value: tp.pitchMin,
+                  limitMax: tp.pitchMax,
                   onLive: (v) => ({ thirdPerson: { pitchMin: v } }),
                   onChange: (v) => patch({ thirdPerson: { pitchMin: v } }),
                 })}
@@ -262,6 +264,7 @@ export function PlayCameraFields({
                   max: 89,
                   step: 1,
                   value: tp.pitchMax,
+                  limitMin: tp.pitchMin,
                   onLive: (v) => ({ thirdPerson: { pitchMax: v } }),
                   onChange: (v) => patch({ thirdPerson: { pitchMax: v } }),
                 })}

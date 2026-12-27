@@ -119,9 +119,13 @@ Authored shadow fields are not rewritten.
   runner.
 - Acceptance level: `acceptance-rendering` (`docs/ACCEPTANCE_RENDERING.md`).
 
+## Sky offset
+
+World Settings Sky offset (`scene.skyboxSkyOffset`) shifts the image sky in V and keeps the horizon level. Sky offset 0 draws the authored panorama. A non-zero Sky offset bakes one shifted panorama render target when the offset or the loaded image changes, and only while the background mode shows the panorama. The offset stops at ±1800, where the visible shift stops. Lighting stays on the unshifted PMREM. Objects offset (`scene.skyboxOffset`) stays a world-Y move for sky-scene objects and the cloud sphere. Cost note: `docs/perf/sky-offset.md`.
+
 ## Sky clouds
 
-A Skybox may name a cloud texture. The runtime draws one transparent sphere after the sky image and before sky-scene buildings, including when the Skybox has no sky scene. The sphere uses the same world look as the sky camera, follows level yaw and Offset, and scrolls the texture UVs each frame. It tests depth and does not write depth, so ground, buildings, and sky-scene meshes stay in front. There is no extra render target. Orthographic panes hide the sphere, same as the sky. Sky Works look preview and sky-scene preview draw the same sphere, scaled down so it stays inside those shorter camera far planes. Cost note: `docs/perf/sky-cloud-sphere.md`.
+A Skybox may name a cloud texture. The runtime draws one transparent sphere after the sky image and before sky-scene buildings, including when the Skybox has no sky scene. The sphere uses the same world look as the sky camera, follows level yaw and Objects offset, and scrolls the texture UVs each frame. The texture repeat follows the image aspect so a 2:1 cloud map wraps once around the sphere and keeps its proportions. Cloud alpha fades to clear at the top and bottom poles, so the equirectangular pinch is hidden and the sky image shows through. It tests depth and does not write depth, so ground, buildings, and sky-scene meshes stay in front. There is no extra render target. Orthographic panes hide the sphere, same as the sky. Sky Works look preview and sky-scene preview draw the same sphere, scaled down so it stays inside those shorter camera far planes. Cost note: `docs/perf/sky-cloud-sphere.md`.
 
 ## Rules for new rendering work
 

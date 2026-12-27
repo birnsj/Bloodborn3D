@@ -66,7 +66,8 @@ describe('World Settings sections', () => {
     const fog = section(container, 'Fog');
     expect(labels(lighting)).toContain('Skybox');
     expect(labels(lighting)).toContain('Rotation (°)');
-    expect(labels(lighting)).toContain('Offset (eu)');
+    expect(labels(lighting)).toContain('Objects offset (eu)');
+    expect(labels(lighting)).toContain('Sky offset (eu)');
     expect(labels(lighting)).not.toContain('Fog near (eu)');
     expect(labels(fog)).toContain('Fog near (eu)');
     expect(labels(fog)).toContain('Noise');

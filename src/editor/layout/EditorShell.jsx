@@ -65,10 +65,10 @@ export function EditorShell() {
   useEffect(() => installUnsavedWorkGuard({ onLeaving: () => void flushDiskSaves() }), []);
 
   // Closing a dirty asset editor asks first. Save writes only when the user chooses Save.
-  useEffect(() => installAssetClosePrompt((guard) => unsavedClose(
+  useEffect(() => installAssetClosePrompt((guard, { switching = false } = {}) => unsavedClose(
     guard.canSave
-      ? `${guard.label || 'This asset'} has unsaved changes. Save before closing?`
-      : `${guard.label || 'This asset'} has unsaved changes. Close and discard them?`,
+      ? `${guard.label || 'This asset'} has unsaved changes. Save before ${switching ? 'continuing' : 'closing'}?`
+      : `${guard.label || 'This asset'} has unsaved changes. ${switching ? 'Continue' : 'Close'} and discard them?`,
     {
       title: 'Unsaved changes',
       canSave: guard.canSave !== false,

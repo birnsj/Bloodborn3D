@@ -20,6 +20,7 @@ import { helpProps, tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 import { Collapsible } from '../../ui/Collapsible.jsx';
 import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 import { DraftSliderField } from '../details/draftSliderField.jsx';
+import { FieldMemoryScope } from '../details/worldSettingFieldMemory.js';
 
 /**
  * Batch 8 — Texture Asset Viewer inspector (sampling, transform, diagnostics).
@@ -252,6 +253,7 @@ export function TextureInspector({
             ) : null}
             <fieldset className={fieldsetClass} disabled={busy}>
               <SamplingFields
+                assetId={asset.id}
                 sampler={sampler}
                 patchSampler={patchSampler}
                 applySampler={applySampler}
@@ -264,7 +266,7 @@ export function TextureInspector({
           </Collapsible>
           <Collapsible title="Transform" storageKey={transformKey} defaultOpen>
             <fieldset className={fieldsetClass} disabled={busy} {...helpProps('texture.transform')}>
-              <TransformFields transform={transform} patchTransform={patchTransform} history={history} draftSnap={draftSnap} compressed={compressed} />
+              <TransformFields transform={transform} patchTransform={patchTransform} applyTransform={applyTransform} history={history} draftSnap={draftSnap} compressed={compressed} />
             </fieldset>
           </Collapsible>
         </div>
@@ -273,6 +275,7 @@ export function TextureInspector({
           <fieldset className={fieldsetClass} disabled={busy}>
             <legend>Sampling</legend>
             <SamplingFields
+              assetId={asset.id}
               sampler={sampler}
               patchSampler={patchSampler}
               applySampler={applySampler}
@@ -285,7 +288,7 @@ export function TextureInspector({
 
           <fieldset className={fieldsetClass} disabled={busy} {...helpProps('texture.transform')}>
             <legend>Transform</legend>
-            <TransformFields transform={transform} patchTransform={patchTransform} history={history} draftSnap={draftSnap} compressed={compressed} />
+            <TransformFields transform={transform} patchTransform={patchTransform} applyTransform={applyTransform} history={history} draftSnap={draftSnap} compressed={compressed} />
           </fieldset>
         </div>
       )}
@@ -349,13 +352,14 @@ function SelectField({ label, value, options, onChange }) {
 }
 
 /** Sampler rows, shared by the categorized and the older grid layout. */
-function SamplingFields({ sampler, patchSampler, applySampler, history, draftSnap, maxAnisotropy, compressed }) {
+function SamplingFields({ assetId, sampler, patchSampler, applySampler, history, draftSnap, maxAnisotropy, compressed }) {
   return (
     <>
       <SelectField label="Wrap S" value={sampler.wrapS} options={TEXTURE_WRAP_MODES} onChange={(wrapS) => patchSampler({ wrapS })} />
       <SelectField label="Wrap T" value={sampler.wrapT} options={TEXTURE_WRAP_MODES} onChange={(wrapT) => patchSampler({ wrapT })} />
       <SelectField label="Mag" value={sampler.magFilter} options={TEXTURE_MAG_FILTERS} onChange={(magFilter) => patchSampler({ magFilter })} />
       <SelectField label="Min" value={sampler.minFilter} options={TEXTURE_MIN_FILTERS} onChange={(minFilter) => patchSampler({ minFilter })} />
+      <FieldMemoryScope owner={`texture:${assetId}`}>
       <DraftSliderField
         label="Aniso"
         fieldKey="texture.anisotropy"
@@ -371,6 +375,7 @@ function SamplingFields({ sampler, patchSampler, applySampler, history, draftSna
           if (before) applySampler(before.sampler);
         }}
       />
+      </FieldMemoryScope>
       <SelectField label="Color" value={sampler.colorSpace} options={TEXTURE_COLOR_SPACES} onChange={(colorSpace) => patchSampler({ colorSpace })} />
       <label className="bb-field">
         <span className="bb-field__label">Mipmaps</span>
@@ -386,7 +391,7 @@ function SamplingFields({ sampler, patchSampler, applySampler, history, draftSna
 }
 
 /** UV transform rows, shared by the categorized and the older grid layout. */
-function TransformFields({ transform, patchTransform, history, draftSnap, compressed }) {
+function TransformFields({ transform, patchTransform, applyTransform, history, draftSnap, compressed }) {
   const scrub = (label, key, step) => (
     <label className="bb-field">
       <span className="bb-field__label">{label}</span>
@@ -396,6 +401,10 @@ function TransformFields({ transform, patchTransform, history, draftSnap, compre
         onGestureStart={() => history.beginGesture(draftSnap())}
         onChange={(v) => patchTransform({ [key]: v })}
         onCommit={() => history.commitGesture(draftSnap())}
+        onCancel={() => {
+          const before = history.cancelGesture();
+          if (before) applyTransform(before.transform);
+        }}
       />
     </label>
   );

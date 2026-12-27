@@ -41,6 +41,7 @@ import {
   subscribeCanvasMeshPreviews,
 } from './canvasMeshPreviewStore.js';
 import { StickyNoteView } from '../stickyNotes/StickyNoteView.jsx';
+import { readUiScale } from '../../ui/uiScale.js';
 
 function screenToWorld(clientX, clientY, rect, view) {
   const zoom = view.zoom || 1;
@@ -382,11 +383,7 @@ function BoardItem({
     if (e.button !== 0) return;
     e.preventDefault();
     e.stopPropagation();
-    const app = e.currentTarget.closest('.bb-app');
-    const scaleRaw = app
-      ? Number(getComputedStyle(app).getPropertyValue('--bb-ui-scale'))
-      : 1;
-    const uiScale = Number.isFinite(scaleRaw) && scaleRaw > 0 ? scaleRaw : 1;
+    const uiScale = readUiScale(e.currentTarget);
     const zoom = Number(boardZoom) > 0 ? Number(boardZoom) : 1;
     resizeRef.current = {
       startX: e.clientX,

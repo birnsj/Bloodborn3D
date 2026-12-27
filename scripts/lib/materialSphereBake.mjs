@@ -5,54 +5,18 @@
  * Approximates Standard/Physical cues (metalness, clearcoat, sheen, transmission),
  * plus Basic/Toon/Matcap shading and alpha cutout — not a full Three.js path.
  */
-import { deflateSync, inflateSync } from 'node:zlib';
+import { inflateSync } from 'node:zlib';
 import { mkdirSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { encodePng } from './png.mjs';
 
 export const DEFAULT_SPHERE_SIZE = 256;
 
 const BG = [18, 20, 24];
 
-function crc32(buf) {
-  let c = ~0;
-  for (let i = 0; i < buf.length; i++) {
-    c ^= buf[i];
-    for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xedb88320 & -(c & 1));
-  }
-  return ~c >>> 0;
-}
-
-function chunk(type, data) {
-  const typeBuf = Buffer.from(type);
-  const len = Buffer.alloc(4);
-  len.writeUInt32BE(data.length);
-  const crcBuf = Buffer.alloc(4);
-  crcBuf.writeUInt32BE(crc32(Buffer.concat([typeBuf, data])));
-  return Buffer.concat([len, typeBuf, data, crcBuf]);
-}
-
 export function writePngBuffer(path, width, height, rgba) {
-  const raw = Buffer.alloc((width * 4 + 1) * height);
-  for (let y = 0; y < height; y++) {
-    const row = y * (width * 4 + 1);
-    raw[row] = 0;
-    rgba.copy(raw, row + 1, y * width * 4, (y + 1) * width * 4);
-  }
-  const ihdr = Buffer.alloc(13);
-  ihdr.writeUInt32BE(width, 0);
-  ihdr.writeUInt32BE(height, 4);
-  ihdr[8] = 8;
-  ihdr[9] = 6;
   mkdirSync(dirname(path), { recursive: true });
-  writeFileSync(
-    path,
-    Buffer.concat([
-      Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
-      chunk('IHDR', ihdr),
-      chunk('IDAT', deflateSync(raw, { level: 6 })),
-      chunk('IEND', Buffer.alloc(0)),
-    ]),
-  );
+  writeFileSync(path, encodePng(width, height, rgba, { level: 6 }));
 }
 
 function clamp(v, lo = 0, hi = 255) {

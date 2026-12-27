@@ -59,8 +59,10 @@ export class ActorSyncMethods {
       this.applyWorldScene(world.scene);
       this.applyWorldRenderer(world.renderer);
       this.applyPostProcessing(world.postProcessing);
+    } else {
+      // With a world, applyWorldScene already synced the sky scene and clouds.
+      this._syncSkySceneTarget(null);
     }
-    this._syncSkySceneTarget(world);
     this.clearWorldMeshes();
     // Build root-first so parents exist before children attach.
     const roots = getRootActors(world);
@@ -104,7 +106,6 @@ export class ActorSyncMethods {
     this.applyWorldAmbient(world.ambient);
     this.applyWorldScene(world.scene);
     this.applyWorldRenderer(world.renderer);
-    this._syncSkySceneTarget(world);
 
     let carveDirty = false;
     const liveIds = new Set(world.actors.map((a) => a.id));

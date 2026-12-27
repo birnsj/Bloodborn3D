@@ -18,8 +18,8 @@
 import {
   forceFloatingOverlayLeftTop,
   readFloatingOverlayOrigin,
-  readFloatingUiScale,
 } from './floatingDragGrab.js';
+import { readUiScale } from '../../ui/uiScale.js';
 
 export const FLOAT_TAB_DRAG_THRESHOLD_PX = 4;
 export const DOCK_EDGE_PERCENT = 20;
@@ -111,7 +111,7 @@ export function scaleAwareDropPositionResolver() {
   return {
     resolve({ x, y, width, height, zones, event }) {
       const node = asElement(event?.target);
-      const scale = node ? readFloatingUiScale(node) : 1;
+      const scale = node ? readUiScale(node) : 1;
       const rect = {
         left: 0,
         top: 0,
@@ -399,7 +399,7 @@ function onPointerDown(event) {
     startY: event.clientY,
     startLeft: origin.left,
     startTop: origin.top,
-    scale: readFloatingUiScale(found.overlay),
+    scale: readUiScale(found.overlay),
     started: false,
     drop: null,
   };

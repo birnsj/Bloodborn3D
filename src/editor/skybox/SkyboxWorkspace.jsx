@@ -23,6 +23,7 @@ import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { EditorIdentityBar } from '../layout/EditorIdentityBar.jsx';
 import { EditorActionBar } from '../layout/EditorActionBar.jsx';
 import { useDraftUndo } from '../useDraftUndo.js';
+import { useDraftUndoHotkey } from '../useDraftUndoHotkey.js';
 import {
   IconCancel,
   IconCopy,
@@ -67,6 +68,7 @@ import { pickDefaultSkyboxAssetId } from './useOpenSkyboxEditor.js';
 import { registerSaveAllModule } from '../saveAllRegistry.js';
 import { useDraftSaveHotkey } from '../useDraftSaveHotkey.js';
 import { useAssetCloseGuard } from '../useAssetCloseGuard.js';
+import { allowAssetChange } from '../persistence/assetCloseGuard.js';
 import { OwnedMapInspector } from '../ownedMap/OwnedMapInspector.jsx';
 import { useSkyWorksOwnedMap } from './useSkyWorksOwnedMap.js';
 
@@ -103,7 +105,13 @@ export function SkyboxWorkspace({ api = null } = {}) {
   const [saving, setSaving] = useState(false);
   const [previewDropHover, setPreviewDropHover] = useState(false);
 
-  useEffect(() => subscribeSkyboxEditorAsset(setSessionId), []);
+  // Set while a sky scene is open; the map belongs to one skybox, so it closes when the skybox changes.
+  const closeMapRef = useRef(null);
+  const openDraftIdRef = useRef(null);
+  useEffect(() => subscribeSkyboxEditorAsset((id) => {
+    if (id !== openDraftIdRef.current) closeMapRef.current?.();
+    setSessionId(id);
+  }), []);
 
   const selectedAssetId = sessionId || pickDefaultSkyboxAssetId(registry);
 
@@ -137,6 +145,10 @@ export function SkyboxWorkspace({ api = null } = {}) {
   useEffect(() => {
     mapDirtyRef.current = mapDirty;
   }, [mapDirty]);
+  useEffect(() => {
+    closeMapRef.current = mapEditing ? closeOwnedMap : null;
+    openDraftIdRef.current = draft?.id || null;
+  }, [mapEditing, closeOwnedMap, draft?.id]);
 
   useEffect(() => {
     if (!mapEditing) return undefined;
@@ -169,11 +181,14 @@ export function SkyboxWorkspace({ api = null } = {}) {
   }, [api, tabName]);
 
   useEffect(() => {
+    // Forced: there is either no open skybox yet, or the open one no longer exists.
     if (!selectedEntry && library[0]) {
-      setSkyboxEditorAssetId(library[0].id);
+      setSkyboxEditorAssetId(library[0].id, { force: true });
       selectAsset?.(library[0].id);
+    } else if (!sessionId && selectedEntry) {
+      setSkyboxEditorAssetId(selectedEntry.id, { force: true });
     }
-  }, [selectedEntry, library, selectAsset]);
+  }, [selectedEntry, library, selectAsset, sessionId]);
 
   const loadedIdRef = useRef(null);
   useEffect(() => {
@@ -208,36 +223,24 @@ export function SkyboxWorkspace({ api = null } = {}) {
     writeDraft(normalizeSkyboxDefinition({ ...prev, lighting: { ...prev.lighting, ...partial } }));
   }, [history, writeDraft]);
 
-  const endSkyIfNeeded = useCallback(async () => {
-    if (mapEditing) skyMap.closeOwnedMap();
-    return true;
-  }, [mapEditing, skyMap]);
-
-  const discardOk = useCallback(async (title, message, confirmLabel) => {
-    if (!(await endSkyIfNeeded())) return false;
-    if (!dirtyRef.current) return true;
-    return confirm(message, { title, confirmLabel });
-  }, [confirm, endSkyIfNeeded]);
-
   const onSelect = useCallback(async (id) => {
     if (id === selectedAssetId) return;
-    if (!(await discardOk('Unsaved skybox', 'Discard unsaved changes and switch skybox?', 'Switch'))) return;
-    setSkyboxEditorAssetId(id || null);
+    if (!(await setSkyboxEditorAssetId(id || null))) return;
     selectAsset?.(id || null);
-  }, [discardOk, selectAsset, selectedAssetId]);
+  }, [selectAsset, selectedAssetId]);
 
   const onCreate = useCallback(async () => {
-    if (!(await discardOk('Unsaved skybox', 'Discard unsaved changes and create a new skybox?', 'Create'))) return;
+    if (!(await allowAssetChange('skyboxEditor'))) return;
     const result = await createNewSkybox({ name: 'New Skybox' });
-    if (result?.asset?.id) setSkyboxEditorAssetId(result.asset.id);
-  }, [createNewSkybox, discardOk]);
+    if (result?.asset?.id) setSkyboxEditorAssetId(result.asset.id, { force: true });
+  }, [createNewSkybox]);
 
   const onDuplicate = useCallback(async () => {
     if (!draft?.id) return;
-    if (!(await discardOk('Unsaved skybox', 'Discard unsaved changes and duplicate the saved skybox?', 'Duplicate'))) return;
+    if (!(await allowAssetChange('skyboxEditor'))) return;
     const result = await duplicateSkybox(draft.id);
-    if (result?.asset?.id) setSkyboxEditorAssetId(result.asset.id);
-  }, [discardOk, draft, duplicateSkybox]);
+    if (result?.asset?.id) setSkyboxEditorAssetId(result.asset.id, { force: true });
+  }, [draft, duplicateSkybox]);
 
   const onDelete = useCallback(async () => {
     if (!draft?.id) return;
@@ -249,7 +252,7 @@ export function SkyboxWorkspace({ api = null } = {}) {
     if (!ok) return;
     skyMap.closeOwnedMap();
     await removeSkybox(draft.id);
-    setSkyboxEditorAssetId(null);
+    setSkyboxEditorAssetId(null, { force: true });
   }, [confirmDelete, draft, removeSkybox, skyMap]);
 
   const onSave = useCallback(async () => {
@@ -309,7 +312,8 @@ export function SkyboxWorkspace({ api = null } = {}) {
         ...saveAsPayload(skyboxDefinitionForDuplicate(current), name),
         copySkySceneFrom: current.id,
       });
-      if (result?.asset?.id) setSkyboxEditorAssetId(result.asset.id);
+      // The unsaved edits are in the copy, so there is nothing to ask about.
+      if (result?.asset?.id) setSkyboxEditorAssetId(result.asset.id, { force: true });
     } catch (err) {
       notify?.(err.message || 'Save As failed');
     } finally {
@@ -333,6 +337,12 @@ export function SkyboxWorkspace({ api = null } = {}) {
     label: 'Skybox',
     dirty: dirty || mapDirty,
     save: () => saveRef.current?.(),
+    discard: () => {
+      closeMapRef.current?.();
+      if (baselineRef.current) writeDraft(baselineRef.current);
+      history.clear();
+      dirtyRef.current = false;
+    },
   });
 
   useDraftSaveHotkey({
@@ -443,27 +453,26 @@ export function SkyboxWorkspace({ api = null } = {}) {
     await skyMap.openOwnedMap({ createIfMissing: Boolean(draft.skySceneLevel) });
   }, [draft, mode, setStatus, skyMap]);
 
-  const onDoneSkyScene = useCallback(() => {
-    skyMap.closeOwnedMap();
-  }, [skyMap]);
+  const onDoneSkyScene = useCallback(async () => {
+    if (mapDirtyRef.current && !(await confirm(
+      'The sky scene has unsaved changes. Stop editing and discard them?',
+      { title: 'Unsaved sky scene', confirmLabel: 'Discard', cancelLabel: 'Keep editing', tone: 'warning' },
+    ))) return;
+    closeOwnedMap();
+  }, [confirm, closeOwnedMap]);
 
   const onSaveSkyScene = useCallback(async () => {
     await skyMap.saveOwnedMap();
     setStatus?.(`Saved sky scene ${skyMap.sceneName}.`);
   }, [setStatus, skyMap]);
 
+  useDraftUndoHotkey({ rootRef, undo: onUndo, redo: onRedo });
+
   useEffect(() => {
     const onKey = (e) => {
       if (!(e.target instanceof Node) || !rootRef.current?.contains(e.target)) return;
       const key = e.key.toLowerCase();
-      if ((e.ctrlKey || e.metaKey) && key === 'z') {
-        e.preventDefault();
-        if (e.shiftKey) onRedo();
-        else onUndo();
-      } else if ((e.ctrlKey || e.metaKey) && key === 'y') {
-        e.preventDefault();
-        onRedo();
-      } else if (mapEditing && (key === 'delete' || key === 'backspace')) {
+      if (mapEditing && (key === 'delete' || key === 'backspace')) {
         if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
         e.preventDefault();
         skyMap.session.deleteSelected();
@@ -471,7 +480,7 @@ export function SkyboxWorkspace({ api = null } = {}) {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [mapEditing, onRedo, onUndo, skyMap]);
+  }, [mapEditing, skyMap]);
 
   const levelSkyboxName = (() => {
     const id = activeSkyboxAssetId(world);
@@ -730,7 +739,13 @@ export function SkyboxWorkspace({ api = null } = {}) {
                     <input
                       className="bb-input"
                       value={draft.name}
-                      onChange={(e) => patchDraft({ name: e.target.value })}
+                      // One undo step per visit to the field, not one per character.
+                      onChange={(e) => {
+                        draftGesture.onBegin();
+                        patchDraft({ name: e.target.value });
+                      }}
+                      onBlur={draftGesture.onCommit}
+                      onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
                     />
                   </label>
                   <SkyImageField
