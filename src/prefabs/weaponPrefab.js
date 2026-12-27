@@ -11,6 +11,7 @@ import {
 
 export const WEAPON_PREFAB_ID = 'prefab_weapon';
 export const PISTOL_PREFAB_ID = 'prefab_weapon_pistol';
+export const PISTOL_FIRE_SOUND_ID = 'aud_a8b13eab5576';
 
 export const WEAPON_FIRE_MODES = Object.freeze(['semi']);
 
@@ -45,9 +46,10 @@ function optionalId(raw) {
   return String(raw).trim();
 }
 
-/** First-slice defaults match current Play: 2 m hitscan, force 0.68, no ammo, no sounds. */
+/** Play-matching defaults: 2 m hitscan, force 0.68, no ammo, Pistol fire sound. */
 export function createDefaultWeaponBlock(partial = {}) {
-  return normalizeWeaponBlock(partial) || normalizeWeaponBlock({});
+  return normalizeWeaponBlock({ fireSoundId: PISTOL_FIRE_SOUND_ID, ...partial })
+    || normalizeWeaponBlock({ fireSoundId: PISTOL_FIRE_SOUND_ID });
 }
 
 /**

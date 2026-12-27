@@ -15,6 +15,7 @@
     "Engine Content/Characters",
     "Engine Content/Particles",
     "Engine Content/Modular Pieces",
+    "Engine Content/Sounds",
     "Project Content/AI Assets",
     "Project Content/Characters",
     "Project Content/Environments",
@@ -16690,6 +16691,90 @@
       },
       "createdAt": 1766865600000,
       "updatedAt": 1766865600000
+    },
+    {
+      "id": "aud_a8b13eab5576",
+      "kind": "audio",
+      "name": "Pistol Shot",
+      "folder": "Engine Content/Sounds",
+      "path": "Engine Content/Sounds/aud_a8b13eab5576.mp3",
+      "originalName": "el_e8311d612cd2.mp3",
+      "tags": [
+        "elevenlabs",
+        "sfx"
+      ],
+      "meta": {
+        "format": "mp3",
+        "bytes": 17179,
+        "mode": "sfx",
+        "fingerprint": {
+          "mode": "sfx",
+          "prompt": "pistol shot",
+          "durationSeconds": null,
+          "model": null,
+          "outputFormat": null,
+          "loop": false,
+          "promptInfluence": null
+        }
+      },
+      "createdAt": 1798410369566,
+      "updatedAt": 1798410369566
+    },
+    {
+      "id": "aud_56f1a676fa97",
+      "kind": "audio",
+      "name": "Ricochet Bullet",
+      "folder": "Engine Content/Sounds",
+      "path": "Engine Content/Sounds/aud_56f1a676fa97.mp3",
+      "originalName": "el_895117cdcfa4.mp3",
+      "tags": [
+        "elevenlabs",
+        "sfx"
+      ],
+      "meta": {
+        "format": "mp3",
+        "bytes": 33061,
+        "mode": "sfx",
+        "fingerprint": {
+          "mode": "sfx",
+          "prompt": "ricochet bullet",
+          "durationSeconds": null,
+          "model": null,
+          "outputFormat": null,
+          "loop": false,
+          "promptInfluence": null
+        }
+      },
+      "createdAt": 1798410508698,
+      "updatedAt": 1798410508698
+    },
+    {
+      "id": "aud_aa8ce09b49fe",
+      "kind": "audio",
+      "name": "Ricochet Bullet 2",
+      "folder": "Engine Content/Sounds",
+      "path": "Engine Content/Sounds/aud_aa8ce09b49fe.mp3",
+      "originalName": "el_895117cdcfa4.mp3",
+      "tags": [
+        "elevenlabs",
+        "sfx"
+      ],
+      "meta": {
+        "format": "mp3",
+        "bytes": 33061,
+        "mode": "sfx",
+        "fingerprint": {
+          "mode": "sfx",
+          "prompt": "ricochet bullet",
+          "durationSeconds": null,
+          "model": null,
+          "outputFormat": null,
+          "loop": false,
+          "promptInfluence": null
+        }
+      },
+      "createdAt": 1798410644291,
+      "updatedAt": 1798410644291
     }
   ]
 }

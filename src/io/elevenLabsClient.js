@@ -44,7 +44,7 @@ export async function generateElevenLabs({ estimateId, confirmSpend = false }) {
 export async function importElevenLabsAudio({
   stagingName,
   assetName = null,
-  folder = 'Sounds',
+  folder = 'Project Content/Sounds',
   tags = ['elevenlabs'],
   meta = {},
 } = {}) {

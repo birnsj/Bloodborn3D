@@ -26,6 +26,7 @@ describe('ElevenLabs Result column panels', () => {
     expect(results).toMatch(/Approve transcription/);
     expect(results).toMatch(/Approve forced alignment/);
     expect(results).toMatch(/confirmSpend: true/);
+    expect(results).toMatch(/kindRoot: 'Project Content\/Sounds'/);
   });
 
   it('puts no hover help on the panel card itself', () => {

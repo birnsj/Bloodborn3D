@@ -107,6 +107,8 @@
     "matcap": 0,
     "gradient": 0
   },
+  "objectHitSoundId": "aud_56f1a676fa97",
+  "wallSoundId": "aud_56f1a676fa97",
   "previewPath": "previews/mat_e39735621bc1_sphere.png",
   "pbrGenerator": null,
   "createdAt": 1795894321039,

@@ -423,6 +423,7 @@ describe('ElevenLabs localhost API gate', () => {
     expect(src).toMatch(/replace-staging/);
     expect(src).toMatch(/tool-estimate/);
     expect(src).toMatch(/tool-run/);
+    expect(src).toMatch(/Project Content\/Sounds/);
   });
 
   it('client exposes upload and stage-from-asset helpers', () => {

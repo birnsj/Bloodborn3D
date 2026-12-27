@@ -536,7 +536,7 @@ export async function elevenLabsImportAudio(assetName = null, { folder = null } 
     const result = await importElevenLabsAudio({
       stagingName,
       assetName,
-      folder: folder || 'Sounds',
+      folder: folder || 'Project Content/Sounds',
       tags: ['elevenlabs', state.formValues?.mode || 'speech'],
       meta: {
         mode: state.formValues?.mode || 'speech',

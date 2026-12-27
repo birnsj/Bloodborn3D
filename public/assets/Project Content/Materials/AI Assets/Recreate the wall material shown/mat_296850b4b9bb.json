@@ -109,6 +109,8 @@
     "matcap": 0,
     "gradient": 0
   },
+  "objectHitSoundId": "aud_56f1a676fa97",
+  "wallSoundId": "aud_56f1a676fa97",
   "previewPath": "previews/mat_296850b4b9bb_sphere.png",
   "pbrGenerator": {
     "sourceTextureId": "tex_9ecb1dfba8ee",

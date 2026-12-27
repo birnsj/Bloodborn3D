@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { normalizePrefabDefinition } from '../prefabs/PrefabDefinition.js';
 import { resolvePrefabInstance } from '../prefabs/prefabInstance.js';
 import {
+  PISTOL_FIRE_SOUND_ID,
   PISTOL_PREFAB_ID,
   WEAPON_PREFAB_ID,
   createDefaultWeaponBlock,
@@ -34,6 +35,11 @@ describe('engine weapon prefabs', () => {
     expect(resolved.weapon.range).toBe(200);
     expect(resolved.weapon.npcForce).toBe(0.68);
     expect(resolved.weapon.hitDecalMaterialId).toBe('mat_hitdecal_bullet_01');
+    expect(resolved.weapon.fireSoundId).toBe(PISTOL_FIRE_SOUND_ID);
+    const fire = registry.assets.find((a) => a.id === PISTOL_FIRE_SOUND_ID);
+    expect(fire?.folder).toBe('Engine Content/Sounds');
+    expect(classifyContentScope(fire)).toBe('engine');
+    expect(fs.existsSync(path.join(ROOT, 'public/assets', fire.path))).toBe(true);
   });
 
   it('keeps Engine Content weapons off Project Content', () => {
@@ -41,7 +47,17 @@ describe('engine weapon prefabs', () => {
       path.join(ROOT, 'public/assets/Engine Content/Prefabs/Weapons/prefab_weapon_pistol.json'),
       'utf8',
     ));
-    const refs = extractAssetReferences(pistol, { ownerId: PISTOL_PREFAB_ID, ownerKind: 'prefab' });
-    expect(refs.map((r) => r.targetId)).toEqual([WEAPON_PREFAB_ID]);
+    const weapon = JSON.parse(fs.readFileSync(
+      path.join(ROOT, 'public/assets/Engine Content/Prefabs/Weapons/prefab_weapon.json'),
+      'utf8',
+    ));
+    const pistolRefs = extractAssetReferences(pistol, { ownerId: PISTOL_PREFAB_ID, ownerKind: 'prefab' });
+    expect(pistolRefs.map((r) => r.targetId)).toEqual([WEAPON_PREFAB_ID]);
+    const weaponRefs = extractAssetReferences(weapon, { ownerId: WEAPON_PREFAB_ID, ownerKind: 'prefab' });
+    expect(weaponRefs.map((r) => r.targetId).sort()).toEqual(['mat_hitdecal_bullet_01', PISTOL_FIRE_SOUND_ID].sort());
+    for (const id of weaponRefs.map((r) => r.targetId)) {
+      const registry = JSON.parse(fs.readFileSync(path.join(ROOT, 'public/assets/registry.json'), 'utf8'));
+      expect(classifyContentScope(registry.assets.find((a) => a.id === id))).toBe('engine');
+    }
   });
 });

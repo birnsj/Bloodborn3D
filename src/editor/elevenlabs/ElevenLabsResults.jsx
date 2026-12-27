@@ -194,7 +194,7 @@ export function ElevenLabsResults() {
               onClick={() => {
                 pickAiAssetDestination({
                   title: 'Import audio',
-                  kindRoot: 'Sounds',
+                  kindRoot: 'Project Content/Sounds',
                   packageName: ui.formValues?.text?.slice?.(0, 40) || 'ElevenLabs',
                 }).then((dest) => {
                   if (!dest) return null;

@@ -201,7 +201,7 @@ export function elevenLabsApiPlugin() {
             const result = await importAudioBuffer(file.buffer, {
               originalName: file.name,
               name: assetName || stripExt(file.name),
-              folder: body?.folder || 'Sounds',
+              folder: body?.folder || 'Project Content/Sounds',
               tags: Array.isArray(body?.tags) ? body.tags : ['elevenlabs'],
               meta: body?.meta && typeof body.meta === 'object' ? body.meta : {},
             });

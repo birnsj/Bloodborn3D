@@ -708,7 +708,7 @@ export class GameRuntime {
     this._firePlayShot(cam, force);
   }
 
-  /** Hitscan from the camera: nearer NPC ragdolls, otherwise the world hit plays a material sound. */
+  /** Hitscan from the camera: fire sound, then nearer NPC ragdoll or world hit. */
   _firePlayShot(camera, force) {
     if (!camera) return;
     const ray = cameraShotRay(camera);
@@ -718,6 +718,8 @@ export class GameRuntime {
       ? pickNpcAlongCameraRay(this._npcPlay.list?.() || [], camera)
       : null;
     const shot = resolvePlayShot({ npcPick, worldHit });
+    const fireSoundId = this._equippedWeapon?.fireSoundId;
+    if (fireSoundId) this._playAudio?.play?.(fireSoundId);
     if (shot.kind === 'npc') {
       void this._npcPlay?.fire?.(camera, { force });
       const pick = shot.npcPick;

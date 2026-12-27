@@ -16,7 +16,7 @@
     "magazineSize": 0,
     "ammo": 0,
     "reloadSeconds": 0,
-    "fireSoundId": "",
+    "fireSoundId": "aud_a8b13eab5576",
     "reloadSoundId": "",
     "emptySoundId": "",
     "hitDecalMaterialId": "mat_hitdecal_bullet_01",

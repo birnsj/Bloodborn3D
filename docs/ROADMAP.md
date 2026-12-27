@@ -101,7 +101,7 @@ Batches **1–9** and pivot editing (**Batch 7.1**) are **complete**. See [`THRE
 
 **Material hit particles (2026-12-27):** Materials → Hit particle defaults to Spark Burst, Dust Puff, and Debris Chips. Empty plays that set on a Play or player shot. A named particle replaces the set. None leaves the hit without particles. The default hit is a short burst with a brief spark. NPC Character → Material defaults to Enemy Flesh, whose Hit particle is Blood Spray. An NPC shot plays that material’s hit particle.
 
-**Material gameplay sounds (2026-12-27):** Materials → Sounds stores Footstep, Body hit, Object hit, and Wall. Play and the player play those ids from the hit surface.
+**Material gameplay sounds (2026-12-27):** Materials → Sounds stores Footstep, Body hit, Object hit, and Wall. Play and the player play those ids from the hit surface. The Pistol plays Engine Content Pistol Shot on every Play or player shot. `ragdoll-test-room` surfaces use Engine Content Ricochet Bullet for wall and prop hits.
 
 **Choose parent material (2026-12-27):** Materials → Choose parent material opens a thumbnail list of parent materials.
 

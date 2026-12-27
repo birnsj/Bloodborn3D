@@ -4,7 +4,7 @@
 
 ## Goal
 
-Add **Sound Generation → ElevenLabs** to the AI Assets workspace, driven by the official `elevenlabs` CLI (browser login; no npm SDK; no API key in the editor). Speech, Music, Sound Effects, Dialogue, Speech-to-Speech, and Audio Isolation generate into staging; Import copies MP3/WAV into Content Browser **`Sounds/`** (`audio` kind). Estimate → explicit approve → one paid submit. STS / Isolation take source audio from local Import into `.elevenlabs-staging/` or from an existing Sounds/ asset (copied into staging).
+Add **Sound Generation → ElevenLabs** to the AI Assets workspace, driven by the official `elevenlabs` CLI (browser login; no npm SDK; no API key in the editor). Speech, Music, Sound Effects, Dialogue, Speech-to-Speech, and Audio Isolation generate into staging; Import copies MP3/WAV into Content Browser **`Project Content/Sounds`** (`audio` kind). Estimate → explicit approve → one paid submit. STS / Isolation take source audio from local Import into `.elevenlabs-staging/` or from an existing Sounds/ asset (copied into staging).
 
 **Result Preview (right pane):** richer play bar (volume / loop / waveform / in-out), local free trim+fade into staging WAV, and paid **Transcribe** / **Forced Align** tools on the current staging clip. Since 2026-12-06 the column is grouped into **Preview**, **Trim**, **Transcript & Align**, and **Import** panels (`ElevenLabsPanel.jsx`); the panels carry no hover help, and the controls inside keep theirs.
 
@@ -18,7 +18,7 @@ Add **Sound Generation → ElevenLabs** to the AI Assets workspace, driven by th
 - [x] Control-level hover help for Result Preview tools; Encyclopedia term for ElevenLabs Sound Generation.
 - [x] Proxy credit figures shown with honesty note (verify against ElevenLabs billing).
 - [x] Optional numbers (Duration, Prompt influence, Stability, Similarity, Style, Speed, Seed) are drag-or-type scrub fields that can stay unset (nothing is sent), each with control-level hover help (2026-12-07; see `ACCEPTANCE_IMAGE_EDIT.md`, "Help and the ElevenLabs optional settings").
-- [x] `ASSET_KINDS.audio` → folder `Sounds/`; import from staging; Asset Viewer can play audio.
+- [x] `ASSET_KINDS.audio` → folder `Project Content/Sounds`; import from staging; Asset Viewer can play audio.
 - [x] Unit tests: argv builders (incl. dialogue/STS/isolation/STT/align), trim validation, spend gate, source required, localhost gate source, mode catalog, Results tool wiring.
 - [x] **Manual (2026-12-04):** Installed `@elevenlabs/cli` → `elevenlabs auth login` → Estimate → Generate → Import → preview in Results (`Connected`, audio player ~3s). Fixed Windows npm-shim `spawn EINVAL` by preferring `bin/cli.js` via Node (same pattern as Meshy).
 - [x] **Manual (modes expand, 2026-12-04):** Dialogue / STS / Isolation PASS (see prior note).
@@ -33,7 +33,7 @@ Dialogue workspace binding, in-level spatial audio, voice cloning UI, Agents, du
 1. Install the official ElevenLabs CLI (see ElevenLabs docs / scoop / npx).
 2. Run `elevenlabs auth login` (or Sign in from Generation Settings).
 3. AI Assets → Sound Generation → ElevenLabs → Speech: enter text → Estimate → approve Generate.
-4. Preview in Results; Import to Sounds; confirm tile under Sounds/ and play in Asset Viewer.
+4. Preview in Results; Import to Sounds; confirm tile under Project Content/Sounds and play in Asset Viewer.
 5. Spot-check Music and Sound Effects modes with a short prompt.
 6. **Dialogue:** add 2+ lines with different voices → Estimate → Generate → Import.
 7. **Speech-to-Speech:** Import a short clip (or From Sounds…) → pick target voice → Estimate → Generate → Import.
