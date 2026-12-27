@@ -88,11 +88,11 @@
   },
   "play": {
     "controller": "firstPerson",
+    "songAssetId": "aud_39aa2003301e",
+    "songLoop": true,
     "moveSpeed": 450,
     "lookSensitivity": 1,
     "invertY": false,
-    "songAssetId": "aud_39aa2003301e",
-    "songLoop": true,
     "firstPerson": {
       "eyeHeight": 160,
       "fov": 60
@@ -414,7 +414,8 @@
       "actor_6eaccfd0-da2d-4f0d-ad92-d7cd9c262e23",
       "actor_139b22c4-71d0-45c1-b43c-810265712e3c",
       "actor_0555d129-b5d8-4b84-aad2-f176f97248b1",
-      "actor_3e726c60-55e1-4183-b180-893831edc060"
+      "actor_3e726c60-55e1-4183-b180-893831edc060",
+      "actor_f91f2bb1-6f74-4ad3-b263-258ddf045831"
     ],
     "categories": {}
   },
@@ -1922,6 +1923,67 @@
           "planarUpdateInterval": 1,
           "planarCullDistance": 0,
           "migrated": false
+        }
+      ],
+      "authoringLayerId": "layer_30d5caec-0cbf-41d8-85ff-51099cd0ea41"
+    },
+    {
+      "id": "actor_f91f2bb1-6f74-4ad3-b263-258ddf045831",
+      "name": "Sheet mesh",
+      "transform": {
+        "position": {
+          "x": -265.04782601155034,
+          "y": -71.1872552729003,
+          "z": 243.57529078610162
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 3.016072232264688,
+          "y": 3.016072232264688,
+          "z": 3.016072232264688
+        }
+      },
+      "tags": [
+        "mesh",
+        "prop"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_acf8f930-7de6-4c31-9041-b3fc311a062a",
+          "type": "StaticMesh",
+          "enabled": true,
+          "assetId": "mesh_e2dc6e2332d6",
+          "collidable": false,
+          "collisionType": "none",
+          "collisionSize": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "collisionOffset": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "collisionRadius": 0,
+          "collisionHeight": 0,
+          "castShadow": true,
+          "receiveShadow": true,
+          "renderOrder": 0,
+          "frustumCulled": true,
+          "showCollision": false,
+          "materialOverrides": {},
+          "lodLevels": [],
+          "lodHysteresis": 0,
+          "lodPreview": -1,
+          "instancing": "off"
         }
       ],
       "authoringLayerId": "layer_30d5caec-0cbf-41d8-85ff-51099cd0ea41"
