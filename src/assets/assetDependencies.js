@@ -38,6 +38,8 @@ const HARD_KEYS = new Set([
   'environmentAssetId', 'skyboxAssetId', 'lensflareAssetId', 'particleAssetId',
   'prefabId', 'nestedPrefabIds', 'controllerAssetId', 'characterId', 'defaultClip',
   'animationId', 'mapId', 'spotMapId',
+  'footstepSoundId', 'bodyHitSoundId', 'objectHitSoundId', 'wallSoundId',
+  'hitDecalMaterialId',
 ]);
 
 /** Every material map slot (`baseColorMapId`, `clearcoatNormalMapId`, …) and water `normalMap0Id`. */
@@ -77,6 +79,11 @@ const REFERENCE_LABELS = {
   animationId: 'Animation',
   mapId: 'Texture',
   spotMapId: 'Spot light texture',
+  footstepSoundId: 'Footstep sound',
+  bodyHitSoundId: 'Body hit sound',
+  objectHitSoundId: 'Object hit sound',
+  wallSoundId: 'Wall sound',
+  hitDecalMaterialId: 'Hit decal',
   faceMaterials: 'Face material',
   materialOverrides: 'Material slot override',
   parentId: 'Material instance parent',
@@ -138,6 +145,8 @@ export function extractAssetReferences(doc, { ownerId = '', ownerKind = '' } = {
     if (typeof node === 'string') {
       // A Character's own Prefab lives beside the character files, not in the Prefabs registry.
       if (ownerKind === 'character' && key === 'prefabId' && trail.length === 1) return;
+      // `none` turns the default bullet hole off. It is not a material id.
+      if (key === 'hitDecalMaterialId' && node.trim() === 'none') return;
       const kind = referenceKind(key, parentKey);
       if (kind === 'soft') push(node, key, trail, true);
       else if (kind === 'hard') push(node, key, trail, false);

@@ -4,7 +4,7 @@ Tests are named by feature (the old `phase2*` names were renamed 2026-12-07). Th
 [`MANUAL_LEVEL_EDITOR_ACCEPTANCE_CHECKLIST.md`](./MANUAL_LEVEL_EDITOR_ACCEPTANCE_CHECKLIST.md) (A–G).
 Automated tests run in Node (no GPU). A few run React components in jsdom (see "UI component tests" below); anything visual still relies on the manual checks.
 
-Last verified (2026-12-26): full suite **4639** tests / **570** files, all passed. Keep only the current figure here; history is in git. See `docs/audits/AUDIT_FULL_SYSTEM_b179960.md` and `docs/audits/AUDIT_TECHNICAL_DIRECTOR_220fadf.md`.
+Last verified (2026-12-27): full suite **4675** tests / **574** files, all passed. Keep only the current figure here; history is in git. See `docs/audits/AUDIT_FULL_SYSTEM_b179960.md` and `docs/audits/AUDIT_TECHNICAL_DIRECTOR_220fadf.md`.
 
 | Feature | Automated tests (`src/tests/`) | Manual |
 |---|---|---|
@@ -124,6 +124,10 @@ Last verified (2026-12-26): full suite **4639** tests / **570** files, all passe
 | Visual Ragdoll Editor | ragdollBodyPresets, characterSchema (bodyPresets/jointOverrides + Default 0.68; hands always on), ragdollPresets (Default vs pinned builtins), ragdollHumanTemplate (resolve + settings key + pose-aware shoulders), ragdollShoulderDrop, capsuleIntersection, ragdollEditorPanel, previewRagdollSimulation | Characters Edit ragdoll in the Ragdoll inspector; Height/Build/Weight + jointOverrides on the main preview; wrists always simulate with the arms; see `ACCEPTANCE_RAGDOLL_EDITOR.md` |
 | Standalone player (runs a level without the editor) | standalonePlayer, architectureBoundaries (player closure) | Open `/player.html` (Starting Map) or `/player.html?level=<name>` |
 | Game Settings Starting Map + Launch Game | gameSettings, createProjectWorkspace, renderQuality (Default Quality) | Level → Game Settings…; toolbar Launch Game → `/player.html` |
+| Play hit decals | playHitDecals (material weapon / hole / variation / rotation, default Bullet Hit 01, cycle, none, spawn) | Materials → Hit decal; Play shot on a wall |
+| Material gameplay sounds | materialGameplaySounds (schema fields, instance overrides, hit-to-material, footstep / wall / object / body-hit choice) | Materials → Sounds; Play footstep and shot |
+| Choose parent material | materialParentMenu, materialEditorActions | Materials → Choose parent material thumbnail list |
+| Sky Works follows the loaded level sky | skyWorksSceneSky, skyScenePreviewLookHelpers | Open Sky Works on the current level sky |
 | Subtract fill hide / opacity; light helper hide | subtractDisplayPrefs, editorSettingsPrefs, viewportShowFlags, scrubParameters (Settings Light icon size / Subtract Opacity scrub) | Viewport Show: Lights / Subtract fill / Edges per pane; Settings: Light icon size / Subtract fill opacity / Selection opacity scrub |
 | Workspace bar logo, Level Editor, separator, Tools | textureEditorTabs (mark, Level Editor, separator, Tools; larger workspace icons; placeholder tabs Visual Scripting, Dialogue, UI Editor at the end; World Map is not a tab), materialEditorWindow, dockEditors | Top bar: logo, Level Editor, separator, Tools; Materials / Textures also open from Level menu and Asset Viewer |
 | Brush edge outlines follow View mode | brushEdgeOutlines | View: Lit / Unlit / Untextured hide the white brush outlines; Solid+Edges and Wireframe show them |

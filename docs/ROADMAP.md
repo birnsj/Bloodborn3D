@@ -97,6 +97,14 @@ Batches **1–9** and pivot editing (**Batch 7.1**) are **complete**. See [`THRE
 
 **Launch Game / Starting Map (2026-12-09):** Level → Game Settings… stores Starting Map in project `game-settings.json`. Toolbar / Level → **Launch Game** opens `/player.html` (same URL with the editor closed); Play In Editor still uses the open map. No silent map substitute when unset or missing.
 
+**Material hit decals (2026-12-27):** Materials → Hit decal stores Weapon, hole, variation, and rotation. Default is the current shot with Bullet Hit 01, Fixed, and no rotation.
+
+**Material gameplay sounds (2026-12-27):** Materials → Sounds stores Footstep, Body hit, Object hit, and Wall. Play and the player play those ids from the hit surface.
+
+**Choose parent material (2026-12-27):** Materials → Choose parent material opens a thumbnail list of parent materials.
+
+**Sky Works scene sky (2026-12-27):** Sky Works opens on the sky already used by the loaded level.
+
 ---
 
 ## Phase 2E — Materials & Surfaces

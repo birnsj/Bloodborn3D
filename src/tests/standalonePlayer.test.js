@@ -64,7 +64,7 @@ describe('standalone player', () => {
   it('static resolver exposes the same API the runtime expects', async () => {
     const resolver = await createStaticAssetResolver({ fetchJson: fetchFromPublic });
     for (const fn of [
-      'getTextureUrl', 'getTextureAsset', 'getMeshUrl', 'getMeshBoundsMeters',
+      'getTextureUrl', 'getAudioUrl', 'getTextureAsset', 'getMeshUrl', 'getMeshBoundsMeters',
       'getMeshBoundsCenterMeters', 'getMaterialDefinition', 'getLensflareDefinition',
       'getPrefabDefinition', 'getPrefabDefinitionSync',
     ]) {
@@ -83,6 +83,11 @@ describe('standalone player', () => {
     expect(lensflare, 'registry has a lensflare').toBeTruthy();
     expect(resolver.getTextureUrl(texture.id)).toMatch(/^\/assets\//);
     expect(resolver.getTextureAsset(texture.id).id).toBe(texture.id);
+    const audio = assets.find((a) => a.kind === 'audio');
+    if (audio) {
+      expect(resolver.getAudioUrl(audio.id)).toMatch(/^\/assets\//);
+      expect(resolver.getAudioUrl(texture.id)).toBeNull();
+    }
     const def = await resolver.getMaterialDefinition(material.id);
     expect(def?.id).toBe(material.id);
     const flareDef = await resolver.getLensflareDefinition(lensflare.id);

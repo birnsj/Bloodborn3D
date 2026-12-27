@@ -70,6 +70,22 @@ describe('extractAssetReferences', () => {
     expect(pairs(extractAssetReferences(instance, { ownerId: 'mat_inst', ownerKind: 'material' }))).toEqual([
       'baseColorMapId:tex_c', 'normalMapId:tex_n', 'parentId:mat_base', 'someFutureMapId:tex_future',
     ]);
+    expect(pairs(extractAssetReferences({
+      footstepSoundId: 'aud_step',
+      bodyHitSoundId: 'aud_body',
+      objectHitSoundId: 'aud_obj',
+      wallSoundId: 'aud_wall',
+      hitDecalMaterialId: 'mat_hit',
+    }, { ownerId: 'mat_snd', ownerKind: 'material' }))).toEqual([
+      'bodyHitSoundId:aud_body',
+      'footstepSoundId:aud_step',
+      'hitDecalMaterialId:mat_hit',
+      'objectHitSoundId:aud_obj',
+      'wallSoundId:aud_wall',
+    ]);
+    expect(extractAssetReferences({
+      hitDecalMaterialId: 'none',
+    }, { ownerId: 'mat_off', ownerKind: 'material' })).toEqual([]);
     // The same `parentId` key on a non-material document is not a reference.
     expect(extractAssetReferences({ parentId: 'x' }, { ownerKind: 'level' })).toEqual([]);
   });

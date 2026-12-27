@@ -94,12 +94,12 @@ export function SkyboxPreviewCanvas({ definition }) {
       own(new THREE.SphereGeometry(0.7, 64, 32)),
       own(new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 1, roughness: 0.04 })),
     );
-    mirror.position.set(-0.85, 0.1, 0);
+    mirror.position.set(-0.85, 0.7, 0);
     const matte = new THREE.Mesh(
       own(new THREE.SphereGeometry(0.7, 64, 32)),
       own(new THREE.MeshStandardMaterial({ color: 0xb8bcc4, metalness: 0, roughness: 0.85 })),
     );
-    matte.position.set(0.85, 0.1, 0);
+    matte.position.set(0.85, 0.7, 0);
     const ground = new THREE.Mesh(
       own(new THREE.CircleGeometry(6, 64)),
       own(new THREE.MeshStandardMaterial({
@@ -109,11 +109,11 @@ export function SkyboxPreviewCanvas({ definition }) {
       })),
     );
     ground.rotation.x = -Math.PI / 2;
-    ground.position.y = -0.6;
+    ground.position.y = -0.02;
     scene.add(mirror, matte, ground);
     groundRef.current = ground;
     sceneRef.current = scene;
-    preview.own(attachPreviewScaleMarks(scene, { floorY: -0.6 }));
+    preview.own(attachPreviewScaleMarks(scene, { floorY: 0 }));
 
     const sky = preview.own(applySkyboxDefinition(renderer, scene, latestRef.current));
     skyRef.current = sky;
@@ -186,7 +186,7 @@ export function SkyboxPreviewCanvas({ definition }) {
     }
     if (!showGrid) return undefined;
     const grid = createPreviewGridHelper(gridSize, { extentMeters: 6 });
-    grid.position.y = -0.58;
+    grid.position.y = 0;
     scene.add(grid);
     gridRef.current = grid;
     return undefined;

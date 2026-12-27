@@ -1,5 +1,10 @@
 import { createId } from '../core/ids.js';
 import { normalizeMapChannels } from '../assets/textureUvChannels.js';
+import {
+  normalizeHitDecalRotation,
+  normalizeHitDecalVariation,
+  normalizeHitDecalWeaponId,
+} from './hitDecalDefaults.js';
 
 /**
  * Engine-neutral material definition (schema v1, additive fields).
@@ -124,6 +129,18 @@ export function createMaterialDefinition(partial = {}) {
     gradientMapId: partial.gradientMapId || null,
     reflectivity: clamp01(partial.reflectivity ?? 1),
 
+    // —— Gameplay sounds (audio asset ids; empty stays silent) ——
+    footstepSoundId: normalizeSoundId(partial.footstepSoundId),
+    bodyHitSoundId: normalizeSoundId(partial.bodyHitSoundId),
+    objectHitSoundId: normalizeSoundId(partial.objectHitSoundId),
+    wallSoundId: normalizeSoundId(partial.wallSoundId),
+
+    // —— Hit decal. Empty uses Bullet Hit 01. `none` stays unmarked. ——
+    hitDecalWeaponId: normalizeHitDecalWeaponId(partial.hitDecalWeaponId),
+    hitDecalMaterialId: normalizeSoundId(partial.hitDecalMaterialId),
+    hitDecalVariation: normalizeHitDecalVariation(partial.hitDecalVariation),
+    hitDecalRotation: normalizeHitDecalRotation(partial.hitDecalRotation),
+
     // —— UV Layer 2 ——
     uvScale: {
       x: Number(partial.uvScale?.x) || 1,
@@ -153,6 +170,12 @@ export function createMaterialDefinition(partial = {}) {
 
 function normalizeParentId(raw) {
   const id = typeof raw === 'string' ? raw.trim() : '';
+  return id || null;
+}
+
+function normalizeSoundId(raw) {
+  if (raw == null || raw === '') return null;
+  const id = String(raw).trim();
   return id || null;
 }
 

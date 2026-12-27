@@ -33,6 +33,8 @@ describe('skyScenePreviewLookHelpers', () => {
     expect(helpers.mirror.geometry.parameters.radius).toBe(0.7);
     expect(helpers.mirror.material.metalness).toBe(1);
     expect(helpers.matte.material.metalness).toBe(0);
+    expect(helpers.mirror.position.y).toBe(SKY_SCENE_LOOK_SPHERE_RADIUS_M);
+    expect(helpers.matte.position.y).toBe(SKY_SCENE_LOOK_SPHERE_RADIUS_M);
     helpers.dispose();
   });
 

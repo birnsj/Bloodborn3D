@@ -10,10 +10,12 @@
  *  - the hard-reference closure of those levels (materials, textures, meshes, prefabs, characters,
  *    animations, skyboxes, particles, lensflares, audio ...). Soft references (provenance) are not shipped.
  *  - explicit includes, for content a level spawns or loads without a static reference
- *  - the built-in Play controllers and the runtime decoders / fonts the engine fetches by fixed URL
+ *  - the built-in Play controllers, the default bullet hit decals, and the runtime decoders / fonts the engine fetches by fixed URL
  * Editor-only content (previews, dev/fixture/original folders, credentials, staging, temp files) is never
  * included, and a reference that lands in one of those is an error, not a silent omission.
  */
+
+import { DEFAULT_HIT_DECAL_MATERIAL_IDS } from '../materials/hitDecalDefaults.js';
 
 /** Controllers the runtime falls back to by mode id; always shipped (tiny JSON). */
 export const BUILTIN_CONTROLLER_IDS = Object.freeze(['controller_firstPerson', 'controller_thirdPerson', 'controller_isometric']);
@@ -153,6 +155,9 @@ export function planGamePackage({
   }
   for (const id of BUILTIN_CONTROLLER_IDS) {
     if (index.node(id)) addRoot(id, 'required engine content: built-in Play controller');
+  }
+  for (const id of DEFAULT_HIT_DECAL_MATERIAL_IDS) {
+    if (index.node(id)) addRoot(id, 'required engine content: default bullet hit decal');
   }
 
   // ---- Closure with parent pointers (for reasons) --------------------------------------------

@@ -25,7 +25,8 @@ function formatValue(value) {
  *
  * @param {{
  *   material: object,
- *   candidates: { id: string, name: string }[],
+ *   candidates: object[],
+ *   initialParentId?: string,
  *   getMaterialDefinition: (id: string) => Promise<object|null>,
  *   onConvert: (parentDef: object, overrides: object) => Promise<void>,
  *   onClose: () => void,
@@ -35,12 +36,16 @@ function formatValue(value) {
 export function MaterialConvertPanel({
   material,
   candidates,
+  initialParentId = '',
   getMaterialDefinition,
   onConvert,
   onClose,
   busy = false,
 }) {
-  const [parentId, setParentId] = useState('');
+  const [parentId, setParentId] = useState(initialParentId || '');
+  useEffect(() => {
+    setParentId(initialParentId || '');
+  }, [initialParentId]);
   // Keyed by id so a slow load for an earlier choice is never shown for the current one.
   const [loaded, setLoaded] = useState({ id: '', def: null });
   const parentDef = loaded.id === parentId ? loaded.def : null;

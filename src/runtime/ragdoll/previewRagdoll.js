@@ -234,9 +234,14 @@ export async function createPreviewRagdoll(root, options = {}) {
   const environmentColliders = Array.isArray(options.environmentColliders)
     ? options.environmentColliders
     : [];
+  /** @type {Map<number, string>} */
+  const envActorByHandle = new Map();
   addRagdollEnvironmentColliders(world, environmentColliders, {
     floorFriction: settings.floorFriction,
     bodyRestitution: settings.restitution,
+    onCollider(collider, snap) {
+      if (snap?.actorId) envActorByHandle.set(collider.handle, snap.actorId);
+    },
   });
 
   const linDamp = THREE.MathUtils.clamp(settings.linearDamping, 0.05, 2);
@@ -652,9 +657,65 @@ export async function createPreviewRagdoll(root, options = {}) {
   let disposed = false;
   let frames = 0;
   let helpersVisible = true;
+  /** @type {Array<{ actorId: string, point: object, normal: object, speed: number }>} */
+  let environmentHits = [];
+
+  function collectEnvironmentHits() {
+    const hits = [];
+    if (!world || envActorByHandle.size === 0) return hits;
+    for (const entry of entries.values()) {
+      const body = entry.body;
+      const n = body.numColliders?.() || 0;
+      const vel = body.linvel();
+      const speed = Math.hypot(vel.x, vel.y, vel.z);
+      const limbPos = body.translation();
+      for (let i = 0; i < n; i += 1) {
+        const limb = body.collider(i);
+        if (!limb) continue;
+        world.contactPairsWith(limb, (other) => {
+          const actorId = envActorByHandle.get(other.handle);
+          if (!actorId) return;
+          world.contactPair(limb, other, (manifold, flipped) => {
+            const count = manifold.numSolverContacts?.() || manifold.numContacts?.() || 0;
+            if (!(count > 0)) return;
+            let raw = manifold.normal();
+            if (flipped) raw = { x: -raw.x, y: -raw.y, z: -raw.z };
+            const solver = manifold.numSolverContacts?.() > 0
+              ? manifold.solverContactPoint(0)
+              : null;
+            const point = solver || other.translation();
+            let nx = raw.x;
+            let ny = raw.y;
+            let nz = raw.z;
+            const dx = limbPos.x - point.x;
+            const dy = limbPos.y - point.y;
+            const dz = limbPos.z - point.z;
+            if (nx * dx + ny * dy + nz * dz < 0) {
+              nx = -nx;
+              ny = -ny;
+              nz = -nz;
+            }
+            hits.push({
+              actorId,
+              point: { x: point.x, y: point.y, z: point.z },
+              normal: { x: nx, y: ny, z: nz },
+              speed,
+            });
+          });
+        });
+      }
+    }
+    return hits;
+  }
+
   return {
     boneCount: entries.size,
     helpers,
+    consumeEnvironmentHits() {
+      const hits = environmentHits;
+      environmentHits = [];
+      return hits;
+    },
     /** Read-only body state for tests / diagnostics (key -> mass, position, speed). */
     debugSnapshot() {
       const out = {};
@@ -867,7 +928,10 @@ export async function createPreviewRagdoll(root, options = {}) {
             }
           }
         }
-        if (n > 0 && !disposed) syncBones();
+        if (n > 0 && !disposed) {
+          syncBones();
+          environmentHits = collectEnvironmentHits();
+        }
       } catch {
         // Avoid taking down the Characters workspace if Rapier rejects a mid-dispose step.
       }

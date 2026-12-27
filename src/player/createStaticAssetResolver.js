@@ -48,6 +48,12 @@ export async function createStaticAssetResolver({
     return publicAssetUrl(entry.path);
   };
 
+  const getAudioUrl = (id) => {
+    const entry = findAsset(registry, id);
+    if (!entry || entry.kind !== 'audio') return null;
+    return publicAssetUrl(entry.path);
+  };
+
   // A Skybox keeps its full definition in registry meta, so the player needs no extra fetch.
   const getSkyboxDefinition = (id) => {
     const entry = findAsset(registry, id);
@@ -119,6 +125,7 @@ export async function createStaticAssetResolver({
     registry,
     getSkyboxDefinition,
     getTextureUrl,
+    getAudioUrl,
     getTextureAsset,
     getMeshUrl,
     getMeshBoundsMeters,

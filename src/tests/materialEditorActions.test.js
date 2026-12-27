@@ -38,7 +38,7 @@ describe('material editor actions', () => {
       'New',
       'Duplicate',
       'New Instance',
-      'Convert to Instance…',
+      'Choose parent material',
       'Generate PBR Maps',
     ];
     expect([...container.querySelectorAll('button')].map((el) => el.getAttribute('aria-label'))).toEqual(labels);
@@ -91,7 +91,7 @@ describe('material editor actions', () => {
     expect(button(container, 'Redo').disabled).toBe(true);
     expect(button(container, 'Cancel').disabled).toBe(true);
     expect(button(container, 'Save').disabled).toBe(true);
-    expect(button(container, 'Convert to Instance…').disabled).toBe(true);
+    expect(button(container, 'Choose parent material').disabled).toBe(true);
     expect(button(container, 'Generate PBR Maps').disabled).toBe(true);
     expect(button(container, 'Save As…').disabled).toBe(false);
 
@@ -112,7 +112,7 @@ describe('material editor actions', () => {
 
     await click(button(container, 'Duplicate'));
     await click(button(container, 'New Instance'));
-    await click(button(container, 'Convert to Instance…'));
+    await click(button(container, 'Choose parent material'));
     await click(button(container, 'Generate PBR Maps'));
     await click(button(container, 'Undo'));
     await click(button(container, 'Redo'));

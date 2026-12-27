@@ -34,9 +34,11 @@
     "Engine Content/Levels/tutorials",
     "Engine Content/Materials/Test Fixtures",
     "Engine Content/Materials/Shared",
+    "Engine Content/Materials/HitDecal",
     "Engine Content/Modular Pieces/Textures",
     "Engine Content/Modular Pieces/Materials",
     "Engine Content/Textures/Particles",
+    "Engine Content/Textures/HitDecal",
     "Project Content/Characters/Textures",
     "Project Content/Materials/AI Assets",
     "Project Content/Meshes/AI Assets",
@@ -16278,6 +16280,206 @@
       },
       "createdAt": 1798323583716,
       "updatedAt": 1798325300000
+    },
+    {
+      "id": "tex_hitdecal_bullet_01",
+      "kind": "texture",
+      "name": "Bullet Hit 01",
+      "folder": "Engine Content/Textures/HitDecal",
+      "path": "Engine Content/Textures/HitDecal/tex_hitdecal_bullet_01.png",
+      "originalName": "tex_hitdecal_bullet_01.png",
+      "tags": [
+        "engine",
+        "hitdecal",
+        "bullet"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 12347,
+        "width": 256,
+        "height": 256,
+        "hasAlpha": true
+      },
+      "createdAt": 1798403930332,
+      "updatedAt": 1798403930332
+    },
+    {
+      "id": "mat_hitdecal_bullet_01",
+      "kind": "material",
+      "name": "Bullet Hit 01",
+      "folder": "Engine Content/Materials/HitDecal",
+      "path": "Engine Content/Materials/HitDecal/mat_hitdecal_bullet_01.json",
+      "originalName": "mat_hitdecal_bullet_01.json",
+      "tags": [
+        "engine",
+        "hitdecal",
+        "bullet"
+      ],
+      "meta": {
+        "baseColor": "#ffffff",
+        "roughness": 0.92,
+        "metalness": 0,
+        "shadingModel": "standard",
+        "hasBaseMap": true,
+        "hasNormalMap": false,
+        "hasRoughnessMap": false,
+        "previewPath": "previews/mat_hitdecal_bullet_01_sphere.png",
+        "previewBytes": 68330,
+        "previewRenderer": "webgl",
+        "previewStyle": "sphere-fill"
+      },
+      "createdAt": 1798403930332,
+      "updatedAt": 1798403988165
+    },
+    {
+      "id": "tex_hitdecal_bullet_02",
+      "kind": "texture",
+      "name": "Bullet Hit 02",
+      "folder": "Engine Content/Textures/HitDecal",
+      "path": "Engine Content/Textures/HitDecal/tex_hitdecal_bullet_02.png",
+      "originalName": "tex_hitdecal_bullet_02.png",
+      "tags": [
+        "engine",
+        "hitdecal",
+        "bullet"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 15422,
+        "width": 256,
+        "height": 256,
+        "hasAlpha": true
+      },
+      "createdAt": 1798403930332,
+      "updatedAt": 1798403930332
+    },
+    {
+      "id": "mat_hitdecal_bullet_02",
+      "kind": "material",
+      "name": "Bullet Hit 02",
+      "folder": "Engine Content/Materials/HitDecal",
+      "path": "Engine Content/Materials/HitDecal/mat_hitdecal_bullet_02.json",
+      "originalName": "mat_hitdecal_bullet_02.json",
+      "tags": [
+        "engine",
+        "hitdecal",
+        "bullet"
+      ],
+      "meta": {
+        "baseColor": "#ffffff",
+        "roughness": 0.92,
+        "metalness": 0,
+        "shadingModel": "standard",
+        "hasBaseMap": true,
+        "hasNormalMap": false,
+        "hasRoughnessMap": false,
+        "previewPath": "previews/mat_hitdecal_bullet_02_sphere.png",
+        "previewBytes": 81859,
+        "previewRenderer": "webgl",
+        "previewStyle": "sphere-fill"
+      },
+      "createdAt": 1798403930332,
+      "updatedAt": 1798403992122
+    },
+    {
+      "id": "tex_hitdecal_bullet_03",
+      "kind": "texture",
+      "name": "Bullet Hit 03",
+      "folder": "Engine Content/Textures/HitDecal",
+      "path": "Engine Content/Textures/HitDecal/tex_hitdecal_bullet_03.png",
+      "originalName": "tex_hitdecal_bullet_03.png",
+      "tags": [
+        "engine",
+        "hitdecal",
+        "bullet"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 11428,
+        "width": 256,
+        "height": 256,
+        "hasAlpha": true
+      },
+      "createdAt": 1798403930332,
+      "updatedAt": 1798403930332
+    },
+    {
+      "id": "mat_hitdecal_bullet_03",
+      "kind": "material",
+      "name": "Bullet Hit 03",
+      "folder": "Engine Content/Materials/HitDecal",
+      "path": "Engine Content/Materials/HitDecal/mat_hitdecal_bullet_03.json",
+      "originalName": "mat_hitdecal_bullet_03.json",
+      "tags": [
+        "engine",
+        "hitdecal",
+        "bullet"
+      ],
+      "meta": {
+        "baseColor": "#ffffff",
+        "roughness": 0.92,
+        "metalness": 0,
+        "shadingModel": "standard",
+        "hasBaseMap": true,
+        "hasNormalMap": false,
+        "hasRoughnessMap": false,
+        "previewPath": "previews/mat_hitdecal_bullet_03_sphere.png",
+        "previewBytes": 60205,
+        "previewRenderer": "webgl",
+        "previewStyle": "sphere-fill"
+      },
+      "createdAt": 1798403930332,
+      "updatedAt": 1798403992382
+    },
+    {
+      "id": "tex_hitdecal_bullet_04",
+      "kind": "texture",
+      "name": "Bullet Hit 04",
+      "folder": "Engine Content/Textures/HitDecal",
+      "path": "Engine Content/Textures/HitDecal/tex_hitdecal_bullet_04.png",
+      "originalName": "tex_hitdecal_bullet_04.png",
+      "tags": [
+        "engine",
+        "hitdecal",
+        "bullet"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 13922,
+        "width": 256,
+        "height": 256,
+        "hasAlpha": true
+      },
+      "createdAt": 1798403930332,
+      "updatedAt": 1798403930332
+    },
+    {
+      "id": "mat_hitdecal_bullet_04",
+      "kind": "material",
+      "name": "Bullet Hit 04",
+      "folder": "Engine Content/Materials/HitDecal",
+      "path": "Engine Content/Materials/HitDecal/mat_hitdecal_bullet_04.json",
+      "originalName": "mat_hitdecal_bullet_04.json",
+      "tags": [
+        "engine",
+        "hitdecal",
+        "bullet"
+      ],
+      "meta": {
+        "baseColor": "#ffffff",
+        "roughness": 0.92,
+        "metalness": 0,
+        "shadingModel": "standard",
+        "hasBaseMap": true,
+        "hasNormalMap": false,
+        "hasRoughnessMap": false,
+        "previewPath": "previews/mat_hitdecal_bullet_04_sphere.png",
+        "previewBytes": 73315,
+        "previewRenderer": "webgl",
+        "previewStyle": "sphere-fill"
+      },
+      "createdAt": 1798403930332,
+      "updatedAt": 1798403993514
     }
   ]
 }

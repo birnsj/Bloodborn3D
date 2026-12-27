@@ -126,6 +126,7 @@ export async function createNpcPlaySystem({
   resolveAnimation = null,
   isCurrent = () => true,
   physics = null,
+  onBodyHit = null,
 } = {}) {
   /** @type {Map<string, {
    *   actorId: string,
@@ -353,6 +354,10 @@ export async function createNpcPlaySystem({
       for (const npc of npcs.values()) {
         if (npc.ragdolled) {
           npc.ragdoll?.step?.(step);
+          const hits = npc.ragdoll?.consumeEnvironmentHits?.() || [];
+          if (typeof onBodyHit === 'function') {
+            for (const hit of hits) onBodyHit(hit);
+          }
         } else {
           npc.mixer?.update?.(step);
         }

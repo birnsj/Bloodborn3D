@@ -4,6 +4,11 @@ import {
   MATERIAL_SIDES,
   normalizeMaterialDefinition,
 } from '../../materials/MaterialDefinition.js';
+import {
+  DEFAULT_HIT_DECAL_WEAPON_ID,
+  HIT_DECAL_ROTATIONS,
+  HIT_DECAL_VARIATIONS,
+} from '../../materials/hitDecalDefaults.js';
 import { ASSET_KINDS, listByKind } from '../../assets/AssetRegistry.js';
 import { toCatalogAsset } from '../../assets/assetCatalog.js';
 import {
@@ -84,6 +89,20 @@ export function MaterialDefinitionForm({
   const [aiTextureId, setAiTextureId] = useState('');
   const textures = useMemo(
     () => listByKind(registry, ASSET_KINDS.texture)
+      .map((entry) => toCatalogAsset(entry))
+      .filter(Boolean)
+      .sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''))),
+    [registry],
+  );
+  const sounds = useMemo(
+    () => listByKind(registry, ASSET_KINDS.audio)
+      .map((entry) => toCatalogAsset(entry))
+      .filter(Boolean)
+      .sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''))),
+    [registry],
+  );
+  const materials = useMemo(
+    () => listByKind(registry, ASSET_KINDS.material)
       .map((entry) => toCatalogAsset(entry))
       .filter(Boolean)
       .sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''))),
@@ -200,6 +219,20 @@ export function MaterialDefinitionForm({
   const isBasic = model === 'basic';
   const isToon = model === 'toon';
   const isMatcap = model === 'matcap';
+
+  const soundSelect = (label, field) => (
+    <label className="bb-field" key={field}>
+      <span className="bb-field__label">{label}</span>
+      <AssetSelect
+        disabled={disabled}
+        value={draft[field] || ''}
+        assets={sounds}
+        leading={[{ value: '', label: '(none)' }]}
+        ariaLabel={label}
+        onChange={(id) => patch({ [field]: id || null })}
+      />
+    </label>
+  );
 
   const textureSelect = (label, field, helpId) => {
     const selectedId = draft[field] || '';
@@ -345,34 +378,32 @@ export function MaterialDefinitionForm({
             }));
           }}
         />
-        <label className="bb-field" {...helpProps('materials.shadingModel')}>
-          <span className="bb-field__label">Shading model</span>
-          <select
-            className="bb-select"
-            disabled={disabled || isInstance}
-            value={model}
-            onChange={(e) => patch({ shadingModel: e.target.value })}
-          >
-            {MATERIAL_SHADING_MODELS.map((id) => (
-              <option key={id} value={id}>{SHADING_LABELS[id] || id}</option>
-            ))}
-          </select>
-        </label>
-        <p className="bb-muted">
-          Legacy assets default to Standard. Physical unlocks clearcoat, glass, sheen, and related maps.
-        </p>
-
-        <label className="bb-field">
-          <span className="bb-field__label">Name</span>
-          <input
-            className="bb-input"
-            disabled={disabled}
-            value={draft.name || ''}
-            onChange={(e) => patch({ name: e.target.value })}
-          />
-        </label>
-
         <Collapsible title="Base" storageKey="materials.form.base" defaultOpen>
+          <label className="bb-field" {...helpProps('materials.shadingModel')}>
+            <span className="bb-field__label">Shading model</span>
+            <select
+              className="bb-select"
+              disabled={disabled || isInstance}
+              value={model}
+              onChange={(e) => patch({ shadingModel: e.target.value })}
+            >
+              {MATERIAL_SHADING_MODELS.map((id) => (
+                <option key={id} value={id}>{SHADING_LABELS[id] || id}</option>
+              ))}
+            </select>
+          </label>
+          <p className="bb-muted">
+            Legacy assets default to Standard. Physical unlocks clearcoat, glass, sheen, and related maps.
+          </p>
+          <label className="bb-field">
+            <span className="bb-field__label">Name</span>
+            <input
+              className="bb-input"
+              disabled={disabled}
+              value={draft.name || ''}
+              onChange={(e) => patch({ name: e.target.value })}
+            />
+          </label>
           {colorField('Base Color', 'baseColor')}
           {textureSelect('Base Color Map', 'baseColorMapId')}
           {(isPbr || isToon) && (
@@ -384,6 +415,70 @@ export function MaterialDefinitionForm({
           {isMatcap && textureSelect('Matcap Map', 'matcapMapId', 'materials.matcap')}
           {isToon && textureSelect('Gradient Map', 'gradientMapId', 'materials.toon')}
           {isBasic && scrub('Reflectivity', 'reflectivity', { step: 0.05, min: 0, max: 1 })}
+        </Collapsible>
+
+        <Collapsible title="Sounds" storageKey="materials.form.sounds">
+          {soundSelect('Footstep', 'footstepSoundId')}
+          {soundSelect('Body hit', 'bodyHitSoundId')}
+          {soundSelect('Object hit', 'objectHitSoundId')}
+          {soundSelect('Wall', 'wallSoundId')}
+        </Collapsible>
+
+        <Collapsible title="Hit decal" storageKey="materials.form.hitDecal">
+          <label className="bb-field" {...helpProps('materials.hitDecal.weapon')}>
+            <span className="bb-field__label">Weapon</span>
+            <select
+              className="bb-select"
+              disabled={disabled}
+              value={draft.hitDecalWeaponId || DEFAULT_HIT_DECAL_WEAPON_ID}
+              aria-label="Weapon"
+              onChange={(e) => patch({ hitDecalWeaponId: e.target.value })}
+            >
+              <option value={DEFAULT_HIT_DECAL_WEAPON_ID}>Default</option>
+            </select>
+          </label>
+          <label className="bb-field" {...helpProps('materials.hitDecal.material')}>
+            <span className="bb-field__label">Hit decal</span>
+            <AssetSelect
+              disabled={disabled || draft.hitDecalVariation === 'cycle'}
+              value={draft.hitDecalMaterialId === 'none' ? 'none' : (draft.hitDecalMaterialId || '')}
+              assets={materials}
+              leading={[
+                { value: '', label: 'Default weapon hole' },
+                { value: 'none', label: '(none)' },
+              ]}
+              ariaLabel="Hit decal"
+              onChange={(id) => patch({ hitDecalMaterialId: id || null })}
+            />
+          </label>
+          <label className="bb-field" {...helpProps('materials.hitDecal.variation')}>
+            <span className="bb-field__label">Hit Decal Variation</span>
+            <select
+              className="bb-select"
+              disabled={disabled}
+              value={draft.hitDecalVariation || 'fixed'}
+              aria-label="Hit Decal Variation"
+              onChange={(e) => patch({ hitDecalVariation: e.target.value })}
+            >
+              {HIT_DECAL_VARIATIONS.map((id) => (
+                <option key={id} value={id}>{id === 'cycle' ? 'Cycle' : 'Fixed'}</option>
+              ))}
+            </select>
+          </label>
+          <label className="bb-field" {...helpProps('materials.hitDecal.rotation')}>
+            <span className="bb-field__label">Hit Decal Rotation</span>
+            <select
+              className="bb-select"
+              disabled={disabled}
+              value={draft.hitDecalRotation || 'none'}
+              aria-label="Hit Decal Rotation"
+              onChange={(e) => patch({ hitDecalRotation: e.target.value })}
+            >
+              {HIT_DECAL_ROTATIONS.map((id) => (
+                <option key={id} value={id}>{id === 'step' ? 'Step' : 'None'}</option>
+              ))}
+            </select>
+          </label>
         </Collapsible>
 
         {isPbr && (

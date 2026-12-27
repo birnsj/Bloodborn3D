@@ -33,6 +33,16 @@ export function useAssetLookups({
     return `${base}${sep}v=${v}`;
   }, [registry, revision]);
 
+  const getAudioUrl = useCallback((id) => {
+    const entry = findAsset(registry, id);
+    if (!entry || entry.kind !== 'audio') return null;
+    const base = publicAssetUrl(entry.path);
+    if (!base) return null;
+    const v = Number(entry.updatedAt) || 0;
+    const sep = base.includes('?') ? '&' : '?';
+    return `${base}${sep}v=${v}`;
+  }, [registry, revision]);
+
   /** Rich texture source for materialFactory (url + sampler/transform meta). */
   const getTextureAsset = useCallback((id) => {
     const entry = findAsset(registry, id);
@@ -97,6 +107,7 @@ export function useAssetLookups({
   return {
     queryAssets,
     getTextureUrl,
+    getAudioUrl,
     getTextureAsset,
     getMeshBoundsMeters,
     getMeshBoundsCenterMeters,

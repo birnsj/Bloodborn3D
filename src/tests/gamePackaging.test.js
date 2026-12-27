@@ -271,6 +271,16 @@ describe('planGamePackage on the real project', () => {
     // A single level must not drag in the whole library.
     const total = project.registry.assets.length;
     expect(plan.registryIds.length).toBeLessThan(total / 2);
+    expect(plan.registryIds).toEqual(expect.arrayContaining([
+      'mat_hitdecal_bullet_01',
+      'mat_hitdecal_bullet_02',
+      'mat_hitdecal_bullet_03',
+      'mat_hitdecal_bullet_04',
+      'tex_hitdecal_bullet_01',
+      'tex_hitdecal_bullet_02',
+      'tex_hitdecal_bullet_03',
+      'tex_hitdecal_bullet_04',
+    ]));
     // Nothing editor-only: previews, soft provenance links and the editor's own data stay out.
     expect(plan.files.some((f) => /previews?\//i.test(f.path))).toBe(false);
   });

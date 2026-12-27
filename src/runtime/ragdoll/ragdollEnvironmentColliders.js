@@ -102,7 +102,8 @@ export function addRagdollEnvironmentColliders(world, snapshots, options = {}) {
           w: Number.isFinite(r.w) ? r.w : 1,
         }),
     );
-    world.createCollider(desc, body);
+    const collider = world.createCollider(desc, body);
+    options.onCollider?.(collider, snap);
     added += 1;
   }
   return added;

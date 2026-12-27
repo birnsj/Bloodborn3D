@@ -155,14 +155,14 @@ export function createSkyScenePreviewLookHelpers() {
     own(new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 1, roughness: 0.04 })),
   ));
   mirror.name = 'bb-sky-look-mirror';
-  mirror.position.set(-gap, radius * 0.15, 0);
+  mirror.position.set(-gap, radius, 0);
 
   const matte = markHelper(new THREE.Mesh(
     own(new THREE.SphereGeometry(radius, 48, 24)),
     own(new THREE.MeshStandardMaterial({ color: 0xb8bcc4, metalness: 0, roughness: 0.85 })),
   ));
   matte.name = 'bb-sky-look-matte';
-  matte.position.set(gap, radius * 0.15, 0);
+  matte.position.set(gap, radius, 0);
 
   const skyWire = markHelper(new THREE.Mesh(
     own(new THREE.SphereGeometry(domeR, 32, 16)),

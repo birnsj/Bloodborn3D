@@ -314,6 +314,30 @@ export const COLLAPSIBLE_HELP = {
     title: 'Base',
     body: 'Shading model and base color for the open material.',
   },
+  'materials.form.sounds': {
+    title: 'Sounds',
+    body: 'Footstep, body hit, object hit, and wall sounds for this material. Empty slots stay silent in Play.',
+  },
+  'materials.form.hitDecal': {
+    title: 'Hit decal',
+    body: 'Weapon, hole, variation, and rotation for a Play shot on this surface. Default weapon with an empty hole stamps Bullet Hit 01, Fixed, and no rotation. None leaves the surface unmarked.',
+  },
+  'materials.hitDecal.weapon': {
+    title: 'Weapon',
+    body: 'The Play shot that stamps this surface. Default is the shot already in the game.',
+  },
+  'materials.hitDecal.material': {
+    title: 'Hit decal',
+    body: 'Decal material stamped on this surface. Empty uses Bullet Hit 01. None leaves the surface unmarked.',
+  },
+  'materials.hitDecal.variation': {
+    title: 'Hit Decal Variation',
+    body: 'Fixed stamps the chosen hole every shot. Cycle walks Bullet Hit 01 through 04.',
+  },
+  'materials.hitDecal.rotation': {
+    title: 'Hit Decal Rotation',
+    body: 'None keeps every hole upright. Step turns each stamp another 22.5 degrees.',
+  },
   'materials.pbr.tiling': {
     title: 'Tiling',
     body: 'Wrapped sampling on tiled axes keeps generated map seams continuous. Non-tiled axes clamp at the edge.',

@@ -8,6 +8,7 @@ import { BrushColliderMethods } from './physics/brushColliders.js';
 import { ArchitectureColliderMethods } from './physics/architectureColliders.js';
 import { ModularPieceColliderMethods } from './physics/modularPieceColliders.js';
 import { PlayerPhysicsMethods } from './physics/playerPhysics.js';
+import { PlayHitQueryMethods } from './physics/playHitQueries.js';
 import { snapshotStaticCollidersFromBodies } from './physics/staticColliderSnapshot.js';
 export { halfExtentsFromMeshBounds } from './physics/colliderHelpers.js';
 
@@ -308,4 +309,5 @@ installMethods(PhysicsWorld, [
   ArchitectureColliderMethods,
   ModularPieceColliderMethods,
   PlayerPhysicsMethods,
+  PlayHitQueryMethods,
 ]);

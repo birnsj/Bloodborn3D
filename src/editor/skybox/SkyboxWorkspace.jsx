@@ -64,7 +64,7 @@ import {
   setSkyboxEditorAssetId,
   subscribeSkyboxEditorAsset,
 } from './skyboxEditorSession.js';
-import { pickDefaultSkyboxAssetId } from './useOpenSkyboxEditor.js';
+import { nextSkyWorksSceneFollow, pickSceneSkyboxAssetId } from './useOpenSkyboxEditor.js';
 import { registerSaveAllModule } from '../saveAllRegistry.js';
 import { useDraftSaveHotkey } from '../useDraftSaveHotkey.js';
 import { useAssetCloseGuard } from '../useAssetCloseGuard.js';
@@ -95,6 +95,7 @@ export function SkyboxWorkspace({ api = null } = {}) {
     world,
     mode,
     placeEnvironment,
+    levelName,
   } = useEditor();
   const { confirm, prompt } = useEditorDialogs();
   const { setWorkspaceLeaveGuard } = useLayout();
@@ -113,7 +114,8 @@ export function SkyboxWorkspace({ api = null } = {}) {
     setSessionId(id);
   }), []);
 
-  const selectedAssetId = sessionId || pickDefaultSkyboxAssetId(registry);
+  const selectedAssetId = sessionId || (world ? pickSceneSkyboxAssetId(registry, world) : null);
+  const followedLevelRef = useRef(null);
 
   const dirty = isSkyboxDraftDirty(baseline, draft);
   const registryRef = useRef(registry);
@@ -181,6 +183,25 @@ export function SkyboxWorkspace({ api = null } = {}) {
   }, [api, tabName]);
 
   useEffect(() => {
+    const sceneSkyId = world ? pickSceneSkyboxAssetId(registry, world) : null;
+    const next = nextSkyWorksSceneFollow({
+      worldReady: Boolean(world),
+      levelName,
+      sceneSkyId,
+      followedLevel: followedLevelRef.current,
+      sessionId,
+      dirty: dirty || mapDirty,
+    });
+    followedLevelRef.current = next.followedLevel;
+    if (next.applyId) {
+      setSkyboxEditorAssetId(next.applyId, { force: true });
+      selectAsset?.(next.applyId);
+    }
+  }, [world, registry, levelName, sessionId, dirty, mapDirty, selectAsset]);
+
+  useEffect(() => {
+    // The level is still loading: do not lock the first library sky yet.
+    if (!world) return;
     // Forced: there is either no open skybox yet, or the open one no longer exists.
     if (!selectedEntry && library[0]) {
       setSkyboxEditorAssetId(library[0].id, { force: true });
@@ -188,7 +209,7 @@ export function SkyboxWorkspace({ api = null } = {}) {
     } else if (!sessionId && selectedEntry) {
       setSkyboxEditorAssetId(selectedEntry.id, { force: true });
     }
-  }, [selectedEntry, library, selectAsset, sessionId]);
+  }, [world, selectedEntry, library, selectAsset, sessionId]);
 
   const loadedIdRef = useRef(null);
   useEffect(() => {

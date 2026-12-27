@@ -109,12 +109,12 @@ export function MaterialEditorActions({
               icon: <IconNewInstance />,
             },
             {
-              label: 'Convert to Instance…',
+              label: 'Choose parent material',
               title: hasDependents
                 ? 'Other materials are instances of this one, so it must stay standalone'
-                : 'Make this material an instance of another, keeping only the fields that differ',
+                : 'Choose parent material',
               disabled: !canConvert || saving || loading,
-              onClick: () => onConvert?.(),
+              onClick: (event) => onConvert?.(event),
               icon: <IconConvertInstance />,
             },
             {

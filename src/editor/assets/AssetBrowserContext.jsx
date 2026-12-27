@@ -91,6 +91,7 @@ export function AssetBrowserProvider({ children }) {
   const {
     queryAssets,
     getTextureUrl,
+    getAudioUrl,
     getTextureAsset,
     getMeshBoundsMeters,
     getMeshBoundsCenterMeters,
@@ -211,6 +212,7 @@ export function AssetBrowserProvider({ children }) {
   const assetResolver = useMemo(() => ({
     getSkyboxDefinition,
     getTextureUrl,
+    getAudioUrl,
     getTextureAsset,
     getMeshUrl,
     getMeshBoundsMeters,
@@ -224,6 +226,7 @@ export function AssetBrowserProvider({ children }) {
   }), [
     getSkyboxDefinition,
     getTextureUrl,
+    getAudioUrl,
     getTextureAsset,
     getMeshUrl,
     getMeshBoundsMeters,

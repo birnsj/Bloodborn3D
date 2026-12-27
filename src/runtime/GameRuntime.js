@@ -7,9 +7,13 @@ import { PhysicsWorld } from './PhysicsWorld.js';
 import { createPlayController } from './play/createPlayController.js';
 import { attachPlayerMesh } from './play/attachPlayerMesh.js';
 import { attachCharacterPrefabVisuals } from './play/characterPrefabVisuals.js';
-import { createNpcPlaySystem } from './play/npcPlaySystem.js';
+import { createNpcPlaySystem, pickNpcAlongCameraRay } from './play/npcPlaySystem.js';
+import { cameraShotRay, PLAY_SHOT_RANGE, resolvePlayShot } from './play/playShot.js';
 import { createPlayerCharacterAnimator, samplePlayerMotion } from './play/playerCharacterAnimator.js';
 import { createPlayCombatHud } from './play/playCombatHud.js';
+import { createPlayAudio } from './play/playAudio.js';
+import { createMaterialGameplaySounds } from './play/materialGameplaySounds.js';
+import { createPlayHitDecals } from './play/playHitDecals.js';
 import { getDescendants, getWorldMatrix, getWorldTransform } from '../core/hierarchy.js';
 import { spawnYawDegreesFromMatrix } from '../core/spawnFacing.js';
 import { createFpsOverlay } from './fpsOverlay.js';
@@ -122,6 +126,12 @@ export class GameRuntime {
 
     /** @type {Awaited<ReturnType<typeof createNpcPlaySystem>>|null} */
     this._npcPlay = null;
+    /** @type {ReturnType<typeof createPlayAudio>|null} */
+    this._playAudio = null;
+    /** @type {ReturnType<typeof createMaterialGameplaySounds>|null} */
+    this._materialSounds = null;
+    /** @type {ReturnType<typeof createPlayHitDecals>|null} */
+    this._hitDecals = null;
     /** @type {{ update: Function, dispose: Function, getDebug: Function }|null} Player movement clips. */
     this._playerAnim = null;
     /** @type {ReturnType<typeof createPlayCombatHud>|null} */
@@ -552,8 +562,47 @@ export class GameRuntime {
     this.setSize(w, h, { uiScale: this.sceneView._uiScale });
     this.onModeChange(this.mode);
 
+    this._startMaterialSounds();
+    this._startHitDecals();
     this._startNpcAndCombatHud();
     this._startLoop();
+  }
+
+  _startMaterialSounds() {
+    this._disposeMaterialSounds();
+    const resolver = this.sceneView?.assetResolver || null;
+    this._playAudio = createPlayAudio({
+      getAudioUrl: (id) => resolver?.getAudioUrl?.(id) || null,
+    });
+    this._materialSounds = createMaterialGameplaySounds({
+      world: this.world,
+      physics: this.physics,
+      audio: this._playAudio,
+      getMaterialDefinition: (id) => resolver?.getMaterialDefinition?.(id) || null,
+    });
+  }
+
+  _startHitDecals() {
+    this._disposeHitDecals();
+    const resolver = this.sceneView?.assetResolver || null;
+    this._hitDecals = createPlayHitDecals({
+      world: this.world,
+      sceneView: this.sceneView,
+      getMaterialDefinition: (id) => resolver?.getMaterialDefinition?.(id) || null,
+      getTextureUrl: (id) => resolver?.getTextureUrl?.(id) || null,
+    });
+  }
+
+  _disposeMaterialSounds() {
+    try { this._materialSounds?.dispose?.(); } catch { /* ignore */ }
+    this._materialSounds = null;
+    try { this._playAudio?.dispose?.(); } catch { /* ignore */ }
+    this._playAudio = null;
+  }
+
+  _disposeHitDecals() {
+    try { this._hitDecals?.dispose?.(); } catch { /* ignore */ }
+    this._hitDecals = null;
   }
 
   /**
@@ -607,6 +656,7 @@ export class GameRuntime {
       resolveAnimation: this.resolveAnimation,
       isCurrent: () => token === this._playToken && this.mode === 'play',
       physics: this.physics,
+      onBodyHit: (hit) => this._materialSounds?.playBodyHit?.(hit),
     }).then((sys) => {
       if (this.mode !== 'play' || token !== this._playToken) {
         sys?.dispose?.();
@@ -629,7 +679,26 @@ export class GameRuntime {
     e.preventDefault?.();
     const cam = this.player?.camera || this.playerPawn?.camera;
     const force = this._combatHud?.getForce?.() ?? 0.68;
-    void this._npcPlay?.fire?.(cam, { force });
+    this._firePlayShot(cam, force);
+  }
+
+  /** Hitscan from the camera: nearer NPC ragdolls, otherwise the world hit plays a material sound. */
+  _firePlayShot(camera, force) {
+    if (!camera) return;
+    const ray = cameraShotRay(camera);
+    const worldHit = this.physics?.castPlayRay?.(ray.origin, ray.dir, PLAY_SHOT_RANGE) || null;
+    const npcPick = this._npcPlay
+      ? pickNpcAlongCameraRay(this._npcPlay.list?.() || [], camera)
+      : null;
+    const shot = resolvePlayShot({ npcPick, worldHit });
+    if (shot.kind === 'npc') {
+      void this._npcPlay?.fire?.(camera, { force });
+      return;
+    }
+    if (shot.kind === 'world') {
+      this._materialSounds?.playBulletHit?.(shot.worldHit);
+      void this._hitDecals?.spawn?.(shot.worldHit);
+    }
   }
 
   _disposeNpcAndCombatHud() {
@@ -645,6 +714,8 @@ export class GameRuntime {
   _disposePlayerSession() {
     // Clear both fields first and nest the calls so a throwing player.stop()
     // still disposes the pawn and cannot leave a half-torn-down session.
+    this._disposeHitDecals();
+    this._disposeMaterialSounds();
     this._disposeNpcAndCombatHud();
     try { this._playerAnim?.dispose(); } catch { /* ignore */ }
     this._playerAnim = null;
@@ -861,6 +932,7 @@ export class GameRuntime {
       this.player?.update(dt);
       this.physics.step(dt);
       this._npcPlay?.update?.(dt);
+      this._materialSounds?.update?.(dt);
       if (this._playerAnim) this._playerAnim.update(dt, samplePlayerMotion(this.physics));
       this.player?.syncCamera?.(dt);
       this.sceneView.render(this.player.camera);

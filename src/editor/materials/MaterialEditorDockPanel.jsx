@@ -22,6 +22,7 @@ import {
 import { pickDefaultAssetId } from './useOpenMaterialEditor.js';
 import { useMaterialDraft } from './useMaterialDraft.js';
 import { MaterialConvertPanel } from './MaterialConvertPanel.jsx';
+import { MaterialParentMenu } from './MaterialParentMenu.jsx';
 import { MaterialEditor } from './MaterialEditor.jsx';
 import { PbrGeneratorPanel } from './PbrGeneratorPanel.jsx';
 import { useDraftSaveHotkey } from '../useDraftSaveHotkey.js';
@@ -95,6 +96,8 @@ export function MaterialEditorDockPanel({ api }) {
     convertToInstance,
   } = useMaterialDraft(materialId);
   const [convertOpen, setConvertOpen] = useState(false);
+  const [convertParentId, setConvertParentId] = useState('');
+  const [parentMenuAnchor, setParentMenuAnchor] = useState(null);
   const [converting, setConverting] = useState(false);
   const rootRef = useRef(null);
 
@@ -196,9 +199,10 @@ export function MaterialEditorDockPanel({ api }) {
   const convertCandidates = useMemo(() => listByKind(registry, ASSET_KINDS.material)
     .filter((e) => e.id !== materialId && !e.meta?.parentId
       && (e.meta?.shadingModel || 'standard') === (baseline?.shadingModel || 'standard'))
-    .map((e) => ({ id: e.id, name: e.name }))
+    .map((entry) => toCatalogAsset(entry, materialDefs[entry.id] || null))
+    .filter(Boolean)
     .sort((a, b) => a.name.localeCompare(b.name)),
-  [registry, materialId, baseline?.shadingModel]);
+  [registry, materialDefs, materialId, baseline?.shadingModel, revision]);
   const hasDependents = getMaterialDependents(registry, materialId).length > 0;
   const canConvert = Boolean(baseline) && !instance && !dirty && !hasDependents && convertCandidates.length > 0;
 
@@ -207,6 +211,8 @@ export function MaterialEditorDockPanel({ api }) {
     try {
       await convertToInstance(parentDef, overrides);
       setConvertOpen(false);
+      setConvertParentId('');
+      setParentMenuAnchor(null);
     } catch {
       /* the hook already reported it; keep the panel open */
     } finally {
@@ -237,9 +243,13 @@ export function MaterialEditorDockPanel({ api }) {
           <MaterialConvertPanel
             material={baseline}
             candidates={convertCandidates}
+            initialParentId={convertParentId}
             getMaterialDefinition={getMaterialDefinition}
             onConvert={onConvert}
-            onClose={() => setConvertOpen(false)}
+            onClose={() => {
+              setConvertOpen(false);
+              setConvertParentId('');
+            }}
             busy={converting}
           />
         </div>
@@ -287,7 +297,14 @@ export function MaterialEditorDockPanel({ api }) {
       onCreate={onCreate}
       onDuplicate={onDuplicate}
       onCreateInstance={onCreateInstance}
-      onConvert={() => setConvertOpen(true)}
+      onConvert={(event) => {
+        const button = event.currentTarget;
+        setParentMenuAnchor({
+          button,
+          getBoundingClientRect: () => button.getBoundingClientRect(),
+          contains: (node) => button.contains(node),
+        });
+      }}
       onGeneratePbr={openPbr}
       onUndo={undo}
       onRedo={redo}
@@ -327,6 +344,18 @@ export function MaterialEditorDockPanel({ api }) {
             onGestureCancel: cancelGesture,
           }}
         />
+        {parentMenuAnchor ? (
+          <MaterialParentMenu
+            anchor={parentMenuAnchor}
+            assets={convertCandidates}
+            onPick={(id) => {
+              setConvertParentId(id);
+              setParentMenuAnchor(null);
+              setConvertOpen(true);
+            }}
+            onClose={() => setParentMenuAnchor(null)}
+          />
+        ) : null}
       </div>
     </div>
   );
