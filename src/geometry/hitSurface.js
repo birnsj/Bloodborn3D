@@ -111,6 +111,8 @@ export function materialIdFromActorHit(actor, localNormal, localPoint = null) {
   if (piece?.materialId) return piece.materialId;
   const mesh = actor.getComponent?.('StaticMesh');
   if (mesh) return firstOverrideMaterialId(mesh.materialOverrides);
+  const npc = actor.getComponent?.('NpcCharacter');
+  if (npc?.materialId) return npc.materialId;
   return null;
 }
 

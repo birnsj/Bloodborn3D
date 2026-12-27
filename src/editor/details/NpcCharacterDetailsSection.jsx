@@ -12,6 +12,7 @@ export function NpcCharacterDetailsSection({
   npc,
   actorId = null,
   disabled = false,
+  materials = [],
   updateSelectedNpcCharacter,
 }) {
   const [characterChoices, setCharacterChoices] = useState([]);
@@ -78,6 +79,18 @@ export function NpcCharacterDetailsSection({
           leading={[{ value: '', label: 'Character default / bind pose' }]}
           onChange={(id) => updateSelectedNpcCharacter?.({
             animationId: id || null,
+          })}
+        />
+      </label>
+      <label className="bb-field" {...helpProps('details.npcCharacter.material')}>
+        <span className="bb-field__label">Material</span>
+        <AssetSelect
+          disabled={disabled}
+          value={npc.materialId || ''}
+          assets={materials}
+          leading={[{ value: '', label: 'Default enemy material' }]}
+          onChange={(id) => updateSelectedNpcCharacter?.({
+            materialId: id || null,
           })}
         />
       </label>

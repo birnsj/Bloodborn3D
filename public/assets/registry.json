@@ -35,6 +35,7 @@
     "Engine Content/Materials/Test Fixtures",
     "Engine Content/Materials/Shared",
     "Engine Content/Materials/HitDecal",
+    "Engine Content/Materials/Characters",
     "Engine Content/Modular Pieces/Textures",
     "Engine Content/Modular Pieces/Materials",
     "Engine Content/Particles/HitEffects",
@@ -16622,6 +16623,70 @@
         ],
         "emitterCount": 1,
         "textureAssetId": "tex_particle_dirt_02"
+      },
+      "createdAt": 1766865600000,
+      "updatedAt": 1766865600000
+    },
+    {
+      "id": "mat_enemy_flesh",
+      "kind": "material",
+      "name": "Enemy Flesh",
+      "folder": "Engine Content/Materials/Characters",
+      "path": "Engine Content/Materials/Characters/mat_enemy_flesh.json",
+      "originalName": "mat_enemy_flesh.json",
+      "tags": [
+        "enemy",
+        "flesh",
+        "combat"
+      ],
+      "meta": {
+        "baseColor": "#6b3a32",
+        "roughness": 0.62,
+        "metalness": 0,
+        "shadingModel": "standard",
+        "hasBaseMap": false,
+        "hasNormalMap": false,
+        "hasRoughnessMap": false,
+        "previewPath": "previews/mat_enemy_flesh_sphere.png",
+        "previewBytes": 49132,
+        "previewRenderer": "webgl",
+        "previewStyle": "sphere-fill"
+      },
+      "createdAt": 1766865600000,
+      "updatedAt": 1798409532928
+    },
+    {
+      "id": "fx_hit_blood_spray",
+      "kind": "particle",
+      "name": "Blood Spray",
+      "folder": "Engine Content/Particles/HitEffects",
+      "path": "Engine Content/Particles/HitEffects/fx_hit_blood_spray.json",
+      "originalName": "fx_hit_blood_spray.json",
+      "tags": [
+        "particle",
+        "hit",
+        "blood",
+        "burst",
+        "combat"
+      ],
+      "meta": {
+        "maxParticles": 42,
+        "emissionRate": 0,
+        "blending": "normal",
+        "previewColor": "#d41818",
+        "category": "HitEffects",
+        "description": "Short blood spray and mist for a bullet hit on an enemy.",
+        "tags": [
+          "hit",
+          "blood",
+          "burst",
+          "combat"
+        ],
+        "emitterCount": 2,
+        "textureAssetId": "tex_particle_circle_05",
+        "textureAssetIds": [
+          "tex_particle_circle_05"
+        ]
       },
       "createdAt": 1766865600000,
       "updatedAt": 1766865600000

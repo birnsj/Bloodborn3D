@@ -33,6 +33,7 @@ import {
 import { resolvePlayShot } from '../runtime/play/playShot.js';
 import { createPlayAudio } from '../runtime/play/playAudio.js';
 import { materialIdFromActorHit, surfaceIdFromLocalHit } from '../geometry/hitSurface.js';
+import { createNpcCharacterActor } from '../editor/npcCharacterFactory.js';
 
 function floorWorld() {
   const world = new World({ name: 'Sounds', schemaVersion: 2 });
@@ -130,6 +131,16 @@ describe('hit-to-material resolution', () => {
     expect(surfaceIdFromLocalHit(brush, { x: 0, y: 0, z: 1 })).toBe('pz');
     expect(materialIdFromActorHit(floor, { x: 0, y: 1, z: 0 })).toBe('mat_floor_top');
     expect(materialIdFromActorHit(floor, { x: 0, y: 0, z: 1 })).toBe('mat_floor_side');
+  });
+
+  it('reads the enemy material from an NPC Character', () => {
+    const actor = createNpcCharacterActor({
+      characterId: 'char_enemy',
+      materialId: 'mat_enemy_flesh',
+      gridSize: 0,
+      snapY: false,
+    });
+    expect(materialIdFromActorHit(actor, { x: 0, y: 0, z: 1 })).toBe('mat_enemy_flesh');
   });
 
   it('resolves a world-space floor hit to the top face material', () => {

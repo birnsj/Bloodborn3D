@@ -185,6 +185,7 @@ function buildEmitterPoints(em, effectSeed, quality, resolveTextureUrl, softTex,
     particleMax: quality.particleMax,
     emitterMax: 1,
     getWorldMatrix: previewEm?.simulationSpace === 'world' ? getWorldMatrix : null,
+    restartOneShots: editMode === true,
   });
 
   const geometry = new THREE.BufferGeometry();
@@ -320,11 +321,6 @@ export async function createParticleEmitterVisual(def, opts = {}) {
       if (bufferH > 0) layer.material.uniforms.uViewportHeight.value = bufferH;
       if (pointMax > 0) layer.material.uniforms.uPointSizeMax.value = pointMax;
       layer.sim.update(dt);
-      layer.geometry.attributes.position.needsUpdate = true;
-      layer.geometry.attributes.particleColor.needsUpdate = true;
-      layer.geometry.attributes.size.needsUpdate = true;
-      layer.geometry.attributes.angle.needsUpdate = true;
-      layer.geometry.attributes.uvRect.needsUpdate = true;
       if (layer.points.userData.bbParticleWorld) {
         _inv.copy(root.matrixWorld).invert();
         layer.points.matrix.copy(_inv);
@@ -332,14 +328,53 @@ export async function createParticleEmitterVisual(def, opts = {}) {
         layer.points.matrixWorldNeedsUpdate = true;
       }
     }
+    writeLayerBuffers();
   };
 
-  for (const layer of layers) layer.sim.update(1 / 60);
+  function writeLayerBuffers() {
+    for (const layer of layers) {
+      layer.geometry.attributes.position.needsUpdate = true;
+      layer.geometry.attributes.particleColor.needsUpdate = true;
+      layer.geometry.attributes.size.needsUpdate = true;
+      layer.geometry.attributes.angle.needsUpdate = true;
+      layer.geometry.attributes.uvRect.needsUpdate = true;
+    }
+  }
+
+  function applyWorldSpaceMatrices() {
+    root.updateWorldMatrix(true, false);
+    for (const layer of layers) {
+      if (!layer.points.userData.bbParticleWorld) continue;
+      _inv.copy(root.matrixWorld).invert();
+      layer.points.matrix.copy(_inv);
+      layer.points.matrixAutoUpdate = false;
+      layer.points.matrixWorldNeedsUpdate = true;
+    }
+  }
+
+  function seedBurst() {
+    // World-space emitters bake spawn positions through root.matrixWorld.
+    // Callers that move the root after create must seed again at the final pose.
+    root.updateWorldMatrix(true, false);
+    for (const layer of layers) {
+      layer.sim.reset();
+      layer.sim.update(1 / 60);
+    }
+    writeLayerBuffers();
+    applyWorldSpaceMatrices();
+    lastT = performance.now();
+  }
+
+  seedBurst();
 
   let disposed = false;
   return {
     root,
     kind: 'particleEmitter',
+    restart: () => {
+      if (disposed) return;
+      seedBurst();
+    },
     dispose: () => {
       if (disposed) return;
       disposed = true;

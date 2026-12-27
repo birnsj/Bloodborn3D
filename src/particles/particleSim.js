@@ -143,6 +143,7 @@ export function createParticleSim(def, opts = {}) {
   let effect = normalizeParticleSystemDefinition(def || {});
   const particleMaxBudget = Number.isFinite(opts.particleMax) ? opts.particleMax : 4096;
   const emitterMaxBudget = Number.isFinite(opts.emitterMax) ? opts.emitterMax : 16;
+  const restartOneShots = opts.restartOneShots !== false;
 
   function activeEmitters() {
     // Preserve original indices so live particles keep a stable emitterIndex.
@@ -315,7 +316,8 @@ export function createParticleSim(def, opts = {}) {
     // so editor preview does not sit empty waiting for lifetimeMax padding.
     const anyLooping = active.some(({ e }) => !(e.duration > 0));
     if (
-      !anyLooping
+      restartOneShots
+      && !anyLooping
       && active.length > 0
       && activeCount === 0
       && elapsed > 0

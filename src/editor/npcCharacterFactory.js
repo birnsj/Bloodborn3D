@@ -1,6 +1,7 @@
 import { Actor } from '../core/Actor.js';
 import { Transform } from '../core/Transform.js';
 import { NpcCharacterComponent } from '../components/NpcCharacterComponent.js';
+import { DEFAULT_ENEMY_MATERIAL_ID } from '../materials/hitParticleDefaults.js';
 import { createId } from '../core/ids.js';
 import { snapToGrid } from '../core/units.js';
 
@@ -12,6 +13,7 @@ export function createNpcCharacterActor({
   characterId = null,
   animationId = null,
   loop = true,
+  materialId = DEFAULT_ENEMY_MATERIAL_ID,
   position = { x: 0, y: 0, z: 0 },
   rotation = { x: 0, y: 0, z: 0 },
   gridSize = 25,
@@ -37,6 +39,7 @@ export function createNpcCharacterActor({
     characterId: characterId || null,
     animationId: animationId || null,
     loop: loop !== false,
+    materialId: materialId || null,
   }));
   return actor;
 }

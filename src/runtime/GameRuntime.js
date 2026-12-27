@@ -720,6 +720,15 @@ export class GameRuntime {
     const shot = resolvePlayShot({ npcPick, worldHit });
     if (shot.kind === 'npc') {
       void this._npcPlay?.fire?.(camera, { force });
+      const pick = shot.npcPick;
+      const actor = pick?.actorId ? this.world?.getActor?.(pick.actorId) : null;
+      if (actor && pick?.point) {
+        void this._hitParticles?.spawn?.({
+          actor,
+          point: pick.point,
+          normal: pick.normal,
+        });
+      }
       return;
     }
     if (shot.kind === 'world') {

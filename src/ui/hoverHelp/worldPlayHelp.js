@@ -143,6 +143,10 @@ export const CHARACTER_PAWN_HELP = {
     title: 'NPC animation',
     body: 'Optional clip to loop in Play. Leave empty to use the character’s default clip, or bind pose if none is set.',
   },
+  'details.npcCharacter.material': {
+    title: 'Enemy material',
+    body: 'Material whose Hit particle plays when this NPC is shot. Empty uses Enemy Flesh and Blood Spray. The character mesh keeps its own look.',
+  },
   'details.npcCharacter.loop': {
     title: 'Loop clip in Play',
     body: 'When on, the chosen clip repeats until the NPC is hit into ragdoll. When off, the clip plays once then holds.',

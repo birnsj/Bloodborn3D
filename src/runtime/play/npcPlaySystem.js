@@ -24,6 +24,22 @@ const _ndc = new THREE.Vector2(0, 0);
 const _hitPoint = new THREE.Vector3();
 const _look = new THREE.Vector3();
 
+function boxHitNormal(box, point) {
+  const dxMin = Math.abs(point.x - box.min.x);
+  const dxMax = Math.abs(point.x - box.max.x);
+  const dyMin = Math.abs(point.y - box.min.y);
+  const dyMax = Math.abs(point.y - box.max.y);
+  const dzMin = Math.abs(point.z - box.min.z);
+  const dzMax = Math.abs(point.z - box.max.z);
+  const nearest = Math.min(dxMin, dxMax, dyMin, dyMax, dzMin, dzMax);
+  if (nearest === dxMin) return { x: -1, y: 0, z: 0 };
+  if (nearest === dxMax) return { x: 1, y: 0, z: 0 };
+  if (nearest === dyMin) return { x: 0, y: -1, z: 0 };
+  if (nearest === dyMax) return { x: 0, y: 1, z: 0 };
+  if (nearest === dzMin) return { x: 0, y: 0, z: -1 };
+  return { x: 0, y: 0, z: 1 };
+}
+
 /**
  * Character GLBs keep a bind-pose bounding sphere under a 0.01 armature.
  * After the world scale that sphere is about a centimeter at the spawn feet,
@@ -70,7 +86,7 @@ export function seatNpcMeshFeetOnOrigin(root, targetHeightM = 1.7) {
  * Pick first NPC whose standing AABB intersects a center-screen ray.
  * @param {Array<{ actorId: string, root: THREE.Object3D, ragdolled: boolean }>} npcs
  * @param {THREE.Camera} camera
- * @returns {{ actorId: string, distance: number }|null}
+ * @returns {{ actorId: string, distance: number, point: { x: number, y: number, z: number }, normal: { x: number, y: number, z: number } }|null}
  */
 export function pickNpcAlongCameraRay(npcs, camera) {
   if (!camera || !npcs?.length) return null;
@@ -84,7 +100,12 @@ export function pickNpcAlongCameraRay(npcs, camera) {
     if (!hit) continue;
     const distance = _ray.ray.origin.distanceTo(_hitPoint);
     if (!best || distance < best.distance) {
-      best = { actorId: npc.actorId, distance };
+      best = {
+        actorId: npc.actorId,
+        distance,
+        point: { x: _hitPoint.x, y: _hitPoint.y, z: _hitPoint.z },
+        normal: boxHitNormal(_box, _hitPoint),
+      };
     }
   }
   return best;

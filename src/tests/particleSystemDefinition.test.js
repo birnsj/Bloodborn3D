@@ -224,4 +224,28 @@ describe('particle simulation', () => {
     expect(sawQuiet).toBe(true);
     expect(sawRestart).toBe(true);
   });
+
+  it('leaves a one-shot quiet after the first burst when restart is off', () => {
+    const def = createParticleSystemDefinition({
+      seed: 3,
+      emitters: [
+        normalizeParticleEmitterDefinition({
+          id: 'em_burst',
+          maxParticles: 64,
+          emissionRate: 0,
+          burstCount: 20,
+          duration: 0.05,
+          lifetimeMin: 0.05,
+          lifetimeMax: 0.08,
+          speedMin: 0,
+          speedMax: 0,
+        }),
+      ],
+    });
+    const sim = createParticleSim(def, { restartOneShots: false });
+    sim.update(1 / 60);
+    expect(sim.getActiveCount()).toBeGreaterThan(0);
+    for (let i = 0; i < 90; i += 1) sim.update(1 / 60);
+    expect(sim.getActiveCount()).toBe(0);
+  });
 });

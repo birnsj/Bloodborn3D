@@ -24,6 +24,9 @@ describe('ragdoll-test-room obstacles', () => {
       expect(brush?.collidable).not.toBe(false);
     }
     expect(world.actors.filter((a) => a.getComponent('NpcCharacter')).length).toBe(4);
+    for (const actor of world.actors.filter((a) => a.getComponent('NpcCharacter'))) {
+      expect(actor.getComponent('NpcCharacter').materialId).toBe('mat_enemy_flesh');
+    }
   });
 
   it('builds Play static colliders for the room walls and obstacles', async () => {

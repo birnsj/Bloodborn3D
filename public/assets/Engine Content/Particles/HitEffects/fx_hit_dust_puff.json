@@ -5,7 +5,7 @@
   "name": "Dust Puff",
   "seed": 102,
   "category": "HitEffects",
-  "description": "Soft dust puff that blooms and fades at a bullet hit.",
+  "description": "Short dust puff that fades quickly at a bullet hit.",
   "tags": [
     "hit",
     "dust",
@@ -19,8 +19,8 @@
       "enabled": true,
       "maxParticles": 16,
       "emissionRate": 0,
-      "duration": 0.2,
-      "burstCount": 10,
+      "duration": 0.08,
+      "burstCount": 8,
       "burstInterval": 0,
       "emitStart": 0,
       "emitEnd": 0,
@@ -48,8 +48,8 @@
       "startRotationRandom": 6.283185307179586,
       "angularVelocityMin": -1.5,
       "angularVelocityMax": 1.5,
-      "lifetimeMin": 0.35,
-      "lifetimeMax": 0.7,
+      "lifetimeMin": 0.14,
+      "lifetimeMax": 0.24,
       "blending": "normal",
       "textureAssetId": "tex_particle_smoke_04",
       "flipbook": {
@@ -60,8 +60,8 @@
         "frameCount": 1,
         "loop": false
       },
-      "sizeMin": 0.08,
-      "sizeMax": 0.16,
+      "sizeMin": 0.38,
+      "sizeMax": 0.6,
       "sizeOverLife": [
         {
           "t": 0,
@@ -69,7 +69,7 @@
         },
         {
           "t": 1,
-          "value": 1.7
+          "value": 1.2
         }
       ],
       "colorOverLife": [
@@ -85,7 +85,7 @@
       "opacityOverLife": [
         {
           "t": 0,
-          "value": 0.72
+          "value": 0.55
         },
         {
           "t": 1,
@@ -113,8 +113,8 @@
       "enabled": true,
       "maxParticles": 18,
       "emissionRate": 0,
-      "duration": 0.12,
-      "burstCount": 12,
+      "duration": 0.06,
+      "burstCount": 10,
       "burstInterval": 0,
       "emitStart": 0,
       "emitEnd": 0,
@@ -142,8 +142,8 @@
       "startRotationRandom": 6.283185307179586,
       "angularVelocityMin": -3,
       "angularVelocityMax": 3,
-      "lifetimeMin": 0.22,
-      "lifetimeMax": 0.45,
+      "lifetimeMin": 0.12,
+      "lifetimeMax": 0.22,
       "blending": "normal",
       "textureAssetId": "tex_particle_dirt_01",
       "flipbook": {
@@ -154,8 +154,8 @@
         "frameCount": 1,
         "loop": false
       },
-      "sizeMin": 0.03,
-      "sizeMax": 0.07,
+      "sizeMin": 0.16,
+      "sizeMax": 0.28,
       "sizeOverLife": [
         {
           "t": 0,

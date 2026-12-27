@@ -11,6 +11,7 @@ export class NpcCharacterComponent extends Component {
     characterId = null,
     animationId = null,
     loop = true,
+    materialId = null,
   } = {}) {
     super({ id, type: NpcCharacterComponent.componentType, enabled });
     this.characterId = characterId == null || characterId === ''
@@ -20,6 +21,9 @@ export class NpcCharacterComponent extends Component {
       ? null
       : String(animationId);
     this.loop = loop !== false;
+    this.materialId = materialId == null || materialId === ''
+      ? null
+      : String(materialId);
   }
 
   toJSON() {
@@ -30,6 +34,7 @@ export class NpcCharacterComponent extends Component {
       characterId: this.characterId,
       animationId: this.animationId,
       loop: this.loop,
+      materialId: this.materialId,
     };
   }
 

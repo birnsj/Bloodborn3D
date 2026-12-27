@@ -1140,7 +1140,8 @@
           "enabled": true,
           "characterId": "char_5168eabbe8e0",
           "animationId": "anim_15061e69f8f0",
-          "loop": true
+          "loop": true,
+          "materialId": "mat_enemy_flesh"
         }
       ],
       "authoringLayerId": "layer_30d5caec-0cbf-41d8-85ff-51099cd0ea41"
@@ -1178,7 +1179,8 @@
           "enabled": true,
           "characterId": "char_5168eabbe8e0",
           "animationId": "anim_15061e69f8f0",
-          "loop": true
+          "loop": true,
+          "materialId": "mat_enemy_flesh"
         }
       ],
       "authoringLayerId": "layer_30d5caec-0cbf-41d8-85ff-51099cd0ea41"
@@ -1216,7 +1218,8 @@
           "enabled": true,
           "characterId": "char_5168eabbe8e0",
           "animationId": "anim_15061e69f8f0",
-          "loop": true
+          "loop": true,
+          "materialId": "mat_enemy_flesh"
         }
       ],
       "authoringLayerId": "layer_30d5caec-0cbf-41d8-85ff-51099cd0ea41"
@@ -1254,7 +1257,8 @@
           "enabled": true,
           "characterId": "char_5168eabbe8e0",
           "animationId": "anim_15061e69f8f0",
-          "loop": true
+          "loop": true,
+          "materialId": "mat_enemy_flesh"
         }
       ],
       "authoringLayerId": "layer_30d5caec-0cbf-41d8-85ff-51099cd0ea41"

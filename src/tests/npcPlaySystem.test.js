@@ -31,6 +31,8 @@ describe('npcPlaySystem helpers', () => {
     );
     expect(pick?.actorId).toBe('near');
     expect(pick.distance).toBeGreaterThan(0);
+    expect(pick.point.z).toBeGreaterThan(2);
+    expect(pick.normal.z).toBeGreaterThan(0.5);
   });
 
   it('pickNpcAlongCameraRay returns null when nothing is hit', () => {

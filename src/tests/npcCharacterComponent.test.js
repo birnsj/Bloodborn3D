@@ -20,6 +20,7 @@ describe('NpcCharacterComponent', () => {
     expect(json.characterId).toBe('char_a');
     expect(json.animationId).toBe('anim_b');
     expect(json.loop).toBe(false);
+    expect(json.materialId).toBeNull();
     const back = createComponentFromJSON(json);
     expect(back).toBeInstanceOf(NpcCharacterComponent);
     expect(back.characterId).toBe('char_a');
@@ -32,6 +33,13 @@ describe('NpcCharacterComponent', () => {
     expect(c.characterId).toBeNull();
     expect(c.animationId).toBeNull();
     expect(c.loop).toBe(true);
+    expect(c.materialId).toBeNull();
+  });
+
+  it('round-trips the enemy material id', () => {
+    const c = new NpcCharacterComponent({ materialId: 'mat_enemy_flesh' });
+    expect(c.toJSON().materialId).toBe('mat_enemy_flesh');
+    expect(NpcCharacterComponent.fromJSON(c.toJSON()).materialId).toBe('mat_enemy_flesh');
   });
 
   it('factory snaps position and attaches the component', () => {
@@ -44,6 +52,7 @@ describe('NpcCharacterComponent', () => {
     const npc = actor.getComponent('NpcCharacter');
     expect(npc?.characterId).toBe('char_x');
     expect(npc?.animationId).toBe('anim_y');
+    expect(npc?.materialId).toBe('mat_enemy_flesh');
     expect(actor.transform.position.x % 25).toBe(0);
   });
 

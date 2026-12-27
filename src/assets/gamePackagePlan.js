@@ -16,7 +16,11 @@
  */
 
 import { DEFAULT_HIT_DECAL_MATERIAL_IDS } from '../materials/hitDecalDefaults.js';
-import { DEFAULT_HIT_PARTICLE_ASSET_IDS } from '../materials/hitParticleDefaults.js';
+import {
+  DEFAULT_ENEMY_MATERIAL_ID,
+  DEFAULT_HIT_PARTICLE_ASSET_IDS,
+  DEFAULT_NPC_HIT_PARTICLE_ASSET_IDS,
+} from '../materials/hitParticleDefaults.js';
 import { PISTOL_PREFAB_ID, WEAPON_PREFAB_ID } from '../prefabs/weaponPrefab.js';
 
 /** Controllers the runtime falls back to by mode id; always shipped (tiny JSON). */
@@ -163,6 +167,12 @@ export function planGamePackage({
   }
   for (const id of DEFAULT_HIT_PARTICLE_ASSET_IDS) {
     if (index.node(id)) addRoot(id, 'required engine content: default bullet hit particle');
+  }
+  for (const id of DEFAULT_NPC_HIT_PARTICLE_ASSET_IDS) {
+    if (index.node(id)) addRoot(id, 'required engine content: default enemy hit particle');
+  }
+  if (index.node(DEFAULT_ENEMY_MATERIAL_ID)) {
+    addRoot(DEFAULT_ENEMY_MATERIAL_ID, 'required engine content: default enemy material');
   }
   for (const id of [WEAPON_PREFAB_ID, PISTOL_PREFAB_ID]) {
     if (index.node(id)) addRoot(id, 'required engine content: default Play weapon');

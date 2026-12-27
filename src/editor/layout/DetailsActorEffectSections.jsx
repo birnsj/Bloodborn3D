@@ -86,6 +86,7 @@ export function DetailsActorEffectSections({
           npc={npcCharacter}
           actorId={actorId}
           disabled={disabled}
+          materials={materials}
           updateSelectedNpcCharacter={updateSelectedNpcCharacter}
         />
       )}

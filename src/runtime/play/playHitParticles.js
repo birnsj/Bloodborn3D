@@ -1,11 +1,15 @@
 /**
  * Play / player bullet-hit particles.
  * A surface with no hit particle uses Spark Burst, Dust Puff, and Debris Chips together.
+ * An NPC with no hit particle uses Blood Spray from the enemy material.
  * `none` leaves the hit without particles. A named particle system replaces the default set.
  */
 import * as THREE from 'three';
 import { createParticleEmitterVisual } from '../particles/createParticleEmitterVisual.js';
-import { resolveHitParticleAssetIds } from '../../materials/hitParticleDefaults.js';
+import {
+  resolveHitParticleAssetIds,
+  resolveNpcHitParticleAssetIds,
+} from '../../materials/hitParticleDefaults.js';
 import { resolvePlayHitMaterial } from './hitMaterial.js';
 
 export const MAX_HIT_PARTICLE_BURSTS = 24;
@@ -24,13 +28,13 @@ export function hitParticleOrientation(normal) {
 }
 
 export function hitParticleLifetimeSeconds(def) {
-  let max = 0.4;
+  let max = 0;
   for (const emitter of def?.emitters || []) {
     const duration = Number(emitter?.duration) || 0;
     const life = Number(emitter?.lifetimeMax) || 0;
     max = Math.max(max, duration + life);
   }
-  return max + 0.15;
+  return Math.max(0.18, max + 0.06);
 }
 
 /**
@@ -101,7 +105,9 @@ export function createPlayHitParticles({
       const resolved = resolvePlayHitMaterial(world, hit);
       if (!resolved?.actor) return false;
       const surfaceDef = resolved.materialId ? await loadMaterial(resolved.materialId) : null;
-      const ids = resolveHitParticleAssetIds(surfaceDef);
+      const ids = resolved.actor.getComponent?.('NpcCharacter')
+        ? resolveNpcHitParticleAssetIds(surfaceDef)
+        : resolveHitParticleAssetIds(surfaceDef);
       if (!ids.length) return false;
 
       const scene = sceneView?.scene;
@@ -143,6 +149,9 @@ export function createPlayHitParticles({
         root.userData.pickable = false;
         root.userData.editorOnly = true;
         scene.add(root);
+        // The visual seeds its first burst at create time, while the root is still
+        // at the origin. Restart after the hit pose so world-space sparks leave the impact.
+        visual.restart?.();
         const lifeMs = Math.round(hitParticleLifetimeSeconds(def) * 1000);
         const entry = {
           root,

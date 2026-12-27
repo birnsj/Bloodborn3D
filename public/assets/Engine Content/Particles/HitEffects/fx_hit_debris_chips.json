@@ -19,8 +19,8 @@
       "enabled": true,
       "maxParticles": 20,
       "emissionRate": 0,
-      "duration": 0.1,
-      "burstCount": 14,
+      "duration": 0.06,
+      "burstCount": 12,
       "burstInterval": 0,
       "emitStart": 0,
       "emitEnd": 0,
@@ -48,8 +48,8 @@
       "startRotationRandom": 6.283185307179586,
       "angularVelocityMin": -10,
       "angularVelocityMax": 10,
-      "lifetimeMin": 0.35,
-      "lifetimeMax": 0.7,
+      "lifetimeMin": 0.16,
+      "lifetimeMax": 0.28,
       "blending": "normal",
       "textureAssetId": "tex_particle_dirt_02",
       "flipbook": {
@@ -60,8 +60,8 @@
         "frameCount": 1,
         "loop": false
       },
-      "sizeMin": 0.025,
-      "sizeMax": 0.055,
+      "sizeMin": 0.18,
+      "sizeMax": 0.32,
       "sizeOverLife": [
         {
           "t": 0,

@@ -283,6 +283,8 @@ describe('planGamePackage on the real project', () => {
       'fx_hit_spark_burst',
       'fx_hit_dust_puff',
       'fx_hit_debris_chips',
+      'fx_hit_blood_spray',
+      'mat_enemy_flesh',
     ]));
     // Nothing editor-only: previews, soft provenance links and the editor's own data stay out.
     expect(plan.files.some((f) => /previews?\//i.test(f.path))).toBe(false);

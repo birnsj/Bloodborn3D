@@ -16,11 +16,16 @@ import {
 } from '../materials/materialInstance.js';
 import { extractAssetReferences } from '../assets/assetDependencies.js';
 import {
+  DEFAULT_ENEMY_MATERIAL_ID,
   DEFAULT_HIT_PARTICLE_ASSET_IDS,
+  DEFAULT_NPC_HIT_PARTICLE_ASSET_IDS,
   resolveHitParticleAssetIds,
+  resolveNpcHitParticleAssetIds,
 } from '../materials/hitParticleDefaults.js';
+import { createNpcCharacterActor } from '../editor/npcCharacterFactory.js';
 import {
   createPlayHitParticles,
+  hitParticleLifetimeSeconds,
   hitParticleOrientation,
 } from '../runtime/play/playHitParticles.js';
 
@@ -43,6 +48,24 @@ function wallWorld() {
 function fakeVisual() {
   const root = new THREE.Group();
   return { root, dispose() {} };
+}
+
+function trackingVisual() {
+  const root = new THREE.Group();
+  const visual = {
+    root,
+    restartedAt: null,
+    restart() {
+      visual.restartedAt = {
+        x: root.position.x,
+        y: root.position.y,
+        z: root.position.z,
+        parented: Boolean(root.parent),
+      };
+    },
+    dispose() {},
+  };
+  return visual;
 }
 
 describe('hit particle material field', () => {
@@ -89,6 +112,19 @@ describe('hit particle lookup', () => {
     expect(resolveHitParticleAssetIds({ hitParticleAssetId: 'none' })).toEqual([]);
   });
 
+  it('uses Blood Spray for an enemy material with no named hit particle', () => {
+    expect(resolveNpcHitParticleAssetIds({})).toEqual([...DEFAULT_NPC_HIT_PARTICLE_ASSET_IDS]);
+    expect(resolveNpcHitParticleAssetIds({ hitParticleAssetId: 'fx_custom' })).toEqual(['fx_custom']);
+    expect(resolveNpcHitParticleAssetIds({ hitParticleAssetId: 'none' })).toEqual([]);
+  });
+
+  it('keeps a short hit burst on screen only for its authored life', () => {
+    expect(hitParticleLifetimeSeconds({
+      emitters: [{ duration: 0.06, lifetimeMax: 0.16 }],
+    })).toBeCloseTo(0.28);
+    expect(hitParticleLifetimeSeconds({ emitters: [] })).toBeCloseTo(0.18);
+  });
+
   it('aims local up along the hit normal', () => {
     const q = hitParticleOrientation({ x: 0, y: 0, z: -1 });
     const up = new THREE.Vector3(0, 1, 0).applyQuaternion(q);
@@ -124,6 +160,39 @@ describe('hit particle spawn', () => {
     expect(fx.list()[0].position.z).toBeCloseTo(0.775);
     fx.dispose();
     expect(fx.list()).toHaveLength(0);
+  });
+
+  it('restarts the burst after the effect sits on the hit', async () => {
+    const world = wallWorld();
+    const scene = new THREE.Scene();
+    const visuals = [];
+    const fx = createPlayHitParticles({
+      world,
+      sceneView: { scene },
+      getMaterialDefinition: (id) => createMaterialDefinition({ id }),
+      getParticleDefinition: (id) => ({ id, emitters: [{ duration: 0.1, lifetimeMax: 0.2 }] }),
+      createVisual: async () => {
+        const visual = trackingVisual();
+        visuals.push(visual);
+        return visual;
+      },
+    });
+    const ok = await fx.spawn({
+      actor: world.getActor('wall'),
+      point: { x: 0, y: 1.4, z: 0.775 },
+      normal: { x: 0, y: 0, z: -1 },
+    });
+    expect(ok).toBe(true);
+    expect(visuals).toHaveLength(3);
+    for (const visual of visuals) {
+      expect(visual.restartedAt).toEqual({
+        x: 0,
+        y: 1.4,
+        z: 0.775,
+        parented: true,
+      });
+    }
+    fx.dispose();
   });
 
   it('stays quiet when the surface turns hit particles off', async () => {
@@ -172,6 +241,74 @@ describe('hit particle spawn', () => {
     expect(ok).toBe(true);
     expect(spawnedIds).toEqual(['fx_custom_hit']);
     expect(fx.list()).toHaveLength(1);
+    fx.dispose();
+  });
+
+  it('plays Blood Spray from the enemy material on an NPC hit', async () => {
+    const world = new World({ name: 'NpcHit', schemaVersion: 2 });
+    const actor = createNpcCharacterActor({
+      characterId: 'char_enemy',
+      materialId: DEFAULT_ENEMY_MATERIAL_ID,
+      position: { x: 0, y: 0, z: 0 },
+      gridSize: 0,
+      snapY: false,
+    });
+    actor.id = 'npc';
+    world.addActor(actor);
+    const spawnedIds = [];
+    const fx = createPlayHitParticles({
+      world,
+      sceneView: { scene: new THREE.Scene() },
+      getMaterialDefinition: (id) => createMaterialDefinition({
+        id,
+        hitParticleAssetId: id === DEFAULT_ENEMY_MATERIAL_ID ? 'fx_hit_blood_spray' : null,
+      }),
+      getParticleDefinition: (id) => {
+        spawnedIds.push(id);
+        return { id, emitters: [{ duration: 0.1, lifetimeMax: 0.2 }] };
+      },
+      createVisual: async () => fakeVisual(),
+    });
+    const ok = await fx.spawn({
+      actor,
+      point: { x: 0, y: 1.2, z: 0.3 },
+      normal: { x: 0, y: 0, z: 1 },
+    });
+    expect(ok).toBe(true);
+    expect(spawnedIds).toEqual(['fx_hit_blood_spray']);
+    expect(fx.list()).toHaveLength(1);
+    fx.dispose();
+  });
+
+  it('uses Blood Spray when the NPC has no material', async () => {
+    const world = new World({ name: 'NpcHitBare', schemaVersion: 2 });
+    const actor = createNpcCharacterActor({
+      characterId: 'char_enemy',
+      materialId: null,
+      position: { x: 0, y: 0, z: 0 },
+      gridSize: 0,
+      snapY: false,
+    });
+    actor.id = 'npc';
+    world.addActor(actor);
+    const spawnedIds = [];
+    const fx = createPlayHitParticles({
+      world,
+      sceneView: { scene: new THREE.Scene() },
+      getMaterialDefinition: (id) => createMaterialDefinition({ id }),
+      getParticleDefinition: (id) => {
+        spawnedIds.push(id);
+        return { id, emitters: [{ duration: 0.1, lifetimeMax: 0.2 }] };
+      },
+      createVisual: async () => fakeVisual(),
+    });
+    const ok = await fx.spawn({
+      actor,
+      point: { x: 0, y: 1.2, z: 0.3 },
+      normal: { x: 0, y: 0, z: 1 },
+    });
+    expect(ok).toBe(true);
+    expect(spawnedIds).toEqual([...DEFAULT_NPC_HIT_PARTICLE_ASSET_IDS]);
     fx.dispose();
   });
 });
