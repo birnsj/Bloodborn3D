@@ -32,7 +32,7 @@ export const WORLD_SCENE_HELP = {
   'world.scene.skybox': {
     title: 'Skybox',
     body: 'A Skybox asset (Skyboxes/ in the Content Browser, edited in the Skybox Editor float). When set, its HDR or sky-image, color, rotation and exposure drive the level background and environment lighting in the editor, Play and the standalone player. The Skybox\'s preview lights are not used; the level keeps its own lights. Rotation turns that sky for this level. Objects offset raises sky-scene objects and clouds. Sky offset raises the image sky.',
-    tips: 'None keeps the Background / Environment settings below exactly as authored. Reset environment also clears the Skybox, Rotation, Objects offset and Sky offset. In a sky scene nest, dropping a Skybox asset sets this field (no Skybox actor).',
+    tips: 'None keeps the Background / Environment settings below exactly as authored. Reset environment also clears the Skybox, Rotation, Objects offset, Sky offset, Top fade and Bottom fade. In a sky scene nest, dropping a Skybox asset sets this field (no Skybox actor).',
   },
   'world.scene.skyboxRotation': {
     title: 'Skybox Rotation',
@@ -48,6 +48,16 @@ export const WORLD_SCENE_HELP = {
     title: 'Sky offset',
     body: 'Raises or lowers the image sky for this level, in editor units. Positive offset lifts the panorama and the horizon stays level. 0 keeps the same panorama mapping Sky Works draws. Saved with the map for edit, Play and the standalone player.',
     tips: '0 keeps the Sky Works panorama. Lighting stays on the unshifted environment map.',
+  },
+  'world.scene.skyboxTopFade': {
+    title: 'Top fade',
+    body: 'How far the image sky fades at the zenith, as a fraction of the panorama. The fade blends the top toward the sky colour on the ring under that cap, which hides the pole pinch. 0 leaves the top unfaded. Saved with the map for edit, Play and the standalone player.',
+    tips: '0.5 fades the upper half of the panorama. Lighting stays on the unfaded environment map.',
+  },
+  'world.scene.skyboxBottomFade': {
+    title: 'Bottom fade',
+    body: 'How far the image sky fades at the nadir, as a fraction of the panorama. The fade blends the bottom toward the sky colour on the ring above that cap. 0 leaves the bottom unfaded. Saved with the map for edit, Play and the standalone player.',
+    tips: '0.5 fades the lower half of the panorama. Lighting stays on the unfaded environment map.',
   },
   'world.scene.environment': {
     title: 'Environment Map',

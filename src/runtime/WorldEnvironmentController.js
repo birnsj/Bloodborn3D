@@ -197,7 +197,7 @@ export class WorldEnvironmentController {
     this._ensureSky(showSky);
     this._ensureGrounded(Boolean(s.groundedSkybox?.enabled));
 
-    // Sky offset 0 keeps the sharp panorama Sky Works draws. Lighting stays on the PMREM.
+    // The displayed panorama is the faded bake. Lighting stays on the PMREM.
     const panorama = type === 'environment'
       ? this._offsetEquirect?.texture || this._authoredEquirect || this.activeEnvironment
       : null;
@@ -380,20 +380,27 @@ export class WorldEnvironmentController {
     this._offsetKey = null;
   }
 
-  /** Rebuild the Sky-offset panorama when that offset or the loaded image changes. */
+  /** Rebuild the displayed panorama when Sky offset or the loaded image changes. */
   _syncSkyboxOffset() {
     const offset = Number(this._settings.skyboxSkyOffset) || 0;
     // Offsets past the visible limit share one shift, so they share one bake.
     const shift = skyboxOffsetVShift(offset);
+    const top = Number(this._settings.skyboxTopFade) || 0;
+    const bottom = Number(this._settings.skyboxBottomFade) || 0;
     const source = this._authoredEquirect;
     const showsPanorama = this._settings.backgroundType === 'environment';
-    if (!shift || !showsPanorama || !source || !this.renderer || !this._authoredPmrem?.texture) {
+    if (!showsPanorama || !source || !this.renderer || !this._authoredPmrem?.texture) {
       this._clearOffsetEquirect();
       return;
     }
-    const key = `${source.uuid}:${shift}`;
+    // No shift and both fades at 0: show the loaded panorama as Sky Works does.
+    if (shift === 0 && top === 0 && bottom === 0) {
+      this._clearOffsetEquirect();
+      return;
+    }
+    const key = `${source.uuid}:${shift}:${top}:${bottom}`;
     if (this._offsetKey === key && this._offsetEquirect?.texture) return;
-    const next = this._offsetBaker.bake(this.renderer, source, offset);
+    const next = this._offsetBaker.bake(this.renderer, source, offset, { top, bottom });
     this._clearOffsetEquirect();
     this._offsetEquirect = next;
     this._offsetKey = key;

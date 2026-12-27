@@ -263,6 +263,12 @@ describe('Skybox in World Settings, Play and the player', () => {
     expect(normalizeWorldScene(null).skyboxRotation).toBe(0);
     expect(normalizeWorldScene(null).skyboxOffset).toBe(0);
     expect(normalizeWorldScene(null).skyboxSkyOffset).toBe(0);
+    expect(normalizeWorldScene(null).skyboxTopFade).toBe(0.32);
+    expect(normalizeWorldScene(null).skyboxBottomFade).toBe(0);
+    expect(normalizeWorldScene({ skyboxTopFade: 2, skyboxBottomFade: -1 })).toMatchObject({
+      skyboxTopFade: 0.5,
+      skyboxBottomFade: 0,
+    });
     expect(normalizeWorldScene({ skyboxRotation: 400, skyboxOffset: 12000, skyboxSkyOffset: -12000 })).toMatchObject({
       skyboxRotation: 360,
       skyboxOffset: 10000,

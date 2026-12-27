@@ -19,6 +19,7 @@ import {
   WORLD_OUTPUT_COLOR_SPACES,
 } from '../../core/World.js';
 import { SKY_OFFSET_EFFECTIVE_LIMIT_EU, SKYBOX_OFFSET_SAVE_LIMIT_EU } from '../../core/skyOffset.js';
+import { SKY_FADE_MAX } from '../../core/skyZenithFade.js';
 import { PostProcessingSettings } from '../postprocessing/PostProcessingSettings.jsx';
 import { PlayCameraFields } from '../play/PlayCameraFields.jsx';
 import { normalizeHex } from './detailsUtils.js';
@@ -241,6 +242,28 @@ export function WorldSettings() {
           disabled={disabled}
           value={scene.skyboxSkyOffset ?? 0}
         />
+        <WorldSliderField
+          label="Top fade"
+          helpId="world.scene.skyboxTopFade"
+          patch="skyboxTopFade"
+          fieldKey="scene.skyboxTopFade"
+          step={0.01}
+          min={0}
+          max={SKY_FADE_MAX}
+          disabled={disabled}
+          value={scene.skyboxTopFade ?? DEFAULT_WORLD_SCENE.skyboxTopFade}
+        />
+        <WorldSliderField
+          label="Bottom fade"
+          helpId="world.scene.skyboxBottomFade"
+          patch="skyboxBottomFade"
+          fieldKey="scene.skyboxBottomFade"
+          step={0.01}
+          min={0}
+          max={SKY_FADE_MAX}
+          disabled={disabled}
+          value={scene.skyboxBottomFade ?? DEFAULT_WORLD_SCENE.skyboxBottomFade}
+        />
         <label className="bb-field" {...helpProps('world.scene.backgroundType')}>
           <span className="bb-field__label">Background mode</span>
           <select
@@ -404,6 +427,8 @@ export function WorldSettings() {
             skyboxRotation: DEFAULT_WORLD_SCENE.skyboxRotation,
             skyboxOffset: DEFAULT_WORLD_SCENE.skyboxOffset,
             skyboxSkyOffset: DEFAULT_WORLD_SCENE.skyboxSkyOffset,
+            skyboxTopFade: DEFAULT_WORLD_SCENE.skyboxTopFade,
+            skyboxBottomFade: DEFAULT_WORLD_SCENE.skyboxBottomFade,
             environmentAssetId: null,
             environmentIntensity: DEFAULT_WORLD_SCENE.environmentIntensity,
             environmentRotation: { ...DEFAULT_WORLD_SCENE.environmentRotation },

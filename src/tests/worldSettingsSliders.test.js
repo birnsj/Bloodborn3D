@@ -123,5 +123,7 @@ describe('World Settings sliders', () => {
 
     expect(range('Sky offset (eu)')).toEqual({ slider: ['-1800', '1800'], box: ['-1800', '1800'] });
     expect(range('Objects offset (eu)')).toEqual({ slider: ['-2000', '2000'], box: ['-10000', '10000'] });
+    expect(range('Top fade')).toEqual({ slider: ['0', '0.5'], box: ['0', '0.5'] });
+    expect(range('Bottom fade')).toEqual({ slider: ['0', '0.5'], box: ['0', '0.5'] });
   });
 });

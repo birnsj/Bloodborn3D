@@ -1,6 +1,7 @@
 /**
  * Level sky Offset math. A zero Sky offset keeps the panorama Sky Works draws.
  * A non-zero Sky offset shifts that panorama in V so the horizon stays level.
+ * The displayed panorama fades the top and bottom poles by the level fade sizes.
  * Object offset stays a world-Y move for sky-scene objects and the cloud sphere.
  * Runtime only: no React, no editor imports.
  */
@@ -9,6 +10,13 @@ import * as THREE from 'three';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 import { SKYBOX_OFFSET_EU_PER_V, SKYBOX_OFFSET_V_LIMIT } from '../core/skyOffset.js';
 import { markOwnedGpuResource } from './gpuResources.js';
+import {
+  SKY_BOTTOM_FADE_DEFAULT,
+  SKY_TOP_FADE_DEFAULT,
+  SKY_ZENITH_FADE_SAMPLES,
+  normalizeSkyFade,
+  skyFadeSolid,
+} from './skyZenithFade.js';
 
 /**
  * Panorama V shift for a level Offset. Positive Offset raises the sky on screen,
@@ -34,16 +42,41 @@ void main() {
 const OFFSET_FRAGMENT = /* glsl */`
 uniform sampler2D tSource;
 uniform float uShift;
+uniform float uFadeTop;
+uniform float uSolidTop;
+uniform float uFadeBottom;
+uniform float uSolidBottom;
 varying vec2 vUv;
+vec3 ringColor(float ringV) {
+  vec3 colour = vec3(0.0);
+  for (int i = 0; i < ${SKY_ZENITH_FADE_SAMPLES}; i++) {
+    float u = (float(i) + 0.5) / ${SKY_ZENITH_FADE_SAMPLES.toFixed(1)};
+    colour += texture2D(tSource, vec2(u, ringV)).rgb;
+  }
+  return colour * ${(1 / SKY_ZENITH_FADE_SAMPLES).toFixed(6)};
+}
 void main() {
   // Positive shift samples higher in the panorama, so sky content drops into the view
   // and the horizon stays level.
   float v = clamp(vUv.y + uShift, 0.0, 1.0);
-  gl_FragColor = texture2D(tSource, vec2(vUv.x, v));
+  vec4 texColor = texture2D(tSource, vec2(vUv.x, v));
+  if (uFadeTop > 0.0) {
+    // One zenith colour from the ring under the cap, so the pole is not a longitude pinch.
+    float ringV = clamp((1.0 - uFadeTop) + uShift, 0.0, 1.0);
+    // Reach a solid cap before the pole so cube filtering cannot pull streaks back in.
+    float fade = smoothstep(1.0 - uFadeTop, 1.0 - uSolidTop, vUv.y);
+    texColor.rgb = mix(texColor.rgb, ringColor(ringV), fade);
+  }
+  if (uFadeBottom > 0.0) {
+    float ringV = clamp(uFadeBottom + uShift, 0.0, 1.0);
+    float fade = 1.0 - smoothstep(uSolidBottom, uFadeBottom, vUv.y);
+    texColor.rgb = mix(texColor.rgb, ringColor(ringV), fade);
+  }
+  gl_FragColor = texColor;
 }
 `;
 
-/** Copies an equirect with the Sky-offset V shift. One material and quad serve every bake. */
+/** Copies an equirect with the Sky-offset V shift and the zenith fade. One material and quad serve every bake. */
 export class SkyboxOffsetBaker {
   constructor() {
     this._material = null;
@@ -56,6 +89,10 @@ export class SkyboxOffsetBaker {
       uniforms: {
         tSource: { value: null },
         uShift: { value: 0 },
+        uFadeTop: { value: SKY_TOP_FADE_DEFAULT },
+        uSolidTop: { value: skyFadeSolid(SKY_TOP_FADE_DEFAULT) },
+        uFadeBottom: { value: SKY_BOTTOM_FADE_DEFAULT },
+        uSolidBottom: { value: skyFadeSolid(SKY_BOTTOM_FADE_DEFAULT) },
       },
       vertexShader: OFFSET_VERTEX,
       fragmentShader: OFFSET_FRAGMENT,
@@ -67,20 +104,27 @@ export class SkyboxOffsetBaker {
   }
 
   /**
-   * Copy an equirect into a new target with the offset applied.
+   * Copy an equirect into a new target with offset and zenith fade applied.
    * Caller owns and must dispose the returned target.
    * @param {THREE.WebGLRenderer} renderer
    * @param {THREE.Texture} source
    * @param {number} offsetEu
+   * @param {{ top?: number, bottom?: number }} [fade]
    * @returns {THREE.WebGLRenderTarget|null}
    */
-  bake(renderer, source, offsetEu) {
+  bake(renderer, source, offsetEu = 0, fade = null) {
+    if (!renderer || !source || typeof renderer.setRenderTarget !== 'function') return null;
     const shift = skyboxOffsetVShift(offsetEu);
-    if (!renderer || !source || shift === 0) return null;
+    const top = normalizeSkyFade(fade?.top, SKY_TOP_FADE_DEFAULT);
+    const bottom = normalizeSkyFade(fade?.bottom, SKY_BOTTOM_FADE_DEFAULT);
     const quad = this._ensureQuad();
     const target = createShiftedTarget(source);
     this._material.uniforms.tSource.value = source;
     this._material.uniforms.uShift.value = shift;
+    this._material.uniforms.uFadeTop.value = top;
+    this._material.uniforms.uSolidTop.value = skyFadeSolid(top);
+    this._material.uniforms.uFadeBottom.value = bottom;
+    this._material.uniforms.uSolidBottom.value = skyFadeSolid(bottom);
 
     const prevTarget = renderer.getRenderTarget();
     const prevTone = renderer.toneMapping;
@@ -131,4 +175,3 @@ function createShiftedTarget(source) {
   target.texture.wrapT = THREE.ClampToEdgeWrapping;
   return target;
 }
-

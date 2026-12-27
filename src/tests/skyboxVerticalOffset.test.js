@@ -5,7 +5,8 @@ import {
   SKYBOX_OFFSET_V_LIMIT,
   SKY_OFFSET_EFFECTIVE_LIMIT_EU,
 } from '../core/skyOffset.js';
-import { skyboxOffsetVShift } from '../runtime/skyboxVerticalOffset.js';
+import { SkyboxOffsetBaker, skyboxOffsetVShift } from '../runtime/skyboxVerticalOffset.js';
+import { SKY_BOTTOM_FADE_DEFAULT, SKY_TOP_FADE_DEFAULT, skyFadeSolid } from '../runtime/skyZenithFade.js';
 import { WorldEnvironmentController } from '../runtime/WorldEnvironmentController.js';
 import { loadEnvironmentEquirect } from '../runtime/environmentMapCache.js';
 import { worldSceneWithSkybox } from '../skybox/skyboxWorldScene.js';
@@ -73,12 +74,12 @@ describe('skybox vertical offset', () => {
     expect(normalizeWorldScene({ skyboxSkyOffset: 250 }).skyboxSkyOffset).toBe(250);
   });
 
-  it('draws the sharp panorama at Sky offset 0 and ignores Objects offset', async () => {
+  it('draws the faded panorama at Sky offset 0 and ignores Objects offset', async () => {
     await applySky({ skyboxOffset: -440, skyboxSkyOffset: 0 });
 
-    expect(background().source).toBe(panorama.source);
+    expect(background().source).not.toBe(panorama.source);
     expect(controller.activeEnvironment.uuid).toBe('lighting');
-    expect(renderer.render).not.toHaveBeenCalled();
+    expect(renderer.render).toHaveBeenCalledTimes(1);
   });
 
   it('draws the shifted panorama when Sky offset is set and frees its texture afterwards', async () => {
@@ -93,7 +94,36 @@ describe('skybox vertical offset', () => {
     await applySky({ skyboxSkyOffset: 0 });
 
     expect(freed).toHaveBeenCalled();
-    expect(background().source).toBe(panorama.source);
+    expect(background().source).not.toBe(panorama.source);
+    expect(renderer.render).toHaveBeenCalledTimes(2);
+  });
+
+  it('fades the zenith toward the sky ring under the cap', () => {
+    const baker = new SkyboxOffsetBaker();
+    const target = baker.bake(renderer, panorama, 0);
+    expect(SKY_TOP_FADE_DEFAULT).toBe(0.32);
+    expect(skyFadeSolid(SKY_TOP_FADE_DEFAULT)).toBe(0.08);
+    expect(target?.texture.mapping).toBe(THREE.EquirectangularReflectionMapping);
+    expect(baker._material.uniforms.uFadeTop.value).toBe(SKY_TOP_FADE_DEFAULT);
+    expect(baker._material.uniforms.uSolidTop.value).toBe(0.08);
+    expect(baker._material.uniforms.uFadeBottom.value).toBe(SKY_BOTTOM_FADE_DEFAULT);
+    expect(baker._material.uniforms.uShift.value).toBe(0);
+    target.texture.dispose();
+    target.dispose();
+    baker.dispose();
+  });
+
+  it('bakes the top and bottom fades from the level', async () => {
+    await applySky({ skyboxTopFade: 0.2, skyboxBottomFade: 0.1 });
+    const material = bakeMaterials()[0];
+    expect(material.uniforms.uFadeTop.value).toBe(0.2);
+    expect(material.uniforms.uSolidTop.value).toBeCloseTo(0.05);
+    expect(material.uniforms.uFadeBottom.value).toBe(0.1);
+    expect(material.uniforms.uSolidBottom.value).toBeCloseTo(0.025);
+
+    await applySky({ skyboxTopFade: 0, skyboxBottomFade: 0, skyboxSkyOffset: 0 });
+    expect(background()).toBe(controller._authoredEquirect);
+    expect(renderer.render).toHaveBeenCalledTimes(1);
   });
 
   it('bakes every offset with one material and releases it with the controller', async () => {
@@ -128,6 +158,20 @@ describe('skybox vertical offset', () => {
     expect(renderer.render).toHaveBeenCalledTimes(1);
   });
 
+  it('rebakes the faded panorama when the sky image changes', async () => {
+    await applySky();
+    const first = background();
+    const nextPanorama = new THREE.Texture();
+    nextPanorama.mapping = THREE.EquirectangularReflectionMapping;
+    loadEnvironmentEquirect.mockImplementation(async () => nextPanorama);
+
+    await applySky({ environmentAssetId: 'tex_next' });
+
+    expect(background().source).not.toBe(first.source);
+    expect(background().source).not.toBe(nextPanorama.source);
+    expect(renderer.render).toHaveBeenCalledTimes(2);
+  });
+
   it('applies the background once per sync, and at once while a new image loads', async () => {
     await applySky();
     const applyBackground = vi.spyOn(controller, '_applyBackgroundAndSky');
@@ -139,6 +183,6 @@ describe('skybox vertical offset', () => {
     await applySky({ environmentAssetId: 'tex_next', backgroundIntensity: 2 });
     expect(applyBackground).toHaveBeenCalledTimes(2);
     expect(controller.scene.backgroundIntensity).toBe(2);
-    expect(background().source).toBe(panorama.source);
+    expect(background().source).not.toBe(panorama.source);
   });
 });

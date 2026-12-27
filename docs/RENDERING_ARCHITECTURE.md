@@ -121,7 +121,7 @@ Authored shadow fields are not rewritten.
 
 ## Sky offset
 
-World Settings Sky offset (`scene.skyboxSkyOffset`) shifts the image sky in V and keeps the horizon level. Sky offset 0 draws the authored panorama. A non-zero Sky offset bakes one shifted panorama render target when the offset or the loaded image changes, and only while the background mode shows the panorama. The offset stops at ±1800, where the visible shift stops. Lighting stays on the unshifted PMREM. Objects offset (`scene.skyboxOffset`) stays a world-Y move for sky-scene objects and the cloud sphere. Cost note: `docs/perf/sky-offset.md`.
+World Settings Sky offset (`scene.skyboxSkyOffset`) shifts the image sky in V and keeps the horizon level. Top fade (`scene.skyboxTopFade`) and Bottom fade (`scene.skyboxBottomFade`) set how far the displayed panorama fades at the zenith and the nadir, toward the sky colour on the ring inside that cap. Top fade defaults to 0.32. Bottom fade defaults to 0. 0 leaves that pole unfaded. With Sky offset 0 and both fades 0, the level draws the same panorama Sky Works draws. A fade or Sky offset shares one panorama bake when the offset, a fade, or the loaded image changes, and only while the background mode shows the panorama. Each fade stops at 0.5. The offset stops at ±1800, where the visible shift stops. Lighting stays on the unshifted PMREM. Objects offset (`scene.skyboxOffset`) stays a world-Y move for sky-scene objects and the cloud sphere. Cost note: `docs/perf/sky-offset.md`.
 
 ## Sky clouds
 

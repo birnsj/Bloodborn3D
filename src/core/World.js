@@ -13,6 +13,11 @@ import { emptyOutlinerLayout, normalizeOutlinerLayout } from './outlinerLayout.j
 import { emptyCameraBookmarks, normalizeCameraBookmarksDoc } from './cameraBookmarks.js';
 import { SKYBOX_OFFSET_SAVE_LIMIT_EU } from './skyOffset.js';
 import {
+  SKY_BOTTOM_FADE_DEFAULT,
+  SKY_TOP_FADE_DEFAULT,
+  normalizeSkyFade,
+} from './skyZenithFade.js';
+import {
   DEFAULT_WORLD_PLAY,
   PLAY_CONTROLLER_DESCRIPTIONS,
   PLAY_CONTROLLER_IDS,
@@ -169,6 +174,15 @@ export const DEFAULT_WORLD_SCENE = Object.freeze({
    * panorama and the horizon stays level. 0 keeps the Sky Works mapping.
    */
   skyboxSkyOffset: 0,
+  /**
+   * How far the image sky fades at the zenith, as panorama V. 0 leaves the top unfaded.
+   * A missing value uses 0.32 so the pole pinch stays hidden.
+   */
+  skyboxTopFade: SKY_TOP_FADE_DEFAULT,
+  /**
+   * How far the image sky fades at the nadir, as panorama V. 0 leaves the bottom unfaded.
+   */
+  skyboxBottomFade: SKY_BOTTOM_FADE_DEFAULT,
   /** First-class IBL gain when an authored env map is assigned. */
   environmentIntensity: 1,
   environmentRotation: Object.freeze({ x: 0, y: 0, z: 0 }),
@@ -406,6 +420,8 @@ export function normalizeWorldScene(value) {
     skyboxRotation: DEFAULT_WORLD_SCENE.skyboxRotation,
     skyboxOffset: DEFAULT_WORLD_SCENE.skyboxOffset,
     skyboxSkyOffset: DEFAULT_WORLD_SCENE.skyboxSkyOffset,
+    skyboxTopFade: DEFAULT_WORLD_SCENE.skyboxTopFade,
+    skyboxBottomFade: DEFAULT_WORLD_SCENE.skyboxBottomFade,
     environmentIntensity: DEFAULT_WORLD_SCENE.environmentIntensity,
     environmentRotation: { ...DEFAULT_WORLD_SCENE.environmentRotation },
     lightProbeEnabled: DEFAULT_WORLD_SCENE.lightProbeEnabled,
@@ -442,6 +458,8 @@ export function normalizeWorldScene(value) {
   out.skyboxRotation = clampRange(value.skyboxRotation, -360, 360, out.skyboxRotation);
   out.skyboxOffset = clampRange(value.skyboxOffset, -SKYBOX_OFFSET_SAVE_LIMIT_EU, SKYBOX_OFFSET_SAVE_LIMIT_EU, out.skyboxOffset);
   out.skyboxSkyOffset = clampRange(value.skyboxSkyOffset, -SKYBOX_OFFSET_SAVE_LIMIT_EU, SKYBOX_OFFSET_SAVE_LIMIT_EU, out.skyboxSkyOffset);
+  out.skyboxTopFade = normalizeSkyFade(value.skyboxTopFade, out.skyboxTopFade);
+  out.skyboxBottomFade = normalizeSkyFade(value.skyboxBottomFade, out.skyboxBottomFade);
   const envIntensity = Number(value.environmentIntensity);
   if (Number.isFinite(envIntensity)) out.environmentIntensity = Math.max(0, envIntensity);
   out.environmentRotation = normalizeEulerDegrees(

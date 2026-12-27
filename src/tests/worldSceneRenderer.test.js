@@ -26,6 +26,8 @@ describe('normalizeWorldScene / fog', () => {
       skyboxRotation: 0,
       skyboxOffset: 0,
       skyboxSkyOffset: 0,
+      skyboxTopFade: DEFAULT_WORLD_SCENE.skyboxTopFade,
+      skyboxBottomFade: DEFAULT_WORLD_SCENE.skyboxBottomFade,
       environmentIntensity: DEFAULT_WORLD_SCENE.environmentIntensity,
       environmentRotation: { ...DEFAULT_WORLD_SCENE.environmentRotation },
       lightProbeEnabled: false,

@@ -21,6 +21,9 @@
     "skyboxAssetId": "sky_ph_outdoor_day",
     "skyboxRotation": 0,
     "skyboxOffset": -440,
+    "skyboxSkyOffset": 0,
+    "skyboxTopFade": 0.33,
+    "skyboxBottomFade": 0.24,
     "environmentIntensity": 1,
     "environmentRotation": {
       "x": 0,

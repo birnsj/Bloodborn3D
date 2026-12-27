@@ -16,6 +16,7 @@ import {
   loadEnvironmentEquirect,
 } from './environmentMapCache.js';
 import { ownTextureCopy } from './gpuResources.js';
+import { SkyboxOffsetBaker } from './skyboxVerticalOffset.js';
 
 const KEY_DISTANCE = 6;
 
@@ -106,6 +107,8 @@ export function applySkyboxDefinition(renderer, scene, definition, resolveUrl = 
   let loadedImageId = null;
   /** Equirect currently shown. World sync can replace scene.background; update() puts this back. */
   let loadedEquirect = null;
+  let fadedTarget = null;
+  let fadeBaker = null;
 
   const showFlat = () => {
     scene.background = new THREE.Color(def.backgroundColor);
@@ -114,10 +117,19 @@ export function applySkyboxDefinition(renderer, scene, definition, resolveUrl = 
     scene.environmentIntensity = previous.environmentIntensity;
   };
 
+  const releaseFaded = () => {
+    fadedTarget?.texture?.dispose?.();
+    fadedTarget?.dispose?.();
+    fadedTarget = null;
+  };
+
   const releaseImage = () => {
     disposePmremTarget(pmrem);
     pmrem = null;
     loadedImageId = null;
+    releaseFaded();
+    fadeBaker?.dispose();
+    fadeBaker = null;
     if (loadedEquirect?.userData?.bbShared === false) loadedEquirect.dispose();
     loadedEquirect = null;
   };
@@ -125,7 +137,11 @@ export function applySkyboxDefinition(renderer, scene, definition, resolveUrl = 
   const showLoadedImage = () => {
     if (!loadedEquirect) return;
     // This handle's own copy of the cached HDR, so closing it frees this renderer.
-    scene.background = loadedEquirect;
+    // A real renderer bakes the zenith fade; tests with no WebGL keep the unfaded copy.
+    releaseFaded();
+    if (!fadeBaker) fadeBaker = new SkyboxOffsetBaker();
+    fadedTarget = fadeBaker.bake(renderer, loadedEquirect, 0);
+    scene.background = fadedTarget?.texture || loadedEquirect;
     scene.environment = pmrem?.texture ?? previous.environment;
     scene.backgroundIntensity = def.exposure;
     scene.environmentIntensity = def.exposure;
