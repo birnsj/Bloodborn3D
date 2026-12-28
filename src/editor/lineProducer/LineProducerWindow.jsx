@@ -22,7 +22,11 @@ import { editorIdentity } from '../layout/editorIdentity.js';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
 import { useAssetReferences } from '../assets/useAssetReferences.js';
 import { useWindowGeometry } from '../modularPieces/useWindowGeometry.js';
-import { LINE_PRODUCER_KINDS, LINE_PRODUCER_KIND_LABELS } from '../../assets/lineProducerScan.js';
+import {
+  LINE_PRODUCER_KINDS,
+  LINE_PRODUCER_KIND_LABELS,
+} from '../../assets/lineProducerScan.js';
+import { ENGINE_CONTENT_ROOT, PROJECT_CONTENT_ROOT } from '../../assets/projectEngineContent.js';
 import { LineProducerApplyDialog } from './LineProducerApplyDialog.jsx';
 import { LineProducerHiddenApplyDialog } from './LineProducerHiddenApplyDialog.jsx';
 import { LineProducerSelectionBar } from './LineProducerSelectionBar.jsx';
@@ -53,6 +57,26 @@ const GEOMETRY = {
   minW: 720,
   minH: 420,
 };
+const ROW_SIZE_KEY = 'bb.lineProducer.rowSize.v1';
+const ROW_SIZE_MIN = 28;
+const ROW_SIZE_MAX = 96;
+const ROW_SIZE_STEP = 4;
+const ROW_SIZE_DEFAULT = 28;
+
+function clampRowSize(value) {
+  const size = Number(value);
+  if (!Number.isFinite(size)) return ROW_SIZE_DEFAULT;
+  const stepped = Math.round(size / ROW_SIZE_STEP) * ROW_SIZE_STEP;
+  return Math.min(ROW_SIZE_MAX, Math.max(ROW_SIZE_MIN, stepped));
+}
+
+function loadRowSize() {
+  try {
+    return clampRowSize(window.localStorage.getItem(ROW_SIZE_KEY));
+  } catch {
+    return ROW_SIZE_DEFAULT;
+  }
+}
 
 const close = () => setLineProducerOpen(false);
 
@@ -89,6 +113,7 @@ export default function LineProducerWindow({ onFoldersRemoved }) {
   const { canUndo, applyPlan, confirming, summary, applyError } = applyUi;
   const [query, setQuery] = useState('');
   const [kind, setKind] = useState('');
+  const [root, setRoot] = useState('');
   const [tab, setTab] = useState('all');
   const [sortKey, setSortKey] = useState('name');
   const [sortDir, setSortDir] = useState('asc');
@@ -106,6 +131,8 @@ export default function LineProducerWindow({ onFoldersRemoved }) {
   const [bulkName, setBulkName] = useState('');
   const [bulkFolder, setBulkFolder] = useState('');
   const [showSelected, setShowSelected] = useState(false);
+  const [rowSize, setRowSize] = useState(loadRowSize);
+  const previewSize = Math.max(96, rowSize);
   const [hiddenChoice, setHiddenChoice] = useState(false);
   const [applyIds, setApplyIds] = useState(null);
   const [diskBlocked, setDiskBlocked] = useState([]);
@@ -235,9 +262,9 @@ export default function LineProducerWindow({ onFoldersRemoved }) {
   );
 
   const filtered = useMemo(() => sortLineProducerRows(
-    filterLineProducerRows(scan.rows, { query, kind, tab, proposals: proposalMap, conflicts }),
+    filterLineProducerRows(scan.rows, { query, kind, root, tab, proposals: proposalMap, conflicts }),
     { key: sortKey, direction: sortDir, proposals: proposalMap, conflicts },
-  ), [scan.rows, query, kind, tab, proposalMap, conflicts, sortKey, sortDir]);
+  ), [scan.rows, query, kind, root, tab, proposalMap, conflicts, sortKey, sortDir]);
   const hiddenIds = useMemo(() => hiddenSelectedIds(selectedIds, filtered), [selectedIds, filtered]);
   const visible = useMemo(
     () => (showSelected ? filtered.filter((row) => selectedIds.has(row.id)) : filtered),
@@ -281,7 +308,24 @@ export default function LineProducerWindow({ onFoldersRemoved }) {
     const row = scan.rows.find((item) => item.id === id);
     if (!row) return;
     const current = proposalFor(row, proposalMap);
-    proposals.setProposal(id, { ...current, ...patch }, { manual: true });
+    const lockOnly = Object.keys(patch).length === 1 && Object.prototype.hasOwnProperty.call(patch, 'rootLocked');
+    proposals.setProposal(id, { ...current, ...patch }, { manual: lockOnly ? current.manual : true });
+  };
+
+  const setRootLock = (rows, rootLocked) => {
+    const entries = rows.map((row) => {
+      const current = proposalFor(row, proposalMap);
+      return [row.id, { ...current, rootLocked }];
+    });
+    proposals.setMany(entries, { manual: false });
+  };
+
+  const setSelectedRootLock = (rootLocked) => {
+    setRootLock(scan.rows.filter((row) => selectedIds.has(row.id)), rootLocked);
+  };
+
+  const setEligibleRootLock = (contentRoot, rootLocked) => {
+    setRootLock(scan.rows.filter((row) => row.contentRoot === contentRoot), rootLocked);
   };
 
   const generateProposals = () => {
@@ -558,6 +602,10 @@ export default function LineProducerWindow({ onFoldersRemoved }) {
         expectedPath: change.expectedPath,
         proposedName: change.proposedName,
         proposedFolder: change.proposedFolder,
+        rootUnlocked: proposalFor(
+          scan.rows.find((row) => row.id === change.id) || change,
+          proposalMap,
+        ).rootLocked === false,
       })));
       setDiskBlocked(checked.diskBlocked || []);
     } catch (err) {
@@ -636,7 +684,11 @@ export default function LineProducerWindow({ onFoldersRemoved }) {
       <section
         ref={rootRef}
         className={`bb-lineprod ${chrome.frameClassName}`}
-        style={chrome.applyFrameStyle(geometry.style)}
+        style={{
+          ...chrome.applyFrameStyle(geometry.style),
+          '--bb-lp-row-size': `${rowSize}px`,
+          '--bb-lp-preview-size': `${previewSize}px`,
+        }}
         tabIndex={-1}
         aria-label="Line Producer"
       >
@@ -678,6 +730,52 @@ export default function LineProducerWindow({ onFoldersRemoved }) {
               <option key={value} value={value}>{LINE_PRODUCER_KIND_LABELS[value]}</option>
             ))}
           </select>
+          <select
+            value={root}
+            aria-label="Content root"
+            onChange={(event) => setRoot(event.target.value)}
+            {...helpProps('lineProducer.rootFilter')}
+          >
+            <option value="">All content</option>
+            <option value={PROJECT_CONTENT_ROOT}>Project Content</option>
+            <option value={ENGINE_CONTENT_ROOT}>Engine Content</option>
+          </select>
+          <button
+            type="button"
+            className="bb-btn"
+            disabled={aiBusy || !scan.rows.some((row) => row.contentRoot === PROJECT_CONTENT_ROOT)}
+            onClick={() => setEligibleRootLock(PROJECT_CONTENT_ROOT, false)}
+            {...helpProps('lineProducer.unlockProject')}
+          >
+            Unlock Project Content
+          </button>
+          <button
+            type="button"
+            className="bb-btn"
+            disabled={aiBusy || !scan.rows.some((row) => row.contentRoot === PROJECT_CONTENT_ROOT)}
+            onClick={() => setEligibleRootLock(PROJECT_CONTENT_ROOT, true)}
+            {...helpProps('lineProducer.lockProject')}
+          >
+            Lock Project Content
+          </button>
+          <button
+            type="button"
+            className="bb-btn"
+            disabled={aiBusy || !scan.rows.some((row) => row.contentRoot === ENGINE_CONTENT_ROOT)}
+            onClick={() => setEligibleRootLock(ENGINE_CONTENT_ROOT, false)}
+            {...helpProps('lineProducer.unlockEngine')}
+          >
+            Unlock Engine Content
+          </button>
+          <button
+            type="button"
+            className="bb-btn"
+            disabled={aiBusy || !scan.rows.some((row) => row.contentRoot === ENGINE_CONTENT_ROOT)}
+            onClick={() => setEligibleRootLock(ENGINE_CONTENT_ROOT, true)}
+            {...helpProps('lineProducer.lockEngine')}
+          >
+            Lock Engine Content
+          </button>
           <button
             type="button"
             className="bb-btn"
@@ -774,19 +872,43 @@ export default function LineProducerWindow({ onFoldersRemoved }) {
             </button>
           ) : null}
         </div>
-        <div className="bb-lineprod__tabs" role="tablist" aria-label="Review filters">
-          {TABS.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              role="tab"
-              aria-selected={tab === item.id}
-              className={tab === item.id ? 'is-active' : ''}
-              onClick={() => setTab(item.id)}
-            >
-              {item.label} ({counts[TAB_COUNT_KEY[item.id]]})
-            </button>
-          ))}
+        <div className="bb-lineprod__tabs">
+          <div role="tablist" aria-label="Review filters">
+            {TABS.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                aria-selected={tab === item.id}
+                className={tab === item.id ? 'is-active' : ''}
+                onClick={() => setTab(item.id)}
+              >
+                {item.label} ({counts[TAB_COUNT_KEY[item.id]]})
+              </button>
+            ))}
+          </div>
+          <label className="bb-lineprod__row-size">
+            <span>Size</span>
+            <input
+              type="range"
+              min={ROW_SIZE_MIN}
+              max={ROW_SIZE_MAX}
+              step={ROW_SIZE_STEP}
+              value={rowSize}
+              aria-label="Row and preview size"
+              onChange={(event) => {
+                const next = clampRowSize(event.target.value);
+                setRowSize(next);
+                try {
+                  window.localStorage.setItem(ROW_SIZE_KEY, String(next));
+                } catch {
+                  /* keep the in-memory size */
+                }
+              }}
+              {...helpProps('lineProducer.rowSize')}
+            />
+            <span>{rowSize}</span>
+          </label>
         </div>
         <LineProducerSelectionBar
           selectedCount={selectedCount}
@@ -799,6 +921,8 @@ export default function LineProducerWindow({ onFoldersRemoved }) {
           onApplyBulk={applyBulk}
           onClearSelection={() => { setSelectedIds(new Set()); setShowSelected(false); }}
           onToggleShowSelected={() => setShowSelected((value) => !value)}
+          onUnlockSelected={() => setSelectedRootLock(false)}
+          onLockSelected={() => setSelectedRootLock(true)}
         />
         {scan.error ? <p className="bb-lineprod__error" role="alert">{scan.error}</p> : null}
         {applyError && !applyPlan ? <p className="bb-lineprod__error" role="alert">{applyError}</p> : null}
@@ -820,6 +944,7 @@ export default function LineProducerWindow({ onFoldersRemoved }) {
           materialDefs={materialDefs}
           prefabDefs={prefabDefs}
           registry={registry}
+          rowSize={rowSize}
           onSort={onSort}
           onToggle={(id) => {
             setSelectedIds((prev) => {
@@ -841,6 +966,7 @@ export default function LineProducerWindow({ onFoldersRemoved }) {
           }}
           onSelectRow={setActiveId}
           onProposalChange={onProposalChange}
+          onToggleLock={(id, rootLocked) => onProposalChange(id, { rootLocked })}
         />
         <LineProducerInspector
           row={activeRow}
@@ -849,6 +975,7 @@ export default function LineProducerWindow({ onFoldersRemoved }) {
           materialDefs={materialDefs}
           prefabDefs={prefabDefs}
           registry={registry}
+          previewSize={previewSize}
           onProposalChange={onProposalChange}
           onFindReferences={(id) => { void findReferences(id); }}
           onChooseInterpretation={chooseInterpretation}
@@ -858,7 +985,7 @@ export default function LineProducerWindow({ onFoldersRemoved }) {
           <span>{selectionSummary(selectedCount, hiddenIds.length)}</span>
           <span>{proposedCount} proposed</span>
           <span>{counts.conflicts} conflicts</span>
-          <span className="bb-lineprod__preview-note">Only checked assets can be renamed or moved. Apply creates missing Project Content folders.</span>
+          <span className="bb-lineprod__preview-note">Only checked assets can be renamed or moved. Project Content starts unlocked. Engine Content starts locked. Unlock an Engine asset to move it between the two roots. Apply creates missing destination folders.</span>
           <button
             type="button"
             className="bb-btn"

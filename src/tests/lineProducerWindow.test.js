@@ -121,14 +121,33 @@ describe('Line Producer window', () => {
 
     await vi.waitFor(() => {
       expect(view.container.textContent).toContain('Alpha Project');
-      expect(view.container.textContent).toContain('2 eligible');
+      expect(view.container.textContent).toContain('3 eligible');
     });
 
     expect(view.container.textContent).toContain('Crate');
     expect(view.container.textContent).toContain('Box');
-    expect(view.container.textContent).not.toContain('Engine Wall');
+    expect(view.container.textContent).toContain('Engine Wall');
     expect(view.container.textContent).not.toContain('Room');
     expect(view.container.textContent).toContain('Only checked assets can be renamed or moved');
+    expect(view.container.querySelector('input[aria-label="Lock Crate to its content root"]')?.checked).toBe(false);
+    expect(view.container.querySelector('input[aria-label="Lock Engine Wall to its content root"]')?.checked).toBe(true);
+    const sizeSlider = view.container.querySelector('input[aria-label="Row and preview size"]');
+    expect(sizeSlider?.value).toBe('28');
+    expect(view.container.querySelector('tbody .bb-asset-thumb')?.style.width).toBe('28px');
+    await setValue(sizeSlider, '64');
+    expect(view.container.querySelector('input[aria-label="Row and preview size"]')?.value).toBe('64');
+    expect(view.container.querySelector('tbody .bb-asset-thumb')?.style.width).toBe('64px');
+    expect(window.localStorage.getItem('bb.lineProducer.rowSize.v1')).toBe('64');
+    await setValue(view.container.querySelector('input[aria-label="Search assets"]'), 'Crate');
+    await click(buttonByText(view.container, 'Unlock Engine Content'));
+    await setValue(view.container.querySelector('input[aria-label="Search assets"]'), '');
+    expect(view.container.querySelector('input[aria-label="Lock Engine Wall to its content root"]')?.checked).toBe(false);
+    await click(buttonByText(view.container, 'Lock Engine Content'));
+    expect(view.container.querySelector('input[aria-label="Lock Engine Wall to its content root"]')?.checked).toBe(true);
+    await click(buttonByText(view.container, 'Lock Project Content'));
+    expect(view.container.querySelector('input[aria-label="Lock Crate to its content root"]')?.checked).toBe(true);
+    await click(buttonByText(view.container, 'Unlock Project Content'));
+    expect(view.container.querySelector('input[aria-label="Lock Crate to its content root"]')?.checked).toBe(false);
     expect(buttonByText(view.container, 'Rules')?.disabled).toBe(false);
     expect(buttonByText(view.container, 'Apply Changes')?.disabled).toBe(true);
     expect(view.container.textContent).toContain('Conflicts');
@@ -384,7 +403,7 @@ describe('Line Producer window', () => {
     const view = await mount(createElement(LineProducerWindow));
     host.appendChild(view.container);
     await vi.waitFor(() => {
-      expect(view.container.textContent).toContain('3 eligible');
+      expect(view.container.textContent).toContain('4 eligible');
     });
     expect(buttonByText(view.container, 'Generate AI Suggestions')?.disabled).toBe(false);
     expect(view.container.textContent).toContain('AI: 1 asset');

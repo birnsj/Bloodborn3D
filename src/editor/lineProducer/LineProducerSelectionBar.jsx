@@ -12,6 +12,8 @@ export function LineProducerSelectionBar({
   onApplyBulk,
   onClearSelection,
   onToggleShowSelected,
+  onUnlockSelected,
+  onLockSelected,
 }) {
   if (!selectedCount && !showSelected) return null;
   return (
@@ -36,6 +38,26 @@ export function LineProducerSelectionBar({
       >
         Clear Selection
       </button>
+      {selectedCount ? (
+        <>
+          <button
+            type="button"
+            className="bb-btn"
+            onClick={onUnlockSelected}
+            {...helpProps('lineProducer.unlockSelected')}
+          >
+            Unlock selected
+          </button>
+          <button
+            type="button"
+            className="bb-btn"
+            onClick={onLockSelected}
+            {...helpProps('lineProducer.lockSelected')}
+          >
+            Lock selected
+          </button>
+        </>
+      ) : null}
       {selectedCount ? (
         <>
           <input

@@ -481,7 +481,7 @@ export function AskComposer({ variant = 'float' }) {
         <>
           <textarea
             id={`bb-ask-prompt-${variant}`}
-            className="bb-ask-composer__input bb-input"
+            className="bb-ask-composer__input bb-input bb-ai-prompt"
             value={prompt}
             placeholder="Ask anything… (Enter to send, Shift+Enter for new line)"
             disabled={busy}

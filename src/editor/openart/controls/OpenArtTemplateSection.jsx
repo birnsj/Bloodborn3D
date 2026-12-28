@@ -154,7 +154,7 @@ export function OpenArtTemplateSection({
       <label className="bb-field">
         <span className="bb-field-caption">Instructions (optional)</span>
         <textarea
-          className="bb-input bb-openart__prompt"
+          className="bb-input bb-ai-prompt bb-openart__prompt"
           rows={3}
           value={instruction}
           disabled={ui.busy}

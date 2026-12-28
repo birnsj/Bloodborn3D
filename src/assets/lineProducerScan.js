@@ -42,6 +42,38 @@ export function isUnderProjectContent(value) {
   return underRoot(value, PROJECT_CONTENT_ROOT);
 }
 
+export function lineProducerContentRoot(folderOrPath) {
+  if (isUnderEngineContent(folderOrPath)) return ENGINE_CONTENT_ROOT;
+  if (isUnderProjectContent(folderOrPath)) return PROJECT_CONTENT_ROOT;
+  return '';
+}
+
+export function lineProducerAssetRoot(asset) {
+  return lineProducerContentRoot(asset?.folder) || lineProducerContentRoot(asset?.path);
+}
+
+export function sameLineProducerRoot(left, right) {
+  const a = lineProducerContentRoot(left);
+  const b = lineProducerContentRoot(right);
+  return Boolean(a) && a === b;
+}
+
+export function lineProducerRowRoot(row) {
+  return row?.contentRoot || lineProducerAssetRoot(row) || '';
+}
+
+/** Project Content starts unlocked. Engine Content, and any unknown root, start locked. */
+export function defaultLineProducerRootLocked(rowOrRoot) {
+  const root = typeof rowOrRoot === 'string' ? rowOrRoot : lineProducerRowRoot(rowOrRoot);
+  return root !== PROJECT_CONTENT_ROOT;
+}
+
+export function lineProducerRootLocked(proposal, rowOrRoot) {
+  if (proposal?.rootLocked === false) return false;
+  if (proposal?.rootLocked === true) return true;
+  return defaultLineProducerRootLocked(rowOrRoot);
+}
+
 export function physicalFilename(path) {
   const posix = toPosixRel(path);
   const slash = posix.lastIndexOf('/');
@@ -81,8 +113,9 @@ export function lineProducerNeedsReview(asset) {
 }
 
 /**
- * True when this registry entry belongs in the Phase 1 review list.
- * Project Content ownership is taken from folder and path, not from kind.
+ * True when this registry entry belongs in the review list.
+ * Ownership is taken from folder and path, not from kind.
+ * Project Content and Engine Content are both eligible; leftover bare roots are not.
  */
 export function isEligibleLineProducerAsset(asset) {
   if (!asset?.id || !KIND_SET.has(String(asset.kind || ''))) return false;
@@ -94,9 +127,7 @@ export function isEligibleLineProducerAsset(asset) {
   if ([path, folder].some((value) => String(value || '').split('/').some((part) => part.startsWith('.')))) {
     return false;
   }
-  if (isUnderEngineContent(folder) || isUnderEngineContent(path)) return false;
-  if (folder && !isUnderProjectContent(folder) && !isUnderProjectContent(path)) return false;
-  return isUnderProjectContent(folder) || isUnderProjectContent(path);
+  return Boolean(lineProducerAssetRoot({ folder, path }));
 }
 
 function copyAsset(asset) {
@@ -115,7 +146,8 @@ function copyAsset(asset) {
 }
 
 /**
- * Snapshot eligible Project Content assets. The source registry is not mutated.
+ * Snapshot eligible Project Content and Engine Content assets.
+ * The source registry is not mutated.
  * @returns {{ assets: object[], rows: object[] }}
  */
 export function scanLineProducerRegistry(registry) {
@@ -124,6 +156,7 @@ export function scanLineProducerRegistry(registry) {
   for (const asset of source) {
     if (!isEligibleLineProducerAsset(asset)) continue;
     const copy = copyAsset(asset);
+    const contentRoot = lineProducerAssetRoot(copy);
     rows.push({
       id: copy.id,
       kind: copy.kind,
@@ -137,6 +170,7 @@ export function scanLineProducerRegistry(registry) {
       provider: generationProvider(copy),
       prompt: generationPrompt(copy),
       needsReview: lineProducerNeedsReview(copy),
+      contentRoot,
       asset: copy,
     });
   }

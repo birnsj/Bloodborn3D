@@ -346,7 +346,7 @@ export function AnimationInspectorPanel({
                 <label className="bb-field">
                   <span className="bb-field-caption">Prompt</span>
                   <textarea
-                    className="bb-input bb-animation__motion-prompt"
+                    className="bb-input bb-ai-prompt bb-animation__motion-prompt"
                     rows={3}
                     maxLength={400}
                     disabled={busy || motionBusy}

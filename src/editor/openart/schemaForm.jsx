@@ -154,7 +154,7 @@ export function SchemaField({
           <span className="bb-field-caption">{label}</span>
           {description && <span className="bb-muted bb-field-help">{description}</span>}
           <textarea
-            className="bb-input bb-openart__prompt"
+            className="bb-input bb-ai-prompt bb-openart__prompt"
             rows={3}
             value={value ?? ''}
             disabled={disabled}

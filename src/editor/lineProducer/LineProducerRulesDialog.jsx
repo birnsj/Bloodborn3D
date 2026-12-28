@@ -7,13 +7,16 @@ import {
   normalizeLineProducerRules,
   validateLineProducerFolder,
 } from '../../assets/lineProducerRules.js';
-import { PROJECT_CONTENT_ROOT } from '../../assets/projectEngineContent.js';
+import { ENGINE_CONTENT_ROOT, PROJECT_CONTENT_ROOT } from '../../assets/projectEngineContent.js';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { WindowCloseButton } from '../../ui/WindowCloseButton.jsx';
 
-function projectFolders(folders) {
+function contentFolders(folders) {
   return [...new Set((folders || []).filter((folder) => (
-    folder === PROJECT_CONTENT_ROOT || String(folder).startsWith(`${PROJECT_CONTENT_ROOT}/`)
+    folder === PROJECT_CONTENT_ROOT
+    || folder === ENGINE_CONTENT_ROOT
+    || String(folder).startsWith(`${PROJECT_CONTENT_ROOT}/`)
+    || String(folder).startsWith(`${ENGINE_CONTENT_ROOT}/`)
   )))].sort((a, b) => a.localeCompare(b));
 }
 
@@ -26,7 +29,7 @@ export function LineProducerRulesDialog({
   const [draft, setDraft] = useState(() => normalizeLineProducerRules(rules));
   const [kind, setKind] = useState(LINE_PRODUCER_KINDS[0]);
   const [error, setError] = useState('');
-  const options = useMemo(() => projectFolders(folders), [folders]);
+  const options = useMemo(() => contentFolders(folders), [folders]);
   const typeRule = draft.types[kind];
 
   const patchType = (patch) => {

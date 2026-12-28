@@ -1,5 +1,6 @@
 import { AssetThumbnail } from '../assets/AssetThumbnail.jsx';
 import { toCatalogAsset } from '../../assets/assetCatalog.js';
+import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import {
   proposalFor,
   rowStatus,
@@ -8,6 +9,7 @@ import {
 
 const COLUMNS = [
   { key: 'name', label: 'Current name' },
+  { key: 'contentRoot', label: 'Content' },
   { key: 'folder', label: 'Current folder' },
   { key: 'kind', label: 'Type' },
   { key: 'proposedName', label: 'Proposed name' },
@@ -26,11 +28,13 @@ export function LineProducerTable({
   materialDefs,
   prefabDefs,
   registry,
+  rowSize = 28,
   onSort,
   onToggle,
   onToggleAll,
   onSelectRow,
   onProposalChange,
+  onToggleLock,
 }) {
   const allSelected = rows.length > 0 && rows.every((row) => selectedIds.has(row.id));
 
@@ -48,6 +52,7 @@ export function LineProducerTable({
               />
             </th>
             <th className="bb-lineprod__thumb-col">Preview</th>
+            <th className="bb-lineprod__lock-col">Lock</th>
             {COLUMNS.map((column) => (
               <th key={column.key} className={`bb-lineprod__col-${column.key}`}>
                 <button
@@ -85,9 +90,19 @@ export function LineProducerTable({
                   />
                 </td>
                 <td className="bb-lineprod__thumb-col">
-                  <AssetThumbnail asset={catalog} size={28} />
+                  <AssetThumbnail asset={catalog} size={rowSize} />
+                </td>
+                <td className="bb-lineprod__lock-col" onClick={(event) => event.stopPropagation()}>
+                  <input
+                    type="checkbox"
+                    checked={proposal.rootLocked}
+                    aria-label={`Lock ${row.name || row.id} to its content root`}
+                    onChange={(event) => onToggleLock?.(row.id, event.target.checked)}
+                    {...helpProps('lineProducer.lock')}
+                  />
                 </td>
                 <td className="bb-lineprod__col-name" title={row.name}>{row.name}</td>
+                <td className="bb-lineprod__col-contentRoot">{row.contentRoot}</td>
                 <td className="bb-lineprod__col-folder" title={row.folder}>{row.folder}</td>
                 <td className="bb-lineprod__col-kind">{row.kindLabel}</td>
                 <td className="bb-lineprod__col-proposedName" onClick={(event) => event.stopPropagation()}>

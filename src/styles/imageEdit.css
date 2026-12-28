@@ -127,7 +127,8 @@
 
 .bb-ie__prompt-area {
   resize: vertical;
-  min-height: 5rem;
+  height: 120px;
+  min-height: 120px;
   max-height: 16rem;
 }
 

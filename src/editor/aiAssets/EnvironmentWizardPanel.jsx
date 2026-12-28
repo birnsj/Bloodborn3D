@@ -151,7 +151,7 @@ export function EnvironmentWizardPanel({ wizardId }) {
           <label className="bb-env-wizard__field">
             <span>Description</span>
             <textarea
-              className="bb-input bb-env-wizard__textarea"
+              className="bb-input bb-ai-prompt bb-env-wizard__textarea"
               rows={5}
               value={wiz.description}
               placeholder={kind.descriptionPlaceholder}

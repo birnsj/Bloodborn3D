@@ -1,6 +1,6 @@
 /**
  * Metadata-only Line Producer suggestions.
- * The model may propose a core name and a Project Content folder.
+ * The model may propose a core name and a folder in the asset's current content root.
  * Prefixes, numbering, and writes stay in the existing rule and apply steps.
  */
 import { extractJsonObject } from '../core/aiPromptText.js';
@@ -18,6 +18,7 @@ import {
   normalizeLineProducerRules,
   validateLineProducerFolder,
 } from './lineProducerRules.js';
+import { sameLineProducerRoot } from './lineProducerScan.js';
 
 // One asset per request: small local models drop or mix ids when several assets share a prompt.
 export const LINE_PRODUCER_AI_BATCH = 1;
@@ -238,7 +239,7 @@ export function buildLineProducerAiMessages(rows, rules, {
         'Identify the primary subject and return a concise human-readable core name, such as Weathered Oak Door.',
         'Do not copy a full sentence, a generation prompt, or a generic filename.',
         'Do not add a type prefix, suffix, or sequence number.',
-        'folder must stay under Project Content. Never use Engine Content.',
+        'folder must stay under the asset current content root: Project Content or Engine Content. Do not move an asset between those roots.',
         'If the evidence is not enough to identify the subject, set unresolved to true and omit a guessed name.',
         'A generic filename alone is not enough evidence.',
         'Use only the evidence provided. Do not invent unseen details.',
@@ -344,7 +345,11 @@ export function parseLineProducerAiReply(rawText, rows, rules, {
       continue;
     }
     const reason = clip(item?.reason, 160) || 'Identified from the available metadata.';
-    suggestions[row.id] = { name, folder: folder.folder, reason };
+    suggestions[row.id] = {
+      name,
+      folder: sameLineProducerRoot(row.folder, folder.folder) ? folder.folder : row.folder,
+      reason,
+    };
   }
   for (const row of rows || []) {
     if (!suggestions[row.id] && !rejected.has(row.id)) {

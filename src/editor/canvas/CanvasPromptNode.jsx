@@ -529,7 +529,7 @@ export function CanvasPromptNode({
         </div>
       ) : null}
       <textarea
-        className={`bb-canvas-prompt-node__text${listItems.length ? ' is-compact' : ''}`}
+        className={`bb-canvas-prompt-node__text bb-ai-prompt${listItems.length ? ' is-compact' : ''}`}
         value={textValue}
         placeholder={purpose.placeholder}
         aria-label="Generation prompt"

@@ -87,7 +87,7 @@ export function GenerateSkySection({ onGenerated }) {
       <label className="bb-field">
         <span className="bb-field__label">Describe the sky</span>
         <textarea
-          className="bb-input"
+          className="bb-input bb-ai-prompt"
           rows={3}
           value={prompt}
           maxLength={1000}

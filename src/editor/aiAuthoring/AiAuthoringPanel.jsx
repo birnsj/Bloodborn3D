@@ -527,7 +527,7 @@ export function AiAuthoringPanel({
         <label className="bb-field" {...helpProps('aiAuthoring.prompt')}>
           <span>Prompt</span>
           <textarea
-            className="bb-input bb-ai-authoring__prompt"
+            className="bb-input bb-ai-prompt bb-ai-authoring__prompt"
             rows={8}
             value={prompt}
             disabled={disabled || busy}

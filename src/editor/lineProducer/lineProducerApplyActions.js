@@ -3,6 +3,7 @@
  * plan still matches, call the server, then bring the open editor up to date.
  */
 import { planLineProducerApply } from '../../assets/lineProducerApply.js';
+import { lineProducerRootLocked } from '../../assets/lineProducerScan.js';
 import { fetchAssetRegistry } from '../../io/assetFileApi.js';
 import {
   applyLineProducerDisplayNames,
@@ -78,6 +79,10 @@ export async function applyReviewedPlan({
     expectedPath: change.expectedPath,
     proposedName: change.proposedName,
     proposedFolder: change.proposedFolder,
+    rootUnlocked: !lineProducerRootLocked(
+      proposals?.[change.id],
+      (liveRegistry.assets || []).find((asset) => asset.id === change.id) || change,
+    ),
   })));
   const warning = await syncEditor({
     previousAssets: liveRegistry.assets || [],

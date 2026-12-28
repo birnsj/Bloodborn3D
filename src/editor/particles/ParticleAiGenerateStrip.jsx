@@ -851,7 +851,7 @@ export function ParticleAiGenerateStrip({
         <label className="bb-field" {...helpProps('particle.aiPrompt')}>
           <span>Hint</span>
           <textarea
-            className="bb-input bb-particle-ai__prompt"
+            className="bb-input bb-ai-prompt bb-particle-ai__prompt"
             rows={6}
             value={randomPrompt}
             disabled={disabled}
@@ -895,7 +895,7 @@ export function ParticleAiGenerateStrip({
         <label className="bb-field" {...helpProps('particle.openArtPrompt')}>
           <span>Prompt</span>
           <textarea
-            className="bb-input bb-particle-ai__prompt"
+            className="bb-input bb-ai-prompt bb-particle-ai__prompt"
             rows={6}
             value={openArtPrompt}
             disabled={genDisabled}
@@ -907,7 +907,7 @@ export function ParticleAiGenerateStrip({
           <label className="bb-field" {...helpProps('particle.openArtRefinePrompt')}>
             <span>Refine prompt</span>
             <textarea
-              className="bb-input bb-particle-ai__prompt"
+              className="bb-input bb-ai-prompt bb-particle-ai__prompt"
               rows={4}
               value={openArtRefinePrompt}
               disabled={genDisabled}

@@ -11,8 +11,14 @@ import { isDiskProtectedContentFolder } from './contentFolders.js';
 
 import { normalizeAssetDisplayName } from './renameAsset.js';
 import { validateLineProducerFolder } from './lineProducerRules.js';
-import { isEligibleLineProducerAsset, physicalFilename } from './lineProducerScan.js';
-import { isUnderEngineContent } from './projectEngineContent.js';
+import {
+  isEligibleLineProducerAsset,
+  defaultLineProducerRootLocked,
+  lineProducerRootLocked,
+  physicalFilename,
+  sameLineProducerRoot,
+} from './lineProducerScan.js';
+import { ENGINE_CONTENT_ROOT, PROJECT_CONTENT_ROOT } from './projectEngineContent.js';
 
 function keyOf(folder, name) {
   return `${String(folder || '').toLowerCase()}::${String(name || '').toLowerCase()}`;
@@ -69,7 +75,7 @@ function missingFoldersFor(destinations, existingFolders) {
     for (const prefix of folderPrefixes(dest)) {
       const key = pathKey(prefix);
       if (have.has(key) || seen.has(key)) continue;
-      if (prefix === 'Project Content') continue;
+      if (prefix === PROJECT_CONTENT_ROOT || prefix === ENGINE_CONTENT_ROOT) continue;
       if (isDiskProtectedContentFolder(prefix) || isHiddenAssetRelPath(prefix)) continue;
       seen.add(key);
       created.push(prefix);
@@ -126,14 +132,14 @@ export function planLineProducerApply(input = {}) {
     const currentName = String(current.name || '');
     const proposedNameRaw = proposalName(row || { id, name: currentName, folder }, input.proposals);
     const proposedFolderRaw = proposalFolder(row || { id, name: currentName, folder }, input.proposals);
-    if (isUnderEngineContent(folder) || isUnderEngineContent(path) || !isEligibleLineProducerAsset(current)) {
+    if (!isEligibleLineProducerAsset(current)) {
       blocked.push({
         id,
         currentName,
         proposedName: proposedNameRaw,
         currentFolder: folder,
         proposedFolder: proposedFolderRaw,
-        reason: 'Only Project Content review assets can be changed here.',
+        reason: 'Only Project Content and Engine Content review assets can be changed here.',
       });
       continue;
     }
@@ -231,6 +237,17 @@ export function planLineProducerApply(input = {}) {
         continue;
       }
       proposedFolder = existingFolder(checked.folder, registryFolders) || checked.folder;
+      if (!sameLineProducerRoot(folder, proposedFolder) && lineProducerRootLocked(input.proposals?.[id], current)) {
+        blocked.push({
+          id,
+          currentName,
+          proposedName,
+          currentFolder: folder,
+          proposedFolder,
+          reason: 'Unlock this asset to move it between Project Content and Engine Content.',
+        });
+        continue;
+      }
     }
 
     const basename = physicalFilename(path);
@@ -379,6 +396,11 @@ export function revalidateLineProducerApply(registry, requested = []) {
     proposals[id] = {
       proposedName: String(item.proposedName || live?.name || ''),
       proposedFolder: String(item.proposedFolder || live?.folder || ''),
+      rootLocked: item.rootUnlocked === true
+        ? false
+        : item.rootUnlocked === false
+          ? true
+          : defaultLineProducerRootLocked(live),
     };
   }
   const plan = planLineProducerApply({

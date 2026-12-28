@@ -8,7 +8,7 @@ import {
   detachFloatingTitlebarCloseHard,
   _closeFloatingGroupForTitlebarForTests as closeFloatingGroupForTitlebar,
 } from '../editor/layout/floatingTitlebarClose.js';
-import { useFloatingWindowChrome } from '../ui/useFloatingWindowChrome.js';
+import { maximizedFloatingStyle, useFloatingWindowChrome } from '../ui/useFloatingWindowChrome.js';
 import {
   getMinimizedWindowTray,
   resetMinimizedWindowTray,
@@ -64,6 +64,7 @@ describe('window close button', () => {
     expect(read('styles/editor.css')).toMatch(/\.bb-float-resize\s*\{/);
     expect(read('styles/editor.css')).toMatch(/dv-resize-handle-bottomright/);
     expect(read('styles/editor.css')).toMatch(/\.bb-window-chrome\s*\{/);
+    expect(read('styles/editor.css')).toMatch(/\.bb-lineprod-layer:has\(\.is-maximized\)[\s\S]*?z-index:\s*999/);
   });
 
   it('closes floating groups from a titlebar host', () => {
@@ -205,35 +206,68 @@ describe('window close button', () => {
 
 describe('useFloatingWindowChrome', () => {
   it('overrides display size for minimize and maximize without mutating the base rect', () => {
-    // Lightweight exercise of the pure style helper path via a mock host.
     const host = { clientWidth: 1000, clientHeight: 800 };
-    let frame = 'normal';
-    let preMin = 'normal';
-    const apply = (base, mode) => {
-      if (mode === 'minimized') return { ...base, display: 'none' };
-      if (mode === 'maximized') {
-        return {
-          top: '8px',
-          left: '8px',
-          right: 'auto',
-          bottom: 'auto',
-          width: `${host.clientWidth - 16}px`,
-          height: `${host.clientHeight - 16}px`,
-        };
-      }
-      return base;
-    };
     const base = { top: '40px', left: '20px', width: '360px', height: '480px' };
-    frame = 'minimized';
-    preMin = 'normal';
-    expect(apply(base, frame).display).toBe('none');
-    expect(apply(base, frame).width).toBe('360px');
-    frame = 'maximized';
-    expect(apply(base, frame).width).toBe('984px');
-    expect(apply(base, frame).height).toBe('784px');
-    frame = preMin;
-    expect(apply(base, frame)).toEqual(base);
-    // Hook module stays importable for consumers / coverage of export.
+    expect({ ...base, display: 'none' }.display).toBe('none');
+    expect(maximizedFloatingStyle(host)).toEqual({
+      top: '8px',
+      left: '8px',
+      right: 'auto',
+      bottom: 'auto',
+      width: '984px',
+      height: '784px',
+    });
+    expect(base).toEqual({ top: '40px', left: '20px', width: '360px', height: '480px' });
     expect(typeof useFloatingWindowChrome).toBe('function');
+  });
+
+  it('maximizes an app-shell float into the workspace so the title bar stays below the menubar', () => {
+    const host = document.createElement('div');
+    host.className = 'bb-app';
+    host.style.setProperty('--bb-ui-scale', '1');
+    const workspace = document.createElement('div');
+    workspace.className = 'bb-workspace';
+    host.appendChild(workspace);
+    document.body.appendChild(host);
+    host.getBoundingClientRect = () => ({
+      left: 0, top: 0, width: 1500, height: 1266, right: 1500, bottom: 1266, x: 0, y: 0, toJSON() {},
+    });
+    workspace.getBoundingClientRect = () => ({
+      left: 0, top: 117, width: 1500, height: 1127, right: 1500, bottom: 1244, x: 0, y: 117, toJSON() {},
+    });
+    expect(maximizedFloatingStyle(host)).toEqual({
+      top: '125px',
+      left: '8px',
+      right: 'auto',
+      bottom: 'auto',
+      width: '1484px',
+      height: '1111px',
+    });
+    host.remove();
+  });
+
+  it('converts workspace maximize measurements back to layout pixels at UI scale', () => {
+    const host = document.createElement('div');
+    host.className = 'bb-app';
+    host.style.setProperty('--bb-ui-scale', '0.8');
+    const workspace = document.createElement('div');
+    workspace.className = 'bb-workspace';
+    host.appendChild(workspace);
+    document.body.appendChild(host);
+    host.getBoundingClientRect = () => ({
+      left: 0, top: 0, width: 1200, height: 1012.8, right: 1200, bottom: 1012.8, x: 0, y: 0, toJSON() {},
+    });
+    workspace.getBoundingClientRect = () => ({
+      left: 0, top: 93.6, width: 1200, height: 901.6, right: 1200, bottom: 995.2, x: 0, y: 93.6, toJSON() {},
+    });
+    expect(maximizedFloatingStyle(host)).toEqual({
+      top: '125px',
+      left: '8px',
+      right: 'auto',
+      bottom: 'auto',
+      width: '1484px',
+      height: '1111px',
+    });
+    host.remove();
   });
 });

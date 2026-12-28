@@ -3,8 +3,8 @@
  * Defaults are editable starter conventions, not mandatory names.
  */
 import { isValidFolderName, normalizeFolderPath } from './contentFolders.js';
-import { isUnderEngineContent, PROJECT_CONTENT_ROOT } from './projectEngineContent.js';
-import { LINE_PRODUCER_KINDS } from './lineProducerScan.js';
+import { ENGINE_CONTENT_ROOT, PROJECT_CONTENT_ROOT } from './projectEngineContent.js';
+import { LINE_PRODUCER_KINDS, lineProducerContentRoot } from './lineProducerScan.js';
 
 export const LINE_PRODUCER_RULES_SCHEMA = 1;
 
@@ -119,19 +119,16 @@ export function normalizeLineProducerRules(raw) {
 
 export function validateLineProducerFolder(folder) {
   const path = normalizeFolderPath(folder);
-  if (!path) return { ok: false, error: 'Enter a Project Content folder.' };
+  if (!path) return { ok: false, error: 'Enter a Project Content or Engine Content folder.' };
   if (path.length > MAX_LINE_PRODUCER_FOLDER) {
     return { ok: false, error: `Folder path must be ${MAX_LINE_PRODUCER_FOLDER} characters or fewer.` };
   }
-  if (isUnderEngineContent(path)) {
-    return { ok: false, error: 'Engine Content cannot be a destination.' };
-  }
-  if (path !== PROJECT_CONTENT_ROOT && !path.startsWith(`${PROJECT_CONTENT_ROOT}/`)) {
-    return { ok: false, error: 'Destination must stay under Project Content.' };
+  if (!lineProducerContentRoot(path)) {
+    return { ok: false, error: 'Destination must stay under Project Content or Engine Content.' };
   }
   const parts = path.split('/');
   for (const part of parts) {
-    if (part === PROJECT_CONTENT_ROOT) continue;
+    if (part === PROJECT_CONTENT_ROOT || part === ENGINE_CONTENT_ROOT) continue;
     if (!isValidFolderName(part)) {
       return { ok: false, error: `Invalid folder name: ${part}` };
     }

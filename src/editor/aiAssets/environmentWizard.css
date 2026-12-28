@@ -79,8 +79,9 @@
 }
 
 .bb-env-wizard__textarea {
+  height: 120px;
   resize: vertical;
-  min-height: 88px;
+  min-height: 120px;
   font-weight: 400;
 }
 

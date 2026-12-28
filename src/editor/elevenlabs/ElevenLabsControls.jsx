@@ -273,7 +273,7 @@ export function ElevenLabsControls() {
                 {mode === 'music' ? 'Music prompt' : 'Sound-effect prompt'}
               </span>
               <textarea
-                className="bb-input"
+                className="bb-input bb-ai-prompt"
                 rows={10}
                 value={form.prompt || ''}
                 disabled={ui.busy || !statusOk}

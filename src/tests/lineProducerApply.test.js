@@ -226,7 +226,7 @@ describe('Line Producer display-name apply writes', () => {
     expect(registry.assets.find((asset) => asset.id === material.asset.id).name).toBe('M_Oak');
   });
 
-  it('rejects a stale expected name and an Engine Content asset', async () => {
+  it('rejects a stale expected name and can rename an Engine Content asset', async () => {
     await freshRoot();
     const { asset } = await importTextureBuffer(PNG, 'crate.png', { name: 'Crate' });
     await expect(applyLineProducerDisplayNames({
@@ -234,7 +234,10 @@ describe('Line Producer display-name apply writes', () => {
       changes: [{ id: asset.id, expectedName: 'Old Crate', proposedName: 'Wooden Crate' }],
     })).rejects.toMatchObject({ code: 'STALE_PROPOSAL' });
 
+    await fs.mkdir(path.join(dir, 'Engine Content', 'Textures'), { recursive: true });
+    await fs.writeFile(path.join(dir, 'Engine Content', 'Textures', 'tex_engine.png'), PNG);
     const registry = await readRegistry();
+    registry.folders = [...(registry.folders || []), 'Engine Content', 'Engine Content/Textures'];
     registry.assets.push({
       id: 'tex_engine',
       kind: 'texture',
@@ -243,11 +246,11 @@ describe('Line Producer display-name apply writes', () => {
       path: 'Engine Content/Textures/tex_engine.png',
     });
     await fs.writeFile(path.join(dir, 'registry.json'), `${JSON.stringify(registry)}\n`);
-    await expect(applyLineProducerDisplayNames({
+    await applyLineProducerDisplayNames({
       projectId: getActiveProject().id,
       changes: [{ id: 'tex_engine', expectedName: 'Engine Wall', proposedName: 'T_Engine_Wall' }],
-    })).rejects.toThrow(/Project Content|blocked|Only Project Content/i);
-    expect((await readRegistry()).assets.find((item) => item.id === 'tex_engine').name).toBe('Engine Wall');
+    });
+    expect((await readRegistry()).assets.find((item) => item.id === 'tex_engine').name).toBe('T_Engine_Wall');
   });
 
   it('rolls back definition names when the registry write fails', async () => {

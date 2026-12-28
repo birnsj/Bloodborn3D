@@ -2,12 +2,12 @@
 export const LINE_PRODUCER_HELP = {
   'tools.lineProducer': {
     title: 'Line Producer',
-    body: 'Review Project Content assets: names, folders, and metadata.',
-    tips: 'Apply Changes writes approved display names and folder moves for checked assets. Rules can be saved per project.',
+    body: 'Review Project Content and Engine Content assets: names, folders, and metadata.',
+    tips: 'Apply Changes writes approved display names and folder moves for checked assets. Project Content starts unlocked. Engine Content starts locked. Rules can be saved per project.',
   },
   'lineProducer.scan': {
     title: 'Scan Project',
-    body: 'Reads the active project registry and lists eligible Project Content assets.',
+    body: 'Reads the active project registry and lists eligible Project Content and Engine Content assets.',
   },
   'lineProducer.search': {
     title: 'Search',
@@ -16,6 +16,42 @@ export const LINE_PRODUCER_HELP = {
   'lineProducer.typeFilter': {
     title: 'Asset type',
     body: 'Shows one asset type, or every eligible type.',
+  },
+  'lineProducer.rootFilter': {
+    title: 'Content root',
+    body: 'Shows Project Content, Engine Content, or both. The two roots stay separate in this list.',
+  },
+  'lineProducer.rowSize': {
+    title: 'Row and preview size',
+    body: 'Scales the review-table rows, row previews, and inspector preview. The size is remembered.',
+  },
+  'lineProducer.lock': {
+    title: 'Lock to content root',
+    body: 'Keeps this asset in Project Content or Engine Content. Project Content starts unlocked. Engine Content starts locked.',
+  },
+  'lineProducer.unlockSelected': {
+    title: 'Unlock selected',
+    body: 'Unlocks the selected assets so they can move between Project Content and Engine Content.',
+  },
+  'lineProducer.lockSelected': {
+    title: 'Lock selected',
+    body: 'Locks the selected assets to their current content root.',
+  },
+  'lineProducer.unlockProject': {
+    title: 'Unlock Project Content',
+    body: 'Unlocks every eligible Project Content asset, including rows hidden by the current filters.',
+  },
+  'lineProducer.lockProject': {
+    title: 'Lock Project Content',
+    body: 'Locks every eligible Project Content asset to Project Content.',
+  },
+  'lineProducer.unlockEngine': {
+    title: 'Unlock Engine Content',
+    body: 'Unlocks every eligible Engine Content asset, including rows hidden by the current filters.',
+  },
+  'lineProducer.lockEngine': {
+    title: 'Lock Engine Content',
+    body: 'Locks every eligible Engine Content asset to Engine Content.',
   },
   'lineProducer.rules': {
     title: 'Rules',
@@ -27,7 +63,7 @@ export const LINE_PRODUCER_HELP = {
   },
   'lineProducer.rulesFolder': {
     title: 'Destination folder',
-    body: 'Choose an existing Project Content folder or type a new path. Apply creates missing destination folders.',
+    body: 'Choose an existing Project Content or Engine Content folder, or type a new path. Apply creates missing destination folders. A locked asset stays in its current root.',
   },
   'lineProducer.showSelected': {
     title: 'Show Selected',

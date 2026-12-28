@@ -2,12 +2,14 @@
  * Search, type filter, review tabs and column sorting for Line Producer rows.
  * Works on scan snapshots plus in-memory proposals. Does not touch the registry.
  */
+import { lineProducerRootLocked } from '../../assets/lineProducerScan.js';
 
 export function proposalFor(row, proposals) {
   const draft = proposals?.[row.id];
   return {
     proposedName: draft?.proposedName ?? row.name,
     proposedFolder: draft?.proposedFolder ?? row.folder,
+    rootLocked: lineProducerRootLocked(draft, row),
     manual: draft?.manual === true,
     needsReview: draft?.needsReview === true || row.needsReview === true,
     reason: draft?.reason || '',
@@ -52,6 +54,7 @@ function haystack(row, proposals) {
     row.id,
     row.name,
     row.folder,
+    row.contentRoot,
     row.kind,
     row.kindLabel,
     row.filename,
@@ -65,6 +68,7 @@ function haystack(row, proposals) {
 export function filterLineProducerRows(rows, {
   query = '',
   kind = '',
+  root = '',
   tab = 'all',
   proposals = {},
   conflicts = {},
@@ -72,6 +76,7 @@ export function filterLineProducerRows(rows, {
   const needle = String(query || '').trim().toLowerCase();
   return (rows || []).filter((row) => {
     if (kind && row.kind !== kind) return false;
+    if (root && row.contentRoot !== root) return false;
     if (needle && !haystack(row, proposals).includes(needle)) return false;
     const status = rowStatus(row, proposals, conflicts);
     if (tab === 'unchanged') return status === 'unchanged';
@@ -107,6 +112,9 @@ export function sortLineProducerRows(rows, {
     } else if (key === 'kind') {
       av = a.kindLabel || a.kind;
       bv = b.kindLabel || b.kind;
+    } else if (key === 'contentRoot') {
+      av = a.contentRoot;
+      bv = b.contentRoot;
     } else if (key === 'folder') {
       av = a.folder;
       bv = b.folder;

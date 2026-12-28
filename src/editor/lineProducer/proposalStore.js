@@ -2,6 +2,7 @@
  * Temporary Line Producer proposals. Nothing here is written to disk or the registry.
  * Keys are stable asset ids.
  */
+import { defaultLineProducerRootLocked } from '../../assets/lineProducerScan.js';
 
 const REVIEW_FIELDS = [
   'visualName',
@@ -20,6 +21,7 @@ function blankProposal(row) {
     proposedFolder: row.folder,
     baseName: row.name,
     baseFolder: row.folder,
+    rootLocked: defaultLineProducerRootLocked(row),
     manual: false,
     needsReview: Boolean(row.needsReview),
     reason: '',
@@ -69,6 +71,7 @@ export function createProposalStore() {
       baseFolder: current.baseFolder,
       proposedName: patch.proposedName ?? current.proposedName,
       proposedFolder: patch.proposedFolder ?? current.proposedFolder,
+      rootLocked: patch.rootLocked ?? current.rootLocked,
       // Callers spread the current proposal, which still has manual:false.
       // The explicit edit flag has to win, or Generate would replace the edit.
       manual: manual === true ? true : (patch.manual ?? current.manual === true),
@@ -112,7 +115,15 @@ export function createProposalStore() {
         if (!replaceManual && next[id]?.manual) continue;
         const { baseName, baseFolder } = next[id] || {};
         // A conflict hold keeps a manual edit as it was.
-        next[id] = { ...proposal, baseName, baseFolder, manual: proposal.manual === true };
+        next[id] = {
+          ...proposal,
+          baseName,
+          baseFolder,
+          rootLocked: typeof next[id]?.rootLocked === 'boolean'
+            ? next[id].rootLocked
+            : proposal.rootLocked,
+          manual: proposal.manual === true,
+        };
       }
       proposals = next;
       emit();

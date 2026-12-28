@@ -1,6 +1,6 @@
 /**
  * Dev-only Line Producer apply API.
- * Applies display names and Project Content folder moves under one journal.
+ * Applies display names and Project Content / Engine Content folder moves under one journal.
  * Recovery order: Content Browser folder-op journal first, then this journal.
  * This module never writes `.bb-folder-op.json`.
  */
@@ -35,6 +35,7 @@ import {
   removeEmptyCreatedFolders,
   settleMovedFiles,
 } from './lineProducerApplyDisk.js';
+import { preflightLineProducerScope } from './lineProducerScopePreflight.js';
 import {
   clearLineProducerApplyJournal,
   clearLineProducerLastApply,
@@ -272,7 +273,7 @@ async function applyRegistryChanges(registry, changes) {
     if (index < 0) throw httpError(`Asset not found: ${change.id}`, 'NOT_FOUND', 404);
     const current = registry.assets[index];
     if (!isEligibleLineProducerAsset(current)) {
-      throw httpError('Only Project Content review assets can be changed here.', 'ENGINE_CONTENT', 409);
+      throw httpError('Only Project Content and Engine Content review assets can be changed here.', 'ENGINE_CONTENT', 409);
     }
     let next = { ...current };
     if (change.afterName !== change.beforeName) {
@@ -347,6 +348,7 @@ function requestedFromBody(changes) {
     expectedPath: item.expectedPath ?? item.path,
     proposedName: String(item.proposedName || ''),
     proposedFolder: item.proposedFolder ?? item.currentFolder,
+    rootUnlocked: item.rootUnlocked === true ? true : (item.rootUnlocked === false ? false : undefined),
   })).filter((item) => item.id);
 }
 
@@ -361,6 +363,10 @@ async function checkedPlan(registry, requested) {
   });
   if (diskBlocked.length) {
     throw httpError(diskBlocked[0].reason, 'BLOCKED', 400);
+  }
+  const scopeBlocked = await preflightLineProducerScope(checked.plan, registry);
+  if (scopeBlocked.length) {
+    throw httpError(scopeBlocked[0].reason, 'BLOCKED', 400);
   }
   return checked.plan;
 }
@@ -381,12 +387,16 @@ export async function preflightLineProducerChanges({ projectId, changes } = {}) 
           registryAssets: registry.assets || [],
         })
         : [];
+      const scopeBlocked = checked.ok && diskBlocked.length === 0
+        ? await preflightLineProducerScope(checked.plan, registry)
+        : [];
+      const blocked = [...diskBlocked, ...scopeBlocked];
       return {
-        ok: checked.ok && diskBlocked.length === 0,
-        error: checked.ok ? (diskBlocked[0]?.reason || '') : checked.error,
-        code: checked.ok ? (diskBlocked.length ? 'BLOCKED' : '') : checked.code,
+        ok: checked.ok && blocked.length === 0,
+        error: checked.ok ? (blocked[0]?.reason || '') : checked.error,
+        code: checked.ok ? (blocked.length ? 'BLOCKED' : '') : checked.code,
         plan: checked.plan,
-        diskBlocked,
+        diskBlocked: blocked,
       };
     });
   });

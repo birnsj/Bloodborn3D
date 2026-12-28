@@ -425,7 +425,7 @@ export function ArtPreviewDetail({
             <label className="bb-field">
               <span className="bb-field-caption">Working generation prompt</span>
               <textarea
-                className="bb-input bb-openart__prompt"
+                className="bb-input bb-ai-prompt bb-openart__prompt"
                 rows={10}
                 value={workingPrompt}
                 disabled={busy}

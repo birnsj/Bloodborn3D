@@ -2,8 +2,12 @@
  * Deterministic Line Producer proposal generation.
  * Always starts from the scanned row, never from a previous proposal.
  */
-import { PROJECT_CONTENT_ROOT } from './projectEngineContent.js';
-import { LINE_PRODUCER_KIND_LABELS } from './lineProducerScan.js';
+import {
+  LINE_PRODUCER_KIND_LABELS,
+  lineProducerAssetRoot,
+  lineProducerRootLocked,
+  sameLineProducerRoot,
+} from './lineProducerScan.js';
 import {
   applyAffixes,
   describeAssetName,
@@ -20,7 +24,7 @@ import {
   validateLineProducerFolder,
 } from './lineProducerRules.js';
 
-function kindFolder(kind) {
+function kindFolder(kind, row) {
   const labels = {
     texture: 'Textures',
     mesh: 'Meshes',
@@ -30,14 +34,26 @@ function kindFolder(kind) {
     video: 'Videos',
     particle: 'Particles',
   };
-  return `${PROJECT_CONTENT_ROOT}/${labels[kind] || LINE_PRODUCER_KIND_LABELS[kind] || 'Misc'}`;
+  const root = lineProducerAssetRoot(row) || row.contentRoot || 'Project Content';
+  return `${root}/${labels[kind] || LINE_PRODUCER_KIND_LABELS[kind] || 'Misc'}`;
 }
 
-function proposedFolderFor(row, rules, typeRule) {
+function keepFolderInRoot(row, folder, proposals) {
+  if (sameLineProducerRoot(row.folder, folder)) return { folder, crossed: false };
+  if (!lineProducerRootLocked(proposals?.[row.id], row)) return { folder, crossed: true };
+  return {
+    folder: row.folder,
+    crossed: true,
+    locked: true,
+    reason: 'Kept the current folder. Unlock this asset to move it between Project Content and Engine Content.',
+  };
+}
+
+function proposedFolderFor(row, rules, typeRule, proposals) {
   if (typeRule.preserveFolder) {
     return { folder: row.folder, reason: 'Kept the current folder.' };
   }
-  let folder = typeRule.destinationFolder || row.folder || kindFolder(row.kind);
+  let folder = typeRule.destinationFolder || row.folder || kindFolder(row.kind, row);
   const extras = [];
   if (rules.subfolders.byKind) extras.push(LINE_PRODUCER_KIND_LABELS[row.kind] || row.kind);
   if (rules.subfolders.byTag) {
@@ -58,11 +74,15 @@ function proposedFolderFor(row, rules, typeRule) {
   if (!checked.ok) {
     return { folder: row.folder, reason: checked.error, invalid: true };
   }
+  const rooted = keepFolderInRoot(row, checked.folder, proposals);
+  if (rooted.locked) {
+    return { folder: rooted.folder, reason: rooted.reason };
+  }
   return {
-    folder: checked.folder,
+    folder: rooted.folder,
     reason: extras.length
-      ? `Proposed ${checked.folder} from the folder rules.`
-      : `Proposed ${checked.folder}.`,
+      ? `Proposed ${rooted.folder} from the folder rules.`
+      : `Proposed ${rooted.folder}.`,
   };
 }
 
@@ -135,20 +155,25 @@ function applyGroupNumbering(entries, typeRules) {
   }
 }
 
-function draftForAiRow(row, rules, typeRule, override) {
+function draftForAiRow(row, rules, typeRule, override, proposals) {
   const { numbering } = typeRule;
   const bare = stripAffixes(String(override?.name || ''), typeRule.prefix, typeRule.suffix);
   const core = formatAssetName(bare, typeRule.namingFormat);
   const proposedName = applyAffixes(core, typeRule.prefix, typeRule.suffix);
-  const ruled = proposedFolderFor(row, rules, typeRule);
+  const ruled = proposedFolderFor(row, rules, typeRule, proposals);
   const configured = typeRule.preserveFolder || Boolean(typeRule.destinationFolder);
   const suggested = configured
     ? { ok: true, folder: ruled.folder }
     : validateLineProducerFolder(override?.folder || ruled.folder);
-  const folder = suggested.ok ? suggested.folder : ruled.folder;
+  const rooted = suggested.ok
+    ? keepFolderInRoot(row, suggested.folder, proposals)
+    : { folder: ruled.folder, locked: false };
+  const folder = rooted.locked ? rooted.folder : (suggested.ok ? rooted.folder : ruled.folder);
   const reasons = [
     override?.reason || 'Used an AI suggestion from the existing metadata.',
-    suggested.ok ? (configured ? ruled.reason : `Proposed ${folder}.`) : suggested.error,
+    rooted.locked
+      ? rooted.reason
+      : (suggested.ok ? (configured ? ruled.reason : `Proposed ${folder}.`) : suggested.error),
   ];
   if (typeRule.namingFormat !== 'preserve') {
     reasons.push(`Applied ${typeRule.namingFormat} naming.`);
@@ -174,7 +199,7 @@ function draftForAiRow(row, rules, typeRule, override) {
   };
 }
 
-function draftForRow(row, rules, typeRule) {
+function draftForRow(row, rules, typeRule, proposals) {
   if (!typeRule?.enabled) {
     return {
       id: row.id,
@@ -203,7 +228,7 @@ function draftForRow(row, rules, typeRule) {
   const proposedName = described.needsReview && !core
     ? row.name
     : applyAffixes(core || row.name, typeRule.prefix, typeRule.suffix);
-  const folder = proposedFolderFor(row, rules, typeRule);
+  const folder = proposedFolderFor(row, rules, typeRule, proposals);
   const reasons = [described.reason, folder.reason].filter(Boolean);
   if (typeRule.namingFormat !== 'preserve') {
     reasons.push(`Applied ${typeRule.namingFormat} naming.`);
@@ -278,8 +303,8 @@ export function generateLineProducerProposals(rows, rules, {
     }
     const override = overrides?.[row.id];
     drafts.push(override && typeRule?.enabled
-      ? draftForAiRow(row, normalized, typeRule, override)
-      : draftForRow(row, normalized, typeRule));
+      ? draftForAiRow(row, normalized, typeRule, override, proposals)
+      : draftForRow(row, normalized, typeRule, proposals));
   }
 
   const scannedIds = new Set((rows || []).map((row) => row.id));

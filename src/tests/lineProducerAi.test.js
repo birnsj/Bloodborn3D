@@ -96,7 +96,7 @@ describe('Line Producer AI suggestions', () => {
     expect(messages[0].content).toMatch(/evidence only/);
   });
 
-  it('rejects bad JSON, unknown ids, Engine Content, and names that are not descriptive', () => {
+  it('rejects bad JSON, unknown ids, and names that are not descriptive', () => {
     const generic = row({
       id: 'tex_abc123456789',
       name: 'tex_abc123456789',
@@ -111,8 +111,7 @@ describe('Line Producer AI suggestions', () => {
     const engine = parseLineProducerAiReply(JSON.stringify({
       suggestions: [{ id: 'a1', name: 'Oak Crate', folder: 'Engine Content/Textures' }],
     }), [generic], RULES);
-    expect(engine.suggestions[generic.id]).toBeUndefined();
-    expect(engine.errors.join(' ')).toMatch(/Engine Content/);
+    expect(engine.suggestions[generic.id].folder).toBe(generic.folder);
     const vague = parseLineProducerAiReply(JSON.stringify({
       suggestions: [{ id: 'a1', name: 'texture', folder: 'Project Content/Textures' }],
     }), [generic], RULES);

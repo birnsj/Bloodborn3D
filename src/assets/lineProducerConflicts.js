@@ -12,7 +12,11 @@ import {
   validateLineProducerFolder,
 } from './lineProducerRules.js';
 import { normalizeAssetDisplayName } from './renameAsset.js';
-import { physicalFilename } from './lineProducerScan.js';
+import {
+  lineProducerRootLocked,
+  physicalFilename,
+  sameLineProducerRoot,
+} from './lineProducerScan.js';
 
 function keyOf(folder, name) {
   return `${String(folder || '').toLowerCase()}::${String(name || '').toLowerCase()}`;
@@ -137,6 +141,14 @@ export function detectLineProducerConflicts(
       if (!named.ok && !issues.includes(named.error)) issues.push(named.error);
       const checked = validateLineProducerFolder(draftFolder);
       if (!checked.ok && !issues.includes(checked.error)) issues.push(checked.error);
+    }
+    if (
+      pathKey(draftFolder) !== pathKey(row.folder)
+      && !sameLineProducerRoot(row.folder, draftFolder)
+      && lineProducerRootLocked(proposals?.[row.id], row)
+    ) {
+      const lockReason = 'Unlock this asset to move it between Project Content and Engine Content.';
+      if (!issues.includes(lockReason)) issues.push(lockReason);
     }
     if (draftName.length > MAX_LINE_PRODUCER_NAME && !issues.some((issue) => /128/.test(issue))) {
       issues.push(`Name must be ${MAX_LINE_PRODUCER_NAME} characters or fewer.`);

@@ -9,7 +9,8 @@
 }
 
 .bb-meshy-controls__prompt-input {
-  min-height: 72px;
+  height: 120px;
+  min-height: 120px;
   resize: vertical;
 }
 

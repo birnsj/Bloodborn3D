@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   filterLineProducerRows,
+  proposalFor,
   reviewTabCounts,
   rowHasProposal,
   rowStatus,
@@ -38,6 +39,20 @@ describe('Line Producer query and proposals', () => {
     expect(searched.map((item) => item.id)).toEqual(['tex_b']);
     const meshes = filterLineProducerRows(rows, { kind: 'mesh' });
     expect(meshes.map((item) => item.id)).toEqual(['mesh_c']);
+    const engineRows = [
+      ...rows.map((item) => ({ ...item, contentRoot: 'Project Content' })),
+      {
+        ...row({
+          id: 'tex_engine',
+          name: 'Engine Wall',
+          folder: 'Engine Content/Textures',
+          path: 'Engine Content/Textures/tex_engine.png',
+        }),
+        contentRoot: 'Engine Content',
+      },
+    ];
+    expect(filterLineProducerRows(engineRows, { root: 'Engine Content' }).map((item) => item.id))
+      .toEqual(['tex_engine']);
     const sorted = sortLineProducerRows(rows, { key: 'name', direction: 'asc' });
     expect(sorted.map((item) => item.id)).toEqual(['tex_d', 'tex_a', 'tex_b', 'mesh_c']);
     const desc = sortLineProducerRows(rows, { key: 'folder', direction: 'desc' });
@@ -50,8 +65,22 @@ describe('Line Producer query and proposals', () => {
     expect(store.getSnapshot().tex_a).toMatchObject({
       proposedName: 'Alcove',
       proposedFolder: 'Project Content/Textures',
+      rootLocked: false,
       manual: false,
     });
+    const engineRow = {
+      ...row({
+        id: 'tex_engine',
+        name: 'Engine Wall',
+        folder: 'Engine Content/Textures',
+        path: 'Engine Content/Textures/tex_engine.png',
+      }),
+      contentRoot: 'Engine Content',
+    };
+    store.seedFromRows([...rows, engineRow]);
+    expect(store.getSnapshot().tex_engine.rootLocked).toBe(true);
+    expect(proposalFor(engineRow, store.getSnapshot()).rootLocked).toBe(true);
+    expect(proposalFor(rows[1], store.getSnapshot()).rootLocked).toBe(false);
     store.setProposal('tex_a', { proposedName: 'Alcove Wall', proposedFolder: 'Project Content/Textures' });
     expect(rowHasProposal(rows[1], store.getSnapshot())).toBe(true);
     expect(rowStatus(rows[1], store.getSnapshot())).toBe('proposed');

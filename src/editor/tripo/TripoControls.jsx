@@ -358,7 +358,7 @@ export function TripoControls() {
             <label className="bb-field bb-meshy-controls__prompt">
               <span className="bb-field-caption">Prompt</span>
               <textarea
-                className="bb-input bb-meshy-controls__prompt-input"
+                className="bb-input bb-ai-prompt bb-meshy-controls__prompt-input"
                 rows={4}
                 value={ui.prompt}
                 disabled={ui.busy}

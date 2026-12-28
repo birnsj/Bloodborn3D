@@ -1244,6 +1244,14 @@ body.bb-dock-drag-through .dv-resize-container {
   display: none !important;
 }
 
+/* Maximized app-shell floats sit above dock windows and stay under the menubar. */
+.bb-ask-layer:has(.is-maximized),
+.bb-project-art-float-layer:has(.is-maximized),
+.bb-modpiece-layer:has(.is-maximized),
+.bb-lineprod-layer:has(.is-maximized) {
+  z-index: 999;
+}
+
 .bb-minimized-tray {
   display: flex;
   align-items: center;
@@ -3452,10 +3460,10 @@ body.bb-dock-drag-through .dv-resize-container {
 }
 
 .bb-ask-composer__input.bb-input {
-  flex: 1 1 auto;
-  height: auto;
+  flex: 0 0 auto;
+  height: 120px;
   min-height: 120px;
-  resize: none;
+  resize: vertical;
   width: 100%;
   padding: 8px 10px;
   line-height: 1.4;
@@ -6291,12 +6299,29 @@ body.bb-dock-drag-through .dv-resize-container {
   font-weight: 500;
 }
 
+/* Shared AI prompt size. `.bb-input` would otherwise collapse to one row. */
+.bb-input.bb-ai-prompt,
+.bb-ie__prompt-area.bb-ai-prompt,
+.bb-ask-composer__input.bb-ai-prompt,
+.bb-canvas-prompt-node__text.bb-ai-prompt {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 120px;
+  min-height: 120px;
+  resize: vertical;
+  line-height: 1.4;
+  padding: 8px 10px;
+  font-weight: 500;
+  white-space: pre-wrap;
+}
+
 /* Shared AI Authoring prompt — `.bb-input` would otherwise collapse to one row. */
 .bb-ai-authoring__prompt {
   display: block;
   width: 100%;
-  height: auto;
-  min-height: 10em;
+  height: 120px;
+  min-height: 120px;
   resize: vertical;
   line-height: 1.4;
   padding: 8px 10px;
@@ -6853,8 +6878,8 @@ body.bb-dock-drag-through .dv-resize-container {
 .bb-particle-ai__prompt {
   display: block;
   width: 100%;
-  height: auto;
-  min-height: 7.5em;
+  height: 120px;
+  min-height: 120px;
   resize: vertical;
   line-height: 1.4;
   padding: 8px 10px;
@@ -11043,7 +11068,7 @@ body.bb-dock-drag-through .dv-resize-container {
   width: 100%;
   min-height: 120px;
   max-height: 40vh;
-  height: auto;
+  height: 120px;
   padding: 8px;
   resize: vertical;
   line-height: 1.35;
@@ -11628,7 +11653,8 @@ body.bb-dock-drag-through .dv-resize-container {
 
 .bb-meshy-controls__texture-prompt-input {
   width: 100%;
-  min-height: 4.5em;
+  height: 120px;
+  min-height: 120px;
   resize: vertical;
   line-height: 1.35;
 }
@@ -13448,8 +13474,9 @@ body.bb-dock-drag-through .dv-resize-container {
 }
 
 .bb-animation__motion-prompt {
+  height: 120px;
   resize: vertical;
-  min-height: 4.5em;
+  min-height: 120px;
   font: inherit;
 }
 

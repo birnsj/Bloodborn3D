@@ -571,7 +571,7 @@ export function TripoMcpControls() {
             <label className="bb-field" {...helpProps('tripoMcp.prompt')}>
               <span className="bb-field-caption">Prompt</span>
               <textarea
-                className="bb-input"
+                className="bb-input bb-ai-prompt"
                 rows={4}
                 maxLength={1024}
                 value={form.prompt || ''}

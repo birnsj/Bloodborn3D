@@ -108,7 +108,7 @@ export function ImageEditPromptSection({
             </select>
           </label>
           <textarea
-            className="bb-ie__prompt-area"
+            className="bb-ie__prompt-area bb-ai-prompt"
             rows={5}
             value={reverseText}
             onChange={(e) => setReverseText(e.target.value)}

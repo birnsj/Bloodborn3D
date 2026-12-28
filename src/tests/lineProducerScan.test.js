@@ -3,7 +3,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
+  defaultLineProducerRootLocked,
   isEligibleLineProducerAsset,
+  lineProducerRootLocked,
   scanLineProducerRegistry,
 } from '../assets/lineProducerScan.js';
 
@@ -46,7 +48,7 @@ describe('Line Producer scan', () => {
     ]);
   });
 
-  it('excludes Engine Content even when the kind is otherwise eligible', () => {
+  it('includes Engine Content when the kind is otherwise eligible and records the content root', () => {
     const engineTexture = asset({
       id: 'tex_engine',
       kind: 'texture',
@@ -54,9 +56,15 @@ describe('Line Producer scan', () => {
       folder: 'Engine Content/Textures',
       path: 'Engine Content/Textures/tex_engine.png',
     });
-    expect(isEligibleLineProducerAsset(engineTexture)).toBe(false);
-    expect(scanLineProducerRegistry({ assets: [PROJECT_TEXTURE, engineTexture] }).rows.map((row) => row.id))
-      .toEqual(['tex_crate']);
+    expect(isEligibleLineProducerAsset(engineTexture)).toBe(true);
+    const { rows } = scanLineProducerRegistry({ assets: [PROJECT_TEXTURE, engineTexture] });
+    expect(rows.map((row) => row.id).sort()).toEqual(['tex_crate', 'tex_engine']);
+    expect(rows.find((row) => row.id === 'tex_crate').contentRoot).toBe('Project Content');
+    expect(rows.find((row) => row.id === 'tex_engine').contentRoot).toBe('Engine Content');
+    expect(defaultLineProducerRootLocked(rows.find((row) => row.id === 'tex_crate'))).toBe(false);
+    expect(defaultLineProducerRootLocked(rows.find((row) => row.id === 'tex_engine'))).toBe(true);
+    expect(lineProducerRootLocked(null, rows.find((row) => row.id === 'tex_crate'))).toBe(false);
+    expect(lineProducerRootLocked({ rootLocked: true }, rows.find((row) => row.id === 'tex_crate'))).toBe(true);
   });
 
   it('does not treat a Project Content texture as engine from kind alone', () => {
@@ -171,12 +179,13 @@ describe('Line Producer scan', () => {
     expect(missing.needsReview).toBe(true);
   });
 
-  it('scans the shipped BloodBound registry without listing Engine Content', () => {
+  it('scans the shipped BloodBound registry for both Project Content and Engine Content', () => {
     const registry = JSON.parse(fs.readFileSync(path.join(ROOT, 'public/assets/registry.json'), 'utf8'));
     const { rows } = scanLineProducerRegistry(registry);
     expect(rows.length).toBeGreaterThan(0);
-    expect(rows.every((row) => row.folder.startsWith('Project Content') || row.path.startsWith('Project Content'))).toBe(true);
-    expect(rows.some((row) => row.folder.startsWith('Engine Content') || row.path.startsWith('Engine Content'))).toBe(false);
+    expect(rows.some((row) => row.contentRoot === 'Project Content')).toBe(true);
+    expect(rows.some((row) => row.contentRoot === 'Engine Content')).toBe(true);
+    expect(rows.every((row) => row.contentRoot === 'Project Content' || row.contentRoot === 'Engine Content')).toBe(true);
     expect(rows.every((row) => ['texture', 'mesh', 'material', 'prefab', 'audio', 'video', 'particle'].includes(row.kind))).toBe(true);
   });
 });

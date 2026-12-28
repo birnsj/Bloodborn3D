@@ -44,6 +44,14 @@ export function LineProducerApplyDialog({
           render={(item) => `${item.currentName} → ${item.proposedName} · ${item.currentFolder} → ${item.proposedFolder}`}
         />
         <NameList
+          title="Content root changes"
+          items={(plan?.changes || []).filter((item) => (
+            String(item.currentFolder || '').split('/')[0] !== String(item.proposedFolder || '').split('/')[0]
+          ))}
+          empty="No assets change content root."
+          render={(item) => `${item.currentName}: ${item.currentFolder} → ${item.proposedFolder}`}
+        />
+        <NameList
           title="Folders to create"
           items={(plan?.foldersToCreate || []).map((folder) => ({ id: folder, folder }))}
           empty="No new folders are needed."

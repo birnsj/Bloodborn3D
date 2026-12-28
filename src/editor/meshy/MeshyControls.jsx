@@ -352,7 +352,7 @@ export function MeshyControls() {
         <label className="bb-field bb-meshy-controls__texture-prompt" {...helpProps('meshy.texturePrompt')}>
           <span className="bb-field-caption">Texture prompt</span>
           <textarea
-            className="bb-input bb-meshy-controls__texture-prompt-input"
+            className="bb-input bb-ai-prompt bb-meshy-controls__texture-prompt-input"
             rows={3}
             maxLength={800}
             value={form.texture_prompt || ''}

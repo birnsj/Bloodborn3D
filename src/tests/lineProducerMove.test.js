@@ -121,8 +121,44 @@ describe('Line Producer move planner', () => {
     expect(reused.changes[0].proposedFolder).toBe('Project Content/Textures/Props');
     expect(reused.foldersToCreate).toEqual([]);
 
+    const unlockedProjectCrossRoot = planLineProducerApply({
+      rows,
+      proposals: { tex_a: { proposedName: 'Crate', proposedFolder: 'Engine Content/Textures' } },
+      selectedIds: ['tex_a'],
+      registryAssets: rows,
+      registryFolders: ['Project Content/Textures', 'Engine Content/Textures'],
+    });
+    expect(unlockedProjectCrossRoot.canApply).toBe(true);
+    expect(unlockedProjectCrossRoot.changes[0].proposedFolder).toBe('Engine Content/Textures');
+
+    const lockedCrossRoot = planLineProducerApply({
+      rows,
+      proposals: { tex_a: { proposedName: 'Crate', proposedFolder: 'Engine Content/Textures', rootLocked: true } },
+      selectedIds: ['tex_a'],
+      registryAssets: rows,
+      registryFolders: ['Project Content/Textures', 'Engine Content/Textures'],
+    });
+    expect(lockedCrossRoot.canApply).toBe(false);
+    expect(lockedCrossRoot.blocked[0].reason).toMatch(/Unlock this asset/);
+
+    const engineRows = [{
+      id: 'tex_engine',
+      kind: 'texture',
+      name: 'Engine Wall',
+      folder: 'Engine Content/Textures',
+      path: 'Engine Content/Textures/tex_engine.png',
+    }];
+    const lockedEngineCrossRoot = planLineProducerApply({
+      rows: engineRows,
+      proposals: { tex_engine: { proposedName: 'Engine Wall', proposedFolder: 'Project Content/Textures' } },
+      selectedIds: ['tex_engine'],
+      registryAssets: engineRows,
+      registryFolders: ['Project Content/Textures', 'Engine Content/Textures'],
+    });
+    expect(lockedEngineCrossRoot.canApply).toBe(false);
+    expect(lockedEngineCrossRoot.blocked[0].reason).toMatch(/Unlock this asset/);
+
     for (const folder of [
-      'Engine Content/Textures',
       'Project Content/Textures/.hidden',
       'Project Content/Textures/CON',
       `Project Content/Textures/${'A'.repeat(200)}`,
@@ -263,7 +299,7 @@ describe('Line Producer move writes', () => {
     expect(prefabDef.name).toBe('PF_Crate');
   });
 
-  it('rejects destination collisions, unregistered files, missing sources, Engine Content, and loose GLTF', async () => {
+  it('rejects destination collisions, unregistered files, missing sources, locked root moves, and loose GLTF', async () => {
     await freshRoot();
     const first = await importTextureBuffer(PNG, 'src.png', { name: 'Src', folder: 'Project Content/Textures' });
     const second = await importTextureBuffer(PNG, 'other.png', { name: 'Other', folder: 'Project Content/Textures' });
@@ -344,7 +380,7 @@ describe('Line Producer move writes', () => {
         proposedName: 'Engine Wall',
         proposedFolder: 'Project Content/Textures',
       }],
-    })).rejects.toThrow(/Project Content/i);
+    })).rejects.toThrow(/Unlock this asset/i);
 
     const gltf = await importMeshBuffer(Buffer.from(JSON.stringify({
       asset: { version: '2.0' },

@@ -24,6 +24,7 @@ import {
   normalizeLineProducerRules,
   validateLineProducerFolder,
 } from './lineProducerRules.js';
+import { sameLineProducerRoot } from './lineProducerScan.js';
 
 export const LINE_PRODUCER_VISUAL_KINDS = Object.freeze(['texture', 'mesh', 'material', 'prefab']);
 export const LINE_PRODUCER_VISUAL_MAX_EDGE = 512;
@@ -168,7 +169,7 @@ export function buildLineProducerVisualMessages(rows, rules, {
         'A tavern or other setting may be used only when the picture or evidence supports it.',
         'Do not copy a full sentence, a generation prompt, or a generic filename.',
         'Do not add a type prefix, suffix, or sequence number.',
-        'folder must stay under Project Content. Never use Engine Content.',
+        'folder must stay under the asset current content root: Project Content or Engine Content. Do not move an asset between those roots.',
         'If the picture is abstract or the evidence conflicts, set unresolved to true or describe the conflict.',
         'Use only the picture and the evidence provided.',
       ].join('\n'),
@@ -255,7 +256,7 @@ export function parseLineProducerVisualReply(rawText, rows, rules) {
     }
     suggestions[row.id] = {
       name,
-      folder: folder.folder,
+      folder: sameLineProducerRoot(row.folder, folder.folder) ? folder.folder : row.folder,
       reason: clip(item?.reason, 160) || 'Identified from the asset preview.',
       conflict: clip(item?.conflict, 160),
       rule: 'Visual AI',

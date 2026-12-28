@@ -3,12 +3,69 @@ import {
   removeMinimizedWindow,
   upsertMinimizedWindow,
 } from './minimizedWindowTrayStore.js';
+import { readUiScale } from './uiScale.js';
 
 const DEFAULT_MARGIN = 8;
 
+function fillHostStyle(host, margin) {
+  const hw = host?.clientWidth
+    ?? (typeof window !== 'undefined' ? window.innerWidth : 800);
+  const hh = host?.clientHeight
+    ?? (typeof window !== 'undefined' ? window.innerHeight : 600);
+  return {
+    top: `${margin}px`,
+    left: `${margin}px`,
+    right: 'auto',
+    bottom: 'auto',
+    width: `${Math.max(200, hw - margin * 2)}px`,
+    height: `${Math.max(80, hh - margin * 2)}px`,
+  };
+}
+
+/**
+ * Maximized float style. Hosts that are the app shell inset to `.bb-workspace`
+ * so the title-bar buttons stay below the menubar and workspace bar.
+ * Dock hosts already sit in the workspace and keep the simple fill.
+ *
+ * @param {HTMLElement | { clientWidth?: number, clientHeight?: number } | null | undefined} host
+ * @param {number} [margin]
+ */
+export function maximizedFloatingStyle(host, margin = DEFAULT_MARGIN) {
+  const fill = fillHostStyle(host, margin);
+  if (!host?.classList?.contains?.('bb-app') || typeof host.querySelector !== 'function') {
+    return fill;
+  }
+  const workspace = host.querySelector('.bb-workspace');
+  if (
+    !workspace
+    || typeof host.getBoundingClientRect !== 'function'
+    || typeof workspace.getBoundingClientRect !== 'function'
+  ) {
+    return fill;
+  }
+  const scale = readUiScale(host) || 1;
+  const hostRect = host.getBoundingClientRect();
+  const workRect = workspace.getBoundingClientRect();
+  if (!(hostRect.width > 0 && hostRect.height > 0 && workRect.width > 0 && workRect.height > 0)) {
+    return fill;
+  }
+  const left = Math.round((workRect.left - hostRect.left) / scale + margin);
+  const top = Math.round((workRect.top - hostRect.top) / scale + margin);
+  const width = Math.max(200, Math.round(workRect.width / scale - margin * 2));
+  const height = Math.max(80, Math.round(workRect.height / scale - margin * 2));
+  return {
+    top: `${top}px`,
+    left: `${left}px`,
+    right: 'auto',
+    bottom: 'auto',
+    width: `${width}px`,
+    height: `${height}px`,
+  };
+}
+
 /**
  * Frame mode for floating tool windows (not modals / not the main app).
- * Maximize fills the host; minimize hides the window and adds a tray chip.
+ * Maximize fills the workspace host; minimize hides the window and adds a tray chip.
  * Stored panel geometry is left alone — only the displayed style is overridden.
  *
  * @param {object} [options]
@@ -28,11 +85,32 @@ export function useFloatingWindowChrome(options = {}) {
   const onTrayClose = options.onTrayClose;
 
   const [frame, setFrame] = useState('normal');
+  const [layoutTick, setLayoutTick] = useState(0);
   const preMinRef = useRef('normal');
   const closeRef = useRef(onTrayClose);
   useEffect(() => {
     closeRef.current = onTrayClose;
   }, [onTrayClose]);
+
+  useEffect(() => {
+    if (frame !== 'maximized' || typeof window === 'undefined') return undefined;
+    const bumpLayout = () => setLayoutTick((n) => n + 1);
+    window.addEventListener('resize', bumpLayout);
+    const host = typeof getHostEl === 'function' ? getHostEl() : null;
+    let observer = null;
+    if (host && typeof ResizeObserver === 'function') {
+      observer = new ResizeObserver(bumpLayout);
+      observer.observe(host);
+      const workspace = host.classList?.contains?.('bb-app')
+        ? host.querySelector?.('.bb-workspace')
+        : null;
+      if (workspace) observer.observe(workspace);
+    }
+    return () => {
+      window.removeEventListener('resize', bumpLayout);
+      observer?.disconnect();
+    };
+  }, [frame, getHostEl]);
 
   const isMinimized = frame === 'minimized';
   const isMaximized = frame === 'maximized';
@@ -69,21 +147,11 @@ export function useFloatingWindowChrome(options = {}) {
     }
     if (frame === 'maximized') {
       const host = typeof getHostEl === 'function' ? getHostEl() : null;
-      const hw = host?.clientWidth
-        ?? (typeof window !== 'undefined' ? window.innerWidth : 800);
-      const hh = host?.clientHeight
-        ?? (typeof window !== 'undefined' ? window.innerHeight : 600);
-      return {
-        top: `${margin}px`,
-        left: `${margin}px`,
-        right: 'auto',
-        bottom: 'auto',
-        width: `${Math.max(200, hw - margin * 2)}px`,
-        height: `${Math.max(80, hh - margin * 2)}px`,
-      };
+      void layoutTick;
+      return maximizedFloatingStyle(host, margin);
     }
     return baseStyle;
-  }, [frame, getHostEl, margin]);
+  }, [frame, getHostEl, margin, layoutTick]);
 
   const onMinimize = useCallback(() => {
     setFrame((prev) => {

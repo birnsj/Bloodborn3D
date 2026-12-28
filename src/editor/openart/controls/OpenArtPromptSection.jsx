@@ -18,7 +18,7 @@ export function OpenArtPromptSection({
       <label className="bb-field bb-openart__prompt-field" {...helpProps('openart.prompt')}>
         <span className="bb-field-caption">Prompt</span>
         <textarea
-          className="bb-input bb-openart__prompt"
+          className="bb-input bb-ai-prompt bb-openart__prompt"
           rows={6}
           value={ui.prompt}
           disabled={ui.busy}

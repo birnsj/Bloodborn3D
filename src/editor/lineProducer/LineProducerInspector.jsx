@@ -27,6 +27,7 @@ export function LineProducerInspector({
   materialDefs,
   prefabDefs,
   registry,
+  previewSize = 96,
   onProposalChange,
   onFindReferences,
   onChooseInterpretation,
@@ -53,7 +54,7 @@ export function LineProducerInspector({
   return (
     <aside className="bb-lineprod__inspector" aria-label="Asset inspector">
       <div className="bb-lineprod__preview">
-        <AssetThumbnail asset={catalog} size={96} />
+        <AssetThumbnail asset={catalog} size={previewSize} />
       </div>
       {proposal.previewUrl ? (
         <div className="bb-lineprod__preview-used">
@@ -72,9 +73,22 @@ export function LineProducerInspector({
         <Field label="Physical filename">
           <input value={row.filename} readOnly />
         </Field>
+        <Field label="Content">
+          <input value={row.contentRoot || ''} readOnly />
+        </Field>
         <Field label="Current folder">
           <input value={row.folder} readOnly />
         </Field>
+        <label className="bb-lineprod__field">
+          <span>Lock to content root</span>
+          <input
+            type="checkbox"
+            checked={proposal.rootLocked}
+            aria-label="Lock this asset to its content root"
+            onChange={(event) => onProposalChange(row.id, { rootLocked: event.target.checked })}
+            {...helpProps('lineProducer.lock')}
+          />
+        </label>
         <Field label="Proposed display name">
           <input
             value={proposal.proposedName}

@@ -260,16 +260,50 @@ describe('Line Producer proposal generation', () => {
     expect(generated.tex_a.proposedFolder).toBe('Project Content/Textures/Props/Wood/OpenArt/Oak_Lid');
   });
 
-  it('never proposes Engine Content and keeps the current folder when the destination is invalid', () => {
+  it('lets an unlocked Project Content asset take an Engine Content destination', () => {
     const generated = generateLineProducerProposals(
       [row({ id: 'tex_a', name: 'Crate' })],
       rulesWith({
         texture: { preserveFolder: false, destinationFolder: 'Engine Content/Textures' },
       }),
     );
-    expect(generated.tex_a.proposedFolder).toBe('Project Content/Textures');
-    expect(generated.tex_a.needsReview).toBe(true);
-    expect(validateLineProducerFolder('Engine Content/Textures').ok).toBe(false);
+    expect(generated.tex_a.proposedFolder).toBe('Engine Content/Textures');
+    expect(validateLineProducerFolder('Engine Content/Textures').ok).toBe(true);
+    const locked = generateLineProducerProposals(
+      [row({ id: 'tex_a', name: 'Crate' })],
+      rulesWith({
+        texture: { preserveFolder: false, destinationFolder: 'Engine Content/Textures' },
+      }),
+      { proposals: { tex_a: { rootLocked: true } } },
+    );
+    expect(locked.tex_a.proposedFolder).toBe('Project Content/Textures');
+  });
+
+  it('keeps Engine Content type folders on Engine Content when preserve folder is off', () => {
+    const generated = generateLineProducerProposals(
+      [row({
+        id: 'tex_engine',
+        name: 'Verify',
+        folder: 'Engine Content/Textures',
+        path: 'Engine Content/Textures/tex_engine.png',
+      })],
+      rulesWith({
+        texture: { preserveFolder: false, destinationFolder: '' },
+      }),
+    );
+    expect(generated.tex_engine.proposedFolder).toBe('Engine Content/Textures');
+    const toProject = generateLineProducerProposals(
+      [row({
+        id: 'tex_engine',
+        name: 'Verify',
+        folder: 'Engine Content/Textures',
+        path: 'Engine Content/Textures/tex_engine.png',
+      })],
+      rulesWith({
+        texture: { preserveFolder: false, destinationFolder: 'Project Content/Textures' },
+      }),
+    );
+    expect(toProject.tex_engine.proposedFolder).toBe('Engine Content/Textures');
   });
 
   it('leaves the source registry and rows unchanged', () => {
@@ -342,8 +376,12 @@ describe('Line Producer conflicts and manual proposals', () => {
       tex_b: { proposedName: 'x'.repeat(129), proposedFolder: `Project Content/${'a'.repeat(200)}` },
     };
     const conflicts = detectLineProducerConflicts(rows, proposals);
-    expect(conflicts.tex_a.issues.join(' ')).toMatch(/path separators|Engine Content|Project Content/);
+    expect(conflicts.tex_a.issues.join(' ')).toMatch(/path separators/);
     expect(conflicts.tex_b.issues.join(' ')).toMatch(/128|180|characters/);
+    const locked = detectLineProducerConflicts(rows, {
+      tex_a: { proposedName: 'Crate', proposedFolder: 'Engine Content/Textures', rootLocked: true },
+    });
+    expect(locked.tex_a.issues.join(' ')).toMatch(/Unlock this asset/);
   });
 
   it('keeps a manual proposal unless replace is requested', () => {
