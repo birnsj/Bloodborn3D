@@ -88,6 +88,18 @@ export function LineProducerInspector({
             <textarea value={row.prompt} readOnly rows={3} />
           </Field>
         ) : null}
+        <Field label="Suggestion source">
+          <input
+            value={proposal.manual
+              ? 'Manual edit'
+              : proposal.rule === 'AI suggestion'
+                ? 'AI'
+                : proposal.rule
+                  ? 'Rules'
+                  : 'Unchanged'}
+            readOnly
+          />
+        </Field>
         <Field label="Recommendation reason">
           <textarea value={proposal.reason || ''} readOnly rows={2} />
         </Field>

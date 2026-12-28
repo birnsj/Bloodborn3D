@@ -37,9 +37,9 @@ Sky Works *(live v1 — designer-directed 2026-12-01 as Skybox; top-bar label **
 
 Materials and AI Assets already received substantial implementation. World Map is not a workspace; a world map will be created in the UI Editor later.
 
-### Line Producer (2026-12-27, designer-directed) — Phase 3B done
+### Line Producer (2026-12-27, designer-directed) — Phase 4A done
 
-**Tools → Line Producer** reviews Project Content assets. Phase 2 adds per-project naming and folder rules, destination-folder name-group numbering, deterministic proposals, and existing-versus-new conflict review. Phase 3A applies checked display-name changes after confirmation, with live revalidation, dirty-editor protection, a project-local journal, and **Undo Last Apply**. Phase 3B applies checked folder moves, creates missing Project Content folders, and undoes the combined batch. Hidden selections, Selected only numbering, and Conflicts-tab agreement with Apply were fixed on 2026-12-27. See `ACCEPTANCE_LINE_PRODUCER.md`.
+**Tools → Line Producer** reviews Project Content assets. Phase 2 adds per-project naming and folder rules, destination-folder name-group numbering, deterministic proposals, and existing-versus-new conflict review. Phase 3A applies checked display-name changes after confirmation, with live revalidation, dirty-editor protection, a project-local journal, and **Undo Last Apply**. Phase 3B applies checked folder moves, creates missing Project Content folders, and undoes the combined batch. Hidden selections, Selected only numbering, and Conflicts-tab agreement with Apply were fixed on 2026-12-27. Phase 4 added metadata-only **Generate AI Suggestions**. Phase 4A makes that pass independent of Generate Proposals, sends allowlisted descriptive evidence, maps short request ids, and adds cancel, timeout, and progress. Visual identification is not part of this phase. See `ACCEPTANCE_LINE_PRODUCER.md`.
 
 ### Modular Piece Editor (2026-12-24, designer-directed) — done
 

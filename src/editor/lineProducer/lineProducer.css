@@ -82,6 +82,11 @@
   color: var(--bb-text-bright);
 }
 
+.bb-lineprod__ai-count {
+  color: var(--bb-text-muted);
+  white-space: nowrap;
+}
+
 .bb-lineprod__search,
 .bb-lineprod__edit,
 .bb-lineprod__fields input,

@@ -50,7 +50,9 @@ export function createProposalStore() {
       baseFolder: current.baseFolder,
       proposedName: patch.proposedName ?? current.proposedName,
       proposedFolder: patch.proposedFolder ?? current.proposedFolder,
-      manual: patch.manual ?? (manual ? true : current.manual === true),
+      // Callers spread the current proposal, which still has manual:false.
+      // The explicit edit flag has to win, or Generate would replace the edit.
+      manual: manual === true ? true : (patch.manual ?? current.manual === true),
       needsReview: patch.needsReview ?? current.needsReview === true,
       reason: patch.reason ?? current.reason ?? '',
       rule: patch.rule ?? current.rule ?? '',

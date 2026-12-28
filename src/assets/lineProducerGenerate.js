@@ -135,6 +135,45 @@ function applyGroupNumbering(entries, typeRules) {
   }
 }
 
+function draftForAiRow(row, rules, typeRule, override) {
+  const { numbering } = typeRule;
+  const bare = stripAffixes(String(override?.name || ''), typeRule.prefix, typeRule.suffix);
+  const core = formatAssetName(bare, typeRule.namingFormat);
+  const proposedName = applyAffixes(core, typeRule.prefix, typeRule.suffix);
+  const ruled = proposedFolderFor(row, rules, typeRule);
+  const configured = typeRule.preserveFolder || Boolean(typeRule.destinationFolder);
+  const suggested = configured
+    ? { ok: true, folder: ruled.folder }
+    : validateLineProducerFolder(override?.folder || ruled.folder);
+  const folder = suggested.ok ? suggested.folder : ruled.folder;
+  const reasons = [
+    override?.reason || 'Used an AI suggestion from the existing metadata.',
+    suggested.ok ? (configured ? ruled.reason : `Proposed ${folder}.`) : suggested.error,
+  ];
+  if (typeRule.namingFormat !== 'preserve') {
+    reasons.push(`Applied ${typeRule.namingFormat} naming.`);
+  }
+  if (typeRule.prefix || typeRule.suffix) {
+    reasons.push('Applied the type prefix and suffix.');
+  }
+  return {
+    id: row.id,
+    kind: row.kind,
+    currentName: row.name,
+    baseName: proposedName,
+    proposedName,
+    folder,
+    locked: false,
+    assigned: null,
+    needsReview: !suggested.ok || Boolean(ruled.invalid),
+    reason: reasons.filter(Boolean).join(' '),
+    rule: 'AI suggestion',
+    invalid: !suggested.ok || Boolean(ruled.invalid),
+    numbering: numbering.enabled,
+    ownNumber: null,
+  };
+}
+
 function draftForRow(row, rules, typeRule) {
   if (!typeRule?.enabled) {
     return {
@@ -196,7 +235,9 @@ function draftForRow(row, rules, typeRule) {
  * Rows that are not being generated keep the name already proposed for them, so a
  * later Selected only pass cannot reuse a number or name that proposal holds.
  * A manual edit is kept the same way unless `replaceManual` is set.
- * @param {{ ids?: string[] | null, registryAssets?: object[], proposals?: object, replaceManual?: boolean }} [opts]
+ * `overrides` maps asset id to an already validated AI core name and folder.
+ * Those rows still go through the type prefix, naming format, and numbering.
+ * @param {{ ids?: string[] | null, registryAssets?: object[], proposals?: object, replaceManual?: boolean, overrides?: Record<string, { name: string, folder?: string, reason?: string }> }} [opts]
  * @returns {Record<string, object>}
  */
 export function generateLineProducerProposals(rows, rules, {
@@ -204,6 +245,7 @@ export function generateLineProducerProposals(rows, rules, {
   registryAssets = [],
   proposals = {},
   replaceManual = false,
+  overrides = null,
 } = {}) {
   const normalized = normalizeLineProducerRules(rules);
   const wanted = ids ? new Set(ids) : null;
@@ -234,7 +276,10 @@ export function generateLineProducerProposals(rows, rules, {
       if (keepManual) held.push(row.id);
       continue;
     }
-    drafts.push(draftForRow(row, normalized, typeRule));
+    const override = overrides?.[row.id];
+    drafts.push(override && typeRule?.enabled
+      ? draftForAiRow(row, normalized, typeRule, override)
+      : draftForRow(row, normalized, typeRule));
   }
 
   const scannedIds = new Set((rows || []).map((row) => row.id));

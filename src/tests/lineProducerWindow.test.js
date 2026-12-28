@@ -321,6 +321,87 @@ describe('Line Producer window', () => {
     expect(forgetAssetDefinitions).toHaveBeenCalledWith('tex_crate');
     host.remove();
   });
+
+  it('suggests a Needs Review name from metadata and does not change the registry', async () => {
+    const registry = JSON.parse(JSON.stringify(REGISTRY));
+    registry.assets.push({
+      id: 'tex_abc123456789',
+      kind: 'texture',
+      name: 'tex_abc123456789',
+      folder: 'Project Content/Textures',
+      path: 'Project Content/Textures/tex_abc123456789.png',
+      originalName: '',
+      tags: [],
+      meta: { description: 'A weathered oak crate with iron bands in a warehouse aisle.' },
+    });
+    const before = JSON.parse(JSON.stringify(registry));
+    const llmCalls = [];
+    vi.stubGlobal('fetch', vi.fn(async (url, options = {}) => {
+      const href = String(url);
+      const payload = (body) => ({
+        ok: true,
+        json: async () => body,
+        text: async () => JSON.stringify(body),
+      });
+      if (href.includes('/api/projects')) {
+        return payload({ ok: true, project: { id: 'alpha', name: 'Alpha Project' } });
+      }
+      if (href.includes('/api/assets')) return payload(registry);
+      if (href.includes('/api/line-producer-rules')) {
+        return payload({ ok: true, projectId: 'alpha', rules: null });
+      }
+      if (href.includes('/api/line-producer-apply')) {
+        return payload({ ok: true, projectId: 'alpha', canUndo: false, lastApply: null });
+      }
+      if (href.includes('/api/llm')) {
+        llmCalls.push({ href, body: options.body ? JSON.parse(options.body) : null });
+        if (href.includes('action=status')) {
+          return payload({ ok: true, prefs: { provider: 'ollama', model: 'local-test' } });
+        }
+        if (href.includes('action=estimate')) {
+          return payload({ ok: true, estimateId: 'est-1', estimatedUsdLabel: '$0 / Local' });
+        }
+        if (href.includes('action=chat')) {
+          return payload({
+            ok: true,
+            reply: JSON.stringify({
+              suggestions: [{
+                id: 'a1',
+                name: 'Oak Crate',
+                folder: 'Project Content/Textures',
+                reason: 'The subject is an oak crate.',
+              }],
+            }),
+          });
+        }
+      }
+      throw new Error(`unexpected fetch ${href}`);
+    }));
+
+    const host = document.createElement('div');
+    host.className = 'bb-app';
+    document.body.appendChild(host);
+    const view = await mount(createElement(LineProducerWindow));
+    host.appendChild(view.container);
+    await vi.waitFor(() => {
+      expect(view.container.textContent).toContain('3 eligible');
+    });
+    expect(buttonByText(view.container, 'Generate AI Suggestions')?.disabled).toBe(false);
+    expect(view.container.textContent).toContain('AI: 1 asset');
+    await click(buttonByText(view.container, 'Generate AI Suggestions'));
+    await vi.waitFor(() => {
+      expect(view.container.querySelector('input[aria-label="Proposed name for tex_abc123456789"]')?.value)
+        .toBe('T_Oak Crate');
+    });
+    expect(view.container.querySelector('input[aria-label="Proposed name for Crate"]')?.value).toBe('Crate');
+    expect(view.container.textContent).toContain('$0 / Local');
+    await click([...view.container.querySelectorAll('tbody tr')].find((tr) => tr.textContent.includes('tex_abc123456789')));
+    expect(view.container.querySelector('input[value="AI"]')).toBeTruthy();
+    expect(llmCalls.some((call) => call.href.includes('action=chat') && call.body.confirmSpend === true)).toBe(true);
+    expect(llmCalls.every((call) => !call.body || call.body.imageCount == null || call.body.imageCount === 0)).toBe(true);
+    expect(registry).toEqual(before);
+    host.remove();
+  });
 });
 
 describe('proposal store after an outside change', () => {
@@ -336,6 +417,8 @@ describe('proposal store after an outside change', () => {
   it('keeps the field the user edited and follows the one they did not', () => {
     const store = createProposalStore();
     store.seedFromRows([row]);
+    store.setProposal('a', { ...store.getSnapshot().a, proposedFolder: 'Project Content/Textures/Props' });
+    expect(store.getSnapshot().a.manual).toBe(true);
     store.setProposal('a', { proposedFolder: 'Project Content/Textures/Props' });
     store.seedFromRows([{ ...row, name: 'Renamed Elsewhere' }]);
     expect(store.getSnapshot().a).toMatchObject({

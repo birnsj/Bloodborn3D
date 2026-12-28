@@ -5,6 +5,8 @@ import { fetchLineProducerRules, saveLineProducerRules } from '../../io/lineProd
 import { fetchActiveProject } from '../../io/projectsClient.js';
 import { planLineProducerApply } from '../../assets/lineProducerApply.js';
 import { generateLineProducerProposals } from '../../assets/lineProducerGenerate.js';
+import { lineProducerAiTargets } from '../../assets/lineProducerAi.js';
+import { requestLineProducerAiSuggestions } from './lineProducerAiActions.js';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { useFloatingWindowChrome } from '../../ui/useFloatingWindowChrome.js';
 import { WindowChromeButtons } from '../../ui/WindowChromeButtons.jsx';
@@ -99,6 +101,12 @@ export default function LineProducerWindow({ onFoldersRemoved }) {
   const [hiddenChoice, setHiddenChoice] = useState(false);
   const [applyIds, setApplyIds] = useState(null);
   const [diskBlocked, setDiskBlocked] = useState([]);
+  const [aiBusy, setAiBusy] = useState(false);
+  const [aiScope, setAiScope] = useState('review');
+  const [aiProgress, setAiProgress] = useState(null);
+  const [aiNote, setAiNote] = useState({ projectId: '', text: '' });
+  const aiRunRef = useRef(0);
+  const aiAbortRef = useRef(null);
 
   const getHostEl = useCallback(() => rootRef.current?.closest('.bb-app'), []);
   const chrome = useFloatingWindowChrome({
@@ -137,6 +145,8 @@ export default function LineProducerWindow({ onFoldersRemoved }) {
       const project = data?.project || data || {};
       const changed = session.setProject(project.id || 'bloodbound', project.name || 'BloodBound');
       if (changed) {
+        aiRunRef.current += 1;
+        aiAbortRef.current?.abort();
         proposals.clear();
         rulesStore.reset();
         applyStatus.resetForProject();
@@ -213,6 +223,7 @@ export default function LineProducerWindow({ onFoldersRemoved }) {
   const proposedCount = scan.rows.filter((row) => rowHasProposal(row, proposalMap)).length;
   const selectedCount = scan.rows.filter((row) => selectedIds.has(row.id)).length;
   const activeRow = scan.rows.find((row) => row.id === activeId) || null;
+  const aiStatus = aiNote.projectId === scan.projectId ? aiNote.text : '';
   const selectedApplyChanges = scan.rows.filter((row) => {
     if (!selectedIds.has(row.id)) return false;
     const proposal = proposalFor(row, proposalMap);
@@ -257,6 +268,84 @@ export default function LineProducerWindow({ onFoldersRemoved }) {
       replaceManual,
     });
     proposals.applyGenerated(generated, { replaceManual });
+  };
+
+  const aiTargetRows = lineProducerAiTargets(scan.rows, rules, proposalMap, {
+    ids: aiScope === 'selected'
+      ? scan.rows.filter((row) => selectedIds.has(row.id)).map((row) => row.id)
+      : null,
+    replaceManual,
+    scope: aiScope,
+  });
+  const aiTargetCount = aiTargetRows.length;
+  const aiHiddenCount = aiScope === 'selected'
+    ? aiTargetRows.filter((row) => hiddenIds.includes(row.id)).length
+    : 0;
+  const aiSubmitLabel = aiTargetCount
+    ? `${aiTargetCount} asset${aiTargetCount === 1 ? '' : 's'}${aiHiddenCount ? ` (${aiHiddenCount} hidden by filters)` : ''}`
+    : 'no assets';
+
+  const cancelAiSuggestions = () => {
+    aiRunRef.current += 1;
+    aiAbortRef.current?.abort();
+    setAiNote({ projectId: scan.projectId, text: 'AI identification was cancelled.' });
+  };
+
+  const generateAiSuggestions = async () => {
+    if (aiBusy || scan.scanning) return;
+    const ids = aiScope === 'selected'
+      ? scan.rows.filter((row) => selectedIds.has(row.id)).map((row) => row.id)
+      : null;
+    if (aiScope === 'selected' && !ids.length) return;
+    const projectId = scan.projectId;
+    const token = aiRunRef.current + 1;
+    aiRunRef.current = token;
+    const controller = new AbortController();
+    aiAbortRef.current = controller;
+    setAiBusy(true);
+    setAiProgress({ completed: 0, remaining: aiTargetCount, total: aiTargetCount });
+    setAiNote({
+      projectId,
+      text: `Submitting ${aiSubmitLabel} to the chat model. Local models can take longer on a cold start.`,
+    });
+    try {
+      const result = await requestLineProducerAiSuggestions({
+        rows: scan.rows,
+        rules,
+        proposals: proposalMap,
+        registryAssets: registry?.assets || [],
+        materialDefs: materialDefs || {},
+        ids,
+        replaceManual,
+        scope: aiScope,
+        signal: controller.signal,
+        shouldApply: () => token === aiRunRef.current && session.getSnapshot().projectId === projectId,
+        onProgress: (progress) => {
+          if (token !== aiRunRef.current) return;
+          setAiProgress(progress);
+        },
+        onBatch: (generated) => {
+          if (token !== aiRunRef.current) return;
+          if (session.getSnapshot().projectId !== projectId) return;
+          proposals.applyGenerated(generated, { replaceManual });
+        },
+      });
+      if (token !== aiRunRef.current || session.getSnapshot().projectId !== projectId) return;
+      const parts = [];
+      if (result.count) parts.push(`Suggested names for ${result.count} asset${result.count === 1 ? '' : 's'}.`);
+      if (result.costLabel) parts.push(result.costLabel);
+      if (result.errors.length) parts.push(result.errors.join(' '));
+      setAiNote({ projectId, text: parts.join(' ') || 'No AI suggestions were applied.' });
+    } catch (err) {
+      if (token !== aiRunRef.current || session.getSnapshot().projectId !== projectId) return;
+      setAiNote({ projectId, text: err?.message || 'Could not get AI suggestions.' });
+    } finally {
+      if (aiAbortRef.current === controller) {
+        setAiBusy(false);
+        setAiProgress(null);
+        aiAbortRef.current = null;
+      }
+    }
   };
 
   const applyBulk = () => {
@@ -448,6 +537,36 @@ export default function LineProducerWindow({ onFoldersRemoved }) {
           >
             Generate Proposals
           </button>
+          <select
+            value={aiScope}
+            aria-label="AI suggestion scope"
+            onChange={(event) => setAiScope(event.target.value)}
+            {...helpProps('lineProducer.aiScope')}
+          >
+            <option value="selected">Selected assets</option>
+            <option value="review">Needs Review assets</option>
+            <option value="all">All eligible assets</option>
+          </select>
+          <span className="bb-lineprod__ai-count">AI: {aiSubmitLabel}</span>
+          <button
+            type="button"
+            className="bb-btn"
+            disabled={aiBusy || scan.scanning || aiTargetCount === 0 || (aiScope === 'selected' && selectedCount === 0)}
+            onClick={() => { void generateAiSuggestions(); }}
+            {...helpProps('lineProducer.generateAi')}
+          >
+            {aiBusy ? 'Generating AI Suggestions…' : 'Generate AI Suggestions'}
+          </button>
+          {aiBusy ? (
+            <button
+              type="button"
+              className="bb-btn"
+              onClick={cancelAiSuggestions}
+              {...helpProps('lineProducer.cancelAi')}
+            >
+              Cancel AI
+            </button>
+          ) : null}
         </div>
         <div className="bb-lineprod__tabs" role="tablist" aria-label="Review filters">
           {TABS.map((item) => (
@@ -478,6 +597,12 @@ export default function LineProducerWindow({ onFoldersRemoved }) {
         {scan.error ? <p className="bb-lineprod__error" role="alert">{scan.error}</p> : null}
         {applyError && !applyPlan ? <p className="bb-lineprod__error" role="alert">{applyError}</p> : null}
         {summary ? <p className="bb-lineprod__summary" role="status">{summary}</p> : null}
+        {aiStatus ? <p className="bb-lineprod__summary" role="status">{aiStatus}</p> : null}
+        {aiBusy && aiProgress ? (
+          <p className="bb-lineprod__summary" role="status">
+            AI progress: {aiProgress.completed} completed, {aiProgress.remaining} remaining.
+          </p>
+        ) : null}
         <LineProducerTable
           rows={visible}
           selectedIds={selectedIds}

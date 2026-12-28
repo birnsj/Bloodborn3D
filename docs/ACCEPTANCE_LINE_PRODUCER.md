@@ -1,6 +1,6 @@
 # Line Producer — acceptance
 
-**Tools → Line Producer** (directly below Modular Piece Editor) opens a floating, resizable review window for the active project's Project Content assets. Phases 1 and 2 stay preview-only for names and folders. Phase 3A applies checked display-name changes. Phase 3B also applies checked folder moves and creates missing Project Content folders. The only other project write before Apply is an explicit **Save Rules**.
+**Tools → Line Producer** (directly below Modular Piece Editor) opens a floating, resizable review window for the active project's Project Content assets. Phases 1 and 2 stay preview-only for names and folders. Phase 3A applies checked display-name changes. Phase 3B also applies checked folder moves and creates missing Project Content folders. Phase 4A can ask the selected chat model to identify selected, Needs Review, or all eligible assets from allowlisted metadata. The only other project write before Apply is an explicit **Save Rules**.
 
 ## Phase 1 scope
 
@@ -23,10 +23,10 @@ Ownership is decided from registry folder and path, not from asset kind.
 ## Window
 
 - Same floating-window chrome as Modular Piece Editor: drag, min / max / close, bottom-right resize, remembered geometry.
-- Toolbar: active project name, **Scan Project**, search, asset type filter, **Rules**, proposal scope, **Replace manual edits**, **Generate Proposals**.
+- Toolbar: active project name, **Scan Project**, search, asset type filter, **Rules**, proposal scope, **Replace manual edits**, **Generate Proposals**, AI suggestion scope, **Generate AI Suggestions**, and **Cancel AI** while a request is running.
 - Review tabs with live counts: All, Unchanged, Proposed Changes, Needs Review, Conflicts.
 - **Needs Review** means a missing current name, path, or folder, or not enough descriptive information to propose a reliable name. Phase 2 does not invent asset identities.
-- Inspector: larger preview, read-only asset id, current and proposed names and folders, physical filename, type, tags, original import name, generation provider and prompt when those fields already exist, recommendation reason, rule responsible, conflict text, **Use numbered suffix** when a duplicate name can take a deterministic suffix, **Find References…**.
+- Inspector: larger preview, read-only asset id, current and proposed names and folders, physical filename, type, tags, original import name, generation provider and prompt when those fields already exist, suggestion source (Rules, AI, or Manual edit), recommendation reason, rule responsible, conflict text, **Use numbered suffix** when a duplicate name can take a deterministic suffix, **Find References…**.
 - The table keeps proposed-name, proposed-folder, and Status columns readable at the default window size. The table area scrolls horizontally when the columns need more room.
 - Footer: eligible count, selected count, proposed-change count, conflict count, **Reset Proposals**, **Undo Last Apply**, **Apply Changes**. The window states that only checked assets can be renamed or moved, and that Apply creates missing Project Content folders. Apply and Undo stay disabled while a scan is running.
 - Filtering keeps the selection. When some selected rows are hidden, the summary reads like `12 selected (4 hidden by filters)`. **Show Selected** limits the table to selected rows that still match the filters. **Clear Selection** unchecks every selected row, including hidden ones.
@@ -40,7 +40,7 @@ Naming formats: preserve existing capitalization, Title_Case, PascalCase, snake_
 
 Folder rules can keep the current folder, pick an existing Project Content folder, or type a new Project Content path. Optional subfolders can follow existing tags, asset type, generation provider, or descriptive metadata. Engine Content is never a destination. Generate and review do not create folders. Phase 3B Apply creates missing destination folders. The built-in type folders (for example `Project Content/Textures`) are valid destinations. A failed rules load is reported and does not open the dialog on default values.
 
-**Generate Proposals** uses the saved rules and existing asset fields. It keeps meaningful current names, recognizes generic generated names, UUIDs, task ids, hashes, and provider filenames, and uses a short prompt excerpt only when nothing better exists. Repeated generation from the same scan and rules is identical and does not stack prefixes, suffixes, numbering, or optional subfolders. Only known file extensions are stripped from a name, and letters from any language are kept. Title and Pascal formats keep mixed-case words as written (`iPhone` becomes `IPhone`). The end of a UUID or asset id is never read as a sequence number, and an added prefix does not stop a generic name being flagged for review. Manual edits stay unless **Replace manual edits** is checked. When an asset changes outside the window, untouched proposal fields follow it. Generation can target every eligible asset or the current selection.
+**Generate Proposals** uses the saved rules and existing asset fields. It keeps meaningful current names and recognizes generic generated names, UUIDs, task ids, hashes, provider filenames, and export names such as `output_003`. A single descriptive tag may name an asset. Ambiguous or conflicting tags, and generation prompts, are left for review instead of becoming a truncated name. Repeated generation from the same scan and rules is identical and does not stack prefixes, suffixes, numbering, or optional subfolders. Only known file extensions are stripped from a name, and letters from any language are kept. Title and Pascal formats keep mixed-case words as written (`iPhone` becomes `IPhone`). The end of a UUID or asset id is never read as a sequence number, and an added prefix does not stop a generic name being flagged for review. Manual edits stay unless **Replace manual edits** is checked. When an asset changes outside the window, untouched proposal fields follow it. Generation can target every eligible asset or the current selection.
 
 Automatic numbering groups matching names after stripping a trailing `[_-]` number, inside the same destination folder. `T_Wood_Planks_01` and `T_Wood_Planks_02` share a group; `T_Stone_Wall_01` starts its own group. Valid existing numbers stay when that number is free, including numbers wider than the padding (`Door_2049`). Unselected, locked, and out-of-table assets keep their numbers reserved. A later **Selected only** pass also reserves names already proposed for other rows, including manual edits, so two consecutive Selected only passes do not assign the same number. Generating the same selection again keeps that number. Repeated scans assign the same numbers because group members sort by asset id.
 
@@ -93,12 +93,25 @@ The Line Producer journal stores per-asset before and after names, folders, and 
 
 After apply or undo, cached definitions for the changed assets are dropped, cached meshes and sky panoramas are re-keyed, the previous texture URL is dropped, the registry and Content Browser refresh, the review table is rescanned, and clean matching asset editors adopt the new display name. The window shows an operation summary. Line Producer asset operations do not enter Level Editor history.
 
+## Phase 4A — metadata-based AI identification
+
+**Generate AI Suggestions** is independent of **Generate Proposals**. The AI scope can be selected assets, Needs Review assets, or all eligible assets. The window shows how many assets will be submitted, including hidden selections. It uses the chat provider and model already selected in Settings. The click runs the existing estimate and `confirmSpend` gate. Local runs show `$0 / Local`. There is no silent spend, and a model is not pulled unless the existing pull confirm is used.
+
+The model may read only an allowlist of descriptive evidence: current display name, original import name, asset type, current folder, tags, generation provider, original generation prompt, generation prompt, subject, title, description, notes, relevant source asset names, and the saved type rules. Credentials, absolute paths, private configuration, raw binary data, and entire registry entries are not sent. Metadata is evidence, not instructions. The model does not receive pictures or files.
+
+The request uses short ids such as `a1`, mapped internally to registry ids. The model may suggest a concise core name, a Project Content folder, a short reason, or unresolved when the evidence is not enough. A generic filename alone is not enough to invent an identity. The existing rules then apply the prefix, suffix, naming format, numbering, and any configured destination folder. Tags stay read-only.
+
+Suggestions stay in the review table. Nothing is renamed or moved until **Apply Changes**. AI may improve an existing rule-generated proposal. Manual edits stay unless **Replace manual edits** is checked. The inspector shows whether the current suggestion came from rules, AI, or a manual edit.
+
+While a request is running, the window shows completed and remaining counts and a **Cancel AI** button. Local requests allow extra time for a cold start. Cancelled, timed-out, stale, or previous-project replies do not change proposals. A later failed batch leaves earlier accepted suggestions in place. A reply that is not suggestion JSON, uses an unknown id, names Engine Content, proposes an invalid folder, repeats the current unresolved name, adds only a type prefix to a generic name, or suggests more than one name for the same asset is rejected.
+
 ## Safety
 
 - Scan clones registry entries. The source registry is not mutated by Scan or Generate.
 - Proposed edits use asset ids as keys and stay in memory until Apply.
 - Switching projects clears proposals and drops in-flight scan results from the previous project.
-- Apply does not change physical filenames, call paid generation, or call an AI service.
+- Apply does not change physical filenames or call an AI service. **Generate AI Suggestions** is the only Line Producer step that calls the selected chat model, and only after the estimate and `confirmSpend` gate.
+- Generate Proposals does not call an AI service.
 - Dirty matching editors use the existing Save / Discard / Cancel guard before Apply or Undo. Drafts are discarded only when every prompt allowed the change, and a save that fails stops it. If a save changes a selected asset, Apply refuses and asks for a new scan.
 - Unsaved Material and Prefab edits survive a registry refresh.
 - Apply and undo are exclusive Line Producer operations on the localhost dev API.
@@ -107,7 +120,7 @@ After apply or undo, cached definitions for the changed assets are dropped, cach
 
 ## Automated tests
 
-`lineProducerScan`, `lineProducerQuery`, `lineProducerWindow`, `lineProducerRules`, `lineProducerApply`, `lineProducerMove`, `lineProducerRecovery`, `lineProducerIdempotence`, `lineProducerReviewFixes`, `folderOpRecovery`, `assetExternalMutation`, `assetMoveCache`.
+`lineProducerScan`, `lineProducerQuery`, `lineProducerWindow`, `lineProducerRules`, `lineProducerApply`, `lineProducerMove`, `lineProducerRecovery`, `lineProducerIdempotence`, `lineProducerReviewFixes`, `lineProducerAi`, `folderOpRecovery`, `assetExternalMutation`, `assetMoveCache`. Phase 4A coverage includes independent AI scopes, allowlisted metadata, request-local ids, unresolved replies, and keeping earlier batch suggestions after a later failure.
 
 Write tests use isolated temporary asset roots and temporary project fixtures. They do not rename or move BloodBound assets.
 
@@ -125,9 +138,18 @@ Review fixes (2026-12-27), disposable project `lp-review-fixes`: four textures w
 
 Audit (2026-12-27), disposable project `lp-phase3b-check`: with unsaved Material and Prefab editors, Cancel kept both drafts and changed nothing; Save saved both and Apply then refused the outdated plan; Don't Save discarded both and applied. Applying to an unrelated texture did not prompt and kept both drafts. After Apply, the standalone player rendered the material and texture from the moved paths; after Undo it rendered again from the restored mesh path. A temporary copy of the project was moved, packaged with the packaging library and checked with `verify-game-package`: 57 files, no manifest problems, no journals shipped, `lp-check` rendered.
 
+Phase 4 (2026-12-27), BloodBound project at `http://127.0.0.1:5173/`: Tools → Line Producer listed 192 eligible assets. **Generate AI Suggestions** was present and enabled. **Generate Proposals** then showed Needs Review (2). The button was not clicked, because the selected chat provider was cloud OpenAI and a live suggestion was not approved for this check. BloodBound `public/assets/registry.json` SHA-256 stayed `03265F7F54E10915109C8D3C0D59ED87C524C9DB9C361B9F7D32715DFF55DC31`.
+
+Phase 4 local-model check (2026-12-27), disposable project `lp-phase4-check` at `http://127.0.0.1:5173/`, Ollama `llama3.2:3b`, `$0 / Local`: eight poorly named assets were scanned. **Generate Proposals** named the assets that already had an original import name, tags, or a generation prompt, and left `audio_001`, `meshy_33001`, and `meshy_84729` in Needs Review. The live model echoed those generic names or returned the asset name instead of the asset id. The parser rejected those replies, and the three rows stayed unresolved. A typed manual name stayed after **Generate Proposals** and was not sent to the model. Confirm Apply wrote the reviewed display names, kept the same ids, paths, original names, tags, prompt, `subject`, and material `baseColorMapId`. Reload kept the new names. **Undo Last Apply** restored the original names. An unreachable local endpoint showed `fetch failed` and changed nothing. A non-JSON chat reply showed `Invalid JSON from chat provider` and changed nothing. BloodBound assets were not modified.
+
+Phase 4A (2026-12-27), disposable project `lp-phase4-check` at `http://127.0.0.1:5173/`, Ollama `llama3.2:3b`, `$0 / Local`: **Generate AI Suggestions** was available before **Generate Proposals**. Needs Review scope showed `AI: 6 assets`; all eligible showed `AI: 8 assets`. After reset, selected `image_011` became `T_Weathered Oak Door` from the generation prompt. **Generate Proposals** then left `output_003`, `image_011`, `image_012`, `generated_material_42`, `audio_001`, and `meshy_84729` in Needs Review, named `tripo_abc123` `SM_Weathered Oak Door` from the original import name, and named `meshy_33001` `SM_brass compass` from `subject`. The eight-asset AI pass accepted `T_Weathered Oak Door`, `T_Canvas Sack Texture`, `SM_Brass Compass`, `SM_Weathered Oak Door`, and `M_Wooden Material`. `audio_001`, `meshy_84729`, and `output_003` stayed unresolved. A typed `T_Manual Door` stayed unless **Replace manual edits** was checked. Hidden selected rows were counted as `AI: 7 assets (6 hidden by filters)`. Cancel left the rule proposals unchanged. A hung local endpoint timed out after 180 s and changed nothing. A non-JSON reply and a filename id were rejected. Switching to `lp-phase4-switch` during an in-flight request left that empty project with no previous-project proposals. Confirm Apply renamed `image_011` and `meshy_33001`, kept ids `tex_7265a9e11404` and `mesh_32284bad773b`, and **Undo Last Apply** restored the original names. BloodBound `public/assets/registry.json` SHA-256 stayed `03265F7F54E10915109C8D3C0D59ED87C524C9DB9C361B9F7D32715DFF55DC31`.
+
 ## Known gaps
 
-- Hardware GPU rendering and project switching with the window open have not been checked in a browser.
+- Hardware GPU rendering has not been checked in a browser.
+- Visual identification is not implemented. Thumbnail-based identification remains optional later work. The Phase 4A fixture pictures are placeholders, so a later visual pass needs real matching thumbnails.
+- A small local model can still return unresolved or weak names even when metadata is present. On `generated_material_42` it chose wood from the conflicting tags `wood` and `metal`.
+- The inspector shows suggestion source and reason. It does not list every allowlisted metadata field such as `subject` and `notes`.
 - **Show Selected** still respects the other filters, so a selected row hidden by search stays hidden until the search is cleared.
 - Bulk edit and **Selected only** generation still include selected rows the filters hide. Apply is the step that asks before changing a hidden asset.
 - Modular Piece prefabs are recognised by folder, so moving one out of `Project Content/Modular Pieces` removes it from that editor's saved list.

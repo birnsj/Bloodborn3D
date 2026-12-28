@@ -2,11 +2,12 @@
  * Browser client for localhost multi-provider LLM API.
  */
 
-async function llmFetch(action, { method = 'GET', body } = {}) {
+async function llmFetch(action, { method = 'GET', body, signal } = {}) {
   const res = await fetch(`/api/llm?action=${encodeURIComponent(action)}`, {
     method,
     headers: body != null ? { 'Content-Type': 'application/json' } : undefined,
     body: body != null ? JSON.stringify(body) : undefined,
+    signal,
   });
   const raw = await res.text();
   let payload = null;
@@ -70,9 +71,11 @@ export function estimateLlmChat({
   imageCount = 0,
   projectContext = '',
   systemPrompt,
+  signal,
 } = {}) {
   return llmFetch('estimate', {
     method: 'POST',
+    signal,
     body: {
       provider,
       model,
@@ -84,9 +87,10 @@ export function estimateLlmChat({
   });
 }
 
-export function chatLlm({ estimateId, confirmSpend = false, images = [], baseUrl } = {}) {
+export function chatLlm({ estimateId, confirmSpend = false, images = [], baseUrl, signal } = {}) {
   return llmFetch('chat', {
     method: 'POST',
+    signal,
     body: { estimateId, confirmSpend, images, baseUrl },
   });
 }
@@ -94,7 +98,7 @@ export function chatLlm({ estimateId, confirmSpend = false, images = [], baseUrl
 /**
  * Estimate then confirmSpend in one helper (authoring panels).
  * @param {object} args
- * @param {AbortSignal} [args.signal] unused on HTTP layer today; reserved
+ * @param {AbortSignal} [args.signal]
  */
 export async function estimateAndChat(args = {}) {
   const estimate = await estimateLlmChat(args);
@@ -103,6 +107,7 @@ export async function estimateAndChat(args = {}) {
     confirmSpend: true,
     images: args.images || [],
     baseUrl: args.baseUrl,
+    signal: args.signal,
   });
   return { estimate, chat };
 }

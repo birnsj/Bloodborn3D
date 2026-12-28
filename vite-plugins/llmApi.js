@@ -146,13 +146,21 @@ export function llmApiPlugin() {
 
           if (req.method === 'POST' && action === 'chat') {
             const body = JSON.parse(await readBodyLimited(req, 12 * 1024 * 1024));
-            sendJson(res, 200, await approveAndChat({
-              projectRoot: PROJECT_ROOT,
-              estimateId: body?.estimateId,
-              confirmSpend: body?.confirmSpend === true,
-              images: Array.isArray(body?.images) ? body.images : [],
-              baseUrl: body?.baseUrl,
-            }));
+            const controller = new AbortController();
+            const onClose = () => controller.abort();
+            req.on('close', onClose);
+            try {
+              sendJson(res, 200, await approveAndChat({
+                projectRoot: PROJECT_ROOT,
+                estimateId: body?.estimateId,
+                confirmSpend: body?.confirmSpend === true,
+                images: Array.isArray(body?.images) ? body.images : [],
+                baseUrl: body?.baseUrl,
+                signal: controller.signal,
+              }));
+            } finally {
+              req.off('close', onClose);
+            }
             return;
           }
 

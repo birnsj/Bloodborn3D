@@ -1,5 +1,5 @@
 /**
- * Deterministic Line Producer naming helpers. No AI calls.
+ * Deterministic Line Producer naming helpers. Model calls live in lineProducerAi.js.
  */
 import { normalizeAffix } from './lineProducerRules.js';
 
@@ -12,6 +12,7 @@ const GENERIC_TAGS = new Set([
 const GENERIC_WORDS = new Set([
   'untitled', 'unnamed', 'asset', 'texture', 'image', 'mesh', 'model', 'material',
   'prefab', 'audio', 'sound', 'video', 'particle', 'new', 'copy', 'generated',
+  'output', 'export', 'render', 'result', 'download', 'file', 'img', 'frame',
 ]);
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -113,21 +114,43 @@ function descriptiveTags(tags) {
     .filter((tag) => tag && !GENERIC_TAGS.has(tag.toLowerCase()) && !isGenericAssetLabel(tag));
 }
 
+function uniqueDescriptiveTags(tags) {
+  const seen = new Set();
+  const unique = [];
+  for (const tag of descriptiveTags(tags)) {
+    const key = tag.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    unique.push(tag);
+  }
+  return unique;
+}
+
+/** A label can become a name only when it is already short and name-like. */
+function nameLikeLabel(value) {
+  const text = String(value || '').trim();
+  if (!text || isGenericAssetLabel(text)) return '';
+  const words = text.split(/\s+/).filter(Boolean);
+  if (words.length > 6) return '';
+  if (/[.!?]/.test(text) && words.length > 3) return '';
+  return text;
+}
+
 function metadataLabel(meta) {
   if (!meta || typeof meta !== 'object') return '';
-  for (const key of ['title', 'displayName', 'category', 'description', 'mood']) {
-    const text = String(meta[key] || '').trim();
-    if (text && !isGenericAssetLabel(text)) return text;
+  for (const key of ['subject', 'title', 'displayName', 'category', 'description', 'notes', 'mood']) {
+    const text = nameLikeLabel(meta[key]);
+    if (text) return text;
   }
   return '';
 }
 
+/** Kept for callers that still inspect prompt text. Rules no longer name from a prompt excerpt. */
 export function promptExcerpt(prompt) {
   const words = String(prompt || '')
     .replace(/[^\p{L}\p{M}\p{N} ]+/gu, ' ')
     .split(/\s+/)
-    .filter((word) => word && !GENERIC_WORDS.has(word.toLowerCase()) && word.length > 1)
-    .slice(0, 4);
+    .filter((word) => word && !GENERIC_WORDS.has(word.toLowerCase()) && word.length > 1);
   return words.join(' ');
 }
 
@@ -150,17 +173,24 @@ export function describeAssetName(row, bareName = row?.name) {
   if (meta) {
     return { core: meta, source: 'metadata', needsReview: false, reason: 'Used existing descriptive metadata.' };
   }
-  const tags = descriptiveTags(row?.tags);
-  if (tags.length) {
+  const tags = uniqueDescriptiveTags(row?.tags);
+  if (tags.length === 1) {
     return { core: tags[0], source: 'tag', needsReview: false, reason: `Used the existing tag "${tags[0]}".` };
   }
-  const excerpt = promptExcerpt(row?.prompt);
-  if (excerpt && !isGenericAssetLabel(excerpt, row.id)) {
+  if (tags.length > 1) {
     return {
-      core: excerpt,
-      source: 'generation prompt',
-      needsReview: false,
-      reason: 'Used a short excerpt of the existing generation prompt.',
+      core: current || original || '',
+      source: 'none',
+      needsReview: true,
+      reason: 'Descriptive tags are ambiguous or conflicting, so a name was not chosen from them.',
+    };
+  }
+  if (String(row?.prompt || '').trim()) {
+    return {
+      core: current || original || '',
+      source: 'none',
+      needsReview: true,
+      reason: 'A generation prompt is present, but rules do not invent a name from it.',
     };
   }
   return {
@@ -172,7 +202,12 @@ export function describeAssetName(row, bareName = row?.name) {
 }
 
 export function firstDescriptiveTag(tags) {
-  return descriptiveTags(tags)[0] || '';
+  const unique = uniqueDescriptiveTags(tags);
+  return unique.length === 1 ? unique[0] : '';
+}
+
+export function descriptiveAssetTags(tags) {
+  return uniqueDescriptiveTags(tags);
 }
 
 export function metadataFolderSegment(meta) {

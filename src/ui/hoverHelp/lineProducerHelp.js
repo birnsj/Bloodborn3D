@@ -41,6 +41,18 @@ export const LINE_PRODUCER_HELP = {
     title: 'Generate Proposals',
     body: 'Builds deterministic name and folder proposals from the saved rules and existing asset metadata.',
   },
+  'lineProducer.aiScope': {
+    title: 'AI suggestion scope',
+    body: 'Choose selected assets, Needs Review assets, or every eligible asset. This scope is independent of Generate Proposals.',
+  },
+  'lineProducer.generateAi': {
+    title: 'Generate AI Suggestions',
+    body: 'Asks the selected chat model to identify the chosen assets from allowlisted metadata. The type rules still apply, and nothing is renamed until Apply.',
+  },
+  'lineProducer.cancelAi': {
+    title: 'Cancel AI',
+    body: 'Stops the current AI request. Suggestions already accepted from earlier batches stay in the review table.',
+  },
   'lineProducer.reset': {
     title: 'Reset Proposals',
     body: 'Puts every proposed name and folder back to the current registry values.',

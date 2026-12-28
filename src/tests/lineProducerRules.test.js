@@ -91,6 +91,7 @@ describe('Line Producer naming and rules', () => {
     expect(isGenericAssetLabel('tex_ab12cd34')).toBe(true);
     expect(isGenericAssetLabel('meshy_preview_01')).toBe(true);
     expect(isGenericAssetLabel('untitled')).toBe(true);
+    expect(isGenericAssetLabel('output_003')).toBe(true);
     expect(isGenericAssetLabel('Abandoned Parking')).toBe(false);
   });
 
@@ -101,12 +102,14 @@ describe('Line Producer naming and rules', () => {
       name: '550e8400-e29b-41d4-a716-446655440000',
       originalName: 'stone_wall.png',
     })).core).toBe('stone_wall');
-    expect(describeAssetName(row({
+    const prompted = describeAssetName(row({
       id: 'tex_c',
       name: 'untitled',
       tags: ['openart'],
       prompt: 'a rainy cobblestone alley at dusk with lanterns',
-    })).core.split(' ').length).toBeLessThanOrEqual(4);
+    }));
+    expect(prompted.needsReview).toBe(true);
+    expect(prompted.reason).toMatch(/generation prompt/);
     const missing = describeAssetName(row({
       id: 'tex_d',
       name: '550e8400-e29b-41d4-a716-446655440000',
@@ -122,8 +125,25 @@ describe('Line Producer naming and rules', () => {
       name: 'untitled',
       prompt,
     }));
+    expect(described.needsReview).toBe(true);
     expect(described.core).not.toBe(prompt);
-    expect(described.core.split(/\s+/).length).toBeLessThanOrEqual(4);
+    expect(described.core).toBe('untitled');
+  });
+
+  it('does not name from ambiguous tags and keeps a single descriptive tag', () => {
+    const one = describeAssetName(row({
+      id: 'tex_tag',
+      name: 'untitled',
+      tags: ['oak door'],
+    }));
+    expect(one.core).toBe('oak door');
+    const many = describeAssetName(row({
+      id: 'tex_tags',
+      name: 'untitled',
+      tags: ['wood', 'metal'],
+    }));
+    expect(many.needsReview).toBe(true);
+    expect(many.reason).toMatch(/ambiguous or conflicting/);
   });
 });
 
