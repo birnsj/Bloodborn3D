@@ -61,6 +61,7 @@ import { registerSaveAllModule } from '../saveAllRegistry.js';
 import { useDraftSaveHotkey } from '../useDraftSaveHotkey.js';
 import { useAssetCloseGuard } from '../useAssetCloseGuard.js';
 import { allowAssetChange } from '../persistence/assetCloseGuard.js';
+import { useAdoptExternalAssetName } from '../assets/useAdoptExternalAssetName.js';
 
 const TEX_OPTIONS_FALLBACK = [
   { id: 'tex_flare_main', name: 'Lensflare Main' },
@@ -128,6 +129,10 @@ export function LensflareWorkspace({ api = null } = {}) {
 
   const rootRef = useRef(null);
   const dirty = isLensflareDraftDirty(baseline, draft);
+  useAdoptExternalAssetName(selectedAssetId, dirty, (name) => {
+    setBaseline((prev) => (prev ? { ...prev, name } : prev));
+    setDraft((prev) => (prev ? { ...prev, name } : prev));
+  });
   const dirtyRef = useRef(dirty);
   const draftRef = useRef(draft);
   const saveRef = useRef(null);

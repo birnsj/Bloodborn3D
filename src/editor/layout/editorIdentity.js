@@ -37,6 +37,7 @@ export const EDITOR_IDENTITY = Object.freeze({
   ai: { title: 'AI Assets', Icon: IconFolder, color: WORKSPACE_ICON_COLORS.ai },
   canvas: { title: 'Whiteboard', Icon: IconGrid, color: WORKSPACE_ICON_COLORS.canvas },
   modularPieces: { title: 'Modular Piece Editor', Icon: IconGrid, color: WORKSPACE_ICON_COLORS.level },
+  lineProducer: { title: 'Line Producer', Icon: IconList, color: WORKSPACE_ICON_COLORS.level },
   scripting: { title: 'Visual Scripting', Icon: IconList, color: WORKSPACE_ICON_COLORS.level },
   dialogue: { title: 'Dialogue', Icon: IconLight, color: WORKSPACE_ICON_COLORS.lensflare },
   ui: { title: 'UI Editor', Icon: IconMaximize, color: WORKSPACE_ICON_COLORS.level },

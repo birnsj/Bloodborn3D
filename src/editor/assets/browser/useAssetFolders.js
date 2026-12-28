@@ -9,6 +9,7 @@ import {
 } from '../../../assets/contentFolders.js';
 import { runAssetFolderOp } from '../../../io/assetFileApi.js';
 import { normalizeRegistryWithContentCategories } from './registryHelpers.js';
+import { invalidateMovedAssetCaches } from '../invalidateMovedAssetCaches.js';
 
 export function useAssetFolders({
   registry,
@@ -46,6 +47,7 @@ export function useAssetFolders({
   const mutateFolders = useCallback(async (op) => {
     try {
       const result = await runAssetFolderOp(op);
+      await invalidateMovedAssetCaches(registry.assets, result.assets);
       setRegistry(normalizeRegistryWithContentCategories({
         ...registry,
         folders: result.folders,

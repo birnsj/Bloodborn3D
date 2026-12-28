@@ -19,7 +19,7 @@ import { resolveContainedPath } from './fsSafety.js';
 
 /** Registry kinds whose file is a JSON document that can hold references. */
 const DOCUMENT_KINDS = new Set([
-  'material', 'prefab', 'lensflare', 'particle', 'skybox', 'controller', 'timeline', 'level',
+  'material', 'prefab', 'lensflare', 'particle', 'skybox', 'controller', 'timeline', 'canvas', 'level',
 ]);
 
 async function readJson(file) {

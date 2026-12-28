@@ -54,7 +54,8 @@ export function useDraftSaveHotkey({
       if (!dirtyRef.current || savingRef.current) return;
       e.preventDefault();
       e.stopImmediatePropagation();
-      void saveRef.current?.();
+      // The editor's save reports its own failure.
+      Promise.resolve(saveRef.current?.()).catch(() => {});
     };
     window.addEventListener('keydown', onKey, true);
 

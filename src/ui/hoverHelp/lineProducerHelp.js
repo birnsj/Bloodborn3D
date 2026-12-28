@@ -1,0 +1,60 @@
+/** Line Producer hover help. Kept out of helpContent.js (line budget). */
+export const LINE_PRODUCER_HELP = {
+  'tools.lineProducer': {
+    title: 'Line Producer',
+    body: 'Review Project Content assets: names, folders, and metadata.',
+    tips: 'Apply Changes writes approved display names and folder moves for checked assets. Rules can be saved per project.',
+  },
+  'lineProducer.scan': {
+    title: 'Scan Project',
+    body: 'Reads the active project registry and lists eligible Project Content assets.',
+  },
+  'lineProducer.search': {
+    title: 'Search',
+    body: 'Filters the review table by name, id, folder, type, or original import name.',
+  },
+  'lineProducer.typeFilter': {
+    title: 'Asset type',
+    body: 'Shows one asset type, or every eligible type.',
+  },
+  'lineProducer.rules': {
+    title: 'Rules',
+    body: 'Edit naming, numbering, and folder conventions for this project.',
+  },
+  'lineProducer.rulesPrefix': {
+    title: 'Prefix',
+    body: 'Optional text placed before the proposed display name. Existing prefixes are not added again.',
+  },
+  'lineProducer.rulesFolder': {
+    title: 'Destination folder',
+    body: 'Choose an existing Project Content folder or type a new path. Apply creates missing destination folders.',
+  },
+  'lineProducer.showSelected': {
+    title: 'Show Selected',
+    body: 'Limits the table to the assets that are currently selected.',
+  },
+  'lineProducer.clearSelection': {
+    title: 'Clear Selection',
+    body: 'Unchecks every selected asset, including any hidden by the current filters.',
+  },
+  'lineProducer.generate': {
+    title: 'Generate Proposals',
+    body: 'Builds deterministic name and folder proposals from the saved rules and existing asset metadata.',
+  },
+  'lineProducer.reset': {
+    title: 'Reset Proposals',
+    body: 'Puts every proposed name and folder back to the current registry values.',
+  },
+  'lineProducer.apply': {
+    title: 'Apply Changes',
+    body: 'Applies approved display names and folder moves for the checked assets after a confirmation.',
+  },
+  'lineProducer.undo': {
+    title: 'Undo Last Apply',
+    body: 'Restores the names, folders, and paths from the last Line Producer apply when those assets are still unchanged.',
+  },
+  'lineProducer.findReferences': {
+    title: 'Find References',
+    body: 'Opens the existing Find References window for the selected asset.',
+  },
+};

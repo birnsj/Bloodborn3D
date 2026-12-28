@@ -73,6 +73,23 @@ export function loadEnvironmentEquirect(url) {
 }
 
 /**
+ * A moved or renamed panorama keeps its bytes, so the cached equirect follows it
+ * instead of staying in memory beside a second copy loaded from the new path.
+ * @returns {Promise<number>} relocated entry count
+ */
+export async function relocateEnvironmentMapCache(fromPath, toPath) {
+  if (!fromPath || !toPath || fromPath === toPath) return 0;
+  let relocated = 0;
+  for (const url of equirectCache.keys()) {
+    if (!url.includes(fromPath)) continue;
+    // Wait for a pending load first; a failed one is evicted and has nothing to move.
+    if (!(await equirectCache.get(url, () => null))) continue;
+    if (equirectCache.rename(url, url.replace(fromPath, toPath))) relocated += 1;
+  }
+  return relocated;
+}
+
+/**
  * Build a PMREM cube RT from an equirect texture.
  * Caller owns the returned render target (must dispose when replaced).
  */

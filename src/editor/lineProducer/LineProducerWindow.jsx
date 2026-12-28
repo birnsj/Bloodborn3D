@@ -1,0 +1,596 @@
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { fetchAssetRegistry } from '../../io/assetFileApi.js';
+import { fetchLineProducerApplyStatus, preflightLineProducerChanges } from '../../io/lineProducerApplyClient.js';
+import { fetchLineProducerRules, saveLineProducerRules } from '../../io/lineProducerRulesClient.js';
+import { fetchActiveProject } from '../../io/projectsClient.js';
+import { planLineProducerApply } from '../../assets/lineProducerApply.js';
+import { generateLineProducerProposals } from '../../assets/lineProducerGenerate.js';
+import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import { useFloatingWindowChrome } from '../../ui/useFloatingWindowChrome.js';
+import { WindowChromeButtons } from '../../ui/WindowChromeButtons.jsx';
+import { editorIdentity } from '../layout/editorIdentity.js';
+import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
+import { useAssetReferences } from '../assets/useAssetReferences.js';
+import { useWindowGeometry } from '../modularPieces/useWindowGeometry.js';
+import { LINE_PRODUCER_KINDS, LINE_PRODUCER_KIND_LABELS } from '../../assets/lineProducerScan.js';
+import { LineProducerApplyDialog } from './LineProducerApplyDialog.jsx';
+import { LineProducerHiddenApplyDialog } from './LineProducerHiddenApplyDialog.jsx';
+import { LineProducerSelectionBar } from './LineProducerSelectionBar.jsx';
+import { applyIdsForChoice, hiddenSelectedIds, selectionSummary } from './lineProducerSelection.js';
+import { applyReviewedPlan, undoLastApplyAndSync } from './lineProducerApplyActions.js';
+import { LineProducerInspector } from './LineProducerInspector.jsx';
+import { LineProducerRulesDialog } from './LineProducerRulesDialog.jsx';
+import { LineProducerTable } from './LineProducerTable.jsx';
+import { detectLineProducerConflicts } from './lineProducerConflicts.js';
+import { createLineProducerSession } from './lineProducerSession.js';
+import {
+  filterLineProducerRows,
+  proposalFor,
+  reviewTabCounts,
+  rowHasProposal,
+  sortLineProducerRows,
+} from './lineProducerQuery.js';
+import { createApplyStatusStore } from './applyStatusStore.js';
+import { createProposalStore } from './proposalStore.js';
+import { createRulesStore } from './rulesStore.js';
+import { setLineProducerOpen } from './windowStore.js';
+import './lineProducer.css';
+
+const IDENTITY = editorIdentity('lineProducer');
+const GEOMETRY = {
+  storageKey: 'bb.lineProducer.window.v1',
+  defaultGeometry: { x: 48, y: 64, w: 980, h: 680 },
+  minW: 720,
+  minH: 420,
+};
+
+const close = () => setLineProducerOpen(false);
+
+const TABS = [
+  { id: 'all', label: 'All' },
+  { id: 'unchanged', label: 'Unchanged' },
+  { id: 'proposed', label: 'Proposed Changes' },
+  { id: 'review', label: 'Needs Review' },
+  { id: 'conflicts', label: 'Conflicts' },
+];
+
+const TAB_COUNT_KEY = {
+  all: 'all',
+  unchanged: 'unchanged',
+  proposed: 'proposed',
+  review: 'review',
+  conflicts: 'conflicts',
+};
+
+export default function LineProducerWindow({ onFoldersRemoved }) {
+  const rootRef = useRef(null);
+  const {
+    registry, folders, materialDefs, prefabDefs, revision, refreshRegistry, forgetAssetDefinitions,
+  } = useAssetBrowser();
+  const { findReferences } = useAssetReferences();
+  const [session] = useState(() => createLineProducerSession());
+  const [proposals] = useState(() => createProposalStore());
+  const [rulesStore] = useState(() => createRulesStore());
+  const [applyStatus] = useState(() => createApplyStatusStore());
+  const scan = useSyncExternalStore(session.subscribe, session.getSnapshot, session.getSnapshot);
+  const proposalMap = useSyncExternalStore(proposals.subscribe, proposals.getSnapshot, proposals.getSnapshot);
+  const rules = useSyncExternalStore(rulesStore.subscribe, rulesStore.getSnapshot, rulesStore.getSnapshot);
+  const applyUi = useSyncExternalStore(applyStatus.subscribe, applyStatus.getSnapshot, applyStatus.getSnapshot);
+  const { canUndo, applyPlan, confirming, summary, applyError } = applyUi;
+  const [query, setQuery] = useState('');
+  const [kind, setKind] = useState('');
+  const [tab, setTab] = useState('all');
+  const [sortKey, setSortKey] = useState('name');
+  const [sortDir, setSortDir] = useState('asc');
+  const [pickedIds, setSelectedIds] = useState(() => new Set());
+  // Deleted assets and another project's ids must not stay selected and block Apply.
+  const selectedIds = useMemo(
+    () => new Set(scan.rows.filter((row) => pickedIds.has(row.id)).map((row) => row.id)),
+    [scan.rows, pickedIds],
+  );
+  const [activeId, setActiveId] = useState(null);
+  // The project whose rules are being edited; a project switch closes the dialog.
+  const [rulesProject, setRulesProject] = useState('');
+  const [replaceManual, setReplaceManual] = useState(false);
+  const [generateScope, setGenerateScope] = useState('all');
+  const [bulkName, setBulkName] = useState('');
+  const [bulkFolder, setBulkFolder] = useState('');
+  const [showSelected, setShowSelected] = useState(false);
+  const [hiddenChoice, setHiddenChoice] = useState(false);
+  const [applyIds, setApplyIds] = useState(null);
+  const [diskBlocked, setDiskBlocked] = useState([]);
+
+  const getHostEl = useCallback(() => rootRef.current?.closest('.bb-app'), []);
+  const chrome = useFloatingWindowChrome({
+    getHostEl,
+    trayId: 'line-producer',
+    trayTitle: 'Line Producer',
+    onTrayClose: close,
+  });
+  const geometry = useWindowGeometry({
+    allowMove: chrome.allowMove,
+    allowResize: chrome.allowResize,
+    ...GEOMETRY,
+  });
+
+  const loadRules = useCallback(async () => {
+    try {
+      const data = await fetchLineProducerRules();
+      rulesStore.setRules(data.rules);
+    } catch {
+      rulesStore.reset();
+    }
+  }, [rulesStore]);
+
+  const loadApplyStatus = useCallback(async () => {
+    try {
+      const status = await fetchLineProducerApplyStatus();
+      applyStatus.setCanUndo(status.canUndo);
+    } catch {
+      applyStatus.setCanUndo(false);
+    }
+  }, [applyStatus]);
+
+  const syncProject = useCallback(async () => {
+    try {
+      const data = await fetchActiveProject();
+      const project = data?.project || data || {};
+      const changed = session.setProject(project.id || 'bloodbound', project.name || 'BloodBound');
+      if (changed) {
+        proposals.clear();
+        rulesStore.reset();
+        applyStatus.resetForProject();
+        await loadRules();
+        await loadApplyStatus();
+      }
+      return project;
+    } catch {
+      session.setProject('bloodbound', 'BloodBound');
+      return { id: 'bloodbound', name: 'BloodBound' };
+    }
+  }, [applyStatus, loadApplyStatus, loadRules, proposals, rulesStore, session]);
+
+  const runScan = useCallback(async () => {
+    await syncProject();
+    await loadRules();
+    await loadApplyStatus();
+    const started = session.beginScan();
+    try {
+      const nextRegistry = await fetchAssetRegistry();
+      const applied = session.applyScan({
+        token: started.token,
+        projectId: started.projectId,
+        registry: nextRegistry,
+      });
+      if (applied) proposals.seedFromRows(session.getSnapshot().rows);
+    } catch (err) {
+      session.failScan(started.token, err?.message || 'Could not scan the project');
+    }
+  }, [loadApplyStatus, loadRules, proposals, session, syncProject]);
+
+  useEffect(() => {
+    void runScan();
+  }, [runScan]);
+
+  useEffect(() => {
+    if (!revision) return undefined;
+    let cancelled = false;
+    void (async () => {
+      const before = session.getSnapshot().projectId;
+      await syncProject();
+      if (cancelled) return;
+      const after = session.getSnapshot().projectId;
+      if (before && after && before !== after) await runScan();
+    })();
+    return () => { cancelled = true; };
+  }, [revision, runScan, session, syncProject]);
+
+  const conflicts = useMemo(
+    () => detectLineProducerConflicts(
+      scan.rows,
+      proposalMap,
+      registry?.assets || [],
+      selectedIds,
+      registry?.folders || folders || [],
+    ),
+    [scan.rows, proposalMap, registry, selectedIds, folders],
+  );
+
+  const filtered = useMemo(() => sortLineProducerRows(
+    filterLineProducerRows(scan.rows, { query, kind, tab, proposals: proposalMap, conflicts }),
+    { key: sortKey, direction: sortDir, proposals: proposalMap, conflicts },
+  ), [scan.rows, query, kind, tab, proposalMap, conflicts, sortKey, sortDir]);
+  const hiddenIds = useMemo(() => hiddenSelectedIds(selectedIds, filtered), [selectedIds, filtered]);
+  const visible = useMemo(
+    () => (showSelected ? filtered.filter((row) => selectedIds.has(row.id)) : filtered),
+    [filtered, showSelected, selectedIds],
+  );
+
+  const counts = useMemo(
+    () => reviewTabCounts(scan.rows, proposalMap, conflicts),
+    [scan.rows, proposalMap, conflicts],
+  );
+  const proposedCount = scan.rows.filter((row) => rowHasProposal(row, proposalMap)).length;
+  const selectedCount = scan.rows.filter((row) => selectedIds.has(row.id)).length;
+  const activeRow = scan.rows.find((row) => row.id === activeId) || null;
+  const selectedApplyChanges = scan.rows.filter((row) => {
+    if (!selectedIds.has(row.id)) return false;
+    const proposal = proposalFor(row, proposalMap);
+    return proposal.proposedName !== row.name || proposal.proposedFolder !== row.folder;
+  }).length;
+
+  const openRules = async () => {
+    try {
+      const data = await fetchLineProducerRules();
+      rulesStore.setRules(data.rules);
+      setRulesProject(scan.projectId);
+    } catch (err) {
+      // Editing the defaults here would overwrite the saved rules.
+      applyStatus.setApplyError(`Could not load the naming rules: ${err?.message || 'unknown error'}`);
+    }
+  };
+
+  const onSort = (key) => {
+    if (sortKey === key) setSortDir((dir) => (dir === 'asc' ? 'desc' : 'asc'));
+    else {
+      setSortKey(key);
+      setSortDir('asc');
+    }
+  };
+
+  const onProposalChange = (id, patch) => {
+    const row = scan.rows.find((item) => item.id === id);
+    if (!row) return;
+    const current = proposalFor(row, proposalMap);
+    proposals.setProposal(id, { ...current, ...patch }, { manual: true });
+  };
+
+  const generateProposals = () => {
+    const ids = generateScope === 'selected'
+      ? scan.rows.filter((row) => selectedIds.has(row.id)).map((row) => row.id)
+      : null;
+    if (generateScope === 'selected' && !ids.length) return;
+    const generated = generateLineProducerProposals(scan.rows, rules, {
+      ids,
+      registryAssets: registry?.assets || [],
+      proposals: proposalMap,
+      replaceManual,
+    });
+    proposals.applyGenerated(generated, { replaceManual });
+  };
+
+  const applyBulk = () => {
+    const entries = scan.rows.filter((row) => selectedIds.has(row.id)).map((row) => {
+      const current = proposalFor(row, proposalMap);
+      return [row.id, {
+        ...current,
+        proposedName: bulkName.trim() ? bulkName : current.proposedName,
+        proposedFolder: bulkFolder.trim() ? bulkFolder : current.proposedFolder,
+      }];
+    });
+    proposals.setMany(entries, { manual: true });
+  };
+
+  const currentPlan = (ids) => planLineProducerApply({
+    projectId: scan.projectId,
+    scanProjectId: scan.projectId,
+    rows: scan.rows,
+    proposals: proposalMap,
+    selectedIds: ids,
+    registryAssets: registry?.assets || [],
+    registryFolders: registry?.folders || folders || [],
+  });
+
+  const reviewApply = async (ids) => {
+    const plan = currentPlan(ids);
+    setApplyIds(ids);
+    setDiskBlocked([]);
+    applyStatus.setApplyError('');
+    applyStatus.setApplyPlan(plan);
+    if (!plan.canApply) return;
+    try {
+      const checked = await preflightLineProducerChanges(scan.projectId, plan.changes.map((change) => ({
+        id: change.id,
+        expectedName: change.expectedName,
+        expectedFolder: change.expectedFolder,
+        expectedPath: change.expectedPath,
+        proposedName: change.proposedName,
+        proposedFolder: change.proposedFolder,
+      })));
+      setDiskBlocked(checked.diskBlocked || []);
+    } catch (err) {
+      applyStatus.setApplyError(err?.message || 'Could not check the files for this apply.');
+    }
+  };
+
+  const openApply = () => {
+    if (scan.scanning || confirming) return;
+    applyStatus.setApplyError('');
+    if (hiddenIds.length) {
+      setHiddenChoice(true);
+      return;
+    }
+    void reviewApply([...selectedIds]);
+  };
+
+  const confirmApply = async () => {
+    const plan = applyPlan;
+    if (!plan?.canApply || applyStatus.getSnapshot().confirming) return;
+    if (scan.scanning) {
+      applyStatus.setApplyError('Wait for the project scan to finish before applying.');
+      return;
+    }
+    applyStatus.setConfirming(true);
+    applyStatus.setApplyError('');
+    applyStatus.setSummary('');
+    try {
+      const done = await applyReviewedPlan({
+        plan,
+        projectId: scan.projectId,
+        rows: scan.rows,
+        proposals: proposalMap,
+        selectedIds: applyIds || selectedIds,
+        forgetAssetDefinitions,
+        refreshRegistry,
+        runScan,
+      });
+      applyStatus.setCanUndo(true);
+      applyStatus.setApplyPlan(null);
+      applyStatus.setSummary(done.summary);
+    } catch (err) {
+      applyStatus.setApplyError(err?.message || 'Could not apply the changes.');
+    } finally {
+      applyStatus.setConfirming(false);
+    }
+  };
+
+  const undoLastApply = async () => {
+    applyStatus.setApplyError('');
+    if (scan.scanning || applyStatus.getSnapshot().confirming) {
+      applyStatus.setApplyError('Wait for the current Line Producer operation to finish.');
+      return;
+    }
+    applyStatus.setConfirming(true);
+    applyStatus.setSummary('');
+    try {
+      const done = await undoLastApplyAndSync({
+        projectId: scan.projectId,
+        forgetAssetDefinitions,
+        refreshRegistry,
+        runScan,
+      });
+      applyStatus.setCanUndo(false);
+      applyStatus.setSummary(done.summary);
+      onFoldersRemoved?.(done.removedFolders);
+    } catch (err) {
+      applyStatus.setApplyError(err?.message || 'Could not undo the last apply.');
+    } finally {
+      applyStatus.setConfirming(false);
+    }
+  };
+
+  return (
+    <div className="bb-lineprod-layer">
+      <section
+        ref={rootRef}
+        className={`bb-lineprod ${chrome.frameClassName}`}
+        style={chrome.applyFrameStyle(geometry.style)}
+        tabIndex={-1}
+        aria-label="Line Producer"
+      >
+        <header className="bb-lineprod__bar" onPointerDown={geometry.onDragStart}>
+          <span className="bb-lineprod__icon" style={{ color: IDENTITY.color }} aria-hidden="true">
+            <IDENTITY.Icon />
+          </span>
+          <span className="bb-lineprod__title">{IDENTITY.title}</span>
+          <span className="bb-lineprod__phase">Names and folders</span>
+          <WindowChromeButtons {...chrome.chromeProps} closeTitle="Close Line Producer" onClose={close} />
+        </header>
+        <div className="bb-lineprod__toolbar">
+          <span className="bb-lineprod__project">{scan.projectName || 'Project'}</span>
+          <button
+            type="button"
+            className="bb-btn"
+            onClick={() => { void runScan(); }}
+            {...helpProps('lineProducer.scan')}
+          >
+            Scan Project
+          </button>
+          <input
+            className="bb-lineprod__search"
+            value={query}
+            placeholder="Search"
+            aria-label="Search assets"
+            onChange={(event) => setQuery(event.target.value)}
+            {...helpProps('lineProducer.search')}
+          />
+          <select
+            value={kind}
+            aria-label="Asset type"
+            onChange={(event) => setKind(event.target.value)}
+            {...helpProps('lineProducer.typeFilter')}
+          >
+            <option value="">All types</option>
+            {LINE_PRODUCER_KINDS.map((value) => (
+              <option key={value} value={value}>{LINE_PRODUCER_KIND_LABELS[value]}</option>
+            ))}
+          </select>
+          <button
+            type="button"
+            className="bb-btn"
+            onClick={() => { void openRules(); }}
+            {...helpProps('lineProducer.rules')}
+          >
+            Rules
+          </button>
+          <select
+            value={generateScope}
+            aria-label="Proposal scope"
+            onChange={(event) => setGenerateScope(event.target.value)}
+          >
+            <option value="all">All eligible</option>
+            <option value="selected">Selected only</option>
+          </select>
+          <label className="bb-lineprod__replace">
+            <input
+              type="checkbox"
+              checked={replaceManual}
+              onChange={(event) => setReplaceManual(event.target.checked)}
+            />
+            Replace manual edits
+          </label>
+          <button
+            type="button"
+            className="bb-btn"
+            disabled={generateScope === 'selected' && selectedCount === 0}
+            onClick={generateProposals}
+            {...helpProps('lineProducer.generate')}
+          >
+            Generate Proposals
+          </button>
+        </div>
+        <div className="bb-lineprod__tabs" role="tablist" aria-label="Review filters">
+          {TABS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              role="tab"
+              aria-selected={tab === item.id}
+              className={tab === item.id ? 'is-active' : ''}
+              onClick={() => setTab(item.id)}
+            >
+              {item.label} ({counts[TAB_COUNT_KEY[item.id]]})
+            </button>
+          ))}
+        </div>
+        <LineProducerSelectionBar
+          selectedCount={selectedCount}
+          hiddenCount={hiddenIds.length}
+          showSelected={showSelected}
+          bulkName={bulkName}
+          bulkFolder={bulkFolder}
+          onBulkName={setBulkName}
+          onBulkFolder={setBulkFolder}
+          onApplyBulk={applyBulk}
+          onClearSelection={() => { setSelectedIds(new Set()); setShowSelected(false); }}
+          onToggleShowSelected={() => setShowSelected((value) => !value)}
+        />
+        {scan.error ? <p className="bb-lineprod__error" role="alert">{scan.error}</p> : null}
+        {applyError && !applyPlan ? <p className="bb-lineprod__error" role="alert">{applyError}</p> : null}
+        {summary ? <p className="bb-lineprod__summary" role="status">{summary}</p> : null}
+        <LineProducerTable
+          rows={visible}
+          selectedIds={selectedIds}
+          activeId={activeId}
+          proposals={proposalMap}
+          conflicts={conflicts}
+          sortKey={sortKey}
+          sortDir={sortDir}
+          materialDefs={materialDefs}
+          prefabDefs={prefabDefs}
+          registry={registry}
+          onSort={onSort}
+          onToggle={(id) => {
+            setSelectedIds((prev) => {
+              const next = new Set(prev);
+              if (next.has(id)) next.delete(id);
+              else next.add(id);
+              return next;
+            });
+          }}
+          onToggleAll={(checked) => {
+            setSelectedIds((prev) => {
+              const next = new Set(prev);
+              for (const row of visible) {
+                if (checked) next.add(row.id);
+                else next.delete(row.id);
+              }
+              return next;
+            });
+          }}
+          onSelectRow={setActiveId}
+          onProposalChange={onProposalChange}
+        />
+        <LineProducerInspector
+          row={activeRow}
+          proposals={proposalMap}
+          conflict={activeRow ? conflicts[activeRow.id] : null}
+          materialDefs={materialDefs}
+          prefabDefs={prefabDefs}
+          registry={registry}
+          onProposalChange={onProposalChange}
+          onFindReferences={(id) => { void findReferences(id); }}
+        />
+        <footer className="bb-lineprod__footer">
+          <span>{scan.rows.length} eligible</span>
+          <span>{selectionSummary(selectedCount, hiddenIds.length)}</span>
+          <span>{proposedCount} proposed</span>
+          <span>{counts.conflicts} conflicts</span>
+          <span className="bb-lineprod__preview-note">Only checked assets can be renamed or moved. Apply creates missing Project Content folders.</span>
+          <button
+            type="button"
+            className="bb-btn"
+            onClick={() => proposals.reset(scan.rows)}
+            {...helpProps('lineProducer.reset')}
+          >
+            Reset Proposals
+          </button>
+          <button
+            type="button"
+            className="bb-btn"
+            disabled={!canUndo || scan.scanning || confirming}
+            onClick={() => { void undoLastApply(); }}
+            {...helpProps('lineProducer.undo')}
+          >
+            Undo Last Apply
+          </button>
+          <button
+            type="button"
+            className="bb-btn"
+            disabled={selectedApplyChanges === 0 || scan.scanning || confirming}
+            onClick={openApply}
+            {...helpProps('lineProducer.apply')}
+          >
+            Apply Changes
+          </button>
+        </footer>
+        {rulesProject && rulesProject === scan.projectId ? (
+          <LineProducerRulesDialog
+            rules={rules}
+            folders={folders || registry?.folders || []}
+            onCancel={() => setRulesProject('')}
+            onSave={async (next) => {
+              const saved = await saveLineProducerRules(scan.projectId, next);
+              rulesStore.setRules(saved.rules);
+              setRulesProject('');
+            }}
+          />
+        ) : null}
+        {hiddenChoice ? (
+          <LineProducerHiddenApplyDialog
+            selectedCount={selectedCount}
+            hiddenCount={hiddenIds.length}
+            visibleCount={selectedCount - hiddenIds.length}
+            onCancel={() => setHiddenChoice(false)}
+            onApplyAll={() => { setHiddenChoice(false); void reviewApply([...selectedIds]); }}
+            onApplyVisible={() => {
+              setHiddenChoice(false);
+              void reviewApply(applyIdsForChoice(selectedIds, filtered, 'visible'));
+            }}
+          />
+        ) : null}
+        {applyPlan ? (
+          <LineProducerApplyDialog
+            plan={applyPlan}
+            confirming={confirming}
+            error={applyError}
+            diskBlocked={diskBlocked}
+            onCancel={() => { if (!confirming) applyStatus.setApplyPlan(null); }}
+            onConfirm={() => { void confirmApply(); }}
+          />
+        ) : null}
+        <div className="bb-float-resize" role="separator" onPointerDown={geometry.onResizeStart} />
+      </section>
+    </div>
+  );
+}

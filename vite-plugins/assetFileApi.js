@@ -30,6 +30,9 @@ import {
   alignKindRootCase,
   resolveSafeAssetPath,
   mutateRegistry,
+  recoverPendingFolderOps,
+  withRegistryLock,
+  __testFailNextWriteRegistry,
 } from './assetRegistryCore.js';
 import {
   effectiveMaterialDefinition,
@@ -62,6 +65,7 @@ export {
   alignKindRootCase,
   resolveSafeAssetPath,
   mutateRegistry,
+  __testFailNextWriteRegistry,
 } from './assetRegistryCore.js';
 export {
   createMaterialAssetFromDefinition,
@@ -91,8 +95,19 @@ export function assetFileApiPlugin() {
 
           if (req.method === 'GET' && action === 'registry') {
             const { migrateOwnedSkyScenes } = await import('./ownedSkyScenes.js');
-            await migrateOwnedSkyScenes();
-            const registry = await readRegistry({ syncDisk: true });
+            await withRegistryLock(() => migrateOwnedSkyScenes());
+            const { recoverPendingLineProducerOps } = await import('./lineProducerApplyApi.js');
+            // A recovery that cannot finish keeps its journal; the registry must still load,
+            // but without a disk sync that could prune what is still waiting to be restored.
+            let settled = true;
+            const unfinished = (err) => {
+              settled = false;
+              console.warn('[asset-recovery]', err?.message || err);
+            };
+            await recoverPendingFolderOps().catch(unfinished);
+            await recoverPendingLineProducerOps().catch(unfinished);
+            // Disk sync can write the registry, so it takes the same lock as every other writer.
+            const registry = await withRegistryLock(() => readRegistry({ syncDisk: settled }));
             sendJson(res, 200, registry);
             return;
           }
@@ -172,7 +187,7 @@ export function assetFileApiPlugin() {
 
           if (req.method === 'PUT' && action === 'registry') {
             const body = JSON.parse(await readBody(req));
-            await writeRegistry(body);
+            await withRegistryLock(() => writeRegistry(body));
             sendJson(res, 200, { ok: true });
             return;
           }
@@ -935,37 +950,58 @@ export async function duplicateBinaryAsset(id) {
 export async function renameAssetDisplayName(id, rawName) {
   if (!id) throw new Error('Missing asset id');
   const { applyAssetDisplayRename } = await import('../src/assets/renameAsset.js');
-  return mutateRegistry(async (registry) => {
-    const index = registry.assets.findIndex((a) => a.id === id);
-    if (index < 0) {
-      const err = new Error('Asset not found');
-      err.code = 'NOT_FOUND';
-      throw err;
-    }
-    const current = registry.assets[index];
-    const applied = applyAssetDisplayRename(current, rawName);
-    if (applied.error) {
-      const err = new Error(applied.error);
-      err.code = 'INVALID_NAME';
-      throw err;
-    }
-    if (applied.unchanged) {
-      return { ok: true, asset: current, registry, unchanged: true };
-    }
-    const next = applied.entry;
-    registry.assets[index] = next;
-    if (applied.syncDefinition && next.path) {
-      const full = resolveSafeAssetPath(next.path);
-      const raw = await fs.readFile(full, 'utf8');
-      const definition = JSON.parse(raw);
-      if (definition && typeof definition === 'object' && !Array.isArray(definition)) {
-        definition.name = next.name;
-        if ('updatedAt' in definition) definition.updatedAt = next.updatedAt;
-        await atomicWriteJson(full, definition);
+  let restoreDefinition = null;
+  try {
+    return await mutateRegistry(async (registry) => {
+      const index = registry.assets.findIndex((a) => a.id === id);
+      if (index < 0) {
+        const err = new Error('Asset not found');
+        err.code = 'NOT_FOUND';
+        throw err;
       }
+      const current = registry.assets[index];
+      const applied = applyAssetDisplayRename(current, rawName);
+      if (applied.error) {
+        const err = new Error(applied.error);
+        err.code = 'INVALID_NAME';
+        throw err;
+      }
+      if (applied.unchanged) {
+        return { ok: true, asset: current, registry, unchanged: true };
+      }
+      const next = applied.entry;
+      registry.assets[index] = next;
+      if (applied.syncDefinition && next.path) {
+        const full = resolveSafeAssetPath(next.path);
+        let raw;
+        try {
+          raw = await fs.readFile(full, 'utf8');
+        } catch (err) {
+          if (err?.code === 'ENOENT') {
+            const missing = new Error(`Source file is missing: ${next.path}`);
+            missing.code = 'NOT_FOUND';
+            throw missing;
+          }
+          throw err;
+        }
+        const definition = JSON.parse(raw);
+        if (definition && typeof definition === 'object' && !Array.isArray(definition)) {
+          restoreDefinition = async () => {
+            await atomicWriteJson(full, JSON.parse(raw));
+          };
+          definition.name = next.name;
+          if ('updatedAt' in definition) definition.updatedAt = next.updatedAt;
+          await atomicWriteJson(full, definition);
+        }
+      }
+      return { ok: true, asset: next, registry, unchanged: false };
+    });
+  } catch (err) {
+    if (restoreDefinition) {
+      try { await restoreDefinition(); } catch { /* registry was not written */ }
     }
-    return { ok: true, asset: next, registry, unchanged: false };
-  });
+    throw err;
+  }
 }
 
 export async function patchTextureAssetMeta(id, metaPatch = {}) {
@@ -1226,4 +1262,6 @@ export const __testInternals = {
   createControllerAsset: (body) => createControllerAsset(body),
   mutateRegistry: (fn) => mutateRegistry(fn),
   alignKindRootCase: (rel) => alignKindRootCase(rel),
+  recoverPendingFolderOps: () => recoverPendingFolderOps(),
+  failNextWriteRegistry: () => __testFailNextWriteRegistry(),
 };

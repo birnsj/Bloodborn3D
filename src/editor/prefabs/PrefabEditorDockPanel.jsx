@@ -13,6 +13,7 @@ import { useDraftSaveHotkey } from '../useDraftSaveHotkey.js';
 import { useDraftUndoHotkey } from '../useDraftUndoHotkey.js';
 import { useAssetCloseGuard } from '../useAssetCloseGuard.js';
 import { allowAssetChange } from '../persistence/assetCloseGuard.js';
+import { useAdoptExternalAssetName } from '../assets/useAdoptExternalAssetName.js';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
 import { SAVE_AS_LABEL, promptSaveAsName } from '../saveAs.js';
 import { EditorActionBar } from '../layout/EditorActionBar.jsx';
@@ -49,7 +50,7 @@ function snapshotDraft({ name, weapon, parentId }) {
   return JSON.stringify({ name, weapon: weapon || null, parentId: parentId || null });
 }
 
-export function PrefabEditorDockPanel() {
+export function PrefabEditorDockPanel({ api }) {
   const {
     registry,
     getPrefabDefinition,
@@ -73,6 +74,11 @@ export function PrefabEditorDockPanel() {
   const [baselineKey, setBaselineKey] = useState('');
   const [saving, setSaving] = useState(false);
   const [parentMenuAnchor, setParentMenuAnchor] = useState(null);
+
+  // The dock tab carries the prefab name, as the other asset editor tabs do.
+  useEffect(() => {
+    if (api && raw?.name) api.setTitle?.(raw.name);
+  }, [api, raw?.name]);
 
   useEffect(() => subscribePrefabEditorAsset(setSessionId), []);
   useEffect(() => session.subscribe(() => setMapSnap(session.snapshot())), [session]);
@@ -120,18 +126,33 @@ export function PrefabEditorDockPanel() {
     }
   }, [getPrefabDefinition, notify, session]);
 
+  const draftDirty = snapshotDraft({ name, weapon, parentId }) !== baselineKey;
+  const dirty = Boolean(raw) && (draftDirty || mapSnap.dirty);
+  const dirtyRef = useRef(dirty);
+  const loadedIdRef = useRef('');
+  useEffect(() => {
+    dirtyRef.current = dirty;
+  });
+
   useEffect(() => {
     let cancelled = false;
     queueMicrotask(() => {
-      if (!cancelled) void loadPrefab(prefabId);
+      // A registry refresh re-runs this; it must not replace unsaved edits.
+      if (cancelled || (dirtyRef.current && loadedIdRef.current === prefabId)) return;
+      loadedIdRef.current = prefabId;
+      void loadPrefab(prefabId);
     });
     return () => {
       cancelled = true;
     };
   }, [prefabId, loadPrefab]);
 
-  const draftDirty = snapshotDraft({ name, weapon, parentId }) !== baselineKey;
-  const dirty = Boolean(raw) && (draftDirty || mapSnap.dirty);
+  useAdoptExternalAssetName(prefabId, dirty, (nextName) => {
+    setName(nextName);
+    setBaselineKey(snapshotDraft({ name: nextName, weapon, parentId }));
+    setRaw((prev) => (prev ? { ...prev, name: nextName } : prev));
+    setEffective((prev) => (prev ? { ...prev, name: nextName } : prev));
+  });
 
   const buildSaveDefinition = useCallback(() => {
     if (!raw) return null;
@@ -182,8 +203,9 @@ export function PrefabEditorDockPanel() {
     if (isPrefabInstance(definition)) {
       const check = validatePrefabInstance(definition, (id) => (id === parentDef?.id ? parentDef : null));
       if (!check.ok) {
-        notify(check.diagnostics[0]?.message || 'Invalid parent prefab');
-        return;
+        const message = check.diagnostics[0]?.message || 'Invalid parent prefab';
+        notify(message);
+        throw new Error(message);
       }
     }
     setSaving(true);
@@ -193,6 +215,8 @@ export function PrefabEditorDockPanel() {
       await loadPrefab(definition.id);
     } catch (err) {
       notify(err.message || 'Save prefab failed');
+      // Callers must know: a close, rename or move waits on this save.
+      throw err;
     } finally {
       setSaving(false);
     }

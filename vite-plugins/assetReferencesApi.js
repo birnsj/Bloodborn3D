@@ -7,7 +7,7 @@
  * `src/assets/assetDependencies.js`.
  */
 import { isLocalDevHost } from './fsSafety.js';
-import { getActiveAssetsDir, readRegistry } from './assetRegistryCore.js';
+import { getActiveAssetsDir, readRegistry, withRegistryLock } from './assetRegistryCore.js';
 import { scanAssetReferences } from './assetReferenceScan.js';
 import { CHAR_ROOT } from './charactersApi.js';
 import { ANIM_ROOT } from './animationsApi.js';
@@ -21,7 +21,8 @@ function sendJson(res, status, payload) {
 
 export async function buildActiveProjectGraph() {
   // syncDisk so level files created or removed outside the editor are included.
-  const registry = await readRegistry({ syncDisk: true });
+  // The sync can write the registry, so it must not interleave with a move.
+  const registry = await withRegistryLock(() => readRegistry({ syncDisk: true }));
   return scanAssetReferences({
     registry,
     assetsDir: getActiveAssetsDir(),

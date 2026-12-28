@@ -95,6 +95,25 @@ export async function allowAssetChange(id) {
 }
 
 /**
+ * Ask several editors about one change. Drafts are dropped only when every editor allowed it,
+ * so cancelling a later prompt does not lose an earlier editor's work.
+ * @param {string[]} ids
+ * @returns {Promise<boolean>}
+ */
+export async function allowAssetChanges(ids) {
+  const discards = [];
+  for (const id of ids) {
+    const guard = guards.get(id);
+    if (!guard || !dirtyNow(guard)) continue;
+    const result = await resolveDirty(guard, { switching: true });
+    if (result === 'cancel') return false;
+    if (result === 'discard') discards.push(guard);
+  }
+  for (const guard of discards) guard.discard?.();
+  return true;
+}
+
+/**
  * The one way an editor changes asset. A clean editor changes at once (returns true); a dirty one
  * asks first and `apply` runs only if allowed. A request made while the prompt is up replaces the
  * waiting one.

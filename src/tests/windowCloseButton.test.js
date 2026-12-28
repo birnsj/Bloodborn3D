@@ -53,6 +53,7 @@ describe('window close button', () => {
       'editor/projectArt/ProjectArtFloatWindow.jsx',
       'editor/characters/CameraViewWindow.jsx',
       'editor/modularPieces/ModularPieceWindow.jsx',
+      'editor/lineProducer/LineProducerWindow.jsx',
     ];
     for (const rel of floats) {
       expect(read(rel), rel).toContain('WindowChromeButtons');

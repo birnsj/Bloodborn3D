@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   MATERIAL_SHADING_MODELS,
   MATERIAL_SIDES,
@@ -124,7 +124,9 @@ export function MaterialDefinitionForm({
   }, [textures]);
   const textureIdSet = useMemo(() => new Set(textureById.keys()), [textureById]);
   const draftRef = useRef(draft);
-  draftRef.current = draft;
+  useLayoutEffect(() => {
+    draftRef.current = draft;
+  });
 
   const patch = useCallback((partial) => {
     if (disabled || !onChange || !draftRef.current) return;

@@ -20,6 +20,8 @@ import { projectArtApiPlugin } from './vite-plugins/projectArtApi.js';
 import { projectsApiPlugin } from './vite-plugins/projectsApi.js';
 import { fsBrowserApiPlugin } from './vite-plugins/fsBrowserApi.js';
 import { gameSettingsApiPlugin } from './vite-plugins/gameSettingsApi.js';
+import { lineProducerRulesApiPlugin } from './vite-plugins/lineProducerRulesApi.js';
+import { lineProducerApplyApiPlugin } from './vite-plugins/lineProducerApplyApi.js';
 import { googleDriveApiPlugin } from './vite-plugins/googleDriveApi.js';
 import { stickyNotesApiPlugin } from './vite-plugins/stickyNotesApi.js';
 import { checklistsApiPlugin } from './vite-plugins/checklistsApi.js';
@@ -48,6 +50,11 @@ function pruneDevOnlyPublicFiles() {
       for (const rel of DEV_ONLY_PUBLIC_PATHS) {
         fs.rmSync(path.resolve(root, outDir, rel), { recursive: true, force: true });
       }
+      // Editor journals and folder-op leftovers are working state, never game content.
+      const assetsOut = path.resolve(root, outDir, 'assets');
+      for (const name of fs.existsSync(assetsOut) ? fs.readdirSync(assetsOut) : []) {
+        if (name.startsWith('.bb-')) fs.rmSync(path.join(assetsOut, name), { recursive: true, force: true });
+      }
     },
   };
 }
@@ -73,6 +80,8 @@ export default defineConfig({
     projectsApiPlugin(),
     fsBrowserApiPlugin(),
     gameSettingsApiPlugin(),
+    lineProducerRulesApiPlugin(),
+    lineProducerApplyApiPlugin(),
     googleDriveApiPlugin(),
     stickyNotesApiPlugin(),
     checklistsApiPlugin(),

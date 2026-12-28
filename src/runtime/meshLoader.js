@@ -159,6 +159,34 @@ export function getMeshCacheSize() {
   return meshSceneByUrl.size;
 }
 
+export function getMeshCacheKeys() {
+  return [...meshSceneByUrl.keys()];
+}
+
+/**
+ * A moved or renamed mesh keeps its bytes, so its cached glTF follows it to the
+ * new path. Disposing here would free geometry that live actors still draw: the
+ * next frame uploads it again and nothing would ever release it.
+ * @returns {Promise<number>} relocated entry count
+ */
+export async function relocateMeshCache(fromPath, toPath) {
+  if (!fromPath || !toPath || fromPath === toPath) return 0;
+  let relocated = 0;
+  for (const url of meshCache.keys()) {
+    if (!url.includes(fromPath)) continue;
+    // Wait for a pending load first; a failed one is evicted and has nothing to move.
+    if (!(await meshCache.get(url, () => null))) continue;
+    const next = url.replace(fromPath, toPath);
+    if (!meshCache.rename(url, next)) continue;
+    meshSceneByUrl.set(next, meshSceneByUrl.get(url));
+    meshSceneByUrl.delete(url);
+    meshMetaByUrl.set(next, meshMetaByUrl.get(url));
+    meshMetaByUrl.delete(url);
+    relocated += 1;
+  }
+  return relocated;
+}
+
 /**
  * Synchronous peek at cached glTF meta (bounds + center) if already loaded.
  */

@@ -33,6 +33,15 @@ export function createRetryableCache() {
       return entries.has(key);
     },
 
+    /** Move an entry to a new key without loading again. */
+    rename(from, to) {
+      const promise = entries.get(from);
+      if (!promise) return false;
+      entries.delete(from);
+      entries.set(to, promise);
+      return true;
+    },
+
     clear() {
       entries.clear();
     },

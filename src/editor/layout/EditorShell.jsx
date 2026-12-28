@@ -19,6 +19,7 @@ import { AcademyTourBanner } from '../../tutorials/AcademyTourBanner.jsx';
 import { AcademyTourCursor } from '../../tutorials/AcademyTourCursor.jsx';
 import { AskChatgptPanel } from '../askChatgpt/AskChatgptPanel.jsx';
 import { ModularPieceEditorHost } from '../modularPieces/ModularPieceEditorHost.jsx';
+import { LineProducerHost } from '../lineProducer/LineProducerHost.jsx';
 import { AssetFolderRevealListener } from '../assets/AssetFolderRevealListener.jsx';
 import { OutlinerFolderRevealListener } from '../OutlinerFolderRevealListener.jsx';
 import { isToolDockWorkspace } from './workspaceToolDock.js';
@@ -155,6 +156,7 @@ export function EditorShell() {
         <ImageEditLauncher />
         <AskChatgptPanel />
         <ModularPieceEditorHost />
+        <LineProducerHost />
         <AssetFolderRevealListener />
         <OutlinerFolderRevealListener />
         {/* Global so Whiteboard Save mesh can open the folder picker without leaving Canvas. */}

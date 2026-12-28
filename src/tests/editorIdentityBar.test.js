@@ -19,6 +19,7 @@ describe('editor identity bar', () => {
       'imageEditor',
       'lensflareEditor',
       'level',
+      'lineProducer',
       'materialEditor',
       'modularPieces',
       'particleEditor',

@@ -1,0 +1,142 @@
+# Line Producer — acceptance
+
+**Tools → Line Producer** (directly below Modular Piece Editor) opens a floating, resizable review window for the active project's Project Content assets. Phases 1 and 2 stay preview-only for names and folders. Phase 3A applies checked display-name changes. Phase 3B also applies checked folder moves and creates missing Project Content folders. The only other project write before Apply is an explicit **Save Rules**.
+
+## Phase 1 scope
+
+Included, when the registry folder or path is under **Project Content**:
+
+- Textures, meshes, materials, prefabs, audio, video, particle systems
+
+Excluded:
+
+- Engine Content
+- Levels, canvases, timelines, skyboxes, lensflares, controllers
+- Characters and animations
+- Built-in assets
+- Hidden and system files, preview files, original-source sidecars
+- Leftover bare kind roots that are not under Project Content
+- Project Art and external libraries (not registry Project Content assets)
+
+Ownership is decided from registry folder and path, not from asset kind.
+
+## Window
+
+- Same floating-window chrome as Modular Piece Editor: drag, min / max / close, bottom-right resize, remembered geometry.
+- Toolbar: active project name, **Scan Project**, search, asset type filter, **Rules**, proposal scope, **Replace manual edits**, **Generate Proposals**.
+- Review tabs with live counts: All, Unchanged, Proposed Changes, Needs Review, Conflicts.
+- **Needs Review** means a missing current name, path, or folder, or not enough descriptive information to propose a reliable name. Phase 2 does not invent asset identities.
+- Inspector: larger preview, read-only asset id, current and proposed names and folders, physical filename, type, tags, original import name, generation provider and prompt when those fields already exist, recommendation reason, rule responsible, conflict text, **Use numbered suffix** when a duplicate name can take a deterministic suffix, **Find References…**.
+- The table keeps proposed-name, proposed-folder, and Status columns readable at the default window size. The table area scrolls horizontally when the columns need more room.
+- Footer: eligible count, selected count, proposed-change count, conflict count, **Reset Proposals**, **Undo Last Apply**, **Apply Changes**. The window states that only checked assets can be renamed or moved, and that Apply creates missing Project Content folders. Apply and Undo stay disabled while a scan is running.
+- Filtering keeps the selection. When some selected rows are hidden, the summary reads like `12 selected (4 hidden by filters)`. **Show Selected** limits the table to selected rows that still match the filters. **Clear Selection** unchecks every selected row, including hidden ones.
+- Apply with hidden selections asks first: **Apply all selected assets**, **Apply visible selected assets only**, or **Cancel**. Hidden selected assets are not changed unless that choice includes them.
+
+## Phase 2 — rules and proposals
+
+**Rules** opens a dialog in the Line Producer window. Each asset type can be enabled or disabled and can set a display-name prefix, suffix, destination folder, naming format, and automatic numbering. Starter prefixes (`T_`, `SM_`, `M_`, `PF_`, `S_`, `V_`, `P_`) are editable defaults.
+
+Naming formats: preserve existing capitalization, Title_Case, PascalCase, snake_case.
+
+Folder rules can keep the current folder, pick an existing Project Content folder, or type a new Project Content path. Optional subfolders can follow existing tags, asset type, generation provider, or descriptive metadata. Engine Content is never a destination. Generate and review do not create folders. Phase 3B Apply creates missing destination folders. The built-in type folders (for example `Project Content/Textures`) are valid destinations. A failed rules load is reported and does not open the dialog on default values.
+
+**Generate Proposals** uses the saved rules and existing asset fields. It keeps meaningful current names, recognizes generic generated names, UUIDs, task ids, hashes, and provider filenames, and uses a short prompt excerpt only when nothing better exists. Repeated generation from the same scan and rules is identical and does not stack prefixes, suffixes, numbering, or optional subfolders. Only known file extensions are stripped from a name, and letters from any language are kept. Title and Pascal formats keep mixed-case words as written (`iPhone` becomes `IPhone`). The end of a UUID or asset id is never read as a sequence number, and an added prefix does not stop a generic name being flagged for review. Manual edits stay unless **Replace manual edits** is checked. When an asset changes outside the window, untouched proposal fields follow it. Generation can target every eligible asset or the current selection.
+
+Automatic numbering groups matching names after stripping a trailing `[_-]` number, inside the same destination folder. `T_Wood_Planks_01` and `T_Wood_Planks_02` share a group; `T_Stone_Wall_01` starts its own group. Valid existing numbers stay when that number is free, including numbers wider than the padding (`Door_2049`). Unselected, locked, and out-of-table assets keep their numbers reserved. A later **Selected only** pass also reserves names already proposed for other rows, including manual edits, so two consecutive Selected only passes do not assign the same number. Generating the same selection again keeps that number. Repeated scans assign the same numbers because group members sort by asset id.
+
+Conflicts are reported, not silently rewritten. The Conflicts tab uses the same planner as Apply, on the current selection and the final state that selection would write. An existing duplicate stays labeled **Existing conflict** and does not block an unrelated valid rename. A newly introduced duplicate is labeled **New conflict**. A destination file collision is labeled as a path conflict. Invalid names and folders stay visible while editing. Occupancy includes registry assets outside the review table. Disk-only failures (missing source, unregistered destination file, companion resources) are listed separately in the confirm dialog after a read-only preflight. The server still rechecks them on Confirm Apply.
+
+Rules are stored per project:
+
+- Created project: `{projectDir}/.editor-local/line-producer-rules.json`
+- BloodBound default project: `.editor-local/line-producer-rules.{id}.json` under the tool root
+
+**Save Rules** writes that file. **Reset to Defaults** restores the starter conventions in the dialog. **Cancel** discards unsaved dialog edits. Temporary proposals are not saved.
+
+## Phase 3A — display-name apply
+
+**Apply Changes** enables when at least one checked asset has a proposed display name that differs from the current name. Only explicitly checked assets may change. Unchecked rows stay as they are.
+
+The server uses the existing display-rename rules (`applyAssetDisplayRename` / definition-name sync). A display-name-only apply keeps asset ids, physical filenames, physical paths, and folder locations.
+
+## Phase 3B — folder creation and physical moves
+
+**Apply Changes** enables when at least one checked asset has a proposed display name or folder that differs from the current values. A batch may rename only, move only, or rename and move together.
+
+The shared planner (`planLineProducerApply`) evaluates the final expected state of the complete registry: destination-folder display names, physical destination paths, stale scan name/folder/path, changed project, Engine Content, invalid or protected destinations, and case-insensitive folder reuse. Unrelated existing conflicts do not block a valid selected change. If any selected operation is unsafe, the whole selected batch is blocked.
+
+Disk preflight then checks missing source files, existing destination files, unregistered destination files, hidden or protected folders, and loose `.gltf` files that reference companion resources. Existing files are never overwritten, and a file that two registry entries share is not moved. The registry is not synced with disk while either journal is present. `.glb` files are read the same way: one that points at external buffers or images is refused.
+
+Before writing, the confirmation dialog lists:
+
+- Number of selected assets
+- Number of display renames, physical moves, and folders to create
+- Current and proposed names and folders
+- Folders that Apply will create
+- Skipped selected assets
+- Blocked selected changes and reasons
+
+**Confirm Apply** is required. Generate Proposals and review do not create folders or move files.
+
+Approved moves keep the asset id, physical basename and extension, original import name, metadata, tags, generation provenance, preview files, source-original sidecars, and material / prefab / nested-prefab references. Files are renamed in place. Assets are never duplicated, deleted, and recreated. Empty source folders are left in place. Physical basenames are not changed.
+
+A project-local journal records the batch:
+
+- In flight: `{assetsDir}/.bb-line-producer-apply.json`
+- Last successful apply, for undo after reopen: `{assetsDir}/.bb-line-producer-last-apply.json`
+
+The Content Browser folder-operation journal is `{assetsDir}/.bb-folder-op.json`. Recovery always runs that journal first, then the Line Producer journal. Line Producer never writes `.bb-folder-op.json`. Apply refuses to start while a folder-operation journal is still present, so the two journals cannot independently reverse a completed Line Producer apply.
+
+Apply and Undo write their journal before changing anything. The registry write is the commit point. Recovery then makes files and definition names match the registry, never overwrites, and keeps the journal if it cannot finish. A journal belonging to another project is set aside as `.bb-line-producer-apply.foreign.json`. Opening or creating a project waits for a running apply.
+
+The Line Producer journal stores per-asset before and after names, folders, and paths, plus created folders and file moves. Recovery never restores a whole historical registry snapshot and never crosses projects. An incomplete batch rolls files and names back only when they still match this batch. A later unrelated file or rename is left alone. **Undo Last Apply** restores names, folders, and paths, then removes folders that this batch created only when those folders are still empty. Pre-existing folders and unrelated files stay. A newer edit on any affected asset refuses undo. If a new batch fails, the previous successful Undo Last Apply stays available.
+
+After apply or undo, cached definitions for the changed assets are dropped, cached meshes and sky panoramas are re-keyed, the previous texture URL is dropped, the registry and Content Browser refresh, the review table is rescanned, and clean matching asset editors adopt the new display name. The window shows an operation summary. Line Producer asset operations do not enter Level Editor history.
+
+## Safety
+
+- Scan clones registry entries. The source registry is not mutated by Scan or Generate.
+- Proposed edits use asset ids as keys and stay in memory until Apply.
+- Switching projects clears proposals and drops in-flight scan results from the previous project.
+- Apply does not change physical filenames, call paid generation, or call an AI service.
+- Dirty matching editors use the existing Save / Discard / Cancel guard before Apply or Undo. Drafts are discarded only when every prompt allowed the change, and a save that fails stops it. If a save changes a selected asset, Apply refuses and asks for a new scan.
+- Unsaved Material and Prefab edits survive a registry refresh.
+- Apply and undo are exclusive Line Producer operations on the localhost dev API.
+- The server mutation boundary refuses Engine Content and other non-review assets.
+- Registry GET recovers a leftover folder-operation journal, then a leftover Line Producer journal, for the active project.
+
+## Automated tests
+
+`lineProducerScan`, `lineProducerQuery`, `lineProducerWindow`, `lineProducerRules`, `lineProducerApply`, `lineProducerMove`, `lineProducerRecovery`, `lineProducerIdempotence`, `lineProducerReviewFixes`, `folderOpRecovery`, `assetExternalMutation`, `assetMoveCache`.
+
+Write tests use isolated temporary asset roots and temporary project fixtures. They do not rename or move BloodBound assets.
+
+## Browser check (2026-12-27)
+
+Phase 1: On the BloodBound project at `http://127.0.0.1:5173/`: Tools listed Line Producer under Modular Piece Editor; the window opened, resized, and closed; Scan Project listed 192 eligible assets with no Engine Content rows; selecting Abandoned Parking showed id `tex_ph_abandoned_parking` and original name `abandoned_parking_1k.hdr`; a proposed name stayed in the window until Reset Proposals; Find References opened for a Meshy mesh; `public/assets/registry.json` hash was unchanged.
+
+Phase 2: On the BloodBound project at `http://127.0.0.1:5173/`, **Rules** opened with starter prefixes and Project Content folder choices only. Saving Title_Case plus automatic numbering for textures wrote `.editor-local/line-producer-rules.bloodbound.json` and survived reopening the dialog. **Generate Proposals** produced names such as `T_Abandoned_Parking_Poly_Haven_76`, `SM_aluna01.png (region)`, and `P_Acid Vapor`. The Conflicts tab listed duplicate material names such as `M_Full Wall Master Bedroom`; the inspector showed the recommendation reason, **Material rules**, and the duplicate-name conflict. Editing one proposed name kept the change in the window. **Reset Proposals** restored current names. Two assets were flagged Needs Review, including `tex_c483469396d2`. At the default 980×680 size the proposed-name, proposed-folder, and Status columns were fully inside the window. `public/assets/registry.json` SHA-256 stayed `03265F7F54E10915109C8D3C0D59ED87C524C9DB9C361B9F7D32715DFF55DC31`. After the check, rules were reset to the starter defaults and saved again. Apply Changes stayed disabled.
+
+Phase 3A: On a disposable project `lp-phase3a-check` at `http://127.0.0.1:5173/`, two imported textures named `Crate` and `Barrel` were scanned. Generate Proposals proposed `T_Crate` and `T_Barrel`. `T_Crate` also had a pending folder `Project Content/Textures/Props`. Confirm Apply wrote the display names. Ids `tex_cdcd6e89313f` and `tex_2c89a56a9b93` kept the same paths and folders. The Props folder was not created. The review table showed current names `T_Crate` and `T_Barrel`, kept the pending folder proposal, enabled **Undo Last Apply**, and disabled **Apply Changes**. Undo Last Apply restored `Crate` and `Barrel`, kept the same paths, and left the pending folder proposal. BloodBound `public/assets/registry.json` SHA-256 stayed `03265F7F54E10915109C8D3C0D59ED87C524C9DB9C361B9F7D32715DFF55DC31`. The editor was switched back to BloodBound after the check.
+
+Phase 3B: On a disposable project `lp-phase3b-check` at `http://127.0.0.1:5173/`, a textured mesh, material, and prefab were scanned. Generate Proposals proposed `T_Crate`, `SM_Cube`, `M_Crate Mat`, and `PF_Crate Prefab` into `Project Content/Organized/...`. `Project Content/Organized` did not exist before Apply. Confirm Apply listed 4 display renames, 4 physical moves, and 5 folders to create. Apply kept ids `tex_73e801ed5349`, `mesh_8fbfb1dfb74e`, `mat_35cb90b6f16b`, and `prefab_140bf33dda1e`, kept physical basenames, and wrote the files under Organized. Content Browser showed Organized Materials / Meshes / Prefabs / Textures with one asset each. Find References for `SM_Cube` listed `lp-check` and `PF_Crate Prefab`. After reload the level still rendered both cubes. Play mode and `player.html?level=lp-check.json` resolved the moved assets. Undo Last Apply restored the original names, folders, and paths, removed the empty Organized folders, and kept definition names, original import names, and material `baseColorMapId`. After undo, Content Browser showed Textures / Meshes / Materials / Prefabs with one asset each, Find References still listed `lp-check` and `Crate Prefab`, and reload plus the standalone player still rendered the cubes. Disk paths and registry records were checked independently. BloodBound `public/assets/registry.json` SHA-256 stayed `03265F7F54E10915109C8D3C0D59ED87C524C9DB9C361B9F7D32715DFF55DC31`. Packaging was not run against this disposable project in that pass because `npm run package:game` reads `public/assets` only.
+
+Review fixes (2026-12-27), disposable project `lp-review-fixes`: four textures were selected, search hid three, and the summary read `4 selected (3 hidden by filters)`. Apply then asked for a choice; **Apply visible selected assets only** planned only `Crate`. Two **Selected only** passes numbered the two `Wood Planks` assets `T_Wood_Planks_01` and `T_Wood_Planks_02`. Selecting both assets after proposing the same name showed a new conflict; unchecking one cleared it. Apply renamed `Crate` to `Shared` and Undo restored `Crate`. BloodBound `public/assets/registry.json` SHA-256 stayed `03265F7F54E10915109C8D3C0D59ED87C524C9DB9C361B9F7D32715DFF55DC31`.
+
+Audit (2026-12-27), disposable project `lp-phase3b-check`: with unsaved Material and Prefab editors, Cancel kept both drafts and changed nothing; Save saved both and Apply then refused the outdated plan; Don't Save discarded both and applied. Applying to an unrelated texture did not prompt and kept both drafts. After Apply, the standalone player rendered the material and texture from the moved paths; after Undo it rendered again from the restored mesh path. A temporary copy of the project was moved, packaged with the packaging library and checked with `verify-game-package`: 57 files, no manifest problems, no journals shipped, `lp-check` rendered.
+
+## Known gaps
+
+- Hardware GPU rendering and project switching with the window open have not been checked in a browser.
+- **Show Selected** still respects the other filters, so a selected row hidden by search stays hidden until the search is cleared.
+- Bulk edit and **Selected only** generation still include selected rows the filters hide. Apply is the step that asks before changing a hidden asset.
+- Modular Piece prefabs are recognised by folder, so moving one out of `Project Content/Modular Pieces` removes it from that editor's saved list.
+- A lensflare's stored thumbnail path is not updated when its texture moves.
+- Content Browser drag moves do not check `.gltf` / `.glb` companion files.
+- A clean Image Editor keeps the old texture URL until the image is reopened.
+- Some tests depend on specific BloodBound asset paths (ragdoll meshes, fire-sound materials).
+- The review table is not virtualized; its cost with thousands of rows is unmeasured.
+- A request larger than 2 MB (roughly 9,000 changes) is refused.
+- Two dev servers on one project do not share locks.
+- A destination folder that exists on disk under different capitals, but is not yet in the registry, is recorded with the typed capitals.
+- If the Windows fallback in the atomic file writer is killed between its two renames, `registry.json` can be left missing.

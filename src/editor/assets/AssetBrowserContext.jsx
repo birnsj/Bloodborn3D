@@ -23,6 +23,12 @@ import { useAssetFolders } from './browser/useAssetFolders.js';
 import { useAssetLibraries } from './browser/useAssetLibraries.js';
 import { beginAssetDrag } from './browser/assetDrag.js';
 import { normalizeRegistryWithContentCategories } from './browser/registryHelpers.js';
+import {
+  adoptExternalAssetRename,
+  allowExternalAssetMutation,
+  assetIdsAffectedByFolderOp,
+  cancelledAssetMutationError,
+} from './assetExternalMutation.js';
 
 const AssetBrowserContext = createContext(null);
 
@@ -106,6 +112,7 @@ export function AssetBrowserProvider({ children }) {
     createMaterialInstanceOf,
     duplicateMaterial,
     saveMaterialDefinition,
+    forgetMaterialCache,
   } = useMaterialAssets({
     registry,
     materialCacheRef,
@@ -152,6 +159,7 @@ export function AssetBrowserProvider({ children }) {
     duplicateController,
     saveControllerDefinition,
     getControllerDefinition,
+    forgetDefinitionCache,
   } = useDefinitionAssets({
     registry,
     setRegistry,
@@ -167,6 +175,7 @@ export function AssetBrowserProvider({ children }) {
     getPrefabDefinitionSync,
     savePrefabDefinition,
     duplicatePrefab,
+    forgetPrefabCache,
   } = usePrefabAssets({
     registry,
     revision,
@@ -199,8 +208,33 @@ export function AssetBrowserProvider({ children }) {
     folders,
     folderMeta,
     folderTree,
-    mutateFolders,
+    mutateFolders: mutateFoldersRaw,
   } = useAssetFolders({ registry, revision, setRegistry, setRevision });
+
+  // Cached definitions carry the name, so a rename must drop them or the next Save restores it.
+  const forgetAssetDefinitions = useCallback((assetId) => {
+    forgetMaterialCache?.(assetId);
+    forgetPrefabCache?.(assetId);
+    forgetDefinitionCache?.(assetId);
+  }, [forgetMaterialCache, forgetPrefabCache, forgetDefinitionCache]);
+
+  const renameAssetDisplayNameGuarded = useCallback(async (assetId, name) => {
+    const allowed = await allowExternalAssetMutation([assetId]);
+    if (!allowed) throw cancelledAssetMutationError('Rename');
+    const asset = await renameAssetDisplayName(assetId, name);
+    forgetAssetDefinitions(assetId);
+    adoptExternalAssetRename(assetId, asset?.name || name);
+    return asset;
+  }, [renameAssetDisplayName, forgetAssetDefinitions]);
+
+  const mutateFolders = useCallback(async (op) => {
+    const ids = assetIdsAffectedByFolderOp(registry, op);
+    if (ids.length) {
+      const allowed = await allowExternalAssetMutation(ids);
+      if (!allowed) throw cancelledAssetMutationError(op?.type === 'move-asset' ? 'Move' : 'Folder change');
+    }
+    return mutateFoldersRaw(op);
+  }, [registry, mutateFoldersRaw]);
 
   const {
     materialLibrary,
@@ -263,13 +297,14 @@ export function AssetBrowserProvider({ children }) {
     beginAssetDrag,
     dragMime: ASSET_DRAG_MIME,
     refreshRegistry,
+    forgetAssetDefinitions,
     importTexture,
     replaceTexture,
     importMesh,
     importDerivedMeshGlb,
     updateMeshMeta,
     updateTextureMeta,
-    renameAssetDisplayName,
+    renameAssetDisplayName: renameAssetDisplayNameGuarded,
     duplicateAssetById,
     getTextureAsset,
     createNewMaterial,
@@ -325,13 +360,14 @@ export function AssetBrowserProvider({ children }) {
     retainSelection,
     queryAssets,
     refreshRegistry,
+    forgetAssetDefinitions,
     importTexture,
     replaceTexture,
     importMesh,
     importDerivedMeshGlb,
     updateMeshMeta,
     updateTextureMeta,
-    renameAssetDisplayName,
+    renameAssetDisplayNameGuarded,
     duplicateAssetById,
     getTextureAsset,
     createNewMaterial,

@@ -128,5 +128,8 @@ export function usePrefabAssets({
     getPrefabDefinitionSync,
     savePrefabDefinition,
     duplicatePrefab,
+    forgetPrefabCache: (id) => {
+      if (id) delete prefabCacheRef.current[id];
+    },
   };
 }

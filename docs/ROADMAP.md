@@ -37,6 +37,10 @@ Sky Works *(live v1 — designer-directed 2026-12-01 as Skybox; top-bar label **
 
 Materials and AI Assets already received substantial implementation. World Map is not a workspace; a world map will be created in the UI Editor later.
 
+### Line Producer (2026-12-27, designer-directed) — Phase 3B done
+
+**Tools → Line Producer** reviews Project Content assets. Phase 2 adds per-project naming and folder rules, destination-folder name-group numbering, deterministic proposals, and existing-versus-new conflict review. Phase 3A applies checked display-name changes after confirmation, with live revalidation, dirty-editor protection, a project-local journal, and **Undo Last Apply**. Phase 3B applies checked folder moves, creates missing Project Content folders, and undoes the combined batch. Hidden selections, Selected only numbering, and Conflicts-tab agreement with Apply were fixed on 2026-12-27. See `ACCEPTANCE_LINE_PRODUCER.md`.
+
 ### Modular Piece Editor (2026-12-24, designer-directed) — done
 
 **Tools → Modular Piece Editor** builds dimensioned blockout pieces with saved labeled measuring textures and exports them as prefabs. The Material dropdown lists Solid Color, Measure 128, Measure 256, Measure 512, Measure 1024, Measure 2048, Measure 4096, and Measure 1M, and each Measure choice shows the saved map. Those maps live in Engine Content → Modular Pieces → Textures. Each mixed Measure map keeps its own color. Nested 50 eu boxes hold 25 eu boxes, and those hold 5 eu boxes, each a shade of that color. Measure 1M is the 16 × 16 checkerboard map, and each labeled cell stays 1 m. The window opens narrow. The list has no Color control, and Material sits under Name. The editor list reads the saved prefabs in Engine Content → Modular Pieces and Project Content → Modular Pieces. The building-set starter prefabs ship in Engine Content → Modular Pieces on Measure 2048. Controls show mouse-over help. AI generation or replacement of pieces is not part of it and has not been started. See `ACCEPTANCE_MODULAR_PIECES.md`.

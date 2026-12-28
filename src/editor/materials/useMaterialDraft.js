@@ -19,6 +19,7 @@ import {
   materialDraftToSavePayload,
 } from './materialDraft.js';
 import { useDraftUndo } from '../useDraftUndo.js';
+import { useAdoptExternalAssetName } from '../assets/useAdoptExternalAssetName.js';
 
 const sameMaterialDraft = (a, b) => materialDraftFingerprint(a) === materialDraftFingerprint(b);
 
@@ -50,8 +51,13 @@ export function useMaterialDraft(materialId) {
   } = history;
   const draftRef = useRef(draft);
   const dirty = isMaterialDraftDirty(baseline, draft);
+  useAdoptExternalAssetName(materialId, dirty, (name) => {
+    setBaseline((prev) => (prev ? { ...prev, name } : prev));
+    setDraft((prev) => (prev ? { ...prev, name } : prev));
+  });
   const dirtyRef = useRef(dirty);
   const saveRef = useRef(null);
+  const loadedIdRef = useRef('');
 
   useEffect(() => {
     draftRef.current = draft;
@@ -75,8 +81,11 @@ export function useMaterialDraft(materialId) {
     if (!materialId) {
       setBaseline(null);
       setDraft(null);
+      loadedIdRef.current = '';
       return undefined;
     }
+    // A registry refresh re-runs this; it must not replace unsaved edits.
+    if (dirtyRef.current && loadedIdRef.current === materialId) return undefined;
     const token = ++loadTokenRef.current;
     setLoading(true);
     (async () => {
@@ -90,6 +99,7 @@ export function useMaterialDraft(materialId) {
       const def = resolveMaterialInstance(raw, parentDef).definition;
       setBaseline(cloneMaterialDraft(def));
       setDraft(cloneMaterialDraft(def));
+      loadedIdRef.current = materialId;
       clearHistory();
       setLoading(false);
     }).catch((err) => {

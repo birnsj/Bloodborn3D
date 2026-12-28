@@ -5,6 +5,7 @@
 import fs, { createReadStream } from 'node:fs';
 import path from 'node:path';
 import { setActiveAssetsDir } from './assetFileApi.js';
+import { switchProjectRoots } from './assetRegistryCore.js';
 import { setLevelsAssetsRoot } from './levelFileApi.js';
 import { setActiveProjectArtDir } from './projectArtApi.js';
 import { setSkySceneAssetsRoot } from './skySceneFileApi.js';
@@ -216,29 +217,23 @@ export function projectsApiPlugin() {
 
           if (req.method === 'POST' && action === 'create') {
             const body = JSON.parse(await readBodyLimited(req, DEFAULT_JSON_BODY_LIMIT));
-            const project = await createProject({
+            const project = await switchProjectRoots(() => createProject({
               name: body?.name,
               parentDir: body?.parentDir,
-            });
+            }));
             sendJson(res, 200, { ok: true, project: publicProject(project) });
             return;
           }
 
           if (req.method === 'POST' && action === 'open') {
             const body = JSON.parse(await readBodyLimited(req, DEFAULT_JSON_BODY_LIMIT));
-            let project;
-            if (body?.isDefault === true) {
-              project = await setActiveDefaultProject();
-            } else if (body?.projectDir) {
-              project = await setActiveProjectByDir(body.projectDir);
-            } else {
+            const project = await switchProjectRoots(() => {
+              if (body?.isDefault === true) return setActiveDefaultProject();
+              if (body?.projectDir) return setActiveProjectByDir(body.projectDir);
               const slug = slugifyProjectName(body?.slug || body?.id || '');
-              if (!slug || slug === DEFAULT_PROJECT_ID) {
-                project = await setActiveDefaultProject();
-              } else {
-                project = await setActiveProjectBySlug(slug);
-              }
-            }
+              if (!slug || slug === DEFAULT_PROJECT_ID) return setActiveDefaultProject();
+              return setActiveProjectBySlug(slug);
+            });
             sendJson(res, 200, { ok: true, project: publicProject(project) });
             return;
           }

@@ -23,6 +23,10 @@ describe('assetDiskLayout', () => {
     expect(isHiddenAssetRelPath('fixtures/a')).toBe(true);
     expect(isHiddenAssetRelPath('meshes/originals/m.fbx')).toBe(true);
     expect(isHiddenAssetRelPath('registry.json')).toBe(true);
+    expect(isHiddenAssetRelPath('.bb-folder-op.json')).toBe(true);
+    expect(isHiddenAssetRelPath('.bb-folder-op-trash-1-2')).toBe(true);
+    expect(isHiddenAssetRelPath('.bb-line-producer-apply.json')).toBe(true);
+    expect(isHiddenAssetRelPath('.bb-line-producer-last-apply.json')).toBe(true);
     expect(isHiddenAssetRelPath('fonts')).toBe(true);
     expect(isHiddenAssetRelPath('fonts/helvetiker_regular.typeface.json')).toBe(true);
     expect(isHiddenAssetRelPath('Controllers')).toBe(false);

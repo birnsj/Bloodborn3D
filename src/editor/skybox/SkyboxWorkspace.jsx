@@ -69,6 +69,7 @@ import { registerSaveAllModule } from '../saveAllRegistry.js';
 import { useDraftSaveHotkey } from '../useDraftSaveHotkey.js';
 import { useAssetCloseGuard } from '../useAssetCloseGuard.js';
 import { allowAssetChange } from '../persistence/assetCloseGuard.js';
+import { useAdoptExternalAssetName } from '../assets/useAdoptExternalAssetName.js';
 import { OwnedMapInspector } from '../ownedMap/OwnedMapInspector.jsx';
 import { useSkyWorksOwnedMap } from './useSkyWorksOwnedMap.js';
 
@@ -229,6 +230,10 @@ export function SkyboxWorkspace({ api = null } = {}) {
     draftRef.current = next;
     setDraft(next);
   }, []);
+  useAdoptExternalAssetName(selectedAssetId, dirty || mapDirty, (name) => {
+    setBaseline((prev) => (prev ? { ...prev, name } : prev));
+    writeDraft(draftRef.current ? { ...draftRef.current, name } : draftRef.current);
+  });
 
   const patchDraft = useCallback((partial) => {
     const prev = draftRef.current;

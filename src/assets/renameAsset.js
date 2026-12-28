@@ -8,6 +8,8 @@ export const DEFINITION_NAME_KINDS = new Set([
   ASSET_KINDS.skybox,
   ASSET_KINDS.particle,
   ASSET_KINDS.controller,
+  ASSET_KINDS.canvas,
+  ASSET_KINDS.timeline,
 ]);
 
 const MAX_ASSET_DISPLAY_NAME = 128;

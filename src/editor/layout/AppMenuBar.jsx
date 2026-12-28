@@ -64,6 +64,7 @@ import {
 } from '../legacyPlanarConversion.js';
 import { useLegacyPlanarAutoConvert } from '../useLegacyPlanarAutoConvert.js';
 import { setModularPieceEditorOpen } from '../modularPieces/windowStore.js';
+import { setLineProducerOpen } from '../lineProducer/windowStore.js';
 
 function Menu({ label, children }) {
   const [open, setOpen] = useState(false);
@@ -888,12 +889,20 @@ export function AppMenuBar() {
 
       <Menu label="Tools">
         {(close) => (
-          <Item
-            label="Modular Piece Editor"
-            close={close}
-            onClick={() => setModularPieceEditorOpen(true)}
-            helpId="tools.modularPieces"
-          />
+          <>
+            <Item
+              label="Modular Piece Editor"
+              close={close}
+              onClick={() => setModularPieceEditorOpen(true)}
+              helpId="tools.modularPieces"
+            />
+            <Item
+              label="Line Producer"
+              close={close}
+              onClick={() => setLineProducerOpen(true)}
+              helpId="tools.lineProducer"
+            />
+          </>
         )}
       </Menu>
 

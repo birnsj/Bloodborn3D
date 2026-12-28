@@ -453,8 +453,10 @@ async function main() {
       { tool: 'Visual FX', canvas: '.bb-particle-preview-canvas', animated: true },
       { tool: 'Materials', canvas: '.bb-mesh-preview-canvas', animated: true },
     ];
+    // Icon buttons carry their name in aria-label and have no text.
+    const byName = (selector, text) => `[...document.querySelectorAll(${JSON.stringify(selector)})].find((x) => (x.getAttribute('aria-label') || x.textContent.trim()) === ${JSON.stringify(text)})`;
     const clickText = (selector, text) => page.evaluate(`(() => {
-      const b = [...document.querySelectorAll(${JSON.stringify(selector)})].find((x) => x.textContent.trim() === ${JSON.stringify(text)});
+      const b = ${byName(selector, text)};
       b?.click();
       return Boolean(b);
     })()`);
@@ -465,7 +467,7 @@ async function main() {
         const el = `document.querySelector(${JSON.stringify(editor.canvas)})`;
         if (!(await clickText('.bb-workspace-tool', editor.tool))) throw new Error(`tool button "${editor.tool}" missing`);
         if (editor.button) {
-          const hasButton = `[...document.querySelectorAll('button')].some((b) => b.textContent.trim() === ${JSON.stringify(editor.button)})`;
+          const hasButton = `Boolean(${byName('button', editor.button)})`;
           // Both previews match the same selector, and the swap leaves a moment with neither. Wait for the
           // scene (its button) before looking, then for the button to go before checking the look preview.
           await page.waitFor(`(${hasButton}) && ${el}?.__bbDraws > 0`, { label: `${editor.tool} sky scene draws`, timeoutMs: 60000 });

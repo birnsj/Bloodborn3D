@@ -189,5 +189,8 @@ export function useMaterialAssets({
     duplicateMaterial,
     createMaterialInstanceOf,
     saveMaterialDefinition,
+    forgetMaterialCache: (id) => {
+      if (id) delete materialCacheRef.current[id];
+    },
   };
 }

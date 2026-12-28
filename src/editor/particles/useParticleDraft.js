@@ -16,6 +16,7 @@ import {
   dismissLatestParticleOpenArt,
 } from './particleOpenArtLatest.js';
 import { useDraftUndo } from '../useDraftUndo.js';
+import { useAdoptExternalAssetName } from '../assets/useAdoptExternalAssetName.js';
 
 const sameParticleDraft = (a, b) => (
   particleSystemDraftFingerprint(a) === particleSystemDraftFingerprint(b)
@@ -59,6 +60,10 @@ export function useParticleDraft(particleId) {
   } = history;
   const draftRef = useRef(draft);
   const dirty = isParticleSystemDraftDirty(baseline, draft);
+  useAdoptExternalAssetName(particleId, dirty, (name) => {
+    setBaseline((prev) => (prev ? { ...prev, name } : prev));
+    setDraft((prev) => (prev ? { ...prev, name } : prev));
+  });
   const dirtyRef = useRef(dirty);
   const saveRef = useRef(null);
   // Keep load helpers in refs so registry/notify identity churn cannot reload and wipe AI edits.

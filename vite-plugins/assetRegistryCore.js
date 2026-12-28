@@ -5,6 +5,18 @@ import { readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { atomicWriteJson, createAsyncMutex, resolveContainedPath } from './fsSafety.js';
+import {
+  applyDiskFolderChanges,
+  FOLDER_OP_JOURNAL,
+  recoverFolderOpJournal,
+} from './assetFolderOpDisk.js';
+
+let failNextWriteRegistry = false;
+
+/** Test-only: the next writeRegistry call throws, so callers can prove rollback. */
+export function __testFailNextWriteRegistry() {
+  failNextWriteRegistry = true;
+}
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -14,7 +26,15 @@ let ASSETS_DIR = path.join(PROJECT_ROOT, 'public', 'assets');
 
 let REGISTRY_PATH = path.join(ASSETS_DIR, 'registry.json');
 
-const withRegistryLock = createAsyncMutex();
+export const withRegistryLock = createAsyncMutex();
+
+/** Held by multi-step operations that must finish against the project they started in. */
+export const withProjectRootLock = createAsyncMutex();
+
+/** Change the active project only between registry operations. */
+export function switchProjectRoots(apply) {
+  return withProjectRootLock(() => withRegistryLock(apply));
+}
 
 export const KIND_DIRS = {
   texture: 'Project Content/Textures',
@@ -210,6 +230,17 @@ async function syncRegistryWithDisk(registry) {
   return next;
 }
 
+// The second name is LINE_PRODUCER_APPLY_JOURNAL; its module imports this one.
+const UNFINISHED_MOVE_JOURNALS = [FOLDER_OP_JOURNAL, '.bb-line-producer-apply.json'];
+
+/** Mid-move, disk and registry disagree; syncing them would make recovery misread the result. */
+async function moveUnfinished() {
+  const found = await Promise.all(UNFINISHED_MOVE_JOURNALS.map(
+    (name) => fs.access(path.join(ASSETS_DIR, name)).then(() => true, () => false),
+  ));
+  return found.includes(true);
+}
+
 export async function readRegistry({ syncDisk = false } = {}) {
   await ensureAssetDirs();
   const raw = await fs.readFile(REGISTRY_PATH, 'utf8');
@@ -228,7 +259,7 @@ export async function readRegistry({ syncDisk = false } = {}) {
       : { itemOrder: [], categories: {} },
     assets: Array.isArray(parsed.assets) ? parsed.assets : [],
   };
-  if (syncDisk) {
+  if (syncDisk && !(await moveUnfinished())) {
     const synced = await syncRegistryWithDisk(registry);
     const before = JSON.stringify({
       folders: registry.folders,
@@ -253,9 +284,10 @@ export async function applyFolderOpWithDisk(body) {
   const { applyFolderOp, isContentCategory, FOLDER_KIND_CATEGORY } = await import(
     '../src/assets/contentFolders.js'
   );
-  const { toPosixRel } = await import('../src/assets/assetDiskLayout.js');
+  const { toPosixRel, isProtectedDiskContentFolder } = await import('../src/assets/assetDiskLayout.js');
 
   return withRegistryLock(async () => {
+    await recoverFolderOpJournal(ASSETS_DIR);
     const registry = await readRegistry();
     const beforeAssets = new Map(
       (registry.assets || []).map((a) => [a.id, { path: a.path, folder: a.folder }]),
@@ -273,103 +305,41 @@ export async function applyFolderOpWithDisk(body) {
     const nextMeta = applied.registry.folderMeta || {};
     const nextAssets = applied.registry.assets || [];
 
-    // Disk ops for non-category folders.
-    const opType = body?.type;
+    let disk = null;
+    let registryPersisted = false;
     try {
-      if (opType === 'create' && applied.path) {
-        const isCat = nextMeta[applied.path]?.kind === FOLDER_KIND_CATEGORY
-          || body.kind === FOLDER_KIND_CATEGORY;
-        if (!isCat) {
-          await fs.mkdir(resolveSafeAssetPath(applied.path), { recursive: true });
-        }
-      }
-
-      if ((opType === 'rename' || opType === 'move') && body.path && applied.path) {
-        const from = toPosixRel(body.path);
-        const to = toPosixRel(applied.path);
-        const fromIsCat = isContentCategory(from, registry.folderMeta)
-          || registry.folderMeta?.[from]?.kind === FOLDER_KIND_CATEGORY;
-        if (!fromIsCat && from && to && from !== to) {
-          const fromAbs = resolveSafeAssetPath(from);
-          const toAbs = resolveSafeAssetPath(to);
-          try {
-            await fs.access(fromAbs);
-            await fs.mkdir(path.dirname(toAbs), { recursive: true });
-            await fs.rename(fromAbs, toAbs);
-          } catch (err) {
-            if (err?.code !== 'ENOENT') throw err;
-            // Folder may exist only in registry — create destination.
-            await fs.mkdir(toAbs, { recursive: true });
-          }
-        }
-      }
-
-      if (opType === 'delete' && body.path) {
-        const del = toPosixRel(body.path);
-        const delIsCat = isContentCategory(del, registry.folderMeta)
-          || registry.folderMeta?.[del]?.kind === FOLDER_KIND_CATEGORY;
-        const { isProtectedDiskContentFolder } = await import('../src/assets/assetDiskLayout.js');
-        if (!delIsCat && del && !isProtectedDiskContentFolder(del)) {
-          const delAbs = resolveSafeAssetPath(del);
-          try {
-            await fs.rm(delAbs, { recursive: true, force: true });
-          } catch (err) {
-            if (err?.code !== 'ENOENT') throw err;
-          }
-        }
-      }
-
-      for (const asset of nextAssets) {
-        const prev = beforeAssets.get(asset.id);
-        if (prev?.path && asset.path && prev.path !== asset.path) asset.path = alignKindRootCase(asset.path);
-      }
-
-      // Move individual asset files when path remapped but folder rename didn't cover them
-      // (files that lived in kind buckets while folder was virtual).
-      for (const asset of nextAssets) {
-        const prev = beforeAssets.get(asset.id);
-        if (!prev?.path || !asset.path || prev.path === asset.path) continue;
-        const fromAbs = resolveSafeAssetPath(prev.path);
-        const toAbs = resolveSafeAssetPath(asset.path);
-        try {
-          await fs.access(fromAbs);
-        } catch (err) {
-          if (err?.code === 'ENOENT') continue;
-          throw err;
-        }
-        // Never overwrite a different file (case-only renames hit the same file on Windows).
-        if (fromAbs.toLowerCase() !== toAbs.toLowerCase()) {
-          let destExists = true;
-          try {
-            await fs.access(toAbs);
-          } catch (err) {
-            if (err?.code === 'ENOENT') destExists = false;
-            else throw err;
-          }
-          if (destExists) {
-            throw new Error(`Destination file already exists: ${asset.path}`);
-          }
-        }
-        await fs.mkdir(path.dirname(toAbs), { recursive: true });
-        await fs.rename(fromAbs, toAbs);
-      }
-
-      // Create newly listed empty folders that only exist in registry after create.
-      for (const folder of nextFolders) {
-        if (beforeFolders.has(folder)) continue;
-        if (nextMeta[folder]?.kind === FOLDER_KIND_CATEGORY) continue;
-        await fs.mkdir(resolveSafeAssetPath(folder), { recursive: true });
-      }
+      disk = await applyDiskFolderChanges({
+        assetsDir: ASSETS_DIR,
+        opType: body?.type,
+        body,
+        applied,
+        registry,
+        nextFolders,
+        nextMeta,
+        nextAssets,
+        beforeAssets,
+        beforeFolders,
+        resolveSafeAssetPath,
+        alignKindRootCase,
+        isContentCategory,
+        FOLDER_KIND_CATEGORY,
+        toPosixRel,
+        isProtectedDiskContentFolder,
+      });
+      registry.folders = nextFolders;
+      registry.folderMeta = nextMeta;
+      registry.assets = nextAssets;
+      await writeRegistry(registry);
+      registryPersisted = true;
+      await disk.commit();
     } catch (err) {
+      if (disk && !registryPersisted) {
+        try { await disk.rollback(); } catch { /* journal recover on next op */ }
+      }
       const wrapped = new Error(err.message || 'Disk folder operation failed');
-      wrapped.code = 'FOLDER_OP';
+      wrapped.code = err.code || 'FOLDER_OP';
       throw wrapped;
     }
-
-    registry.folders = nextFolders;
-    registry.folderMeta = nextMeta;
-    registry.assets = nextAssets;
-    await writeRegistry(registry);
     return {
       ok: true,
       path: applied.path || null,
@@ -381,6 +351,10 @@ export async function applyFolderOpWithDisk(body) {
 }
 
 export async function writeRegistry(registry) {
+  if (failNextWriteRegistry) {
+    failNextWriteRegistry = false;
+    throw new Error('Registry write failed');
+  }
   await fs.mkdir(ASSETS_DIR, { recursive: true });
   const normalized = {
     schemaVersion: 1,
@@ -425,8 +399,19 @@ export function resolveSafeAssetPath(relPath) {
   return resolveContainedPath(ASSETS_DIR, alignKindRootCase(relPath));
 }
 
+/** Restore files left mid-move by a crashed folder op. Caller must already hold the registry lock. */
+export async function recoverFolderOpJournalUnlocked() {
+  return recoverFolderOpJournal(ASSETS_DIR);
+}
+
+/** Restore files left mid-move by a crashed folder op. Safe to call on registry load. */
+export async function recoverPendingFolderOps() {
+  return withRegistryLock(() => recoverFolderOpJournal(ASSETS_DIR));
+}
+
 export async function mutateRegistry(mutator) {
   return withRegistryLock(async () => {
+    await recoverFolderOpJournal(ASSETS_DIR);
     const registry = await readRegistry();
     const result = await mutator(registry);
     await writeRegistry(registry);

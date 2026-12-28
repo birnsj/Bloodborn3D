@@ -9,14 +9,14 @@ const MIN_W = 480;
 const MIN_H = 320;
 
 /** Keep the whole window, and so its close button, on screen. */
-function fitToScreen(geometry) {
+function fitToScreen(geometry, minW, minH) {
   const scale = readUiScale(document.querySelector('.bb-app'));
   const screenW = window.innerWidth / scale;
   const screenH = window.innerHeight / scale;
   const maxW = Math.max(320, screenW - 16);
   const maxH = Math.max(240, screenH - 16);
-  const w = Math.min(Math.max(geometry.w, Math.min(MIN_W, maxW)), maxW);
-  const h = Math.min(Math.max(geometry.h, Math.min(MIN_H, maxH)), maxH);
+  const w = Math.min(Math.max(geometry.w, Math.min(minW, maxW)), maxW);
+  const h = Math.min(Math.max(geometry.h, Math.min(minH, maxH)), maxH);
   return {
     w,
     h,
@@ -25,20 +25,27 @@ function fitToScreen(geometry) {
   };
 }
 
-function load() {
+function load(storageKey, defaultGeometry, minW, minH) {
   try {
-    const saved = JSON.parse(window.localStorage.getItem(STORAGE_KEY));
+    const saved = JSON.parse(window.localStorage.getItem(storageKey));
     if (saved && ['x', 'y', 'w', 'h'].every((k) => Number.isFinite(saved[k]))) {
-      return fitToScreen(saved);
+      return fitToScreen(saved, minW, minH);
     }
   } catch {
     /* use the default */
   }
-  return fitToScreen(DEFAULT_GEOMETRY);
+  return fitToScreen(defaultGeometry, minW, minH);
 }
 
-export function useWindowGeometry({ allowMove, allowResize }) {
-  const [geometry, setGeometry] = useState(load);
+export function useWindowGeometry({
+  allowMove,
+  allowResize,
+  storageKey = STORAGE_KEY,
+  defaultGeometry = DEFAULT_GEOMETRY,
+  minW = MIN_W,
+  minH = MIN_H,
+}) {
+  const [geometry, setGeometry] = useState(() => load(storageKey, defaultGeometry, minW, minH));
   const startDrag = usePointerDrag();
 
   const drag = useCallback((event, apply) => {
@@ -54,13 +61,13 @@ export function useWindowGeometry({ allowMove, allowResize }) {
       },
       onEnd: () => {
         try {
-          if (latest) window.localStorage.setItem(STORAGE_KEY, JSON.stringify(latest));
+          if (latest) window.localStorage.setItem(storageKey, JSON.stringify(latest));
         } catch {
           /* geometry is a convenience only */
         }
       },
     });
-  }, [startDrag]);
+  }, [startDrag, storageKey]);
 
   const onDragStart = useCallback((event) => {
     if (event.button !== 0 || !allowMove) return;
@@ -77,10 +84,10 @@ export function useWindowGeometry({ allowMove, allowResize }) {
     event.stopPropagation();
     drag(event, (dx, dy) => ({
       ...geometry,
-      w: Math.max(MIN_W, Math.round(geometry.w + dx)),
-      h: Math.max(MIN_H, Math.round(geometry.h + dy)),
+      w: Math.max(minW, Math.round(geometry.w + dx)),
+      h: Math.max(minH, Math.round(geometry.h + dy)),
     }));
-  }, [allowResize, drag, geometry]);
+  }, [allowResize, drag, geometry, minH, minW]);
 
   return {
     style: {

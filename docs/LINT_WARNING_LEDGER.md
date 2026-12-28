@@ -1,6 +1,6 @@
 # Lint warning ledger
 
-**Date:** 2026-12-26. **Count:** 110 warnings, 0 errors (111 until Light Works stopped writing its draft refs during render; 113 until 2026-12-22, when two unused optional hooks were deleted) (`npm run lint`, oxlint). Baseline at the start of the engineering-backlog work was 115.
+**Date:** 2026-12-27. **Count:** 110 warnings, 0 errors (111 until Light Works stopped writing its draft refs during render; 113 until 2026-12-22, when two unused optional hooks were deleted) (`npm run lint`, oxlint). Baseline at the start of the engineering-backlog work was 115.
 
 Every remaining warning is listed below with its cause. None is hidden: there are no `oxlint-disable` comments, no rule is turned off or downgraded, no production directory is excluded and no threshold was raised. Regenerate the table with the script described in `docs/audits/ENGINEERING_BACKLOG_REMEDIATION_*.md` (group `oxlint -f json` output by rule).
 
@@ -18,9 +18,15 @@ Other classes: **C** are "reset local state when the selected asset or item chan
 - `AssetViewer.jsx`: removed the unused `refreshRegistry` binding (the only `no-unused-vars`).
 - `RegionPreview.jsx`: replaced "reset a flag in an effect when `cropSrc` changes" with derived state (`failedCropSrc !== cropSrc`). Same behaviour, one fewer effect.
 
+## 2026-12-27: 113 -> 110
+
+The count had drifted to 113, three over the cap. `EditorSettingsDialog.jsx` and `MaterialDefinitionForm.jsx`
+now write their refs in `useLayoutEffect` instead of during render. The table below was also re-synced:
+three newer warnings (`useAssetLookups`, `MaterialEditorDockPanel`, `MaterialConvertPanel`) had not been listed.
+
 ## Remaining warnings, by class
 
-### Class A: Invalidation key for in-place mutated data (30)
+### Class A: Invalidation key for in-place mutated data (32)
 
 | File:line | Rule | Detail |
 | --- | --- | --- |
@@ -29,8 +35,9 @@ Other classes: **C** are "reset local state when the selected asset or item chan
 | `src/editor/assets/browser/useAssetFolders.js:26` | exhaustive-deps | React Hook useMemo has unnecessary dependency: revision |
 | `src/editor/assets/browser/useAssetLookups.js:23` | exhaustive-deps | React Hook useCallback has unnecessary dependency: revision |
 | `src/editor/assets/browser/useAssetLookups.js:34` | exhaustive-deps | React Hook useCallback has unnecessary dependency: revision |
-| `src/editor/assets/browser/useAssetLookups.js:50` | exhaustive-deps | React Hook useCallback has unnecessary dependency: revision |
-| `src/editor/assets/browser/useAssetLookups.js:78` | exhaustive-deps | React Hook useCallback has unnecessary dependency: revision |
+| `src/editor/assets/browser/useAssetLookups.js:44` | exhaustive-deps | React Hook useCallback has unnecessary dependency: revision |
+| `src/editor/assets/browser/useAssetLookups.js:60` | exhaustive-deps | React Hook useCallback has unnecessary dependency: revision |
+| `src/editor/assets/browser/useAssetLookups.js:88` | exhaustive-deps | React Hook useCallback has unnecessary dependency: revision |
 | `src/editor/assets/browser/usePrefabAssets.js:59` | exhaustive-deps | React Hook useCallback has unnecessary dependency: revision |
 | `src/editor/assets/TextureEditorDockPanel.jsx:31` | exhaustive-deps | React Hook useMemo has unnecessary dependency: revision |
 | `src/editor/EditorContext.jsx:712` | exhaustive-deps | React Hook useMemo has unnecessary dependency: revision |
@@ -48,14 +55,15 @@ Other classes: **C** are "reset local state when the selected asset or item chan
 | `src/editor/layout/SceneOutliner.jsx:195` | exhaustive-deps | React Hook useMemo has unnecessary dependency: revision |
 | `src/editor/lensflare/LensflareWorkspace.jsx:112` | exhaustive-deps | React Hook useMemo has unnecessary dependency: revision |
 | `src/editor/lensflare/LensflareWorkspace.jsx:164` | exhaustive-deps | React Hook useMemo has unnecessary dependency: revision |
-| `src/editor/materials/MaterialEditorDockPanel.jsx:84` | exhaustive-deps | React Hook useMemo has unnecessary dependency: revision |
+| `src/editor/materials/MaterialEditorDockPanel.jsx:129` | exhaustive-deps | React Hook useMemo has unnecessary dependency: revision |
+| `src/editor/materials/MaterialEditorDockPanel.jsx:205` | exhaustive-deps | React Hook useMemo has unnecessary dependency: revision |
 | `src/editor/postprocessing/PostProcessingSettings.jsx:315` | exhaustive-deps | React Hook useMemo has unnecessary dependency: revision |
 | `src/editor/projectArt/panel/useProjectArtLibraryView.js:11` | exhaustive-deps | React Hook useMemo has unnecessary dependency: store |
 | `src/editor/projectArt/panel/useProjectArtLibraryView.js:16` | exhaustive-deps | React Hook useMemo has unnecessary dependency: store.library |
 | `src/tutorials/TutorialProvider.jsx:108` | exhaustive-deps | React Hook useMemo has unnecessary dependency: editor.revision |
 | `src/tutorials/TutorialProvider.jsx:108` | exhaustive-deps | React Hook useMemo has unnecessary dependency: viewportTick |
 
-### Class B: Latest-value ref written during render (36)
+### Class B: Latest-value ref written during render (33)
 
 | File:line | Rule | Detail |
 | --- | --- | --- |
@@ -73,12 +81,9 @@ Other classes: **C** are "reset local state when the selected asset or item chan
 | `src/editor/EditorContext.jsx:295` | refs | Cannot access refs during render |
 | `src/editor/EditorContext.jsx:296` | refs | Cannot access refs during render |
 | `src/editor/EditorContext.jsx:297` | refs | Cannot access refs during render |
-| `src/editor/EditorSettingsDialog.jsx:163` | refs | Cannot access refs during render |
-| `src/editor/EditorSettingsDialog.jsx:165` | refs | Cannot access refs during render |
 | `src/editor/layout/LayoutContext.jsx:99` | refs | Cannot access refs during render |
 | `src/editor/layout/LayoutContext.jsx:104` | refs | Cannot access refs during render |
 | `src/editor/layout/LevelDockWorkspace.jsx:53` | refs | Cannot access refs during render |
-| `src/editor/materials/MaterialDefinitionForm.jsx:124` | refs | Cannot access refs during render |
 | `src/editor/meshy/MeshyModelPreview.jsx:212` | refs | Cannot access refs during render |
 | `src/editor/meshy/MeshyModelPreview.jsx:303` | refs | Cannot access refs during render |
 | `src/editor/meshy/MeshyModelPreview.jsx:304` | refs | Cannot access refs during render |
@@ -96,7 +101,7 @@ Other classes: **C** are "reset local state when the selected asset or item chan
 | `src/ui/Collapsible.jsx:174` | refs | Cannot access refs during render |
 | `src/ui/dialogs/EditorDialogContext.jsx:63` | refs | Cannot access refs during render |
 
-### Class C: State reset or async load inside an effect (26)
+### Class C: State reset or async load inside an effect (27)
 
 | File:line | Rule | Detail |
 | --- | --- | --- |
@@ -108,6 +113,7 @@ Other classes: **C** are "reset local state when the selected asset or item chan
 | `src/editor/details/MaterialDefinitionEditor.jsx:37` | set-state-in-effect | Calling setState synchronously within an effect can trigger cascading renders |
 | `src/editor/details/PlayerSpawnDetailsSection.jsx:19` | set-state-in-effect | Calling setState synchronously within an effect can trigger cascading renders |
 | `src/editor/EditorSettingsDialog.jsx:245` | set-state-in-effect | Calling setState synchronously within an effect can trigger cascading renders |
+| `src/editor/materials/MaterialConvertPanel.jsx:47` | set-state-in-effect | Calling setState synchronously within an effect can trigger cascading renders |
 | `src/editor/lensflare/LensflareWorkspace.jsx:188` | set-state-in-effect | Calling setState synchronously within an effect can trigger cascading renders |
 | `src/editor/materials/PbrGeneratorPanel.jsx:108` | set-state-in-effect | Calling setState synchronously within an effect can trigger cascading renders |
 | `src/editor/materials/PbrGeneratorPanel.jsx:230` | set-state-in-effect | Calling setState synchronously within an effect can trigger cascading renders |

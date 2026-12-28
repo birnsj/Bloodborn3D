@@ -1,0 +1,358 @@
+/** @vitest-environment jsdom */
+import { createElement } from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import LineProducerWindow from '../editor/lineProducer/LineProducerWindow.jsx';
+import { survivingFolder } from '../editor/lineProducer/lineProducerApplyActions.js';
+import { createProposalStore } from '../editor/lineProducer/proposalStore.js';
+import { setLineProducerOpen } from '../editor/lineProducer/windowStore.js';
+import {
+  installAssetClosePrompt,
+  registerAssetCloseGuard,
+  resetAssetCloseGuardsForTests,
+} from '../editor/persistence/assetCloseGuard.js';
+import { setTextureEditorAssetId } from '../editor/assets/textureEditorSession.js';
+import { buttonByText, cleanupMounted, click, mount, setValue } from './helpers/reactTestUtils.js';
+
+vi.mock('../editor/assets/AssetBrowserContext.jsx', () => ({
+  useAssetBrowser: () => ({
+    registry: { assets: [], folders: ['Project Content/Textures', 'Project Content/Meshes'] },
+    folders: ['Project Content/Textures', 'Project Content/Meshes'],
+    materialDefs: {},
+    prefabDefs: {},
+    revision: 0,
+    refreshRegistry: () => refreshRegistry(),
+    forgetAssetDefinitions: (id) => forgetAssetDefinitions(id),
+  }),
+}));
+
+const findReferences = vi.fn(async () => {});
+const refreshRegistry = vi.fn(async () => {});
+const forgetAssetDefinitions = vi.fn();
+vi.mock('../editor/assets/useAssetReferences.js', () => ({
+  useAssetReferences: () => ({ findReferences }),
+}));
+
+function jsonResponse(body) {
+  return {
+    ok: true,
+    json: async () => body,
+  };
+}
+
+const REGISTRY_ASSETS = [
+  {
+    id: 'tex_crate',
+    kind: 'texture',
+    name: 'Crate',
+    folder: 'Project Content/Textures',
+    path: 'Project Content/Textures/tex_crate.png',
+    originalName: 'crate.png',
+    tags: ['wood'],
+    meta: {},
+  },
+  {
+    id: 'mesh_box',
+    kind: 'mesh',
+    name: 'Box',
+    folder: 'Project Content/Meshes',
+    path: 'Project Content/Meshes/mesh_box.glb',
+    originalName: 'box.glb',
+    tags: [],
+    meta: { meshyTaskId: 'task-1', originalGenerationPrompt: 'wooden box' },
+  },
+  {
+    id: 'tex_engine',
+    kind: 'texture',
+    name: 'Engine Wall',
+    folder: 'Engine Content/Textures',
+    path: 'Engine Content/Textures/tex_engine.png',
+    originalName: 'wall.png',
+    tags: [],
+    meta: {},
+  },
+  {
+    id: 'lvl_room',
+    kind: 'level',
+    name: 'Room',
+    folder: 'Project Content/Levels',
+    path: 'Project Content/Levels/room.json',
+    originalName: 'room.json',
+    tags: [],
+    meta: {},
+  },
+];
+
+const REGISTRY = {
+  assets: REGISTRY_ASSETS,
+};
+
+afterEach(async () => {
+  await cleanupMounted();
+  setLineProducerOpen(false);
+  vi.unstubAllGlobals();
+  findReferences.mockClear();
+  resetAssetCloseGuardsForTests();
+  setTextureEditorAssetId(null, { force: true });
+});
+
+describe('Line Producer window', () => {
+  it('scans the active project, edits a proposal, and resets without changing the registry', async () => {
+    const registry = JSON.parse(JSON.stringify(REGISTRY));
+    vi.stubGlobal('fetch', vi.fn(async (url) => {
+      const href = String(url);
+      if (href.includes('/api/projects')) {
+        return jsonResponse({ ok: true, project: { id: 'alpha', name: 'Alpha Project' } });
+      }
+      if (href.includes('/api/assets')) return jsonResponse(registry);
+      if (href.includes('/api/line-producer-rules')) {
+        return jsonResponse({ ok: true, projectId: 'alpha', rules: null });
+      }
+      if (href.includes('/api/line-producer-apply')) {
+        return jsonResponse({ ok: true, projectId: 'alpha', canUndo: false, lastApply: null });
+      }
+      throw new Error(`unexpected fetch ${href}`);
+    }));
+
+    const host = document.createElement('div');
+    host.className = 'bb-app';
+    document.body.appendChild(host);
+    const view = await mount(createElement(LineProducerWindow));
+    host.appendChild(view.container);
+
+    await vi.waitFor(() => {
+      expect(view.container.textContent).toContain('Alpha Project');
+      expect(view.container.textContent).toContain('2 eligible');
+    });
+
+    expect(view.container.textContent).toContain('Crate');
+    expect(view.container.textContent).toContain('Box');
+    expect(view.container.textContent).not.toContain('Engine Wall');
+    expect(view.container.textContent).not.toContain('Room');
+    expect(view.container.textContent).toContain('Only checked assets can be renamed or moved');
+    expect(buttonByText(view.container, 'Rules')?.disabled).toBe(false);
+    expect(buttonByText(view.container, 'Apply Changes')?.disabled).toBe(true);
+    expect(view.container.textContent).toContain('Conflicts');
+
+    await click(buttonByText(view.container, 'Rules'));
+    await vi.waitFor(() => {
+      expect(view.container.querySelector('[aria-label="Line Producer rules"]')).toBeTruthy();
+    });
+    expect(view.container.querySelector('input[aria-label="Texture prefix"]')?.value).toBe('T_');
+    await click(buttonByText(view.container, 'Cancel'));
+
+    await click(buttonByText(view.container, 'Generate Proposals'));
+    await vi.waitFor(() => {
+      expect(view.container.querySelector('input[aria-label="Proposed name for Crate"]')?.value).toBe('T_Crate');
+    });
+    await click(view.container.querySelector('input[aria-label="Select Crate"]'));
+    expect(buttonByText(view.container, 'Apply Changes')?.disabled).toBe(false);
+    await click(buttonByText(view.container, 'Apply Changes'));
+    await vi.waitFor(() => {
+      expect(view.container.querySelector('[aria-label="Confirm Line Producer apply"]')).toBeTruthy();
+    });
+    expect(view.container.textContent).toContain('Crate → T_Crate');
+    expect(view.container.textContent).toMatch(/display rename/);
+    await click(view.container.querySelector('[aria-label="Cancel apply"]'));
+    expect(view.container.querySelector('[aria-label="Confirm Line Producer apply"]')).toBeNull();
+    await click(buttonByText(view.container, 'Reset Proposals'));
+
+    const proposed = view.container.querySelector('input[aria-label="Proposed name for Crate"]');
+    await setValue(proposed, 'Wooden Crate');
+    expect(view.container.textContent).toContain('1 proposed');
+    expect(view.container.textContent).toContain('Proposed change');
+
+    const row = [...view.container.querySelectorAll('tbody tr')].find((tr) => tr.textContent.includes('Box'));
+    await click(row);
+    await vi.waitFor(() => {
+      expect(view.container.querySelector('input[value="mesh_box"]')).toBeTruthy();
+    });
+    expect([...view.container.querySelectorAll('input')].some((input) => input.value === 'Meshy')).toBe(true);
+    expect(view.container.textContent).toContain('wooden box');
+
+    await click(buttonByText(view.container, 'Find References…'));
+    expect(findReferences).toHaveBeenCalledWith('mesh_box');
+
+    await click(buttonByText(view.container, 'Reset Proposals'));
+    expect(view.container.querySelector('input[aria-label="Proposed name for Crate"]')?.value).toBe('Crate');
+    expect(view.container.textContent).toContain('0 proposed');
+    expect(registry).toEqual(REGISTRY);
+
+    await click(view.container.querySelector('[title="Close Line Producer"], [aria-label="Close Line Producer"]')
+      || buttonByText(view.container, '×'));
+    host.remove();
+  });
+
+  async function openApplyForCrate(fetchImpl) {
+    vi.stubGlobal('fetch', fetchImpl);
+    const host = document.createElement('div');
+    host.className = 'bb-app';
+    document.body.appendChild(host);
+    const view = await mount(createElement(LineProducerWindow));
+    host.appendChild(view.container);
+    await vi.waitFor(() => {
+      expect(view.container.textContent).toContain('Alpha Project');
+    });
+    await click(buttonByText(view.container, 'Generate Proposals'));
+    await vi.waitFor(() => {
+      expect(view.container.querySelector('input[aria-label="Proposed name for Crate"]')?.value).toBe('T_Crate');
+    });
+    await click(view.container.querySelector('input[aria-label="Select Crate"]'));
+    await click(buttonByText(view.container, 'Apply Changes'));
+    await vi.waitFor(() => {
+      expect(view.container.querySelector('[aria-label="Confirm Line Producer apply"]')).toBeTruthy();
+    });
+    return { host, view };
+  }
+
+  it('asks before applying selected assets the filters hide', async () => {
+    const registry = JSON.parse(JSON.stringify(REGISTRY));
+    const { host, view } = await openApplyForCrate(stubApplyFetch(registry, async () => jsonResponse({ ok: true })));
+    await click(view.container.querySelector('[aria-label="Cancel apply"]'));
+    await click(view.container.querySelector('input[aria-label="Select Box"]'));
+    const search = view.container.querySelector('input[aria-label="Search assets"]');
+    await setValue(search, 'Crate');
+    await vi.waitFor(() => {
+      expect(view.container.textContent).toContain('2 selected (1 hidden by filters)');
+    });
+    await click(buttonByText(view.container, 'Apply Changes'));
+    await vi.waitFor(() => {
+      expect(view.container.querySelector('[aria-label="Hidden selected assets"]')).toBeTruthy();
+    });
+    await click(buttonByText(view.container, 'Cancel'));
+    expect(view.container.querySelector('[aria-label="Confirm Line Producer apply"]')).toBeNull();
+    await click(buttonByText(view.container, 'Apply Changes'));
+    await click(buttonByText(view.container, 'Apply visible selected assets only'));
+    await vi.waitFor(() => {
+      const dialog = view.container.querySelector('[aria-label="Confirm Line Producer apply"]');
+      expect(dialog?.textContent).toContain('Crate → T_Crate');
+      expect(dialog?.textContent).not.toContain('Box →');
+    });
+    host.remove();
+  });
+
+  function stubApplyFetch(registry, onApply) {
+    return vi.fn(async (url, options = {}) => {
+      const href = String(url);
+      if (href.includes('/api/projects')) {
+        return jsonResponse({ ok: true, project: { id: 'alpha', name: 'Alpha Project' } });
+      }
+      if (href.includes('/api/assets')) return jsonResponse(registry);
+      if (href.includes('/api/line-producer-rules')) {
+        return jsonResponse({ ok: true, projectId: 'alpha', rules: null });
+      }
+      if (href.includes('/api/line-producer-apply')) {
+        if ((options.method || 'GET') === 'POST') {
+          const body = JSON.parse(options.body || '{}');
+          if (body.action === 'preflight') {
+            return jsonResponse({ ok: true, diskBlocked: [], plan: { canApply: true } });
+          }
+          return onApply(options);
+        }
+        return jsonResponse({ ok: true, projectId: 'alpha', canUndo: false, lastApply: null });
+      }
+      throw new Error(`unexpected fetch ${href}`);
+    });
+  }
+
+  it('asks a dirty matching editor before apply and honors Save, Discard, and Cancel', async () => {
+    const registry = JSON.parse(JSON.stringify(REGISTRY));
+    const applyPost = vi.fn(async () => jsonResponse({
+      ok: true,
+      applied: [{ id: 'tex_crate', beforeName: 'Crate', afterName: 'T_Crate' }],
+    }));
+    setTextureEditorAssetId('tex_crate', { force: true });
+    const save = vi.fn(async () => {});
+    const discard = vi.fn();
+    registerAssetCloseGuard('textureEditor', {
+      label: 'Texture',
+      isDirty: () => true,
+      save,
+      discard,
+    });
+
+    installAssetClosePrompt(async () => 'cancel');
+    let mounted = await openApplyForCrate(stubApplyFetch(registry, applyPost));
+    await click(buttonByText(mounted.view.container, 'Confirm Apply'));
+    await vi.waitFor(() => {
+      const dialog = mounted.view.container.querySelector('[aria-label="Confirm Line Producer apply"]');
+      expect(dialog.textContent).toMatch(/cancelled/i);
+    });
+    expect(applyPost).not.toHaveBeenCalled();
+    await cleanupMounted();
+    mounted.host.remove();
+
+    installAssetClosePrompt(async () => 'save');
+    mounted = await openApplyForCrate(stubApplyFetch(registry, applyPost));
+    await click(buttonByText(mounted.view.container, 'Confirm Apply'));
+    await vi.waitFor(() => {
+      expect(applyPost).toHaveBeenCalledTimes(1);
+    });
+    expect(save).toHaveBeenCalled();
+    await cleanupMounted();
+    mounted.host.remove();
+
+    installAssetClosePrompt(async () => 'discard');
+    applyPost.mockClear();
+    mounted = await openApplyForCrate(stubApplyFetch(registry, applyPost));
+    await click(buttonByText(mounted.view.container, 'Confirm Apply'));
+    await vi.waitFor(() => {
+      expect(applyPost).toHaveBeenCalledTimes(1);
+    });
+    expect(discard).toHaveBeenCalled();
+    mounted.host.remove();
+  });
+
+  it('does not report a finished apply as failed when the editor refresh throws', async () => {
+    const registry = JSON.parse(JSON.stringify(REGISTRY));
+    const applyPost = vi.fn(async () => jsonResponse({
+      ok: true,
+      applied: [{ id: 'tex_crate', beforeName: 'Crate', afterName: 'T_Crate' }],
+    }));
+    const { host, view } = await openApplyForCrate(stubApplyFetch(registry, applyPost));
+    refreshRegistry.mockRejectedValueOnce(new Error('offline'));
+    await click(buttonByText(view.container, 'Confirm Apply'));
+    await vi.waitFor(() => {
+      expect(view.container.querySelector('[role="status"]')?.textContent)
+        .toMatch(/^Applied 1 display rename.*could not refresh \(offline\)/);
+    });
+    expect(view.container.querySelector('[aria-label="Confirm Line Producer apply"]')).toBeNull();
+    expect(view.container.querySelector('[role="alert"]')).toBeNull();
+    // Otherwise a cached particle or prefab definition would save the old name back.
+    expect(forgetAssetDefinitions).toHaveBeenCalledWith('tex_crate');
+    host.remove();
+  });
+});
+
+describe('proposal store after an outside change', () => {
+  const row = { id: 'a', name: 'Old', folder: 'Project Content/Textures' };
+
+  it('does not propose renaming an asset back', () => {
+    const store = createProposalStore();
+    store.seedFromRows([row]);
+    store.seedFromRows([{ ...row, name: 'Renamed Elsewhere' }]);
+    expect(store.getSnapshot().a.proposedName).toBe('Renamed Elsewhere');
+  });
+
+  it('keeps the field the user edited and follows the one they did not', () => {
+    const store = createProposalStore();
+    store.seedFromRows([row]);
+    store.setProposal('a', { proposedFolder: 'Project Content/Textures/Props' });
+    store.seedFromRows([{ ...row, name: 'Renamed Elsewhere' }]);
+    expect(store.getSnapshot().a).toMatchObject({
+      proposedName: 'Renamed Elsewhere',
+      proposedFolder: 'Project Content/Textures/Props',
+    });
+  });
+});
+
+describe('survivingFolder', () => {
+  const removed = ['Project Content/Organized', 'Project Content/Organized/Prefabs'];
+
+  it('climbs out of folders that Undo removed', () => {
+    expect(survivingFolder('Project Content/Organized/Prefabs', removed)).toBe('Project Content');
+  });
+
+  it('keeps a folder that still exists', () => {
+    expect(survivingFolder('Project Content/Meshes', removed)).toBe('Project Content/Meshes');
+  });
+});

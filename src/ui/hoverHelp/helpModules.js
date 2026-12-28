@@ -15,6 +15,7 @@ import { PANEL_SEARCH_HELP } from './panelSearchHelp.js';
 import { LEVEL_PROJECT_ART_HELP } from './levelProjectArtHelp.js';
 import { PROJECT_ART_REGION_HELP } from './projectArtRegionHelp.js';
 import { MODULAR_PIECE_HELP } from './modularPieceHelp.js';
+import { LINE_PRODUCER_HELP } from './lineProducerHelp.js';
 
 export const MODULE_HELP = {
   ...AI_PROVIDER_HELP,
@@ -30,4 +31,5 @@ export const MODULE_HELP = {
   ...LEVEL_PROJECT_ART_HELP,
   ...PROJECT_ART_REGION_HELP,
   ...MODULAR_PIECE_HELP,
+  ...LINE_PRODUCER_HELP,
 };

@@ -20,6 +20,8 @@ describe('renameAsset', () => {
     expect(assetKindSupportsDisplayRename('skybox')).toBe(true);
     expect(assetKindSupportsDisplayRename('level')).toBe(false);
     expect(DEFINITION_NAME_KINDS.has('skybox')).toBe(true);
+    expect(DEFINITION_NAME_KINDS.has('canvas')).toBe(true);
+    expect(DEFINITION_NAME_KINDS.has('timeline')).toBe(true);
     expect(DEFINITION_NAME_KINDS.has('texture')).toBe(false);
   });
 

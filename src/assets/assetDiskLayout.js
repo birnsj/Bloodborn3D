@@ -118,6 +118,8 @@ export function isHiddenAssetRelPath(relPath) {
   const p = toPosixRel(relPath);
   if (!p) return true;
   if (p === 'registry.json' || p.endsWith('/registry.json')) return true;
+  if (p === '.bb-folder-op.json' || p.startsWith('.bb-folder-op-trash-')) return true;
+  if (p === '.bb-line-producer-apply.json' || p === '.bb-line-producer-last-apply.json') return true;
   const root = p.split('/')[0];
   const rootLower = root.toLowerCase();
   if (HIDDEN_ASSET_ROOT_DIRS.includes(root) || HIDDEN_ASSET_ROOT_DIRS.includes(rootLower)) {
@@ -128,6 +130,14 @@ export function isHiddenAssetRelPath(relPath) {
     const pref = prefix.toLowerCase();
     return lower === pref.slice(0, -1) || lower.startsWith(pref);
   });
+}
+
+/** A type folder such as Project Content/Textures: assets live in it, but it is never removed. */
+export function isContentKindFolder(relPath) {
+  const parts = toPosixRel(relPath).split('/').filter(Boolean);
+  return parts.length === 2
+    && Boolean(CONTENT_ROOTS_LOWER[parts[0].toLowerCase()])
+    && Boolean(CANONICAL_KIND_ROOTS[parts[1].toLowerCase()]);
 }
 
 /**

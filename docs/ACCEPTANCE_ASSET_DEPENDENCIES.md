@@ -4,8 +4,8 @@
 
 For any asset it answers: what uses it, what it uses, what is missing, what a delete would break, and (for a level)
 every file needed to run it. Covered kinds: textures, meshes, materials and material instances, prefabs, particles,
-lens flares, skyboxes (and their sky scenes), controllers, levels, characters, animations, audio, video and Game
-Settings (the Starting Map).
+lens flares, skyboxes (and their sky scenes), controllers, canvases, timelines, levels, characters, animations, audio, video and Game
+Settings (the Starting Map). A canvas `textureAssetId` is a hard reference, same as any other tracked document.
 
 ## Design (the rules the code follows)
 
@@ -55,7 +55,7 @@ delete (`vite-plugins/gameSettingsLevelRefs.js`).
 
 `assetDependencies` (extraction per asset type, graph, unused, closure, delete impact, scope violations, a coverage test
 over every shipped document that fails on an untracked reference key), `assetReferenceScan` (disk scan, project scoping,
-edits visible on the next scan, unreadable and escaping paths), `assetReferencesProvider` (jsdom: the window, the live
+edits visible on the next scan, unreadable and escaping paths, including canvas documents), `assetManagementReliability` (a canvas texture reference appears in the graph), `assetReferencesProvider` (jsdom: the window, the live
 level, stale responses, delete confirmation), `assetReferencesWiring` (menus, delete paths, localhost-only API, nothing
 persisted), `levelContentBrowserActions` (Starting Map follows a rename and clears on delete).
 

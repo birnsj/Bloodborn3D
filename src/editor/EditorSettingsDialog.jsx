@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useEditor } from './EditorContext.jsx';
 import { useEditorSettings } from './EditorSettingsContext.jsx';
@@ -163,9 +163,11 @@ export function EditorSettingsDialog({ open, onClose }) {
   const [localAiMessage, setLocalAiMessage] = useState('');
   const openaiCreditDraftRef = useRef('');
   const openaiKeyInputRef = useRef(null);
-  openaiCreditDraftRef.current = openaiCreditDraft;
   const onCloseRef = useRef(onClose);
-  onCloseRef.current = onClose;
+  useLayoutEffect(() => {
+    openaiCreditDraftRef.current = openaiCreditDraft;
+    onCloseRef.current = onClose;
+  });
   const {
     gridSize,
     setGridSize,
