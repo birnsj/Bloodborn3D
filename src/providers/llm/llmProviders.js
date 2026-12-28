@@ -73,6 +73,38 @@ export function llmProviderSupportsVision(providerId) {
   return meta?.vision === true;
 }
 
+/**
+ * OpenAI chat model families documented to accept image input, with their dated
+ * snapshots (`<family>-YYYY-MM-DD`). Audio, realtime, transcribe, tts, search,
+ * o1-mini, o1-preview, o3-mini and gpt-4-turbo-preview are not listed.
+ * Unknown ids are not treated as vision-capable.
+ */
+export const OPENAI_VISION_MODEL_FAMILIES = Object.freeze([
+  'gpt-4o',
+  'gpt-4o-mini',
+  'chatgpt-4o-latest',
+  'gpt-4.1',
+  'gpt-4.1-mini',
+  'gpt-4.1-nano',
+  'gpt-4-turbo',
+  'gpt-4-turbo-2024-04-09',
+  'gpt-4-vision-preview',
+  'o1',
+  'o3',
+  'o4-mini',
+  'gpt-5',
+  'gpt-5-mini',
+  'gpt-5-nano',
+]);
+
+export function openaiModelSupportsVision(model) {
+  const id = String(model || '').trim().toLowerCase();
+  if (!id) return false;
+  return OPENAI_VISION_MODEL_FAMILIES.some((family) => (
+    id === family || new RegExp(`^${family.replace(/\./g, '\\.')}-\\d{4}-\\d{2}-\\d{2}$`).test(id)
+  ));
+}
+
 export function defaultBaseUrlForProvider(providerId) {
   const meta = LLM_PROVIDER_META[normalizeLlmProviderId(providerId)];
   return meta?.defaultBaseUrl || null;

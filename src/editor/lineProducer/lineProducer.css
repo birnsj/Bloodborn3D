@@ -87,6 +87,23 @@
   white-space: nowrap;
 }
 
+.bb-lineprod__preview-used {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0 0 8px;
+  color: var(--bb-text-muted);
+  font-size: 12px;
+}
+
+.bb-lineprod__preview-used img {
+  width: 96px;
+  height: 96px;
+  object-fit: contain;
+  background: var(--bb-bg-input, var(--bb-bg-panel-elevated));
+  border: 1px solid var(--bb-border);
+}
+
 .bb-lineprod__search,
 .bb-lineprod__edit,
 .bb-lineprod__fields input,

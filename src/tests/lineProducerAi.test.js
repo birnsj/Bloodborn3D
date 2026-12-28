@@ -178,7 +178,7 @@ describe('Line Producer AI suggestions', () => {
     expect(generated[generic.id].proposedName).toBe('T_Weathered Oak Door');
     expect(generated[generic.id].proposedFolder).toBe('Project Content/Textures');
     expect(generated[generic.id].needsReview).toBe(false);
-    expect(generated[generic.id].rule).toBe('AI suggestion');
+    expect(generated[generic.id].rule).toBe('Metadata AI');
     expect(generated[generic.id].reason).toMatch(/oak door/i);
     expect(generated[named.id]).toBeUndefined();
   });

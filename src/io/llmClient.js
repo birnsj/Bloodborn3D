@@ -56,6 +56,14 @@ export function listLlmModels({ provider, baseUrl } = {}) {
   return llmFetch('list-models', { method: 'POST', body: { provider, baseUrl } });
 }
 
+/** Whether the selected chat model can read images. Does not generate or spend. */
+export function fetchLlmVisionCapability({ provider, model, baseUrl } = {}) {
+  return llmFetch('vision-capability', {
+    method: 'POST',
+    body: { provider, model, baseUrl },
+  });
+}
+
 /** Ollama pull — requires confirmPull:true on the server. */
 export function pullLlmModel({ model, baseUrl, confirmPull = true } = {}) {
   return llmFetch('pull-model', {

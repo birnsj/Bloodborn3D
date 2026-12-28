@@ -17,6 +17,7 @@ import {
   isLocalLlmProvider,
   normalizeLlmBaseUrl,
   normalizeLlmProviderId,
+  openaiModelSupportsVision,
 } from '../../providers/llm/llmProviders.js';
 import { readOpenAiKeyDoc } from '../openai/openaiSession.js';
 import { readLlmPrefs } from './llmPrefs.js';
@@ -159,30 +160,17 @@ export async function approveAndChat({
       }
       apiKey = doc.apiKey;
       chatBase = 'https://api.openai.com/v1';
+      if (images?.length && !openaiModelSupportsVision(record.model)) {
+        const err = new Error(
+          `${record.model} is not known to see images. Pick a vision model under Edit → Settings.`,
+        );
+        err.code = 'VISION_NEEDS_MODEL';
+        throw err;
+      }
     }
   });
 
-  let lastUserIndex = -1;
-  for (let i = 0; i < record.messages.length; i += 1) {
-    if (record.messages[i].role === 'user') lastUserIndex = i;
-  }
-
-  const allowVision = Array.isArray(images) && images.length > 0;
-  const mapMessage = (msg, index) => {
-    if (index === lastUserIndex && allowVision) {
-      const parts = [{ type: 'text', text: msg.content || '(see attached image)' }];
-      for (const img of images.slice(0, 4)) {
-        if (!img?.dataUrl || typeof img.dataUrl !== 'string') continue;
-        if (!img.dataUrl.startsWith('data:image/')) continue;
-        parts.push({
-          type: 'image_url',
-          image_url: { url: img.dataUrl },
-        });
-      }
-      return { role: 'user', content: parts };
-    }
-    return { role: msg.role, content: msg.content };
-  };
+  const plainMessage = (msg) => ({ role: msg.role, content: msg.content });
 
   // AI Authoring packs already include a domain system message — do not also inject
   // the Ask ChatGPT system prompt (that conflict hung / confused small local models).
@@ -195,10 +183,10 @@ export async function approveAndChat({
       : record.systemPrompt;
     apiMessages = [
       { role: 'system', content: systemContent },
-      ...record.messages.filter((m) => m.role !== 'system').map(mapMessage),
+      ...record.messages.filter((m) => m.role !== 'system').map(plainMessage),
     ];
   } else if (hasDomainSystem) {
-    apiMessages = record.messages.map(mapMessage);
+    apiMessages = record.messages.map(plainMessage);
     if (record.projectContext) {
       const firstSystem = apiMessages.find((m) => m.role === 'system');
       if (firstSystem && typeof firstSystem.content === 'string') {
@@ -211,8 +199,26 @@ export async function approveAndChat({
       : OPENAI_ASK_SYSTEM;
     apiMessages = [
       { role: 'system', content: systemContent },
-      ...record.messages.map(mapMessage),
+      ...record.messages.map(plainMessage),
     ];
+  }
+
+  // Attach images to the last user message of the outgoing list. Matching by
+  // position in record.messages broke whenever a system message was removed first.
+  if (Array.isArray(images) && images.length > 0) {
+    let lastUser = -1;
+    apiMessages.forEach((msg, index) => {
+      if (msg.role === 'user') lastUser = index;
+    });
+    if (lastUser >= 0) {
+      const parts = [{ type: 'text', text: apiMessages[lastUser].content || '(see attached image)' }];
+      for (const img of images.slice(0, 4)) {
+        if (!img?.dataUrl || typeof img.dataUrl !== 'string') continue;
+        if (!img.dataUrl.startsWith('data:image/')) continue;
+        parts.push({ type: 'image_url', image_url: { url: img.dataUrl } });
+      }
+      apiMessages[lastUser] = { role: 'user', content: parts };
+    }
   }
 
   spend.send();

@@ -3,6 +3,17 @@
  * Keys are stable asset ids.
  */
 
+const REVIEW_FIELDS = [
+  'visualName',
+  'visualFolder',
+  'visualReason',
+  'metadataName',
+  'metadataReason',
+  'conflictEvidence',
+  'previewUrl',
+  'previewSource',
+];
+
 function blankProposal(row) {
   return {
     proposedName: row.name,
@@ -13,6 +24,14 @@ function blankProposal(row) {
     needsReview: Boolean(row.needsReview),
     reason: '',
     rule: '',
+    visualName: '',
+    visualFolder: '',
+    visualReason: '',
+    metadataName: '',
+    metadataReason: '',
+    conflictEvidence: '',
+    previewUrl: '',
+    previewSource: '',
   };
 }
 
@@ -57,6 +76,9 @@ export function createProposalStore() {
       reason: patch.reason ?? current.reason ?? '',
       rule: patch.rule ?? current.rule ?? '',
     };
+    for (const key of REVIEW_FIELDS) {
+      next[id][key] = patch[key] ?? current[key] ?? '';
+    }
   };
 
   return {
@@ -89,7 +111,8 @@ export function createProposalStore() {
       for (const [id, proposal] of Object.entries(generated || {})) {
         if (!replaceManual && next[id]?.manual) continue;
         const { baseName, baseFolder } = next[id] || {};
-        next[id] = { ...proposal, baseName, baseFolder, manual: false };
+        // A conflict hold keeps a manual edit as it was.
+        next[id] = { ...proposal, baseName, baseFolder, manual: proposal.manual === true };
       }
       proposals = next;
       emit();

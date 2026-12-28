@@ -42,6 +42,12 @@ export function estimateAskTokens(messages = [], imageCount = 0, projectContext 
   return { inputTokens, outputTokens, totalTokens: inputTokens + outputTokens, imageCount: images };
 }
 
+/** True only for the model whose list prices are documented above. */
+export function openAiAskPriceKnown(model) {
+  const id = String(model || '').trim().toLowerCase();
+  return id === OPENAI_ASK_MODEL || /^gpt-4o-mini-\d{4}-\d{2}-\d{2}$/.test(id);
+}
+
 export function estimateAskCostUsd(tokenQuote) {
   const input = Number(tokenQuote?.inputTokens) || 0;
   const output = Number(tokenQuote?.outputTokens) || 0;

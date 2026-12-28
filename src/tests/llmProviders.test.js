@@ -9,6 +9,7 @@ import {
   normalizeLlmBaseUrl,
   llmProviderSupportsVision,
   normalizeLlmProviderId,
+  openaiModelSupportsVision,
 } from '../providers/llm/llmProviders.js';
 import { recommendModelTier, recommendedModelsFor } from '../providers/llm/recommendedModels.js';
 import { normalizeLlmPrefs, readLlmPrefs, writeLlmPrefs } from '../dev/llm/llmPrefs.js';
@@ -33,6 +34,13 @@ describe('llm providers', () => {
     expect(isLocalLlmProvider('openai')).toBe(false);
     expect(llmProviderSupportsVision('openai')).toBe(true);
     expect(llmProviderSupportsVision('ollama')).toBe(true);
+    expect(openaiModelSupportsVision('gpt-4o-mini')).toBe(true);
+    expect(openaiModelSupportsVision('gpt-4o-2024-08-06')).toBe(true);
+    expect(openaiModelSupportsVision('gpt-3.5-turbo')).toBe(false);
+    expect(openaiModelSupportsVision('llama3.2:3b')).toBe(false);
+    for (const id of ['o1-mini', 'o1-preview', 'o3-mini', 'gpt-4-turbo-preview', 'gpt-4o-audio-preview', 'gpt-4o-mini-transcribe', 'gpt-4o-realtime-preview']) {
+      expect(openaiModelSupportsVision(id), id).toBe(false);
+    }
     expect(LLM_PROVIDER_META.ollama.vision).toBe(true);
     expect(LLM_PROVIDER_META.lmstudio).toBeUndefined();
     expect(normalizeLlmBaseUrl('', 'ollama')).toBe('http://127.0.0.1:11434/v1');
@@ -184,6 +192,41 @@ describe('llm chat session', () => {
     const body = JSON.parse(fetchImpl.mock.calls[0][1].body);
     expect(body.messages[0].role).toBe('system');
     expect(body.messages[0].content).toMatch(/BloodBound3D/);
+  });
+
+  it('attaches the image when the request also carries a system prompt', async () => {
+    await writeLlmPrefs(root, { provider: 'ollama', model: 'llava' });
+    const dataUrl = 'data:image/jpeg;base64,cHJldmlldw==';
+    for (const provider of ['ollama', 'openai']) {
+      if (provider === 'openai') await writeOpenAiKeyDoc(root, 'sk-test-key-abcdefgh');
+      const estimate = createChatEstimate({
+        provider,
+        model: provider === 'openai' ? 'gpt-4o-mini' : 'llava',
+        messages: [
+          { role: 'system', content: 'Identify the asset.' },
+          { role: 'user', content: '{"id":"a1"}' },
+        ],
+        imageCount: 1,
+        systemPrompt: 'Identify the asset.',
+      });
+      let sent = null;
+      await approveAndChat({
+        projectRoot: root,
+        estimateId: estimate.estimateId,
+        confirmSpend: true,
+        images: [{ mime: 'image/jpeg', dataUrl }],
+        fetchImpl: vi.fn(async (url, init) => {
+          if (String(url).endsWith('/api/show')) {
+            return { ok: true, json: async () => ({ capabilities: ['vision'] }) };
+          }
+          sent = JSON.parse(init.body);
+          return { ok: true, json: async () => ({ choices: [{ message: { content: 'ok' } }] }) };
+        }),
+      });
+      const user = sent.messages.find((m) => m.role === 'user');
+      expect(Array.isArray(user.content), provider).toBe(true);
+      expect(user.content.some((part) => part.image_url?.url === dataUrl), provider).toBe(true);
+    }
   });
 
   it('ollama chat attaches vision images', async () => {

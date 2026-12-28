@@ -396,10 +396,102 @@ describe('Line Producer window', () => {
     expect(view.container.querySelector('input[aria-label="Proposed name for Crate"]')?.value).toBe('Crate');
     expect(view.container.textContent).toContain('$0 / Local');
     await click([...view.container.querySelectorAll('tbody tr')].find((tr) => tr.textContent.includes('tex_abc123456789')));
-    expect(view.container.querySelector('input[value="AI"]')).toBeTruthy();
+    expect(view.container.querySelector('input[value="Metadata AI"]')).toBeTruthy();
     expect(llmCalls.some((call) => call.href.includes('action=chat') && call.body.confirmSpend === true)).toBe(true);
     expect(llmCalls.every((call) => !call.body || call.body.imageCount == null || call.body.imageCount === 0)).toBe(true);
     expect(registry).toEqual(before);
+    host.remove();
+  });
+
+  it('stops visual identification when the window closes and refuses a changed model', async () => {
+    const registry = JSON.parse(JSON.stringify(REGISTRY));
+    let prefs = { provider: 'ollama', model: 'llava' };
+    let chatSignal = null;
+    let chats = 0;
+    const OriginalImage = globalThis.Image;
+    globalThis.Image = class {
+      set src(_value) {
+        this.naturalWidth = 4;
+        this.naturalHeight = 4;
+        queueMicrotask(() => this.onload?.());
+      }
+    };
+    const originalGetContext = HTMLCanvasElement.prototype.getContext;
+    const originalToDataURL = HTMLCanvasElement.prototype.toDataURL;
+    HTMLCanvasElement.prototype.getContext = () => ({
+      fillStyle: '',
+      fillRect() {},
+      drawImage() {},
+    });
+    HTMLCanvasElement.prototype.toDataURL = () => 'data:image/jpeg;base64,cHJldmlldw==';
+    vi.stubGlobal('fetch', vi.fn(async (url, options = {}) => {
+      const href = String(url);
+      const payload = (body) => ({
+        ok: true,
+        json: async () => body,
+        text: async () => JSON.stringify(body),
+      });
+      if (href.includes('/api/projects')) {
+        return payload({ ok: true, project: { id: 'alpha', name: 'Alpha Project' } });
+      }
+      if (href.includes('/api/assets')) return payload(registry);
+      if (href.includes('/api/line-producer-rules')) {
+        return payload({ ok: true, projectId: 'alpha', rules: null });
+      }
+      if (href.includes('/api/line-producer-apply')) {
+        return payload({ ok: true, projectId: 'alpha', canUndo: false, lastApply: null });
+      }
+      if (href.includes('action=status')) return payload({ ok: true, prefs });
+      if (href.includes('action=vision-capability')) return payload({ ok: true, supportsVision: true });
+      if (href.includes('action=estimate')) return payload({ ok: true, estimateId: 'est-1', estimatedUsdLabel: '$0 / Local' });
+      if (href.includes('action=chat')) {
+        chats += 1;
+        chatSignal = options.signal;
+        await new Promise((resolve, reject) => {
+          options.signal?.addEventListener?.('abort', () => {
+            const err = new Error('Aborted');
+            err.name = 'AbortError';
+            reject(err);
+          }, { once: true });
+        });
+      }
+      throw new Error(`unexpected fetch ${href}`);
+    }));
+
+    const host = document.createElement('div');
+    host.className = 'bb-app';
+    document.body.appendChild(host);
+    const view = await mount(createElement(LineProducerWindow));
+    host.appendChild(view.container);
+    await vi.waitFor(() => {
+      expect(view.container.textContent).toContain('ollama / llava');
+    });
+    await setValue(view.container.querySelector('[aria-label="Visual identification scope"]'), 'all');
+    await click(buttonByText(view.container, 'Identify Visually'));
+    await vi.waitFor(() => {
+      expect(buttonByText(view.container, 'Generate Proposals')?.disabled).toBe(true);
+      expect(buttonByText(view.container, 'Apply Changes')?.disabled).toBe(true);
+    });
+    await view.unmount();
+    expect(chatSignal?.aborted).toBe(true);
+
+    prefs = { provider: 'ollama', model: 'llava' };
+    chats = 0;
+    const again = await mount(createElement(LineProducerWindow));
+    host.appendChild(again.container);
+    await vi.waitFor(() => {
+      expect(again.container.textContent).toContain('ollama / llava');
+    });
+    prefs = { provider: 'openai', model: 'gpt-4o-mini' };
+    await setValue(again.container.querySelector('[aria-label="Visual identification scope"]'), 'all');
+    await click(buttonByText(again.container, 'Identify Visually'));
+    await vi.waitFor(() => {
+      expect(again.container.textContent).toMatch(/provider or model changed/);
+    });
+    expect(chats).toBe(0);
+    HTMLCanvasElement.prototype.getContext = originalGetContext;
+    HTMLCanvasElement.prototype.toDataURL = originalToDataURL;
+    globalThis.Image = OriginalImage;
     host.remove();
   });
 });
@@ -425,6 +517,24 @@ describe('proposal store after an outside change', () => {
       proposedName: 'Renamed Elsewhere',
       proposedFolder: 'Project Content/Textures/Props',
     });
+  });
+
+  it('keeps a held conflict marked manual after applyGenerated', () => {
+    const store = createProposalStore();
+    store.seedFromRows([row]);
+    store.setProposal('a', { proposedName: 'T_My Door', proposedFolder: row.folder });
+    store.applyGenerated({
+      a: {
+        proposedName: 'T_My Door',
+        proposedFolder: row.folder,
+        manual: true,
+        needsReview: true,
+        reason: 'Visual identification needs review.',
+        rule: 'Visual AI',
+      },
+    }, { replaceManual: true });
+    expect(store.getSnapshot().a.manual).toBe(true);
+    expect(store.getSnapshot().a.proposedName).toBe('T_My Door');
   });
 });
 

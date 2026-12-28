@@ -12,6 +12,14 @@ function Field({ label, children }) {
   );
 }
 
+function suggestionSource(proposal) {
+  if (proposal.manual) return 'Manual edit';
+  if (proposal.rule === 'Visual AI') return 'Visual AI';
+  if (proposal.rule === 'Metadata AI' || proposal.rule === 'AI suggestion') return 'Metadata AI';
+  if (proposal.rule) return 'Rules';
+  return 'Unchanged';
+}
+
 export function LineProducerInspector({
   row,
   proposals,
@@ -21,6 +29,7 @@ export function LineProducerInspector({
   registry,
   onProposalChange,
   onFindReferences,
+  onChooseInterpretation,
 }) {
   if (!row) {
     return (
@@ -36,12 +45,23 @@ export function LineProducerInspector({
     prefabDef: prefabDefs?.[row.id] || null,
   });
   const tags = row.tags?.length ? row.tags.join(', ') : '';
+  const meta = row.asset?.meta || row.meta || {};
+  const subject = String(meta.subject || meta.title || '').trim();
+  const notes = String(meta.notes || meta.note || meta.description || '').trim();
+  const reviewStatus = proposal.needsReview || row.needsReview ? 'Needs review' : 'Ready';
 
   return (
     <aside className="bb-lineprod__inspector" aria-label="Asset inspector">
       <div className="bb-lineprod__preview">
         <AssetThumbnail asset={catalog} size={96} />
       </div>
+      {proposal.previewUrl ? (
+        <div className="bb-lineprod__preview-used">
+          <span>Preview used for identification</span>
+          <img src={proposal.previewUrl} alt="" />
+          {proposal.previewSource ? <span>{proposal.previewSource}</span> : null}
+        </div>
+      ) : null}
       <div className="bb-lineprod__fields">
         <Field label="Asset ID">
           <input value={row.id} readOnly />
@@ -78,6 +98,16 @@ export function LineProducerInspector({
         <Field label="Original import name">
           <input value={row.originalName} readOnly />
         </Field>
+        {subject ? (
+          <Field label="Subject">
+            <input value={subject} readOnly />
+          </Field>
+        ) : null}
+        {notes ? (
+          <Field label="Notes">
+            <textarea value={notes} readOnly rows={2} />
+          </Field>
+        ) : null}
         {row.provider ? (
           <Field label="Generation provider">
             <input value={row.provider} readOnly />
@@ -89,20 +119,52 @@ export function LineProducerInspector({
           </Field>
         ) : null}
         <Field label="Suggestion source">
-          <input
-            value={proposal.manual
-              ? 'Manual edit'
-              : proposal.rule === 'AI suggestion'
-                ? 'AI'
-                : proposal.rule
-                  ? 'Rules'
-                  : 'Unchanged'}
-            readOnly
-          />
+          <input value={suggestionSource(proposal)} readOnly />
+        </Field>
+        <Field label="Review status">
+          <input value={reviewStatus} readOnly />
         </Field>
         <Field label="Recommendation reason">
           <textarea value={proposal.reason || ''} readOnly rows={2} />
         </Field>
+        {proposal.visualReason ? (
+          <Field label="Visual identification reason">
+            <textarea value={proposal.visualReason} readOnly rows={2} />
+          </Field>
+        ) : null}
+        {proposal.metadataName ? (
+          <Field label="Metadata interpretation">
+            <input value={proposal.metadataName} readOnly />
+          </Field>
+        ) : null}
+        {proposal.visualName ? (
+          <Field label="Visual interpretation">
+            <input value={proposal.visualName} readOnly />
+          </Field>
+        ) : null}
+        {proposal.conflictEvidence ? (
+          <Field label="Conflicting evidence">
+            <textarea value={proposal.conflictEvidence} readOnly rows={3} />
+          </Field>
+        ) : null}
+        {proposal.conflictEvidence && proposal.metadataName ? (
+          <button
+            type="button"
+            className="bb-btn"
+            onClick={() => onChooseInterpretation?.(row.id, 'metadata')}
+          >
+            Use metadata interpretation
+          </button>
+        ) : null}
+        {proposal.conflictEvidence && proposal.visualName ? (
+          <button
+            type="button"
+            className="bb-btn"
+            onClick={() => onChooseInterpretation?.(row.id, 'visual')}
+          >
+            Use visual interpretation
+          </button>
+        ) : null}
         <Field label="Rule responsible">
           <input value={proposal.rule || ''} readOnly />
         </Field>

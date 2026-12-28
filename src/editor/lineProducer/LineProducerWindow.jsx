@@ -6,7 +6,15 @@ import { fetchActiveProject } from '../../io/projectsClient.js';
 import { planLineProducerApply } from '../../assets/lineProducerApply.js';
 import { generateLineProducerProposals } from '../../assets/lineProducerGenerate.js';
 import { lineProducerAiTargets } from '../../assets/lineProducerAi.js';
+import { lineProducerVisualTargets } from '../../assets/lineProducerVisual.js';
 import { requestLineProducerAiSuggestions } from './lineProducerAiActions.js';
+import {
+  getVisualTargetSnapshot,
+  lineProducerVisualCostLabel,
+  refreshVisualTarget,
+  requestLineProducerVisualSuggestions,
+  subscribeVisualTarget,
+} from './lineProducerVisualActions.js';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { useFloatingWindowChrome } from '../../ui/useFloatingWindowChrome.js';
 import { WindowChromeButtons } from '../../ui/WindowChromeButtons.jsx';
@@ -103,10 +111,29 @@ export default function LineProducerWindow({ onFoldersRemoved }) {
   const [diskBlocked, setDiskBlocked] = useState([]);
   const [aiBusy, setAiBusy] = useState(false);
   const [aiScope, setAiScope] = useState('review');
+  const [visualScope, setVisualScope] = useState('review');
   const [aiProgress, setAiProgress] = useState(null);
   const [aiNote, setAiNote] = useState({ projectId: '', text: '' });
+  const visionTarget = useSyncExternalStore(
+    subscribeVisualTarget,
+    getVisualTargetSnapshot,
+    getVisualTargetSnapshot,
+  );
   const aiRunRef = useRef(0);
   const aiAbortRef = useRef(null);
+
+  // Closing the window unmounts it; an in-flight paid run must stop with it.
+  useEffect(() => () => {
+    aiRunRef.current += 1;
+    aiAbortRef.current?.abort();
+  }, []);
+
+  // Settings can change while the window stays open.
+  useEffect(() => {
+    const refresh = () => { void refreshVisualTarget(); };
+    window.addEventListener('focus', refresh);
+    return () => window.removeEventListener('focus', refresh);
+  }, []);
 
   const getHostEl = useCallback(() => rootRef.current?.closest('.bb-app'), []);
   const chrome = useFloatingWindowChrome({
@@ -173,6 +200,7 @@ export default function LineProducerWindow({ onFoldersRemoved }) {
         registry: nextRegistry,
       });
       if (applied) proposals.seedFromRows(session.getSnapshot().rows);
+      await refreshVisualTarget();
     } catch (err) {
       session.failScan(started.token, err?.message || 'Could not scan the project');
     }
@@ -257,6 +285,7 @@ export default function LineProducerWindow({ onFoldersRemoved }) {
   };
 
   const generateProposals = () => {
+    if (aiBusy) return;
     const ids = generateScope === 'selected'
       ? scan.rows.filter((row) => selectedIds.has(row.id)).map((row) => row.id)
       : null;
@@ -284,11 +313,39 @@ export default function LineProducerWindow({ onFoldersRemoved }) {
   const aiSubmitLabel = aiTargetCount
     ? `${aiTargetCount} asset${aiTargetCount === 1 ? '' : 's'}${aiHiddenCount ? ` (${aiHiddenCount} hidden by filters)` : ''}`
     : 'no assets';
+  const visualTargetRows = lineProducerVisualTargets(scan.rows, rules, proposalMap, {
+    ids: visualScope === 'selected'
+      ? scan.rows.filter((row) => selectedIds.has(row.id)).map((row) => row.id)
+      : null,
+    replaceManual,
+    scope: visualScope,
+    materialDefs: materialDefs || {},
+    prefabDefs: prefabDefs || {},
+    registry,
+  });
+  const visualTargetCount = visualTargetRows.length;
+  const visualHiddenCount = visualScope === 'selected'
+    ? visualTargetRows.filter((row) => hiddenIds.includes(row.id)).length
+    : 0;
+  const visualSubmitLabel = visualTargetCount
+    ? `${visualTargetCount} asset${visualTargetCount === 1 ? '' : 's'}${visualHiddenCount ? ` (${visualHiddenCount} hidden by filters)` : ''}`
+    : 'no visual assets';
+  const visualCostLabel = lineProducerVisualCostLabel({
+    local: visionTarget.local,
+    model: visionTarget.model,
+    rows: visualTargetRows,
+    rules,
+    registryAssets: registry?.assets || [],
+    materialDefs: materialDefs || {},
+  });
+  const visualModelLabel = visionTarget.model
+    ? `${visionTarget.provider || 'model'} / ${visionTarget.model}`
+    : (visionTarget.provider || 'No model selected');
 
   const cancelAiSuggestions = () => {
     aiRunRef.current += 1;
     aiAbortRef.current?.abort();
-    setAiNote({ projectId: scan.projectId, text: 'AI identification was cancelled.' });
+    setAiNote({ projectId: scan.projectId, text: 'Identification was cancelled.' });
   };
 
   const generateAiSuggestions = async () => {
@@ -348,6 +405,122 @@ export default function LineProducerWindow({ onFoldersRemoved }) {
     }
   };
 
+  const identifyVisually = async () => {
+    if (aiBusy || scan.scanning) return;
+    const shown = visionTarget;
+    const liveTarget = await refreshVisualTarget();
+    if (liveTarget.provider !== shown.provider || liveTarget.model !== shown.model) {
+      setAiNote({
+        projectId: scan.projectId,
+        text: 'The selected provider or model changed. Check the model shown, then identify again.',
+      });
+      return;
+    }
+    if (!liveTarget.supportsVision) {
+      setAiNote({
+        projectId: scan.projectId,
+        text: liveTarget.reason || 'The selected model cannot see images.',
+      });
+      return;
+    }
+    const ids = visualScope === 'selected'
+      ? scan.rows.filter((row) => selectedIds.has(row.id)).map((row) => row.id)
+      : null;
+    if (visualScope === 'selected' && !ids.length) return;
+    const projectId = scan.projectId;
+    const token = aiRunRef.current + 1;
+    aiRunRef.current = token;
+    const controller = new AbortController();
+    aiAbortRef.current = controller;
+    setAiBusy(true);
+    setAiProgress({ completed: 0, remaining: visualTargetCount, total: visualTargetCount });
+    setAiNote({
+      projectId,
+      text: `Submitting ${visualSubmitLabel} to ${visualModelLabel}. Local models can take longer on a cold start.`,
+    });
+    try {
+      const result = await requestLineProducerVisualSuggestions({
+        rows: scan.rows,
+        rules,
+        proposals: proposalMap,
+        registryAssets: registry?.assets || [],
+        materialDefs: materialDefs || {},
+        prefabDefs: prefabDefs || {},
+        registry,
+        ids,
+        replaceManual,
+        scope: visualScope,
+        signal: controller.signal,
+        shownTarget: { provider: liveTarget.provider, model: liveTarget.model },
+        liveRow: (id) => session.getSnapshot().rows.find((item) => item.id === id) || null,
+        shouldApply: () => token === aiRunRef.current && session.getSnapshot().projectId === projectId,
+        onProgress: (progress) => {
+          if (token !== aiRunRef.current) return;
+          setAiProgress(progress);
+        },
+        onBatch: (generated) => {
+          if (token !== aiRunRef.current) return;
+          if (session.getSnapshot().projectId !== projectId) return;
+          proposals.applyGenerated(generated, { replaceManual });
+        },
+      });
+      if (token !== aiRunRef.current || session.getSnapshot().projectId !== projectId) return;
+      const parts = [];
+      if (result.count) parts.push(`Identified ${result.count} asset${result.count === 1 ? '' : 's'} visually.`);
+      if (result.costLabel) parts.push(result.costLabel);
+      if (result.errors.length) parts.push(result.errors.join(' '));
+      setAiNote({ projectId, text: parts.join(' ') || 'No visual suggestions were applied.' });
+    } catch (err) {
+      if (token !== aiRunRef.current || session.getSnapshot().projectId !== projectId) return;
+      setAiNote({ projectId, text: err?.message || 'Could not identify assets visually.' });
+    } finally {
+      if (aiAbortRef.current === controller) {
+        setAiBusy(false);
+        setAiProgress(null);
+        aiAbortRef.current = null;
+      }
+    }
+  };
+
+  const chooseInterpretation = (id, which) => {
+    const row = scan.rows.find((item) => item.id === id);
+    if (!row) return;
+    const current = proposalFor(row, proposalMap);
+    const name = which === 'visual' ? current.visualName : current.metadataName;
+    if (!name) return;
+    const generated = generateLineProducerProposals(scan.rows, rules, {
+      ids: [id],
+      registryAssets: registry?.assets || [],
+      proposals: proposalMap,
+      replaceManual: true,
+      overrides: {
+        [id]: {
+          name,
+          folder: which === 'visual' ? (current.visualFolder || current.proposedFolder) : current.proposedFolder,
+          reason: which === 'visual'
+            ? (current.visualReason || 'Used the visual interpretation.')
+            : (current.metadataReason || 'Used the metadata interpretation.'),
+          rule: which === 'visual' ? 'Visual AI' : 'Metadata AI',
+        },
+      },
+    });
+    const next = generated[id];
+    if (!next) return;
+    proposals.setProposal(id, {
+      ...current,
+      ...next,
+      visualName: current.visualName,
+      visualFolder: current.visualFolder,
+      visualReason: current.visualReason,
+      metadataName: current.metadataName,
+      metadataReason: current.metadataReason,
+      conflictEvidence: current.conflictEvidence,
+      previewUrl: current.previewUrl,
+      previewSource: current.previewSource,
+      needsReview: false,
+    }, { manual: true });
+  };
+
   const applyBulk = () => {
     const entries = scan.rows.filter((row) => selectedIds.has(row.id)).map((row) => {
       const current = proposalFor(row, proposalMap);
@@ -393,7 +566,7 @@ export default function LineProducerWindow({ onFoldersRemoved }) {
   };
 
   const openApply = () => {
-    if (scan.scanning || confirming) return;
+    if (scan.scanning || confirming || aiBusy) return;
     applyStatus.setApplyError('');
     if (hiddenIds.length) {
       setHiddenChoice(true);
@@ -480,6 +653,7 @@ export default function LineProducerWindow({ onFoldersRemoved }) {
           <button
             type="button"
             className="bb-btn"
+            disabled={aiBusy}
             onClick={() => { void runScan(); }}
             {...helpProps('lineProducer.scan')}
           >
@@ -531,7 +705,7 @@ export default function LineProducerWindow({ onFoldersRemoved }) {
           <button
             type="button"
             className="bb-btn"
-            disabled={generateScope === 'selected' && selectedCount === 0}
+            disabled={aiBusy || (generateScope === 'selected' && selectedCount === 0)}
             onClick={generateProposals}
             {...helpProps('lineProducer.generate')}
           >
@@ -557,6 +731,38 @@ export default function LineProducerWindow({ onFoldersRemoved }) {
           >
             {aiBusy ? 'Generating AI Suggestions…' : 'Generate AI Suggestions'}
           </button>
+          <select
+            value={visualScope}
+            aria-label="Visual identification scope"
+            onChange={(event) => setVisualScope(event.target.value)}
+            {...helpProps('lineProducer.visualScope')}
+          >
+            <option value="selected">Selected assets</option>
+            <option value="review">Needs Review assets</option>
+            <option value="all">All eligible visual assets</option>
+          </select>
+          <span className="bb-lineprod__ai-count">Visual: {visualSubmitLabel}</span>
+          <span className="bb-lineprod__ai-count">{visualModelLabel}</span>
+          {visualCostLabel ? <span className="bb-lineprod__ai-count">{visualCostLabel}</span> : null}
+          <button
+            type="button"
+            className="bb-btn"
+            disabled={
+              aiBusy
+              || scan.scanning
+              || visualTargetCount === 0
+              || (visualScope === 'selected' && selectedCount === 0)
+              || !visionTarget.supportsVision
+            }
+            title={visionTarget.supportsVision ? undefined : (visionTarget.reason || 'The selected model cannot see images.')}
+            onClick={() => { void identifyVisually(); }}
+            {...helpProps('lineProducer.identifyVisually')}
+          >
+            {aiBusy ? 'Identifying…' : 'Identify Visually'}
+          </button>
+          {!visionTarget.supportsVision && visionTarget.reason ? (
+            <span className="bb-lineprod__ai-count">{visionTarget.reason}</span>
+          ) : null}
           {aiBusy ? (
             <button
               type="button"
@@ -645,6 +851,7 @@ export default function LineProducerWindow({ onFoldersRemoved }) {
           registry={registry}
           onProposalChange={onProposalChange}
           onFindReferences={(id) => { void findReferences(id); }}
+          onChooseInterpretation={chooseInterpretation}
         />
         <footer className="bb-lineprod__footer">
           <span>{scan.rows.length} eligible</span>
@@ -655,6 +862,7 @@ export default function LineProducerWindow({ onFoldersRemoved }) {
           <button
             type="button"
             className="bb-btn"
+            disabled={aiBusy}
             onClick={() => proposals.reset(scan.rows)}
             {...helpProps('lineProducer.reset')}
           >
@@ -663,7 +871,7 @@ export default function LineProducerWindow({ onFoldersRemoved }) {
           <button
             type="button"
             className="bb-btn"
-            disabled={!canUndo || scan.scanning || confirming}
+            disabled={!canUndo || scan.scanning || confirming || aiBusy}
             onClick={() => { void undoLastApply(); }}
             {...helpProps('lineProducer.undo')}
           >
@@ -672,7 +880,7 @@ export default function LineProducerWindow({ onFoldersRemoved }) {
           <button
             type="button"
             className="bb-btn"
-            disabled={selectedApplyChanges === 0 || scan.scanning || confirming}
+            disabled={selectedApplyChanges === 0 || scan.scanning || confirming || aiBusy}
             onClick={openApply}
             {...helpProps('lineProducer.apply')}
           >

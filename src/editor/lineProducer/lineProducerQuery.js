@@ -12,6 +12,14 @@ export function proposalFor(row, proposals) {
     needsReview: draft?.needsReview === true || row.needsReview === true,
     reason: draft?.reason || '',
     rule: draft?.rule || '',
+    visualName: draft?.visualName || '',
+    visualFolder: draft?.visualFolder || '',
+    visualReason: draft?.visualReason || '',
+    metadataName: draft?.metadataName || '',
+    metadataReason: draft?.metadataReason || '',
+    conflictEvidence: draft?.conflictEvidence || '',
+    previewUrl: draft?.previewUrl || '',
+    previewSource: draft?.previewSource || '',
   };
 }
 

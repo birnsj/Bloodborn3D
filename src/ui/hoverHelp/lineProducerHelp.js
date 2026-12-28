@@ -49,6 +49,14 @@ export const LINE_PRODUCER_HELP = {
     title: 'Generate AI Suggestions',
     body: 'Asks the selected chat model to identify the chosen assets from allowlisted metadata. The type rules still apply, and nothing is renamed until Apply.',
   },
+  'lineProducer.visualScope': {
+    title: 'Visual identification scope',
+    body: 'Choose selected assets, Needs Review assets, or every eligible asset that already has a usable preview.',
+  },
+  'lineProducer.identifyVisually': {
+    title: 'Identify Visually',
+    body: 'Asks a vision-capable model to identify the chosen assets from an existing preview and allowlisted metadata. Nothing is renamed until Apply.',
+  },
   'lineProducer.cancelAi': {
     title: 'Cancel AI',
     body: 'Stops the current AI request. Suggestions already accepted from earlier batches stay in the review table.',

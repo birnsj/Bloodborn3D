@@ -167,7 +167,7 @@ function draftForAiRow(row, rules, typeRule, override) {
     assigned: null,
     needsReview: !suggested.ok || Boolean(ruled.invalid),
     reason: reasons.filter(Boolean).join(' '),
-    rule: 'AI suggestion',
+    rule: override?.rule || 'Metadata AI',
     invalid: !suggested.ok || Boolean(ruled.invalid),
     numbering: numbering.enabled,
     ownNumber: null,
