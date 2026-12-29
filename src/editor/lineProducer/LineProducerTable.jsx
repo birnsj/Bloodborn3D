@@ -57,7 +57,7 @@ export function LineProducerTable({
               <th key={column.key} className={`bb-lineprod__col-${column.key}`}>
                 <button
                   type="button"
-                  className="bb-lineprod__sort"
+                  className={`bb-btn bb-btn--ghost bb-lineprod__sort${sortKey === column.key ? ' is-active' : ''}`}
                   onClick={() => onSort(column.key)}
                 >
                   {column.label}
@@ -107,7 +107,7 @@ export function LineProducerTable({
                 <td className="bb-lineprod__col-kind">{row.kindLabel}</td>
                 <td className="bb-lineprod__col-proposedName" onClick={(event) => event.stopPropagation()}>
                   <input
-                    className="bb-lineprod__edit"
+                    className="bb-input bb-lineprod__edit"
                     value={proposal.proposedName}
                     aria-label={`Proposed name for ${row.name || row.id}`}
                     onChange={(event) => onProposalChange(row.id, { proposedName: event.target.value })}
@@ -115,15 +115,17 @@ export function LineProducerTable({
                 </td>
                 <td className="bb-lineprod__col-proposedFolder" onClick={(event) => event.stopPropagation()}>
                   <input
-                    className="bb-lineprod__edit"
+                    className="bb-input bb-lineprod__edit"
                     value={proposal.proposedFolder}
                     aria-label={`Proposed folder for ${row.name || row.id}`}
                     onChange={(event) => onProposalChange(row.id, { proposedFolder: event.target.value })}
                   />
                 </td>
-                <td className={`bb-lineprod__status is-${status}`}>
-                  <span className="bb-lineprod__dot" aria-hidden="true" />
-                  {statusLabel(status)}
+                <td className="bb-lineprod__col-status">
+                  <span className={`bb-lineprod__status is-${status}`}>
+                    <span className="bb-lineprod__dot" aria-hidden="true" />
+                    {statusLabel(status)}
+                  </span>
                 </td>
               </tr>
             );

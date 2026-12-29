@@ -51,8 +51,8 @@ function FolderPicker({ label, value, folders, onChange, folderHelp }) {
   return (
     <div className="bb-modpiece-export__folder">
       <label className="bb-modpiece__field">
-        <span>{label}</span>
-        <select className="bb-input" value={value} onChange={(e) => onChange(e.target.value)} {...folderHelp}>
+        <span className="bb-field__label">{label}</span>
+        <select className="bb-select" value={value} onChange={(e) => onChange(e.target.value)} {...folderHelp}>
           {options.map((folder) => <option key={folder} value={folder}>{folder}</option>)}
         </select>
       </label>
@@ -148,7 +148,9 @@ export function ExportDialog({ rows, onClose, onExported }) {
   return createPortal(
     <div ref={rootRef} className="bb-modpiece-export" role="presentation" tabIndex={-1} onKeyDown={onKeyDown}>
       <div className="bb-modpiece-export__card" role="dialog" aria-modal="true" aria-label="Export modular pieces">
-        <h2>Export {rows.length} {rows.length === 1 ? 'piece' : 'pieces'}</h2>
+        <header className="bb-dialog__header bb-modpiece-export__header">
+          <h2 className="bb-dialog__title">Export {rows.length} {rows.length === 1 ? 'piece' : 'pieces'}</h2>
+        </header>
 
         {result ? (
           <>
@@ -163,7 +165,7 @@ export function ExportDialog({ rows, onClose, onExported }) {
                 ))}
               </ul>
             ) : null}
-            <footer>
+            <footer className="bb-dialog__footer">
               <button type="button" className="bb-btn bb-btn--primary" onClick={onClose} {...helpProps('modularPiece.exportClose')}>Close</button>
             </footer>
           </>
@@ -232,7 +234,7 @@ export function ExportDialog({ rows, onClose, onExported }) {
                           : ' (name already used)'}
                       </span>
                       <select
-                        className="bb-input"
+                        className="bb-select"
                         aria-label={`Conflict action for ${item.name}`}
                         {...helpProps('modularPiece.exportConflict')}
                         value={actionFor(item, actions)}
@@ -259,7 +261,7 @@ export function ExportDialog({ rows, onClose, onExported }) {
             <p className="bb-modpiece-export__summary">
               Create {summary.create} · Overwrite {summary.overwrite} · Skip {summary.skip}
             </p>
-            <footer>
+            <footer className="bb-dialog__footer">
               <span role="status">{progress}</span>
               <button type="button" className="bb-btn" disabled={running} onClick={onClose} {...helpProps('modularPiece.exportCancel')}>Cancel</button>
               <button

@@ -274,6 +274,21 @@ describe('modular piece window shortcuts', () => {
     }
   });
 
+  it('uses the shared editor title, action bar order, and buttons', async () => {
+    await openWithOneSelectedPiece();
+    const frame = container.querySelector('.bb-modpiece');
+    expect(frame.querySelector('[data-bb-editor-identity="modularPieces"]')).toBeTruthy();
+    const actions = [...frame.querySelectorAll('.bb-editor-actions__group button')];
+    expect(actions.map((item) => item.getAttribute('aria-label'))).toEqual([
+      'Export All', 'Export Selected', 'Undo', 'Redo',
+      'Add Piece', 'Duplicate Selected', 'Delete Selected', 'Reload Pieces', 'Capture Brush',
+    ]);
+    expect(button('Export All').classList.contains('bb-btn--material-lg')).toBe(true);
+    for (const item of frame.querySelectorAll('button:not(.bb-window-chrome *)')) {
+      expect(item.matches('.bb-btn, .bb-input'), item.outerHTML.slice(0, 80)).toBe(true);
+    }
+  });
+
   it('leaves the list alone for keys pressed in the export dialog, which Escape closes', async () => {
     await openWithOneSelectedPiece();
     await click(button('Export All'));

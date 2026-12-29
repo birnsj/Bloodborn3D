@@ -31,6 +31,7 @@ export function EditorActionBar({
               {action.icon}
             </button>
           ))}
+          {group.trailing || null}
         </div>
       ))}
     </div>

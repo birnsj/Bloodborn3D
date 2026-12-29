@@ -54,8 +54,8 @@ export function PiecePreviewViewer({ row, renderer, onClose, mapsEpoch = 0 }) {
         aria-modal="true"
         aria-label={`${rowName(row)} preview`}
       >
-        <header className="bb-modpiece-viewer__bar">
-          <span className="bb-modpiece-viewer__title">{rowName(row)}</span>
+        <header className="bb-dialog__header bb-dialog__header--window bb-modpiece-viewer__bar">
+          <span className="bb-dialog__title bb-modpiece-viewer__title">{rowName(row)}</span>
           <span className="bb-modpiece-viewer__shape">{SHAPE_LABELS[row.shape]}</span>
           <WindowCloseButton onClick={onClose} title="Close piece preview" {...helpProps('modularPiece.previewClose')} />
         </header>

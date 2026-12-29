@@ -11,7 +11,11 @@ import {
   resetAssetCloseGuardsForTests,
 } from '../editor/persistence/assetCloseGuard.js';
 import { setTextureEditorAssetId } from '../editor/assets/textureEditorSession.js';
-import { buttonByText, cleanupMounted, click, mount, setValue } from './helpers/reactTestUtils.js';
+import { buttonByText as textButton, cleanupMounted, click, mount, setValue } from './helpers/reactTestUtils.js';
+
+const buttonByText = (container, text) => textButton(container, text)
+  || [...container.querySelectorAll('button')].find((b) => b.getAttribute('aria-label') === text)
+  || null;
 
 vi.mock('../editor/assets/AssetBrowserContext.jsx', () => ({
   useAssetBrowser: () => ({
@@ -88,6 +92,7 @@ const REGISTRY = {
 
 afterEach(async () => {
   await cleanupMounted();
+  window.localStorage.clear();
   setLineProducerOpen(false);
   vi.unstubAllGlobals();
   findReferences.mockClear();
@@ -128,6 +133,21 @@ describe('Line Producer window', () => {
     expect(view.container.textContent).toContain('Box');
     expect(view.container.textContent).toContain('Engine Wall');
     expect(view.container.textContent).not.toContain('Room');
+
+    const sidebar = view.container.querySelector('.bb-lineprod__sidebar');
+    expect(sidebar.firstElementChild.getAttribute('data-bb-editor-identity')).toBe('lineProducer');
+    const actions = [...sidebar.querySelectorAll('.bb-editor-actions button')];
+    expect(actions.map((b) => b.getAttribute('aria-label')))
+      .toEqual(['Apply Changes', 'Undo Last Apply', 'Reset Proposals', 'Scan Project']);
+    for (const action of actions) expect(action.querySelector('svg')).toBeTruthy();
+    for (const control of view.container.querySelectorAll('.bb-lineprod__body input:not([type="checkbox"]):not([type="range"]), .bb-lineprod__body select')) {
+      expect(control.matches('.bb-input, .bb-select'), control.getAttribute('aria-label')).toBe(true);
+    }
+    const proposals = [...sidebar.querySelectorAll('.bb-collapse__head')].find((h) => h.textContent.trim() === 'Proposals');
+    await click(buttonByText(sidebar, 'Collapse All'));
+    expect(proposals.parentElement.querySelector('.bb-collapse__body')).toBeNull();
+    await click(buttonByText(sidebar, 'Expand All'));
+    expect(proposals.parentElement.querySelector('.bb-collapse__body')).toBeTruthy();
     expect(view.container.textContent).toContain('Only checked assets can be renamed or moved');
     expect(view.container.querySelector('input[aria-label="Lock Crate to its content root"]')?.checked).toBe(false);
     expect(view.container.querySelector('input[aria-label="Lock Engine Wall to its content root"]')?.checked).toBe(true);
@@ -182,6 +202,8 @@ describe('Line Producer window', () => {
 
     const row = [...view.container.querySelectorAll('tbody tr')].find((tr) => tr.textContent.includes('Box'));
     await click(row);
+    const details = buttonByText(view.container, 'Details');
+    if (!details.parentElement.querySelector('.bb-collapse__body')) await click(details);
     await vi.waitFor(() => {
       expect(view.container.querySelector('input[value="mesh_box"]')).toBeTruthy();
     });

@@ -53,6 +53,7 @@ Non-convex geometry and geometry over 64 vertices or faces is refused.
 - Rows are virtualized and share one WebGL thumbnail renderer, released while the window is minimized or closed.
 - Each preview starts locked to the same isometric angle. Wedge, ramp, and corner use a half turn so their readable face matches the box. Lock, Rotate, and Reset sit beside that preview as icon buttons. Rotate turns the preview by a quarter turn. Reset returns that preview to the shared angle and locks it. The preview is 112 px.
 - Double-click a row preview to open a larger 3D view of that piece. The larger view has the same Lock, Rotate, and Reset icon buttons. Close it with the close control or by clicking outside it.
+- The title bar uses the shared editor title. The icon action bar below it starts with **Export All**, then **Export Selected**, Undo, Redo, Add Piece, Duplicate Selected, Delete Selected, Reload Pieces, and Capture Brush. **Use automatic name** is an icon button beside the Name field. Buttons, fields, and dialogs use the shared editor controls.
 - The window opens narrow. Shape sits with the dimension fields. Dimension fields stay short and wrap when the window is narrow. Material sits under Name. The list has no Color control. Every control keeps its own label.
 - Material opens on the row you click, including after the list has scrolled. The choice you click is the one that applies. The choices are Solid Color, Measure 128, Measure 256, Measure 512, Measure 1024, Measure 2048, Measure 4096, and Measure 1M. Each Measure choice shows the saved map. The thumbnail stays inside the Material field. Row previews use a downscaled copy of that saved map.
 - Mouse-over help sits on the window controls: toolbar buttons, row fields, the selected-row bar, Export, and the larger preview. The window, a row, and those panels themselves stay quiet.
@@ -168,6 +169,10 @@ Browser-checked on a fresh editor tab at `http://127.0.0.1:5173`. Engine Content
 ## Shade boxes (2026-12-26)
 
 Browser-checked on a fresh editor tab at `http://127.0.0.1:5173`. Engine Content → Modular Pieces → Textures showed Measure 128 in amber, Measure 256 in olive, Measure 512 in teal, Measure 1024 in blue, Measure 2048 in slate, and Measure 4096 in plum. Each mixed map kept that color. Nested 50 eu boxes held 25 eu boxes, and those held 5 eu boxes, each a shade of that color. Image Works showed Measure 128, Measure 2048, and Measure 4096 with those nested shade boxes and the `5 / 25 / 50 eu grid` labels. The Material dropdown listed those maps. Choosing Measure 128 applied the amber nested shade boxes to Wall 1 m, and Undo restored Measure 1024. The earlier unsaved `test-room.json` tabs were left untouched.
+
+## Shared editor styling (2026-12-28)
+
+Browser-checked at `http://127.0.0.1:5173/`. The title bar and action bar used the shared editor styling, and the larger Undo and Redo buttons were no longer clipped. **Use automatic name** renamed Wall 1 m and Undo restored it. The selection bar's Material menu applied Measure 128 and Undo restored Measure 2048. The export dialog and the larger preview used the shared dialog header. Roman Doorway's fields stayed inside its row. Export was cancelled.
 
 ## Known limits
 

@@ -13,6 +13,7 @@ import {
   IconPlus,
   IconRedo,
   IconReload,
+  IconSave,
   IconUndo,
 } from '../../ui/icons.jsx';
 import { CaptureBrushButton } from './CaptureBrushButton.jsx';
@@ -25,10 +26,8 @@ import { PiecePreviewViewer } from './PiecePreviewViewer.jsx';
 import { createLazyThumbnailRenderer } from './thumbnailRenderer.js';
 import { useWindowGeometry } from './useWindowGeometry.js';
 import { setModularPieceEditorOpen } from './windowStore.js';
-import { editorIdentity } from '../layout/editorIdentity.js';
+import { EditorIdentityBar } from '../layout/EditorIdentityBar.jsx';
 import './modularPieces.css';
-
-const MODULAR_IDENTITY = editorIdentity('modularPieces');
 
 const close = () => setModularPieceEditorOpen(false);
 
@@ -46,23 +45,29 @@ function BulkBar({ count, onApply }) {
 
   return (
     <div className="bb-modpiece__bulk" role="group" aria-label="Set on selected rows">
-      <span>{count} selected:</span>
-      <PieceMenuSelect
-        value=""
-        placeholder="Shape…"
-        ariaLabel="Shape for selected"
-        helpId="modularPiece.bulkShape"
-        options={MODULAR_SHAPES.filter((shape) => shape !== 'custom').map((shape) => ({ value: shape, label: SHAPE_LABELS[shape] }))}
-        onChange={apply('Shape', (shape) => ({ shape }))}
-      />
-      <PieceMenuSelect
-        value=""
-        placeholder="Material…"
-        ariaLabel="Grid material for selected"
-        helpId="modularPiece.bulkMaterial"
-        options={measureMenuOptions()}
-        onChange={apply('Material', (measure) => ({ grid: { measure } }))}
-      />
+      <span className="bb-field__label">{count} selected</span>
+      <label className="bb-toolbar-field">
+        <span>Shape</span>
+        <PieceMenuSelect
+          value=""
+          placeholder="Set…"
+          ariaLabel="Shape for selected"
+          helpId="modularPiece.bulkShape"
+          options={MODULAR_SHAPES.filter((shape) => shape !== 'custom').map((shape) => ({ value: shape, label: SHAPE_LABELS[shape] }))}
+          onChange={apply('Shape', (shape) => ({ shape }))}
+        />
+      </label>
+      <label className="bb-toolbar-field">
+        <span>Material</span>
+        <PieceMenuSelect
+          value=""
+          placeholder="Set…"
+          ariaLabel="Grid material for selected"
+          helpId="modularPiece.bulkMaterial"
+          options={measureMenuOptions()}
+          onChange={apply('Material', (measure) => ({ grid: { measure } }))}
+        />
+      </label>
     </div>
   );
 }
@@ -183,10 +188,7 @@ function PieceEditorBody({ storageKey }) {
         onKeyDown={onKeyDown}
       >
         <header className="bb-modpiece__bar" onPointerDown={geometry.onDragStart}>
-          <span className="bb-modpiece__icon" style={{ color: MODULAR_IDENTITY.color }} aria-hidden="true">
-            <MODULAR_IDENTITY.Icon />
-          </span>
-          <span className="bb-modpiece__title">{MODULAR_IDENTITY.title}</span>
+          <EditorIdentityBar editorId="modularPieces" />
           <span className="bb-modpiece__count">{rows.length} pieces</span>
           <WindowChromeButtons {...chrome.chromeProps} closeTitle="Close Modular Piece Editor" onClose={close} />
         </header>
@@ -197,6 +199,23 @@ function PieceEditorBody({ storageKey }) {
               {
                 label: 'Edit pieces',
                 actions: [
+                  {
+                    label: 'Export All',
+                    primary: true,
+                    large: true,
+                    disabled: !rows.length,
+                    onClick: () => setExportRows(rows),
+                    icon: <IconSave width={20} height={20} />,
+                    help: helpProps('modularPiece.exportAll'),
+                  },
+                  {
+                    label: 'Export Selected',
+                    large: true,
+                    disabled: !selected.size,
+                    onClick: () => setExportRows(rows.filter((row) => selected.has(row.id))),
+                    icon: <IconExport width={20} height={20} />,
+                    help: helpProps('modularPiece.exportSelected'),
+                  },
                   {
                     label: 'Undo',
                     large: true,
@@ -248,30 +267,10 @@ function PieceEditorBody({ storageKey }) {
                     help: helpProps('modularPiece.reloadPieces'),
                   },
                 ],
-              },
-              {
-                label: 'Export pieces',
-                actions: [
-                  {
-                    label: 'Export Selected',
-                    disabled: !selected.size,
-                    onClick: () => setExportRows(rows.filter((row) => selected.has(row.id))),
-                    icon: <IconExport />,
-                    help: helpProps('modularPiece.exportSelected'),
-                  },
-                  {
-                    label: 'Export All',
-                    primary: true,
-                    disabled: !rows.length,
-                    onClick: () => setExportRows(rows),
-                    icon: <IconExport />,
-                    help: helpProps('modularPiece.exportAll'),
-                  },
-                ],
+                trailing: <CaptureBrushButton onCapture={addPiece} onRefused={setStatus} />,
               },
             ]}
           />
-          <CaptureBrushButton icon onCapture={addPiece} onRefused={setStatus} />
         </div>
         {selected.size ? (
           <BulkBar

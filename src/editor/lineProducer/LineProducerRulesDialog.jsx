@@ -66,51 +66,55 @@ export function LineProducerRulesDialog({
 
   return (
     <div className="bb-lineprod-rules" role="dialog" aria-label="Line Producer rules">
-      <header className="bb-lineprod-rules__bar">
-        <strong>Organization rules</strong>
+      <header className="bb-dialog__header bb-dialog__header--window bb-lineprod-rules__bar">
+        <h2 className="bb-dialog__title">Organization rules</h2>
         <WindowCloseButton onClick={onCancel} title="Cancel rules" />
       </header>
-      <div className="bb-lineprod-rules__body">
+      <div className="bb-dialog__body bb-lineprod-rules__body">
         <div className="bb-lineprod-rules__kinds">
           {LINE_PRODUCER_KINDS.map((value) => (
             <button
               key={value}
               type="button"
-              className={value === kind ? 'is-active' : ''}
+              className={`bb-btn${value === kind ? ' bb-btn--active' : ''}`}
+              aria-pressed={value === kind}
               onClick={() => setKind(value)}
             >
               {LINE_PRODUCER_KIND_LABELS[value]}
             </button>
           ))}
         </div>
-        <label className="bb-lineprod-rules__row">
+        <label className="bb-field bb-field--check">
           <input
             type="checkbox"
             checked={typeRule.enabled}
             onChange={(event) => patchType({ enabled: event.target.checked })}
           />
-          Enable {LINE_PRODUCER_KIND_LABELS[kind]} rules
+          <span>Enable {LINE_PRODUCER_KIND_LABELS[kind]} rules</span>
         </label>
-        <label className="bb-lineprod-rules__row">
-          Prefix
+        <label className="bb-field">
+          <span className="bb-field__label">Prefix</span>
           <input
+            className="bb-input"
             value={typeRule.prefix}
             aria-label={`${LINE_PRODUCER_KIND_LABELS[kind]} prefix`}
             onChange={(event) => patchType({ prefix: event.target.value })}
             {...helpProps('lineProducer.rulesPrefix')}
           />
         </label>
-        <label className="bb-lineprod-rules__row">
-          Suffix
+        <label className="bb-field">
+          <span className="bb-field__label">Suffix</span>
           <input
+            className="bb-input"
             value={typeRule.suffix}
             aria-label={`${LINE_PRODUCER_KIND_LABELS[kind]} suffix`}
             onChange={(event) => patchType({ suffix: event.target.value })}
           />
         </label>
-        <label className="bb-lineprod-rules__row">
-          Naming format
+        <label className="bb-field">
+          <span className="bb-field__label">Naming format</span>
           <select
+            className="bb-select"
             value={typeRule.namingFormat}
             aria-label={`${LINE_PRODUCER_KIND_LABELS[kind]} naming format`}
             onChange={(event) => patchType({ namingFormat: event.target.value })}
@@ -120,7 +124,7 @@ export function LineProducerRulesDialog({
             ))}
           </select>
         </label>
-        <label className="bb-lineprod-rules__row">
+        <label className="bb-field bb-field--check">
           <input
             type="checkbox"
             checked={typeRule.numbering.enabled}
@@ -128,11 +132,12 @@ export function LineProducerRulesDialog({
               numbering: { ...typeRule.numbering, enabled: event.target.checked },
             })}
           />
-          Automatic numbering
+          <span>Automatic numbering</span>
         </label>
-        <label className="bb-lineprod-rules__row">
-          Number pad
+        <label className="bb-field">
+          <span className="bb-field__label">Number pad</span>
           <input
+            className="bb-input"
             type="number"
             min="1"
             max="6"
@@ -143,17 +148,18 @@ export function LineProducerRulesDialog({
             })}
           />
         </label>
-        <label className="bb-lineprod-rules__row">
+        <label className="bb-field bb-field--check">
           <input
             type="checkbox"
             checked={typeRule.preserveFolder}
             onChange={(event) => patchType({ preserveFolder: event.target.checked })}
           />
-          Preserve current folder
+          <span>Preserve current folder</span>
         </label>
-        <label className="bb-lineprod-rules__row">
-          Destination folder
+        <label className="bb-field">
+          <span className="bb-field__label">Destination folder</span>
           <select
+            className="bb-select"
             value={options.includes(typeRule.destinationFolder) ? typeRule.destinationFolder : ''}
             aria-label={`${LINE_PRODUCER_KIND_LABELS[kind]} destination folder`}
             disabled={typeRule.preserveFolder}
@@ -165,9 +171,10 @@ export function LineProducerRulesDialog({
             ))}
           </select>
         </label>
-        <label className="bb-lineprod-rules__row">
-          New folder path
+        <label className="bb-field">
+          <span className="bb-field__label">New folder path</span>
           <input
+            className="bb-input"
             value={typeRule.destinationFolder}
             aria-label={`${LINE_PRODUCER_KIND_LABELS[kind]} new folder path`}
             disabled={typeRule.preserveFolder}
@@ -176,15 +183,15 @@ export function LineProducerRulesDialog({
             {...helpProps('lineProducer.rulesFolder')}
           />
         </label>
-        <fieldset className="bb-lineprod-rules__subs">
-          <legend>Optional subfolders</legend>
+        <div className="bb-field-caption">Optional subfolders</div>
+        <div className="bb-lineprod-rules__subs" role="group" aria-label="Optional subfolders">
           {[
             ['byTag', 'Existing tags'],
             ['byKind', 'Asset type'],
             ['byProvider', 'Generation provider'],
             ['byMetadata', 'Existing metadata'],
           ].map(([key, label]) => (
-            <label key={key}>
+            <label key={key} className="bb-field bb-field--check">
               <input
                 type="checkbox"
                 checked={draft.subfolders[key]}
@@ -196,15 +203,15 @@ export function LineProducerRulesDialog({
               {label}
             </label>
           ))}
-        </fieldset>
+        </div>
         {error ? <p className="bb-lineprod__error" role="alert">{error}</p> : null}
       </div>
-      <footer className="bb-lineprod-rules__footer">
+      <footer className="bb-dialog__footer">
         <button type="button" className="bb-btn" onClick={() => setDraft(defaultLineProducerRules())}>
           Reset to Defaults
         </button>
         <button type="button" className="bb-btn" onClick={onCancel}>Cancel</button>
-        <button type="button" className="bb-btn" onClick={() => { void save(); }}>Save Rules</button>
+        <button type="button" className="bb-btn bb-btn--primary" onClick={() => { void save(); }}>Save Rules</button>
       </footer>
     </div>
   );

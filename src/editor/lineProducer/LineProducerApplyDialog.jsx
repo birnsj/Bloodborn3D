@@ -4,7 +4,7 @@ import { WindowCloseButton } from '../../ui/WindowCloseButton.jsx';
 function NameList({ title, items, empty, render }) {
   return (
     <section className="bb-lineprod-apply__section">
-      <strong>{title}</strong>
+      <div className="bb-field-caption">{title}</div>
       {items.length ? (
         <ul>
           {items.map((item) => <li key={item.id}>{render(item)}</li>)}
@@ -26,11 +26,11 @@ export function LineProducerApplyDialog({
   const disk = diskBlocked || [];
   return (
     <div className="bb-lineprod-rules bb-lineprod-apply" role="dialog" aria-label="Confirm Line Producer apply">
-      <header className="bb-lineprod-rules__bar">
-        <strong>Apply Line Producer changes</strong>
+      <header className="bb-dialog__header bb-dialog__header--window bb-lineprod-rules__bar">
+        <h2 className="bb-dialog__title">Apply Line Producer changes</h2>
         <WindowCloseButton onClick={onCancel} title="Cancel apply" />
       </header>
-      <div className="bb-lineprod-rules__body">
+      <div className="bb-dialog__body bb-lineprod-rules__body">
         <p>{plan?.selectedCount || 0} selected {(plan?.selectedCount || 0) === 1 ? 'asset' : 'assets'}.</p>
         <p>
           {plan?.renameCount || 0} display rename{(plan?.renameCount || 0) === 1 ? '' : 's'},
@@ -77,11 +77,11 @@ export function LineProducerApplyDialog({
         />
       </div>
       {error ? <p className="bb-lineprod__error" role="alert">{error}</p> : null}
-      <footer className="bb-lineprod-rules__footer">
+      <footer className="bb-dialog__footer">
         <button type="button" className="bb-btn" onClick={onCancel}>Cancel</button>
         <button
           type="button"
-          className="bb-btn"
+          className="bb-btn bb-btn--primary"
           disabled={!plan?.canApply || confirming || disk.length > 0}
           onClick={onConfirm}
           {...helpProps('lineProducer.apply')}

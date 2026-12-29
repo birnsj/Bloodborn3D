@@ -4,13 +4,13 @@ import { useEditor } from '../EditorContext.jsx';
 import { captureBrushPiece } from './captureBrush.js';
 
 /** Its own component so editor selection changes do not re-render the whole list. */
-export function CaptureBrushButton({ onCapture, onRefused, icon = false }) {
+export function CaptureBrushButton({ onCapture, onRefused }) {
   const { world, selectedActorIds } = useEditor();
 
   return (
     <button
       type="button"
-      className={icon ? 'bb-btn bb-btn--icon' : 'bb-btn'}
+      className="bb-btn bb-btn--icon"
       disabled={!selectedActorIds.length}
       title="Capture Brush"
       aria-label="Capture Brush"
@@ -22,7 +22,7 @@ export function CaptureBrushButton({ onCapture, onRefused, icon = false }) {
         else onRefused(captured.message);
       }}
     >
-      {icon ? <IconBrush /> : 'Capture Brush'}
+      <IconBrush />
     </button>
   );
 }

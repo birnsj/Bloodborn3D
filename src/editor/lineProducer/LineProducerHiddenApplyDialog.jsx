@@ -15,17 +15,17 @@ export function LineProducerHiddenApplyDialog({
       role="dialog"
       aria-label="Hidden selected assets"
     >
-      <header className="bb-lineprod-rules__bar">
-        <strong>Some selected assets are hidden</strong>
+      <header className="bb-dialog__header bb-dialog__header--window bb-lineprod-rules__bar">
+        <h2 className="bb-dialog__title">Some selected assets are hidden</h2>
         <WindowCloseButton onClick={onCancel} title="Cancel apply" />
       </header>
-      <div className="bb-lineprod-rules__body">
+      <div className="bb-dialog__body bb-lineprod-rules__body">
         <p>
           {selectedCount} selected, and {hiddenCount} of them {hiddenCount === 1 ? 'is' : 'are'} hidden by the current filters.
         </p>
         <p>Apply will not change a hidden asset unless you choose to include it.</p>
       </div>
-      <footer className="bb-lineprod-rules__footer">
+      <footer className="bb-dialog__footer">
         <button type="button" className="bb-btn" onClick={onCancel}>Cancel</button>
         <button
           type="button"

@@ -7,6 +7,7 @@ import {
 } from '../../geometry/modularPiece/shapes.js';
 import { measureMenuOptions } from './measurePreviewMaps.js';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import { IconReload } from '../../ui/icons.jsx';
 import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 import { rowErrors, rowName } from './draftStore.js';
 import { PieceMenuSelect } from './PieceMenuSelect.jsx';
@@ -80,7 +81,7 @@ function DimensionFields({ row, store }) {
   }
   return SHAPE_PARAM_FIELDS[row.shape].map((field) => (
     <label key={field.key} className={`bb-modpiece__field${field.kind === 'choice' ? ' bb-modpiece__field--choice' : ''}`} title={field.title}>
-      <span>{field.label}</span>
+      <span className="bb-field__label">{field.label}</span>
       {field.kind === 'choice' ? (
         <PieceMenuSelect
           value={row.params[field.key]}
@@ -128,7 +129,7 @@ function PieceRowImpl({ row, selected, store, renderer, onOpenPreview, mapsEpoch
       <div className="bb-modpiece__body">
         <div className="bb-modpiece__topline">
           <label className="bb-modpiece__field bb-modpiece__shape">
-            <span>Shape</span>
+            <span className="bb-field__label">Shape</span>
             <PieceMenuSelect
               value={row.shape}
               ariaLabel="Shape"
@@ -148,19 +149,29 @@ function PieceRowImpl({ row, selected, store, renderer, onOpenPreview, mapsEpoch
         <div className="bb-modpiece__botline">
           <div className="bb-modpiece__name">
             <span className="bb-modpiece__nameline">
-              <span className="bb-modpiece__field-label">Name</span>
+              <span className="bb-field__label bb-modpiece__field-label">Name</span>
               {row.autoName ? (
                 <span className="bb-modpiece__hint">Automatic</span>
-              ) : (
-                <button type="button" className="bb-modpiece__link" {...helpProps('modularPiece.autoName')} onClick={() => update({ autoName: true }, 'Automatic name')}>
-                  Use automatic name
+              ) : null}
+            </span>
+            <div className="bb-modpiece__namerow">
+              <NameInput row={row} onRename={(name) => update({ name }, 'Rename piece')} />
+              {row.autoName ? null : (
+                <button
+                  type="button"
+                  className="bb-btn bb-btn--icon"
+                  title="Use automatic name"
+                  aria-label="Use automatic name"
+                  {...helpProps('modularPiece.autoName')}
+                  onClick={() => update({ autoName: true }, 'Automatic name')}
+                >
+                  <IconReload />
                 </button>
               )}
-            </span>
-            <NameInput row={row} onRename={(name) => update({ name }, 'Rename piece')} />
+            </div>
           </div>
           <label className="bb-modpiece__field bb-modpiece__material">
-            <span>Material</span>
+            <span className="bb-field__label">Material</span>
             <PieceMenuSelect
               value={row.grid.measure}
               ariaLabel="Grid material"

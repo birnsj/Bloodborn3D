@@ -18,10 +18,10 @@ export function LineProducerSelectionBar({
   if (!selectedCount && !showSelected) return null;
   return (
     <div className="bb-lineprod__bulk" role="group" aria-label="Selected assets">
-      <span>{selectionSummary(selectedCount, hiddenCount)}</span>
+      <span className="bb-field__label">{selectionSummary(selectedCount, hiddenCount)}</span>
       <button
         type="button"
-        className={`bb-btn${showSelected ? ' is-active' : ''}`}
+        className={`bb-btn${showSelected ? ' bb-btn--active' : ''}`}
         aria-pressed={showSelected}
         disabled={!selectedCount && !showSelected}
         onClick={onToggleShowSelected}
@@ -40,33 +40,23 @@ export function LineProducerSelectionBar({
       </button>
       {selectedCount ? (
         <>
-          <button
-            type="button"
-            className="bb-btn"
-            onClick={onUnlockSelected}
-            {...helpProps('lineProducer.unlockSelected')}
-          >
-            Unlock selected
-          </button>
-          <button
-            type="button"
-            className="bb-btn"
-            onClick={onLockSelected}
-            {...helpProps('lineProducer.lockSelected')}
-          >
-            Lock selected
-          </button>
-        </>
-      ) : null}
-      {selectedCount ? (
-        <>
+          <span className="bb-seg">
+            <button type="button" className="bb-btn" onClick={onUnlockSelected} {...helpProps('lineProducer.unlockSelected')}>
+              Unlock selected
+            </button>
+            <button type="button" className="bb-btn" onClick={onLockSelected} {...helpProps('lineProducer.lockSelected')}>
+              Lock selected
+            </button>
+          </span>
           <input
+            className="bb-input"
             value={bulkName}
             placeholder="Proposed name"
             aria-label="Bulk proposed name"
             onChange={(event) => onBulkName(event.target.value)}
           />
           <input
+            className="bb-input"
             value={bulkFolder}
             placeholder="Proposed folder"
             aria-label="Bulk proposed folder"

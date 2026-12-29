@@ -15,10 +15,14 @@ import {
   requestLineProducerVisualSuggestions,
   subscribeVisualTarget,
 } from './lineProducerVisualActions.js';
+import { CollapsibleGroup, CollapsibleGroupToolbar } from '../../ui/Collapsible.jsx';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import { IconCancel, IconReload, IconSave, IconSearch, IconUndo } from '../../ui/icons.jsx';
 import { useFloatingWindowChrome } from '../../ui/useFloatingWindowChrome.js';
 import { WindowChromeButtons } from '../../ui/WindowChromeButtons.jsx';
+import { EditorActionBar } from '../layout/EditorActionBar.jsx';
 import { editorIdentity } from '../layout/editorIdentity.js';
+import { EditorIdentityBar } from '../layout/EditorIdentityBar.jsx';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
 import { useAssetReferences } from '../assets/useAssetReferences.js';
 import { useWindowGeometry } from '../modularPieces/useWindowGeometry.js';
@@ -34,6 +38,12 @@ import { applyIdsForChoice, hiddenSelectedIds, selectionSummary } from './linePr
 import { applyReviewedPlan, undoLastApplyAndSync } from './lineProducerApplyActions.js';
 import { LineProducerInspector } from './LineProducerInspector.jsx';
 import { LineProducerRulesDialog } from './LineProducerRulesDialog.jsx';
+import {
+  LineProducerAiSection,
+  LineProducerLocksSection,
+  LineProducerProposalsSection,
+  LineProducerVisualSection,
+} from './LineProducerSections.jsx';
 import { LineProducerTable } from './LineProducerTable.jsx';
 import { detectLineProducerConflicts } from './lineProducerConflicts.js';
 import { createLineProducerSession } from './lineProducerSession.js';
@@ -52,8 +62,8 @@ import './lineProducer.css';
 
 const IDENTITY = editorIdentity('lineProducer');
 const GEOMETRY = {
-  storageKey: 'bb.lineProducer.window.v1',
-  defaultGeometry: { x: 48, y: 64, w: 980, h: 680 },
+  storageKey: 'bb.lineProducer.window.v2',
+  defaultGeometry: { x: 48, y: 64, w: 1280, h: 720 },
   minW: 720,
   minH: 420,
 };
@@ -700,320 +710,267 @@ export default function LineProducerWindow({ onFoldersRemoved }) {
           <span className="bb-lineprod__phase">Names and folders</span>
           <WindowChromeButtons {...chrome.chromeProps} closeTitle="Close Line Producer" onClose={close} />
         </header>
-        <div className="bb-lineprod__toolbar">
-          <span className="bb-lineprod__project">{scan.projectName || 'Project'}</span>
-          <button
-            type="button"
-            className="bb-btn"
-            disabled={aiBusy}
-            onClick={() => { void runScan(); }}
-            {...helpProps('lineProducer.scan')}
-          >
-            Scan Project
-          </button>
-          <input
-            className="bb-lineprod__search"
-            value={query}
-            placeholder="Search"
-            aria-label="Search assets"
-            onChange={(event) => setQuery(event.target.value)}
-            {...helpProps('lineProducer.search')}
-          />
-          <select
-            value={kind}
-            aria-label="Asset type"
-            onChange={(event) => setKind(event.target.value)}
-            {...helpProps('lineProducer.typeFilter')}
-          >
-            <option value="">All types</option>
-            {LINE_PRODUCER_KINDS.map((value) => (
-              <option key={value} value={value}>{LINE_PRODUCER_KIND_LABELS[value]}</option>
-            ))}
-          </select>
-          <select
-            value={root}
-            aria-label="Content root"
-            onChange={(event) => setRoot(event.target.value)}
-            {...helpProps('lineProducer.rootFilter')}
-          >
-            <option value="">All content</option>
-            <option value={PROJECT_CONTENT_ROOT}>Project Content</option>
-            <option value={ENGINE_CONTENT_ROOT}>Engine Content</option>
-          </select>
-          <button
-            type="button"
-            className="bb-btn"
-            disabled={aiBusy || !scan.rows.some((row) => row.contentRoot === PROJECT_CONTENT_ROOT)}
-            onClick={() => setEligibleRootLock(PROJECT_CONTENT_ROOT, false)}
-            {...helpProps('lineProducer.unlockProject')}
-          >
-            Unlock Project Content
-          </button>
-          <button
-            type="button"
-            className="bb-btn"
-            disabled={aiBusy || !scan.rows.some((row) => row.contentRoot === PROJECT_CONTENT_ROOT)}
-            onClick={() => setEligibleRootLock(PROJECT_CONTENT_ROOT, true)}
-            {...helpProps('lineProducer.lockProject')}
-          >
-            Lock Project Content
-          </button>
-          <button
-            type="button"
-            className="bb-btn"
-            disabled={aiBusy || !scan.rows.some((row) => row.contentRoot === ENGINE_CONTENT_ROOT)}
-            onClick={() => setEligibleRootLock(ENGINE_CONTENT_ROOT, false)}
-            {...helpProps('lineProducer.unlockEngine')}
-          >
-            Unlock Engine Content
-          </button>
-          <button
-            type="button"
-            className="bb-btn"
-            disabled={aiBusy || !scan.rows.some((row) => row.contentRoot === ENGINE_CONTENT_ROOT)}
-            onClick={() => setEligibleRootLock(ENGINE_CONTENT_ROOT, true)}
-            {...helpProps('lineProducer.lockEngine')}
-          >
-            Lock Engine Content
-          </button>
-          <button
-            type="button"
-            className="bb-btn"
-            onClick={() => { void openRules(); }}
-            {...helpProps('lineProducer.rules')}
-          >
-            Rules
-          </button>
-          <select
-            value={generateScope}
-            aria-label="Proposal scope"
-            onChange={(event) => setGenerateScope(event.target.value)}
-          >
-            <option value="all">All eligible</option>
-            <option value="selected">Selected only</option>
-          </select>
-          <label className="bb-lineprod__replace">
-            <input
-              type="checkbox"
-              checked={replaceManual}
-              onChange={(event) => setReplaceManual(event.target.checked)}
-            />
-            Replace manual edits
-          </label>
-          <button
-            type="button"
-            className="bb-btn"
-            disabled={aiBusy || (generateScope === 'selected' && selectedCount === 0)}
-            onClick={generateProposals}
-            {...helpProps('lineProducer.generate')}
-          >
-            Generate Proposals
-          </button>
-          <select
-            value={aiScope}
-            aria-label="AI suggestion scope"
-            onChange={(event) => setAiScope(event.target.value)}
-            {...helpProps('lineProducer.aiScope')}
-          >
-            <option value="selected">Selected assets</option>
-            <option value="review">Needs Review assets</option>
-            <option value="all">All eligible assets</option>
-          </select>
-          <span className="bb-lineprod__ai-count">AI: {aiSubmitLabel}</span>
-          <button
-            type="button"
-            className="bb-btn"
-            disabled={aiBusy || scan.scanning || aiTargetCount === 0 || (aiScope === 'selected' && selectedCount === 0)}
-            onClick={() => { void generateAiSuggestions(); }}
-            {...helpProps('lineProducer.generateAi')}
-          >
-            {aiBusy ? 'Generating AI Suggestions…' : 'Generate AI Suggestions'}
-          </button>
-          <select
-            value={visualScope}
-            aria-label="Visual identification scope"
-            onChange={(event) => setVisualScope(event.target.value)}
-            {...helpProps('lineProducer.visualScope')}
-          >
-            <option value="selected">Selected assets</option>
-            <option value="review">Needs Review assets</option>
-            <option value="all">All eligible visual assets</option>
-          </select>
-          <span className="bb-lineprod__ai-count">Visual: {visualSubmitLabel}</span>
-          <span className="bb-lineprod__ai-count">{visualModelLabel}</span>
-          {visualCostLabel ? <span className="bb-lineprod__ai-count">{visualCostLabel}</span> : null}
-          <button
-            type="button"
-            className="bb-btn"
-            disabled={
-              aiBusy
-              || scan.scanning
-              || visualTargetCount === 0
-              || (visualScope === 'selected' && selectedCount === 0)
-              || !visionTarget.supportsVision
-            }
-            title={visionTarget.supportsVision ? undefined : (visionTarget.reason || 'The selected model cannot see images.')}
-            onClick={() => { void identifyVisually(); }}
-            {...helpProps('lineProducer.identifyVisually')}
-          >
-            {aiBusy ? 'Identifying…' : 'Identify Visually'}
-          </button>
-          {!visionTarget.supportsVision && visionTarget.reason ? (
-            <span className="bb-lineprod__ai-count">{visionTarget.reason}</span>
-          ) : null}
-          {aiBusy ? (
-            <button
-              type="button"
-              className="bb-btn"
-              onClick={cancelAiSuggestions}
-              {...helpProps('lineProducer.cancelAi')}
-            >
-              Cancel AI
-            </button>
-          ) : null}
-        </div>
-        <div className="bb-lineprod__tabs">
-          <div role="tablist" aria-label="Review filters">
-            {TABS.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                role="tab"
-                aria-selected={tab === item.id}
-                className={tab === item.id ? 'is-active' : ''}
-                onClick={() => setTab(item.id)}
+        <div className="bb-lineprod__body">
+          <div className="bb-lineprod__main">
+            <div className="bb-lineprod__toolbar">
+              <div className="bb-search bb-lineprod__search">
+                <span className="bb-search__icon"><IconSearch /></span>
+                <input
+                  className="bb-input bb-input--search"
+                  value={query}
+                  placeholder="Search"
+                  aria-label="Search assets"
+                  onChange={(event) => setQuery(event.target.value)}
+                  {...helpProps('lineProducer.search')}
+                />
+              </div>
+              <select
+                className="bb-select"
+                value={kind}
+                aria-label="Asset type"
+                onChange={(event) => setKind(event.target.value)}
+                {...helpProps('lineProducer.typeFilter')}
               >
-                {item.label} ({counts[TAB_COUNT_KEY[item.id]]})
-              </button>
-            ))}
-          </div>
-          <label className="bb-lineprod__row-size">
-            <span>Size</span>
-            <input
-              type="range"
-              min={ROW_SIZE_MIN}
-              max={ROW_SIZE_MAX}
-              step={ROW_SIZE_STEP}
-              value={rowSize}
-              aria-label="Row and preview size"
-              onChange={(event) => {
-                const next = clampRowSize(event.target.value);
-                setRowSize(next);
-                try {
-                  window.localStorage.setItem(ROW_SIZE_KEY, String(next));
-                } catch {
-                  /* keep the in-memory size */
-                }
-              }}
-              {...helpProps('lineProducer.rowSize')}
+                <option value="">All types</option>
+                {LINE_PRODUCER_KINDS.map((value) => (
+                  <option key={value} value={value}>{LINE_PRODUCER_KIND_LABELS[value]}</option>
+                ))}
+              </select>
+              <select
+                className="bb-select"
+                value={root}
+                aria-label="Content root"
+                onChange={(event) => setRoot(event.target.value)}
+                {...helpProps('lineProducer.rootFilter')}
+              >
+                <option value="">All content</option>
+                <option value={PROJECT_CONTENT_ROOT}>Project Content</option>
+                <option value={ENGINE_CONTENT_ROOT}>Engine Content</option>
+              </select>
+              <label className="bb-toolbar-field bb-lineprod__row-size">
+                <span>Size</span>
+                <input
+                  type="range"
+                  min={ROW_SIZE_MIN}
+                  max={ROW_SIZE_MAX}
+                  step={ROW_SIZE_STEP}
+                  value={rowSize}
+                  aria-label="Row and preview size"
+                  onChange={(event) => {
+                    const next = clampRowSize(event.target.value);
+                    setRowSize(next);
+                    try {
+                      window.localStorage.setItem(ROW_SIZE_KEY, String(next));
+                    } catch {
+                      /* keep the in-memory size */
+                    }
+                  }}
+                  {...helpProps('lineProducer.rowSize')}
+                />
+                <span>{rowSize}</span>
+              </label>
+            </div>
+            <div className="bb-lineprod__tabs" role="tablist" aria-label="Review filters">
+              {TABS.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={tab === item.id}
+                  className={`bb-btn ${tab === item.id ? 'bb-btn--active' : 'bb-btn--ghost'}`}
+                  onClick={() => setTab(item.id)}
+                >
+                  {item.label} ({counts[TAB_COUNT_KEY[item.id]]})
+                </button>
+              ))}
+            </div>
+            <LineProducerSelectionBar
+              selectedCount={selectedCount}
+              hiddenCount={hiddenIds.length}
+              showSelected={showSelected}
+              bulkName={bulkName}
+              bulkFolder={bulkFolder}
+              onBulkName={setBulkName}
+              onBulkFolder={setBulkFolder}
+              onApplyBulk={applyBulk}
+              onClearSelection={() => { setSelectedIds(new Set()); setShowSelected(false); }}
+              onToggleShowSelected={() => setShowSelected((value) => !value)}
+              onUnlockSelected={() => setSelectedRootLock(false)}
+              onLockSelected={() => setSelectedRootLock(true)}
             />
-            <span>{rowSize}</span>
-          </label>
+            {scan.error ? <p className="bb-lineprod__error" role="alert">{scan.error}</p> : null}
+            {applyError && !applyPlan ? <p className="bb-lineprod__error" role="alert">{applyError}</p> : null}
+            {summary ? <p className="bb-lineprod__summary" role="status">{summary}</p> : null}
+            {aiBusy ? (
+              <div className="bb-lineprod__progress">
+                {aiProgress ? (
+                  <p className="bb-lineprod__summary" role="status">
+                    AI progress: {aiProgress.completed} completed, {aiProgress.remaining} remaining.
+                  </p>
+                ) : null}
+                <button
+                  type="button"
+                  className="bb-btn"
+                  onClick={cancelAiSuggestions}
+                  {...helpProps('lineProducer.cancelAi')}
+                >
+                  Cancel AI
+                </button>
+              </div>
+            ) : null}
+            {aiStatus ? <p className="bb-lineprod__summary" role="status">{aiStatus}</p> : null}
+            <LineProducerTable
+              rows={visible}
+              selectedIds={selectedIds}
+              activeId={activeId}
+              proposals={proposalMap}
+              conflicts={conflicts}
+              sortKey={sortKey}
+              sortDir={sortDir}
+              materialDefs={materialDefs}
+              prefabDefs={prefabDefs}
+              registry={registry}
+              rowSize={rowSize}
+              onSort={onSort}
+              onToggle={(id) => {
+                setSelectedIds((prev) => {
+                  const next = new Set(prev);
+                  if (next.has(id)) next.delete(id);
+                  else next.add(id);
+                  return next;
+                });
+              }}
+              onToggleAll={(checked) => {
+                setSelectedIds((prev) => {
+                  const next = new Set(prev);
+                  for (const row of visible) {
+                    if (checked) next.add(row.id);
+                    else next.delete(row.id);
+                  }
+                  return next;
+                });
+              }}
+              onSelectRow={setActiveId}
+              onProposalChange={onProposalChange}
+              onToggleLock={(id, rootLocked) => onProposalChange(id, { rootLocked })}
+            />
+            <footer className="bb-lineprod__footer">
+              <span>{scan.projectName || 'Project'}</span>
+              <span>{scan.rows.length} eligible</span>
+              <span>{selectionSummary(selectedCount, hiddenIds.length)}</span>
+              <span>{proposedCount} proposed</span>
+              <span>{counts.conflicts} conflicts</span>
+            </footer>
+          </div>
+          <aside className="bb-lineprod__sidebar" aria-label="Line Producer details">
+            <EditorIdentityBar editorId="lineProducer" />
+            <CollapsibleGroup showControls={false} storagePrefixes={['lineProducer.section.']}>
+              <div className="bb-lineprod__sidebar-toolbar">
+                <EditorActionBar
+                  label="Line Producer actions"
+                  groups={[
+                    {
+                      label: 'Apply proposals',
+                      actions: [
+                        {
+                          label: 'Apply Changes',
+                          primary: true,
+                          large: true,
+                          disabled: selectedApplyChanges === 0 || scan.scanning || confirming || aiBusy,
+                          onClick: openApply,
+                          icon: <IconSave width={20} height={20} />,
+                          help: helpProps('lineProducer.apply', selectedApplyChanges === 0 && 'Check an asset that has a proposed change.'),
+                        },
+                        {
+                          label: 'Undo Last Apply',
+                          large: true,
+                          disabled: !canUndo || scan.scanning || confirming || aiBusy,
+                          onClick: () => { void undoLastApply(); },
+                          icon: <IconUndo width={20} height={20} />,
+                          help: helpProps('lineProducer.undo'),
+                        },
+                        {
+                          label: 'Reset Proposals',
+                          disabled: aiBusy,
+                          onClick: () => proposals.reset(scan.rows),
+                          icon: <IconCancel />,
+                          help: helpProps('lineProducer.reset'),
+                        },
+                      ],
+                    },
+                    {
+                      label: 'Project',
+                      actions: [
+                        {
+                          label: 'Scan Project',
+                          disabled: aiBusy,
+                          onClick: () => { void runScan(); },
+                          icon: <IconReload />,
+                          help: helpProps('lineProducer.scan'),
+                        },
+                      ],
+                    },
+                  ]}
+                />
+                <CollapsibleGroupToolbar
+                  mode="collapse"
+                  className="bb-collapse-group__actions bb-lineprod__collapse-actions"
+                  collapseHelpProps={helpProps('details.collapseAll')}
+                />
+              </div>
+              <p className="bb-muted bb-lineprod__note">
+                Only checked assets can be renamed or moved. Project Content starts unlocked. Engine Content starts locked. Unlock an Engine asset to move it between the two roots. Apply creates missing destination folders.
+              </p>
+              <LineProducerProposalsSection
+                scope={generateScope}
+                onScope={setGenerateScope}
+                replaceManual={replaceManual}
+                onReplaceManual={setReplaceManual}
+                disabled={aiBusy || (generateScope === 'selected' && selectedCount === 0)}
+                onGenerate={generateProposals}
+                onOpenRules={() => { void openRules(); }}
+              />
+              <LineProducerAiSection
+                scope={aiScope}
+                onScope={setAiScope}
+                submitLabel={aiSubmitLabel}
+                busy={aiBusy}
+                disabled={aiBusy || scan.scanning || aiTargetCount === 0 || (aiScope === 'selected' && selectedCount === 0)}
+                onGenerate={() => { void generateAiSuggestions(); }}
+              />
+              <LineProducerVisualSection
+                scope={visualScope}
+                onScope={setVisualScope}
+                submitLabel={visualSubmitLabel}
+                modelLabel={visualModelLabel}
+                costLabel={visualCostLabel}
+                target={visionTarget}
+                busy={aiBusy}
+                disabled={
+                  aiBusy
+                  || scan.scanning
+                  || visualTargetCount === 0
+                  || (visualScope === 'selected' && selectedCount === 0)
+                  || !visionTarget.supportsVision
+                }
+                onIdentify={() => { void identifyVisually(); }}
+              />
+              <LineProducerLocksSection rows={scan.rows} disabled={aiBusy} onSetLock={setEligibleRootLock} />
+              <LineProducerInspector
+                row={activeRow}
+                proposals={proposalMap}
+                conflict={activeRow ? conflicts[activeRow.id] : null}
+                materialDefs={materialDefs}
+                prefabDefs={prefabDefs}
+                registry={registry}
+                previewSize={previewSize}
+                onProposalChange={onProposalChange}
+                onFindReferences={(id) => { void findReferences(id); }}
+                onChooseInterpretation={chooseInterpretation}
+              />
+            </CollapsibleGroup>
+          </aside>
         </div>
-        <LineProducerSelectionBar
-          selectedCount={selectedCount}
-          hiddenCount={hiddenIds.length}
-          showSelected={showSelected}
-          bulkName={bulkName}
-          bulkFolder={bulkFolder}
-          onBulkName={setBulkName}
-          onBulkFolder={setBulkFolder}
-          onApplyBulk={applyBulk}
-          onClearSelection={() => { setSelectedIds(new Set()); setShowSelected(false); }}
-          onToggleShowSelected={() => setShowSelected((value) => !value)}
-          onUnlockSelected={() => setSelectedRootLock(false)}
-          onLockSelected={() => setSelectedRootLock(true)}
-        />
-        {scan.error ? <p className="bb-lineprod__error" role="alert">{scan.error}</p> : null}
-        {applyError && !applyPlan ? <p className="bb-lineprod__error" role="alert">{applyError}</p> : null}
-        {summary ? <p className="bb-lineprod__summary" role="status">{summary}</p> : null}
-        {aiStatus ? <p className="bb-lineprod__summary" role="status">{aiStatus}</p> : null}
-        {aiBusy && aiProgress ? (
-          <p className="bb-lineprod__summary" role="status">
-            AI progress: {aiProgress.completed} completed, {aiProgress.remaining} remaining.
-          </p>
-        ) : null}
-        <LineProducerTable
-          rows={visible}
-          selectedIds={selectedIds}
-          activeId={activeId}
-          proposals={proposalMap}
-          conflicts={conflicts}
-          sortKey={sortKey}
-          sortDir={sortDir}
-          materialDefs={materialDefs}
-          prefabDefs={prefabDefs}
-          registry={registry}
-          rowSize={rowSize}
-          onSort={onSort}
-          onToggle={(id) => {
-            setSelectedIds((prev) => {
-              const next = new Set(prev);
-              if (next.has(id)) next.delete(id);
-              else next.add(id);
-              return next;
-            });
-          }}
-          onToggleAll={(checked) => {
-            setSelectedIds((prev) => {
-              const next = new Set(prev);
-              for (const row of visible) {
-                if (checked) next.add(row.id);
-                else next.delete(row.id);
-              }
-              return next;
-            });
-          }}
-          onSelectRow={setActiveId}
-          onProposalChange={onProposalChange}
-          onToggleLock={(id, rootLocked) => onProposalChange(id, { rootLocked })}
-        />
-        <LineProducerInspector
-          row={activeRow}
-          proposals={proposalMap}
-          conflict={activeRow ? conflicts[activeRow.id] : null}
-          materialDefs={materialDefs}
-          prefabDefs={prefabDefs}
-          registry={registry}
-          previewSize={previewSize}
-          onProposalChange={onProposalChange}
-          onFindReferences={(id) => { void findReferences(id); }}
-          onChooseInterpretation={chooseInterpretation}
-        />
-        <footer className="bb-lineprod__footer">
-          <span>{scan.rows.length} eligible</span>
-          <span>{selectionSummary(selectedCount, hiddenIds.length)}</span>
-          <span>{proposedCount} proposed</span>
-          <span>{counts.conflicts} conflicts</span>
-          <span className="bb-lineprod__preview-note">Only checked assets can be renamed or moved. Project Content starts unlocked. Engine Content starts locked. Unlock an Engine asset to move it between the two roots. Apply creates missing destination folders.</span>
-          <button
-            type="button"
-            className="bb-btn"
-            disabled={aiBusy}
-            onClick={() => proposals.reset(scan.rows)}
-            {...helpProps('lineProducer.reset')}
-          >
-            Reset Proposals
-          </button>
-          <button
-            type="button"
-            className="bb-btn"
-            disabled={!canUndo || scan.scanning || confirming || aiBusy}
-            onClick={() => { void undoLastApply(); }}
-            {...helpProps('lineProducer.undo')}
-          >
-            Undo Last Apply
-          </button>
-          <button
-            type="button"
-            className="bb-btn"
-            disabled={selectedApplyChanges === 0 || scan.scanning || confirming || aiBusy}
-            onClick={openApply}
-            {...helpProps('lineProducer.apply')}
-          >
-            Apply Changes
-          </button>
-        </footer>
         {rulesProject && rulesProject === scan.projectId ? (
           <LineProducerRulesDialog
             rules={rules}

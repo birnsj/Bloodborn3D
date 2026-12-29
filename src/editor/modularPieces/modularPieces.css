@@ -26,60 +26,53 @@
 
 .bb-modpiece__bar {
   display: flex;
+  flex: 0 0 auto;
   align-items: center;
   gap: 10px;
-  padding: 4px 8px;
-  background: var(--bb-bg-panel-header);
+  padding: 0 8px 0 0;
+  background: var(--bb-bg-rail-title, var(--bb-bg-panel-header));
   border-bottom: 1px solid var(--bb-border);
   cursor: grab;
   user-select: none;
 }
 
-.bb-modpiece__icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 16px;
-  height: 16px;
-  flex: 0 0 auto;
-}
-
-.bb-modpiece__icon svg {
-  width: 16px;
-  height: 16px;
-}
-
-.bb-modpiece__title {
-  font-weight: 600;
-  color: var(--bb-text-bright);
+.bb-modpiece__bar > .bb-editor-identity {
+  padding-right: 0;
+  border-bottom: 0;
+  background: transparent;
 }
 
 .bb-modpiece__count {
   flex: 1 1 auto;
   color: var(--bb-text-muted);
+  font-size: var(--bb-font-size-sm);
 }
 
 .bb-modpiece__toolbar,
 .bb-modpiece__bulk {
   display: flex;
+  flex: 0 0 auto;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px;
-  padding: 4px 6px;
+  gap: 8px;
+  padding: 4px 8px;
   border-bottom: 1px solid var(--bb-border);
-}
-
-.bb-modpiece__toolbar .bb-btn--icon {
-  width: 22px;
-  height: 22px;
+  background: var(--bb-bg-panel);
 }
 
 .bb-modpiece__bulk {
+  padding: 6px 8px;
   background: var(--bb-bg-panel-elevated);
 }
 
+.bb-modpiece__bulk .bb-toolbar-field {
+  flex: 1 1 140px;
+  min-width: 0;
+}
+
 .bb-modpiece__bulk .bb-input {
-  width: auto;
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .bb-modpiece__scroll {
@@ -118,7 +111,7 @@
 }
 
 .bb-modpiece__row.is-selected {
-  background: var(--bb-bg-panel-elevated);
+  background: var(--bb-select-soft);
 }
 
 .bb-modpiece__row.is-invalid {
@@ -185,8 +178,7 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 10px 12px 12px;
+  overflow: hidden;
   background: var(--bb-bg-panel);
   border: 1px solid var(--bb-border-strong);
   border-radius: var(--bb-radius);
@@ -195,14 +187,12 @@
 }
 
 .bb-modpiece-viewer__bar {
-  display: flex;
   align-items: center;
-  gap: 8px;
+  cursor: default;
 }
 
-.bb-modpiece-viewer__title {
-  font-weight: 600;
-  color: var(--bb-text-bright);
+.bb-dialog__header--window .bb-modpiece-viewer__title {
+  flex: 0 1 auto;
 }
 
 .bb-modpiece-viewer__shape {
@@ -215,6 +205,7 @@
   display: flex;
   align-items: flex-start;
   gap: 8px;
+  padding: 12px;
 }
 
 .bb-modpiece-viewer__canvas {
@@ -239,32 +230,17 @@
 .bb-modpiece__preview-actions {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
 }
 
 .bb-modpiece__lock {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   flex: 0 0 auto;
-  width: 22px;
-  height: 22px;
-  padding: 0;
-  border: 1px solid var(--bb-border-strong);
-  border-radius: 3px;
-  background: var(--bb-bg-panel-elevated);
-  color: var(--bb-text);
-  cursor: pointer;
 }
 
 .bb-modpiece__lock svg {
   display: block;
   width: 14px;
   height: 14px;
-}
-
-.bb-modpiece__lock.is-locked {
-  color: var(--bb-text-bright);
 }
 
 .bb-modpiece__body {
@@ -314,9 +290,19 @@
   overflow: hidden;
 }
 
+.bb-modpiece__namerow {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.bb-modpiece__namerow > .bb-btn {
+  flex: 0 0 auto;
+}
+
 .bb-modpiece__nameline .bb-modpiece__field-label,
-.bb-modpiece__nameline .bb-modpiece__hint,
-.bb-modpiece__nameline .bb-modpiece__link {
+.bb-modpiece__nameline .bb-modpiece__hint {
   flex: 0 0 auto;
 }
 
@@ -372,8 +358,8 @@
   padding: 4px;
   border: 1px solid var(--bb-border-strong);
   border-radius: var(--bb-radius);
-  background: var(--bb-bg-panel-elevated);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  background: var(--bb-bg-panel);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
 }
 
 .bb-modpiece__menu-option {
@@ -410,7 +396,7 @@
 .bb-modpiece__menu-option:hover:not(:disabled),
 .bb-modpiece__menu-option.is-selected {
   background: var(--bb-select-soft, #2a4a73);
-  color: var(--bb-text-bright);
+  color: var(--bb-select-text);
 }
 
 .bb-modpiece__menu-option:disabled {
@@ -420,14 +406,9 @@
 
 .bb-modpiece__field > span,
 .bb-modpiece__field-label,
-.bb-modpiece__hint,
-.bb-modpiece__link {
+.bb-modpiece__hint {
   height: 12px;
   line-height: 12px;
-}
-
-.bb-modpiece__field-label {
-  color: var(--bb-text-dim);
   font-size: var(--bb-font-size-xs);
 }
 
@@ -477,15 +458,6 @@
   color: #ff8a80;
 }
 
-.bb-modpiece__link {
-  align-self: flex-start;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--bb-accent, #6ea8fe);
-  font-size: var(--bb-font-size-xs);
-  cursor: pointer;
-}
 
 .bb-modpiece__check {
   display: flex;
@@ -505,8 +477,11 @@
 }
 
 .bb-modpiece__status {
-  min-height: 20px;
-  padding: 2px 28px 2px 8px;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  min-height: var(--bb-statusbar-h);
+  padding: 3px 28px 3px 10px;
+  background: var(--bb-bg-statusbar);
   border-top: 1px solid var(--bb-border);
   color: var(--bb-text-muted);
   font-size: var(--bb-font-size-sm);
@@ -544,10 +519,17 @@
   box-shadow: 0 18px 44px rgba(0, 0, 0, 0.58);
 }
 
-.bb-modpiece-export__card h2 {
-  margin: 0;
-  font-size: 14px;
-  color: var(--bb-text-bright);
+.bb-modpiece-export__header {
+  position: sticky;
+  top: -14px;
+  margin: -14px -16px 4px;
+  cursor: default;
+}
+
+.bb-modpiece-export__card > .bb-dialog__footer {
+  position: sticky;
+  bottom: -14px;
+  margin: 4px -16px -14px;
 }
 
 .bb-modpiece-export__card fieldset {

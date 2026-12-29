@@ -46,7 +46,8 @@ export function PreviewActionButtons({
     <div className={className}>
       <button
         type="button"
-        className={`bb-modpiece__lock${locked ? ' is-locked' : ''}`}
+        className={`bb-btn bb-btn--icon bb-modpiece__lock${locked ? '' : ' bb-btn--active'}`}
+        title={locked ? 'Unlock preview' : 'Lock preview to isometric'}
         aria-pressed={locked}
         aria-label={locked ? 'Unlock preview' : 'Lock preview to isometric'}
         {...helpProps('modularPiece.previewLock')}
@@ -56,7 +57,8 @@ export function PreviewActionButtons({
       </button>
       <button
         type="button"
-        className="bb-modpiece__lock"
+        className="bb-btn bb-btn--icon bb-modpiece__lock"
+        title="Rotate preview"
         aria-label="Rotate preview"
         {...helpProps('modularPiece.previewRotate')}
         onClick={onRotate}
@@ -65,7 +67,8 @@ export function PreviewActionButtons({
       </button>
       <button
         type="button"
-        className="bb-modpiece__lock"
+        className="bb-btn bb-btn--icon bb-modpiece__lock"
+        title="Reset preview"
         aria-label="Reset preview"
         {...helpProps('modularPiece.previewReset')}
         onClick={onReset}

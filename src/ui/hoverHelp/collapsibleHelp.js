@@ -566,6 +566,34 @@ export const COLLAPSIBLE_HELP = {
     title: 'Transition',
     body: 'Cross Dissolve or Dip to Black on the cut in front of the selected video clip.',
   },
+  'lineProducer.section.asset': {
+    title: 'Asset',
+    body: 'Preview, current and proposed name and folder, and the content lock for the inspected asset.',
+  },
+  'lineProducer.section.review': {
+    title: 'Review',
+    body: 'Where the proposal came from, whether it needs review, and any conflict.',
+  },
+  'lineProducer.section.details': {
+    title: 'Details',
+    body: 'Read-only asset id, filename, type, tags, and import or generation details.',
+  },
+  'lineProducer.section.proposals': {
+    title: 'Proposals',
+    body: 'Generate proposed names and folders from the project rules. Replace manual edits also applies to AI suggestions.',
+  },
+  'lineProducer.section.ai': {
+    title: 'AI Suggestions',
+    body: 'Ask the chat model for names based on asset metadata.',
+  },
+  'lineProducer.section.visual': {
+    title: 'Visual Identification',
+    body: 'Ask a vision model to identify assets from their previews.',
+  },
+  'lineProducer.section.locks': {
+    title: 'Content Locks',
+    body: 'Lock or unlock every asset in Project Content or Engine Content.',
+  },
 };
 
 /** Dynamic Collapsible storageKeys that share one help entry. */
