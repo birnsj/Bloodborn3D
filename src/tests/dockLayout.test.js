@@ -23,6 +23,7 @@ import {
   isFloatingPanelFrontmost,
   ASSET_EDITOR_FLOAT_CASCADE_STEP,
   undockedFloatPosition,
+  measureUndockedFloatSize,
   ASSET_EDITOR_MIN_SIZE,
   floatPanelFromDrop,
   floatPanelAt,
@@ -474,6 +475,18 @@ describe('dock panel open/close helpers', () => {
   it('reports the Material Editor as visible when its panel is open', () => {
     const api = createMockApi(['viewport', 'materialEditor']);
     expect(getPanelVisibility(api).materialEditorVisible).toBe(true);
+  });
+
+  it('measures a new float from the overlay when Dockview still reports a placeholder size', () => {
+    expect(measureUndockedFloatSize(
+      { api: { width: 100, height: 517 } },
+      { offsetWidth: 720, offsetHeight: 517 },
+    )).toEqual({ width: 720, height: 517 });
+    expect(undockedFloatPosition(
+      measureUndockedFloatSize({ api: { width: 100, height: 517 } }, { offsetWidth: 720, offsetHeight: 517 }),
+      { width: 891, height: 738 },
+    )).toEqual(undockedFloatPosition({ width: 720, height: 517 }, { width: 891, height: 738 }));
+    expect(undockedFloatPosition({ width: 100, height: 517 }, { width: 891, height: 738 }).left).toBe(395);
   });
 
   it('centers an undocked window and keeps a margin around it', () => {

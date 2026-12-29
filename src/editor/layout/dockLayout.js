@@ -820,15 +820,31 @@ function floatingGroupPanelOf(api, group) {
   return null;
 }
 
+/**
+ * Dockview reports a placeholder group size (often 100px) until the float is laid out.
+ * Prefer the overlay's real box so a new window is not centered as if it were tiny.
+ */
+export function measureUndockedFloatSize(group, overlay) {
+  const overlayW = Number(overlay?.offsetWidth) || 0;
+  const overlayH = Number(overlay?.offsetHeight) || 0;
+  const apiW = Number(group?.api?.width) || 0;
+  const apiH = Number(group?.api?.height) || 0;
+  return {
+    width: overlayW > 0 ? overlayW : apiW,
+    height: overlayH > 0 ? overlayH : apiH,
+  };
+}
+
 /** Place a newly opened float in the dock and keep left/top anchoring. */
-function placeUndockedFloat(api, group, dock, cascade = 0) {
+function placeUndockedFloat(api, group, dock, cascade = 0, sizeHint = null) {
   if (!group || isMaximizedFloat(group)) return;
   const overlay = floatingOverlayOfGroup(group);
+  const measured = measureUndockedFloatSize(group, overlay);
   const size = {
-    width: group.api?.width || overlay?.offsetWidth,
-    height: group.api?.height || overlay?.offsetHeight,
+    width: Math.max(measured.width, Number(sizeHint?.width) || 0),
+    height: Math.max(measured.height, Number(sizeHint?.height) || 0),
   };
-  if (!(size.width > 0) || !(size.height > 0)) return;
+  if (!(size.width >= MIN_FLOAT_WIDTH) || !(size.height >= MIN_FLOAT_HEIGHT)) return;
   const pos = undockedFloatPosition(size, dock, cascade);
   const floating = floatingGroupPanelOf(api, group);
   if (typeof floating?.position === 'function') {
@@ -837,8 +853,8 @@ function placeUndockedFloat(api, group, dock, cascade = 0) {
   if (overlay) forceFloatingOverlayLeftTop(overlay, pos.left, pos.top);
 }
 
-function schedulePlaceUndockedFloat(api, group, dock, cascade = 0) {
-  const apply = () => placeUndockedFloat(api, group, dockAreaSize(api) || dock, cascade);
+function schedulePlaceUndockedFloat(api, group, dock, cascade = 0, sizeHint = null) {
+  const apply = () => placeUndockedFloat(api, group, dockAreaSize(api) || dock, cascade, sizeHint);
   apply();
   queueMicrotask(apply);
   const raf = globalThis.requestAnimationFrame;
@@ -894,6 +910,7 @@ function scheduleAssetEditorFit(api, panelKey, scale, cascade = 0) {
       existing.group,
       dockAreaSize(api),
       cascade * ASSET_EDITOR_FLOAT_CASCADE_STEP,
+      assetEditorFloatSize(viewportSize(), scale, dockAreaSize(api)),
     );
   };
   if (typeof raf !== 'function') {
@@ -1057,7 +1074,8 @@ function openFloatingAssetEditorPanel(api, panelKey, asset, { scale = 1, openAlr
       const loc = existing.group?.api?.location?.type;
       if (!openAlreadyTabbed && loc !== 'floating' && loc !== 'popout') {
         floatNewPanel(api, existing, floatOpts);
-        schedulePlaceUndockedFloat(api, existing.group, dockAreaSize(api), cascade * ASSET_EDITOR_FLOAT_CASCADE_STEP);
+        fitAssetEditorWindow(existing.group, scale, dockAreaSize(api));
+        schedulePlaceUndockedFloat(api, existing.group, dockAreaSize(api), cascade * ASSET_EDITOR_FLOAT_CASCADE_STEP, floatOpts);
         scheduleAssetEditorFit(api, panelKey, scale, cascade);
       } else {
         fitAssetEditorWindow(existing.group, scale, dockAreaSize(api));
@@ -1081,10 +1099,11 @@ function openFloatingAssetEditorPanel(api, panelKey, asset, { scale = 1, openAlr
   }
   if (panel) {
     floatNewPanel(api, panel, floatOpts);
+    fitAssetEditorWindow(panel.group, scale, dockAreaSize(api));
     // setActive triggers dockview overlay.bringToFront (z-index). Without it the
     // new float stays under Materials/Textures until a second Tools click.
     panel.api?.setActive?.();
-    schedulePlaceUndockedFloat(api, panel.group, dockAreaSize(api), cascade * ASSET_EDITOR_FLOAT_CASCADE_STEP);
+    schedulePlaceUndockedFloat(api, panel.group, dockAreaSize(api), cascade * ASSET_EDITOR_FLOAT_CASCADE_STEP, floatOpts);
     scheduleAssetEditorFit(api, panelKey, scale, cascade);
     scheduleBringFloatingPanelToFront(panel);
   }
@@ -1191,6 +1210,7 @@ function scheduleImageEditorFit(api, scale, cascade = 0) {
         existing.group,
         dockAreaSize(api),
         cascade * ASSET_EDITOR_FLOAT_CASCADE_STEP,
+        imageEditorFloatSize(viewportSize(), scale, dockAreaSize(api)),
       );
     }
   };
@@ -1231,7 +1251,8 @@ export function openImageEditorPanel(api, { scale = 1, openAlreadyTabbed = false
       const loc = existing.group?.api?.location?.type;
       if (!openAlreadyTabbed && loc !== 'floating' && loc !== 'popout') {
         floatNewPanel(api, existing, floatOpts);
-        schedulePlaceUndockedFloat(api, existing.group, dockAreaSize(api), cascade * ASSET_EDITOR_FLOAT_CASCADE_STEP);
+        fitImageEditorWindow(existing.group, scale, dockAreaSize(api));
+        schedulePlaceUndockedFloat(api, existing.group, dockAreaSize(api), cascade * ASSET_EDITOR_FLOAT_CASCADE_STEP, floatOpts);
         scheduleImageEditorFit(api, scale, cascade);
         scheduleFloatingChromeScan();
       } else {
@@ -1256,8 +1277,9 @@ export function openImageEditorPanel(api, { scale = 1, openAlreadyTabbed = false
   // Centered in the dock once its size is known; the scheduled fit centers again after layout.
   if (panel) {
     floatNewPanel(api, panel, floatOpts);
+    fitImageEditorWindow(panel.group, scale, dockAreaSize(api));
     panel.api?.setActive?.();
-    schedulePlaceUndockedFloat(api, panel.group, dockAreaSize(api), cascade * ASSET_EDITOR_FLOAT_CASCADE_STEP);
+    schedulePlaceUndockedFloat(api, panel.group, dockAreaSize(api), cascade * ASSET_EDITOR_FLOAT_CASCADE_STEP, floatOpts);
     // The dock may not be laid out yet when a request arrives from another workspace, so fit again once it is.
     scheduleImageEditorFit(api, scale, cascade);
     scheduleBringFloatingPanelToFront(panel);
