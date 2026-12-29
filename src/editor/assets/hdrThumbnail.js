@@ -24,7 +24,15 @@ const pending = new Map();
 const ready = new Map();
 const queue = [];
 let active = 0;
+let cacheGeneration = 0;
 const MAX_CONCURRENT = 2;
+
+/** Drop decoded HDR/EXR thumbnails. In-flight decodes from the previous project are ignored. */
+export function clearHdrThumbnailCache() {
+  cacheGeneration += 1;
+  pending.clear();
+  ready.clear();
+}
 
 /** True when `url` points at a Radiance HDR or OpenEXR file. */
 export function isHdrThumbnailUrl(url) {
@@ -171,14 +179,16 @@ export function loadHdrThumbnail(url) {
   const inflight = pending.get(url);
   if (inflight) return inflight;
 
+  const generation = cacheGeneration;
   const task = enqueue(() => decodeHdrThumbnail(url))
     .then((dataUrl) => {
+      if (generation !== cacheGeneration) return dataUrl || null;
       pending.delete(url);
       if (dataUrl) ready.set(url, dataUrl);
       return dataUrl || null;
     })
     .catch(() => {
-      pending.delete(url);
+      if (generation === cacheGeneration) pending.delete(url);
       return null;
     });
   pending.set(url, task);

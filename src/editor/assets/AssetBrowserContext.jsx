@@ -11,7 +11,7 @@ import { ASSET_DRAG_MIME, getCatalogAsset } from '../../assets/assetCatalog.js';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
 import { reportEditorMessage } from '../../ui/dialogs/reportEditorMessage.js';
 import { useEditorSettings } from '../EditorSettingsContext.jsx';
-import { useRegistryRefresh } from './browser/useRegistryRefresh.js';
+import { clearSharedDefinitionCaches, useRegistryRefresh } from './browser/useRegistryRefresh.js';
 import { useAssetSelection } from './browser/useAssetSelection.js';
 import { useAssetLookups } from './browser/useAssetLookups.js';
 import { useMaterialAssets } from './browser/useMaterialAssets.js';
@@ -71,7 +71,7 @@ export function AssetBrowserProvider({ children }) {
     });
   }, [dialogs, settings.showNoticeDialogs, setStatus]);
 
-  const { refreshRegistry } = useRegistryRefresh({
+  const { refreshRegistry, assetsReady } = useRegistryRefresh({
     notify,
     registryRef,
     setRegistry,
@@ -163,6 +163,7 @@ export function AssetBrowserProvider({ children }) {
     saveControllerDefinition,
     getControllerDefinition,
     forgetDefinitionCache,
+    clearDefinitionCaches,
   } = useDefinitionAssets({
     registry,
     setRegistry,
@@ -220,6 +221,15 @@ export function AssetBrowserProvider({ children }) {
     forgetPrefabCache?.(assetId);
     forgetDefinitionCache?.(assetId);
   }, [forgetMaterialCache, forgetPrefabCache, forgetDefinitionCache]);
+
+  const resetProjectAssetCaches = useCallback(() => {
+    materialCacheRef.current = {};
+    prefabCacheRef.current = {};
+    setMaterialDefs({});
+    setPrefabDefs({});
+    clearDefinitionCaches?.();
+    clearSharedDefinitionCaches();
+  }, [clearDefinitionCaches, materialCacheRef, prefabCacheRef]);
 
   const renameAssetDisplayNameGuarded = useCallback(async (assetId, name) => {
     const allowed = await allowExternalAssetMutation([assetId]);
@@ -286,6 +296,7 @@ export function AssetBrowserProvider({ children }) {
     setTextureLibraryLayout,
     registry,
     revision,
+    assetsReady,
     materialDefs,
     selectedAssetId,
     selectedAssetIds,
@@ -301,6 +312,7 @@ export function AssetBrowserProvider({ children }) {
     dragMime: ASSET_DRAG_MIME,
     refreshRegistry,
     forgetAssetDefinitions,
+    resetProjectAssetCaches,
     importTexture,
     replaceTexture,
     importMesh,
@@ -352,6 +364,7 @@ export function AssetBrowserProvider({ children }) {
     setTextureLibraryLayout,
     registry,
     revision,
+    assetsReady,
     materialDefs,
     selectedAssetId,
     selectedAssetIds,
@@ -364,6 +377,7 @@ export function AssetBrowserProvider({ children }) {
     queryAssets,
     refreshRegistry,
     forgetAssetDefinitions,
+    resetProjectAssetCaches,
     importTexture,
     replaceTexture,
     importMesh,

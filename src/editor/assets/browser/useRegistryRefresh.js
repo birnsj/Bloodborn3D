@@ -1,5 +1,5 @@
 // Part of AssetBrowserProvider, grouped by concern. Called once from AssetBrowserContext.jsx.
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { normalizeRegistry } from '../../../assets/AssetRegistry.js';
 import { normalizeMaterialDefinition } from '../../../materials/MaterialDefinition.js';
 import {
@@ -15,7 +15,117 @@ import { normalizePrefabDefinition } from '../../../prefabs/PrefabDefinition.js'
 import { enqueueMissingMeshThumbnails } from '../meshThumbnailBake.js';
 import { enqueueMissingMaterialThumbnails } from '../materialThumbnailBake.js';
 import { enqueueMissingPrefabThumbnails } from '../prefabThumbnailBake.js';
-import { normalizeRegistryWithContentCategories } from './registryHelpers.js';
+import { versionedTextureUrl } from '../../../assets/assetCatalog.js';
+import { normalizeRegistryWithContentCategories, registryRefreshUnchanged } from './registryHelpers.js';
+
+// Survive React Strict Mode remounts and overlapping startup refreshes. The provider
+// refs are empty again after a remount, so the next refresh would otherwise refetch
+// every material and prefab while the first refresh is still in flight.
+const sharedMaterialDefs = {};
+const sharedPrefabDefs = {};
+const materialFetches = new Map();
+const prefabFetches = new Map();
+let sharedGeneration = 0;
+
+export function clearSharedDefinitionCaches() {
+  sharedGeneration += 1;
+  for (const id of Object.keys(sharedMaterialDefs)) delete sharedMaterialDefs[id];
+  for (const id of Object.keys(sharedPrefabDefs)) delete sharedPrefabDefs[id];
+  materialFetches.clear();
+  prefabFetches.clear();
+}
+
+export function peekSharedMaterialDefinition(id) {
+  return (id && sharedMaterialDefs[id]) || null;
+}
+
+export function peekSharedPrefabDefinition(id) {
+  return (id && sharedPrefabDefs[id]) || null;
+}
+
+export function rememberSharedMaterialDefinition(def) {
+  if (def?.id) sharedMaterialDefs[def.id] = def;
+}
+
+export function rememberSharedPrefabDefinition(def) {
+  if (def?.id) sharedPrefabDefs[def.id] = def;
+}
+
+export function forgetSharedMaterialDefinition(id) {
+  if (id) delete sharedMaterialDefs[id];
+}
+
+export function forgetSharedPrefabDefinition(id) {
+  if (id) delete sharedPrefabDefs[id];
+}
+
+function seedCache(target, shared) {
+  if (!target) return;
+  for (const [id, def] of Object.entries(shared)) {
+    if (!target[id]) target[id] = def;
+  }
+}
+
+export async function loadMaterialDefinition(entry) {
+  const pending = materialFetches.get(entry.id);
+  if (pending) return pending;
+  const generation = sharedGeneration;
+  const task = (async () => {
+    try {
+      let def;
+      try {
+        def = normalizeMaterialDefinition(await fetchMaterialDefinition(entry.id));
+      } catch {
+        if (!entry?.path) return null;
+        const res = await fetch(`/assets/${entry.path}`);
+        if (!res.ok) return null;
+        def = normalizeMaterialDefinition(await res.json());
+      }
+      if (!def) return null;
+      const stamped = {
+        ...def,
+        updatedAt: Math.max(Number(def.updatedAt) || 0, Number(entry.updatedAt) || 0),
+      };
+      if (generation === sharedGeneration) sharedMaterialDefs[entry.id] = stamped;
+      return stamped;
+    } catch {
+      return null;
+    } finally {
+      if (materialFetches.get(entry.id) === task) materialFetches.delete(entry.id);
+    }
+  })();
+  materialFetches.set(entry.id, task);
+  return task;
+}
+
+export async function loadPrefabDefinition(entry) {
+  const pending = prefabFetches.get(entry.id);
+  if (pending) return pending;
+  const generation = sharedGeneration;
+  const task = (async () => {
+    try {
+      let def;
+      try {
+        def = normalizePrefabDefinition(await fetchPrefabDefinition(entry.id));
+      } catch {
+        if (!entry?.path) return null;
+        const res = await fetch(`/assets/${entry.path}`);
+        if (!res.ok) return null;
+        def = normalizePrefabDefinition(await res.json());
+      }
+      if (!def) return null;
+      const stamped = { ...def, updatedAt: Math.max(def.updatedAt, Number(entry.updatedAt) || 0) };
+      if (generation === sharedGeneration) sharedPrefabDefs[entry.id] = stamped;
+      return stamped;
+    } catch {
+      return null;
+    } finally {
+      if (prefabFetches.get(entry.id) === task) prefabFetches.delete(entry.id);
+    }
+  })();
+  prefabFetches.set(entry.id, task);
+  return task;
+}
 
 export function useRegistryRefresh({
   notify,
@@ -44,64 +154,60 @@ export function useRegistryRefresh({
       // Prefetch material definitions before bumping revision so SceneView
       // resync (driven by assetRevision) reads the updated cache. Re-fetch when
       // the registry entry is newer than the cached definition (external API edits).
+      seedCache(materialCacheRef.current, sharedMaterialDefs);
       const mats = next.assets.filter((a) => a.kind === 'material');
       const defs = { ...materialCacheRef.current };
+      let materialsUpdated = false;
       await Promise.all(mats.map(async (m) => {
         const cached = defs[m.id];
         if (cached && Number(cached.updatedAt) >= Number(m.updatedAt || 0)) return;
-        try {
-          let def;
-          try {
-            def = normalizeMaterialDefinition(await fetchMaterialDefinition(m.id));
-          } catch {
-            const res = await fetch(`/assets/${m.path}`);
-            if (!res.ok) return;
-            def = normalizeMaterialDefinition(await res.json());
-          }
-          if (def) defs[m.id] = def;
-        } catch {
-          /* ignore missing */
+        const def = await loadMaterialDefinition(m);
+        // A thumbnail upload moves the registry stamp alone; carry it so this is read only once.
+        if (def) {
+          defs[m.id] = def;
+          materialsUpdated = true;
         }
       }));
       materialCacheRef.current = defs;
-      setMaterialDefs({ ...defs });
 
+      seedCache(prefabCacheRef.current, sharedPrefabDefs);
       const prefabs = next.assets.filter((a) => a.kind === 'prefab');
       const pdefs = { ...prefabCacheRef.current };
+      let prefabsUpdated = false;
       await Promise.all(prefabs.map(async (p) => {
         // Re-read a prefab rewritten in place (a modular piece re-export with Overwrite).
         const cached = pdefs[p.id];
         if (cached && Number(cached.updatedAt) >= Number(p.updatedAt || 0)) return;
-        try {
-          let def;
-          try {
-            def = normalizePrefabDefinition(await fetchPrefabDefinition(p.id));
-          } catch {
-            const res = await fetch(`/assets/${p.path}`);
-            if (!res.ok) return;
-            def = normalizePrefabDefinition(await res.json());
-          }
-          // A thumbnail upload moves the registry stamp alone; carry it so this is read only once.
-          if (def) pdefs[p.id] = { ...def, updatedAt: Math.max(def.updatedAt, Number(p.updatedAt) || 0) };
-        } catch {
-          /* ignore */
+        const def = await loadPrefabDefinition(p);
+        // A thumbnail upload moves the registry stamp alone; carry it so this is read only once.
+        if (def) {
+          pdefs[p.id] = def;
+          prefabsUpdated = true;
         }
       }));
       prefabCacheRef.current = pdefs;
-      setPrefabDefs({ ...pdefs });
 
-      // A save that landed while this refresh was reading is newer than `next`. The updater
-      // runs after any write already queued, so it sees that save and keeps it. The next
-      // refresh (focus, or the next save) picks up anything else.
-      setRegistry((current) => (current === registryAtStart ? next : current));
-      setRevision((r) => r + 1);
+      const registryChanged = !registryRefreshUnchanged(registryAtStart, next);
+      const defsChanged = materialsUpdated || prefabsUpdated;
+      if (registryChanged || defsChanged) {
+        if (materialsUpdated) setMaterialDefs({ ...defs });
+        if (prefabsUpdated) setPrefabDefs({ ...pdefs });
+        // A save that landed while this refresh was reading is newer than `next`. The updater
+        // runs after any write already queued, so it sees that save and keeps it. The next
+        // refresh (focus, or the next save) picks up anything else.
+        if (registryChanged) {
+          setRegistry((current) => (current === registryAtStart ? next : current));
+        }
+        setRevision((r) => r + 1);
+      }
       // Browser-only: bake PNG thumbs for meshes that still show the glyph.
       const missingThumbs = next.assets.some(
         (a) => a.kind === 'mesh' && !a.meta?.previewPath,
       );
       if (missingThumbs) {
         void enqueueMissingMeshThumbnails(next, uploadMeshPreview, publicAssetUrl)
-          .then(async () => {
+          .then(async (uploaded) => {
+            if (!uploaded) return;
             try {
               const data = await fetchAssetRegistry();
               setRegistry(normalizeRegistry(data));
@@ -123,11 +229,7 @@ export function useRegistryRefresh({
         const resolveTexUrl = (id) => {
           const entry = next.assets.find((a) => a.id === id && a.kind === 'texture');
           if (!entry) return null;
-          const base = publicAssetUrl(entry.path);
-          if (!base) return null;
-          const v = Number(entry.updatedAt) || 0;
-          const sep = base.includes('?') ? '&' : '?';
-          return `${base}${sep}v=${v}`;
+          return versionedTextureUrl(entry.path, entry.updatedAt);
         };
         void enqueueMissingMaterialThumbnails(
           next,
@@ -148,7 +250,14 @@ export function useRegistryRefresh({
                   .map(async (m) => {
                     try {
                       const def = normalizeMaterialDefinition(await fetchMaterialDefinition(m.id));
-                      if (def) matDefs[m.id] = def;
+                      if (def) {
+                        const stamped = {
+                          ...def,
+                          updatedAt: Math.max(Number(def.updatedAt) || 0, Number(m.updatedAt) || 0),
+                        };
+                        matDefs[m.id] = stamped;
+                        rememberSharedMaterialDefinition(stamped);
+                      }
                     } catch {
                       /* ignore */
                     }
@@ -193,8 +302,15 @@ export function useRegistryRefresh({
     }
   }, [notify, registryRef, setRevision, prefabCacheRef, setRegistry, materialCacheRef, setMaterialDefs, setPrefabDefs]);
 
+  const [assetsReady, setAssetsReady] = useState(false);
   useEffect(() => {
-    refreshRegistry();
+    let live = true;
+    Promise.resolve(refreshRegistry()).finally(() => {
+      if (live) setAssetsReady(true);
+    });
+    return () => {
+      live = false;
+    };
   }, [refreshRegistry]);
 
   // External tooling (scripts /api/assets import) writes registry on disk while the
@@ -217,5 +333,6 @@ export function useRegistryRefresh({
 
   return {
     refreshRegistry,
+    assetsReady,
   };
 }

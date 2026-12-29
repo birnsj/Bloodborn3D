@@ -25,6 +25,20 @@ export function particleListLabel(entry, registry = null) {
 
 export { ASSET_FOLDERS };
 export const ASSET_DRAG_MIME = 'application/x-bloodbound-asset';
+
+/**
+ * Texture URL shared by catalog previews, editors, material loads, and the player.
+ * The `?v=` stamp is the texture-cache key; an unversioned copy of the same file
+ * would upload twice.
+ */
+export function versionedTextureUrl(path, updatedAt) {
+  const base = publicAssetUrl(path);
+  if (!base) return null;
+  const v = Number(updatedAt) || 0;
+  const sep = base.includes('?') ? '&' : '?';
+  return `${base}${sep}v=${v}`;
+}
+
 /** Present in dataTransfer.types during dragover (getData is empty until drop). */
 export const ASSET_DRAG_MIME_MATERIAL = 'application/x-bloodbound-asset-material';
 /** Present in dataTransfer.types during dragover for texture assets. */
@@ -57,7 +71,9 @@ export function toCatalogAsset(entry, materialDef = null, opts = {}) {
     kind: entry.kind,
     folder: entry.folder || folderForKind(entry.kind),
     path: entry.path,
-    url: publicAssetUrl(entry.path),
+    url: entry.kind === ASSET_KINDS.texture
+      ? versionedTextureUrl(entry.path, entry.updatedAt)
+      : publicAssetUrl(entry.path),
     originalName: entry.originalName,
     tags: entry.tags || [],
     meta: {
@@ -85,7 +101,7 @@ function buildPreview(entry, materialDef, opts = {}) {
   if (entry.kind === ASSET_KINDS.texture) {
     return {
       kind: 'image',
-      url: publicAssetUrl(entry.path),
+      url: versionedTextureUrl(entry.path, entry.updatedAt),
     };
   }
   if (entry.kind === ASSET_KINDS.material) {

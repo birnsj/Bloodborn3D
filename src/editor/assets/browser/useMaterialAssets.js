@@ -16,6 +16,12 @@ import {
   uploadMaterialPreview,
 } from '../../../io/assetFileApi.js';
 import { enqueueMaterialThumbnailBake } from '../materialThumbnailBake.js';
+import {
+  forgetSharedMaterialDefinition,
+  loadMaterialDefinition,
+  peekSharedMaterialDefinition,
+  rememberSharedMaterialDefinition,
+} from './useRegistryRefresh.js';
 
 export function useMaterialAssets({
   registry,
@@ -31,25 +37,19 @@ export function useMaterialAssets({
   const getMaterialDefinition = useCallback(async (id) => {
     if (!id) return null;
     if (materialCacheRef.current[id]) return materialCacheRef.current[id];
-    try {
-      let def;
-      try {
-        def = normalizeMaterialDefinition(await fetchMaterialDefinition(id));
-      } catch {
-        const entry = findAsset(registry, id);
-        if (!entry?.path) return null;
-        const res = await fetch(`/assets/${entry.path}`);
-        if (!res.ok) return null;
-        def = normalizeMaterialDefinition(await res.json());
-      }
-      if (def) {
-        materialCacheRef.current[id] = def;
-        setMaterialDefs((prev) => ({ ...prev, [id]: def }));
-      }
-      return def;
-    } catch {
-      return null;
+    const shared = peekSharedMaterialDefinition(id);
+    if (shared) {
+      materialCacheRef.current[id] = shared;
+      setMaterialDefs((prev) => ({ ...prev, [id]: shared }));
+      return shared;
     }
+    const entry = findAsset(registry, id) || { id, updatedAt: 0 };
+    const def = await loadMaterialDefinition(entry);
+    if (def) {
+      materialCacheRef.current[id] = def;
+      setMaterialDefs((prev) => ({ ...prev, [id]: def }));
+    }
+    return def;
   }, [registry, setMaterialDefs, materialCacheRef]);
 
   // What the renderer, previews and thumbnails use: an instance flattened with its parent.
@@ -67,6 +67,7 @@ export function useMaterialAssets({
     const def = normalizeMaterialDefinition(result.definition);
     if (def) {
       materialCacheRef.current[def.id] = def;
+      rememberSharedMaterialDefinition(def);
       setMaterialDefs((prev) => ({ ...prev, [def.id]: def }));
     }
     setRegistry(normalizeRegistry(result.registry));
@@ -96,6 +97,7 @@ export function useMaterialAssets({
           const nextDef = normalizeMaterialDefinition(baked.definition);
           if (nextDef) {
             materialCacheRef.current[nextDef.id] = nextDef;
+            rememberSharedMaterialDefinition(nextDef);
             setMaterialDefs((prev) => ({ ...prev, [nextDef.id]: nextDef }));
           }
         }
@@ -141,6 +143,7 @@ export function useMaterialAssets({
     const def = normalizeMaterialDefinition(result.definition);
     if (def) {
       materialCacheRef.current[def.id] = def;
+      rememberSharedMaterialDefinition(def);
       setMaterialDefs((prev) => ({ ...prev, [def.id]: def }));
     }
     setRegistry(normalizeRegistry(result.registry));
@@ -158,6 +161,7 @@ export function useMaterialAssets({
         const nextDef = normalizeMaterialDefinition(baked.definition);
         if (nextDef) {
           materialCacheRef.current[nextDef.id] = nextDef;
+          rememberSharedMaterialDefinition(nextDef);
           setMaterialDefs((prev) => ({ ...prev, [nextDef.id]: nextDef }));
         }
       }
@@ -191,6 +195,7 @@ export function useMaterialAssets({
     saveMaterialDefinition,
     forgetMaterialCache: (id) => {
       if (id) delete materialCacheRef.current[id];
+      forgetSharedMaterialDefinition(id);
     },
   };
 }

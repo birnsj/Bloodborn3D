@@ -1,6 +1,6 @@
 // Part of AssetBrowserProvider, grouped by concern. Called once from AssetBrowserContext.jsx.
 import { useCallback, useEffect } from 'react';
-import { listCatalogAssets } from '../../../assets/assetCatalog.js';
+import { listCatalogAssets, versionedTextureUrl } from '../../../assets/assetCatalog.js';
 import { findAsset } from '../../../assets/AssetRegistry.js';
 import { skyboxFromRegistryEntry } from '../../../skybox/SkyboxDefinition.js';
 import { setPreviewSkyLibrary } from '../../../runtime/previewSky.js';
@@ -25,12 +25,8 @@ export function useAssetLookups({
   const getTextureUrl = useCallback((id) => {
     const entry = findAsset(registry, id);
     if (!entry || entry.kind !== 'texture') return null;
-    const base = publicAssetUrl(entry.path);
-    if (!base) return null;
     // Cache-bust when texture bytes are replaced in-place (same path).
-    const v = Number(entry.updatedAt) || 0;
-    const sep = base.includes('?') ? '&' : '?';
-    return `${base}${sep}v=${v}`;
+    return versionedTextureUrl(entry.path, entry.updatedAt);
   }, [registry, revision]);
 
   const getAudioUrl = useCallback((id) => {

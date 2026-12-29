@@ -33,6 +33,7 @@ vi.mock('../editor/assets/prefabThumbnailBake.js', () => ({
 }));
 
 const api = await import('../io/assetFileApi.js');
+const { clearSharedDefinitionCaches } = await import('../editor/assets/browser/useRegistryRefresh.js');
 const { AssetBrowserProvider, useAssetBrowser } = await import('../editor/assets/AssetBrowserContext.jsx');
 const { EditorDialogProvider } = await import('../ui/dialogs/EditorDialogContext.jsx');
 const { EditorSettingsProvider } = await import('../editor/EditorSettingsContext.jsx');
@@ -97,12 +98,13 @@ afterEach(() => {
   container?.remove();
   root = null;
   container = null;
+  clearSharedDefinitionCaches();
 });
 
 const EXPECTED_KEYS = [
   'folders', 'folderMeta', 'folderTree', 'mutateFolders',
   'materialLibrary', 'setMaterialLibraryLayout', 'textureLibrary', 'setTextureLibraryLayout',
-  'registry', 'revision', 'materialDefs',
+  'registry', 'revision', 'assetsReady', 'materialDefs',
   'selectedAssetId', 'selectedAssetIds', 'selectedAsset', 'searchQuery', 'setSearchQuery',
   'selectAsset', 'selectAssetInList', 'clearSelection', 'queryAssets', 'beginAssetDrag', 'dragMime',
   'refreshRegistry', 'importTexture', 'replaceTexture', 'importMesh', 'importDerivedMeshGlb',
@@ -121,7 +123,7 @@ describe('AssetBrowserProvider assembled from its hooks', () => {
     for (const key of EXPECTED_KEYS) expect(value, key).toHaveProperty(key);
     const nonFunctions = new Set([
       'folders', 'folderMeta', 'folderTree', 'materialLibrary', 'textureLibrary', 'registry', 'revision',
-      'materialDefs', 'selectedAssetId', 'selectedAssetIds', 'selectedAsset', 'searchQuery', 'dragMime',
+      'assetsReady', 'materialDefs', 'selectedAssetId', 'selectedAssetIds', 'selectedAsset', 'searchQuery', 'dragMime',
       'prefabDefs', 'assetResolver', 'status',
     ]);
     for (const key of EXPECTED_KEYS) {
@@ -159,6 +161,7 @@ describe('AssetBrowserProvider assembled from its hooks', () => {
     expect(value.folderTree.length).toBeGreaterThan(0);
     expect(value.materialDefs.mat_a?.name).toBe('Mat A');
     expect(value.revision).toBeGreaterThan(0);
+    expect(value.assetsReady).toBe(true);
   });
 
   it('selection: select, range-select within a list, and clear', async () => {
@@ -195,6 +198,9 @@ describe('AssetBrowserProvider assembled from its hooks', () => {
     await mountProvider();
     expect(value.getTextureAsset('tex_a')?.url).toMatch(/v=5$/);
     expect(value.assetResolver.getTextureUrl('tex_a')).toMatch(/v=5$/);
+    await act(async () => { value.selectAsset('tex_a'); });
+    expect(value.selectedAsset?.url).toBe(value.assetResolver.getTextureUrl('tex_a'));
+    expect(value.selectedAsset?.preview?.url).toBe(value.assetResolver.getTextureUrl('tex_a'));
     expect(value.assetResolver.getTextureUrl('mat_a')).toBeNull();
     expect(value.assetResolver.getMeshUrl('tex_a')).toBeNull();
     expect(value.assetResolver.getTextureUrl('nope')).toBeNull();

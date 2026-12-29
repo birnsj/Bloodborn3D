@@ -81,7 +81,7 @@ describe('standalone player', () => {
     expect(texture, 'registry has a texture').toBeTruthy();
     expect(material, 'registry has a material').toBeTruthy();
     expect(lensflare, 'registry has a lensflare').toBeTruthy();
-    expect(resolver.getTextureUrl(texture.id)).toMatch(/^\/assets\//);
+    expect(resolver.getTextureUrl(texture.id)).toMatch(/^\/assets\/.+\?v=\d+$/);
     expect(resolver.getTextureAsset(texture.id).id).toBe(texture.id);
     const audio = assets.find((a) => a.kind === 'audio');
     if (audio) {

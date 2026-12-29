@@ -242,6 +242,12 @@ export function useDefinitionAssets({
     delete controllerCacheRef.current[id];
   }, []);
 
+  const clearDefinitionCaches = useCallback(() => {
+    lensflareCacheRef.current = {};
+    particleCacheRef.current = {};
+    controllerCacheRef.current = {};
+  }, []);
+
   return {
     createNewLensflare,
     duplicateLensflare,
@@ -252,6 +258,7 @@ export function useDefinitionAssets({
     saveParticleDefinition,
     getParticleDefinition,
     forgetDefinitionCache,
+    clearDefinitionCaches,
     createNewSkybox,
     duplicateSkybox,
     removeSkybox,

@@ -150,6 +150,8 @@ export class StaticMeshVisualMethods {
       });
     } catch (err) {
       console.warn('[BloodBound] static mesh build failed', actor?.id, err);
+      if (proxy.parent) proxy.parent.remove(proxy);
+      disposeObject(proxy);
       return;
     }
 

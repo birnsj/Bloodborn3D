@@ -5,6 +5,7 @@ import { AppMenuBar } from './AppMenuBar.jsx';
 import { WorkspaceNav } from './WorkspaceNav.jsx';
 import { LevelToolBar } from './LevelToolBar.jsx';
 import { StatusBar } from './StatusBar.jsx';
+import { EditorBootOverlay } from './EditorBootOverlay.jsx';
 import { MinimizedWindowTray } from './MinimizedWindowTray.jsx';
 import { PlaceholderWorkspace } from './PlaceholderWorkspace.jsx';
 import { EditorIdentityBar } from './EditorIdentityBar.jsx';
@@ -164,6 +165,7 @@ export function EditorShell() {
         <AcademyTourBanner />
         <AcademyTourCursor />
         <TutorialCoachMark />
+        <EditorBootOverlay />
       </div>
     </div>
   );

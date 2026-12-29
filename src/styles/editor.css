@@ -14005,3 +14005,45 @@ body.bb-dock-drag-through .dv-resize-container {
   gap: 8px;
 }
 
+.bb-editor-boot {
+  position: absolute;
+  inset: 0;
+  z-index: 4000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(8, 10, 14, 0.72);
+}
+
+.bb-editor-boot__panel {
+  width: min(420px, calc(100% - 48px));
+  padding: 18px 20px 16px;
+  border: 1px solid var(--bb-overlay-line, #2a3340);
+  background: var(--bb-bg-panel-elevated, #161b22);
+  color: var(--bb-text, #d7dee8);
+}
+
+.bb-editor-boot__title {
+  margin: 0 0 6px;
+  font-size: 15px;
+  color: var(--bb-text-bright, #f2f5f8);
+}
+
+.bb-editor-boot__label {
+  margin: 0 0 12px;
+  font-size: 12px;
+  color: var(--bb-text-muted, #9aa6b2);
+}
+
+.bb-editor-boot__track {
+  height: 8px;
+  overflow: hidden;
+  background: #0d1117;
+  border: 1px solid var(--bb-overlay-line, #2a3340);
+}
+
+.bb-editor-boot__fill {
+  height: 100%;
+  background: #3d8fd1;
+}
+

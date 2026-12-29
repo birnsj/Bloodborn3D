@@ -44,7 +44,8 @@ import {
 } from '../../io/projectsClient.js';
 import { listLevels, pickOpenLevelFile, pickSaveLevelFile } from '../../io/levelFileApi.js';
 import { refreshTree as refreshProjectArtTree } from '../projectArt/projectArtStore.js';
-import { restoreOrBootstrapProjectSession } from '../projectSessionBootstrap.js';
+import { bootstrapProjectEditorSession, restoreOrBootstrapProjectSession } from '../projectSessionBootstrap.js';
+import { isolateProjectAssetCaches } from '../assets/isolateProjectAssetCaches.js';
 import {
   filterRecentLevels,
   getRecentLevelsSnapshot,
@@ -235,7 +236,7 @@ export function AppMenuBar() {
     tourActive,
   } = useTutorials();
   const { alert, confirm, prompt, newMapSetup, createProjectSetup } = useEditorDialogs();
-  const { refreshRegistry, selectAsset } = useAssetBrowser();
+  const { refreshRegistry, selectAsset, clearSelection, resetProjectAssetCaches } = useAssetBrowser();
   const [activeProjectName, setActiveProjectName] = useState('BloodBound');
   const recentLevelEntries = useSyncExternalStore(
     subscribeRecentLevels,
@@ -336,6 +337,24 @@ export function AppMenuBar() {
 
   const afterProjectSwitch = useCallback(async (project, { statusMessage } = {}) => {
     setActiveProjectName(String(project?.name || 'BloodBound'));
+    // Drop the previous project's level so shared GPU objects have no live borrowers.
+    try {
+      clearSelection?.();
+      bootstrapProjectEditorSession({
+        applyLevelData,
+        selectAsset: () => {},
+        gridSize,
+        statusMessage: 'Switching project…',
+      });
+    } catch {
+      /* unload best-effort */
+    }
+    try {
+      await isolateProjectAssetCaches();
+      resetProjectAssetCaches?.();
+    } catch {
+      /* cache isolation best-effort */
+    }
     try {
       await refreshRegistry?.();
     } catch {
@@ -367,7 +386,7 @@ export function AppMenuBar() {
       onLoadFailed: (err) => notify(`Load failed: ${err.message}`),
     });
     if (restored.kind === 'loaded') notify(readyMsg);
-  }, [applyLevelData, loadLevelUnchecked, notify, refreshLevels, refreshRegistry, selectAsset]);
+  }, [applyLevelData, clearSelection, gridSize, loadLevelUnchecked, notify, refreshLevels, refreshRegistry, resetProjectAssetCaches, selectAsset]);
 
   const onOpenLevel = useCallback(async () => {
     let picked;

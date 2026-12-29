@@ -144,8 +144,12 @@ const persistGridPrefs = useCallback((partial) => {
   const loadLevelUnchecked = useCallback(async (name) => {
     setStatus(`Loading ${name}…`);
     // Pull fresh material JSON so disk edits (e.g. Reflective / roughness) apply.
-    try { await refreshRegistry?.(); } catch { /* non-fatal */ }
-    const data = await levelSourceRef.current.load(name);
+    // The level file can download while that refresh is in flight.
+    const refreshPromise = (async () => {
+      try { await refreshRegistry?.(); } catch { /* non-fatal */ }
+    })();
+    const dataPromise = levelSourceRef.current.load(name);
+    const [, data] = await Promise.all([refreshPromise, dataPromise]);
     const world = applyLevelData(data, {
       fileName: name,
       session: {

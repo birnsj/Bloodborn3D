@@ -105,6 +105,7 @@ export function EditorProvider({
   const [levelName, setLevelName] = useState('test-room.json');
   const [levels, setLevels] = useState([]);
   const [status, setStatusState] = useState('Ready');
+  const [startupReady, setStartupReady] = useState(startupLevel === null);
   const [gridSize, setGridSizeState] = useState(() => {
     const s = loadEditorSettings();
     return GRID_INCREMENTS.includes(s.gridSize) ? s.gridSize : DEFAULT_GRID_EDITOR_UNITS;
@@ -312,6 +313,9 @@ export function EditorProvider({
       })
       .catch((err) => {
         run.notify(`Init failed: ${err.message}`);
+      })
+      .finally(() => {
+        setStartupReady(true);
       });
   }, [startupLevel, applyLevelData, selectAsset, gridSize]);
 
@@ -768,6 +772,7 @@ export function EditorProvider({
     setLevelName,
     levels,
     status,
+    startupReady,
     setStatus,
     notify,
     gridSize,

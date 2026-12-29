@@ -9,7 +9,28 @@ import { disposeObjectTree } from '../../runtime/gpuResources.js';
 export const MESH_THUMB_SIZE = 256;
 
 const pendingIds = new Set();
+/** Mesh id → failure key. A later refresh skips the same path/stamp until retry or the asset changes. */
+const failedKeys = new Map();
 let queue = Promise.resolve();
+
+function meshThumbFailureKey(entry) {
+  return `${entry?.id || ''}|${entry?.path || ''}|${Number(entry?.updatedAt) || 0}`;
+}
+
+function meshThumbFailed(entry) {
+  return failedKeys.get(entry.id) === meshThumbFailureKey(entry);
+}
+
+/** Drop remembered thumbnail failures so the next bake can try again. */
+export function clearFailedMeshThumbnails() {
+  failedKeys.clear();
+}
+
+/** Forget one mesh failure and bake it again. */
+export function retryMeshThumbnailBake(entry, uploadMeshPreview, resolvePublicUrl) {
+  if (entry?.id) failedKeys.delete(entry.id);
+  return enqueueMeshThumbnailBake(entry, uploadMeshPreview, resolvePublicUrl);
+}
 
 /**
  * Render one frame of a mesh to a PNG Blob.
@@ -99,6 +120,7 @@ export function enqueueMeshThumbnailBake(entry, uploadMeshPreview, resolvePublic
   if (!entry?.id || entry.kind !== 'mesh') return Promise.resolve(null);
   if (entry.meta?.previewPath) return Promise.resolve(null);
   if (pendingIds.has(entry.id)) return Promise.resolve(null);
+  if (meshThumbFailed(entry)) return Promise.resolve(null);
 
   pendingIds.add(entry.id);
   queue = queue
@@ -107,10 +129,13 @@ export function enqueueMeshThumbnailBake(entry, uploadMeshPreview, resolvePublic
       const url = resolvePublicUrl(entry.path);
       if (!url) return null;
       const blob = await bakeMeshThumbnailBlob(url);
-      return uploadMeshPreview(entry.id, blob);
+      const uploaded = await uploadMeshPreview(entry.id, blob);
+      failedKeys.delete(entry.id);
+      return uploaded;
     })
     .catch((err) => {
-      // Non-fatal — keep the glyph thumb; next refresh can retry.
+      // Keep the glyph thumb. The same path/stamp is not retried on the next refresh.
+      failedKeys.set(entry.id, meshThumbFailureKey(entry));
       console.warn(`[mesh-thumb] ${entry.id}:`, err?.message || err);
       return null;
     })
@@ -120,13 +145,17 @@ export function enqueueMeshThumbnailBake(entry, uploadMeshPreview, resolvePublic
   return queue;
 }
 
-/** Enqueue bakes for every mesh missing previewPath. */
-export function enqueueMissingMeshThumbnails(registry, uploadMeshPreview, resolvePublicUrl) {
+/**
+ * Enqueue bakes for every mesh missing previewPath.
+ * @returns {Promise<boolean>} true when at least one preview uploaded
+ */
+export async function enqueueMissingMeshThumbnails(registry, uploadMeshPreview, resolvePublicUrl) {
   const assets = Array.isArray(registry?.assets) ? registry.assets : [];
-  let last = Promise.resolve(null);
+  const jobs = [];
   for (const entry of assets) {
     if (entry?.kind !== 'mesh' || entry.meta?.previewPath) continue;
-    last = enqueueMeshThumbnailBake(entry, uploadMeshPreview, resolvePublicUrl);
+    jobs.push(enqueueMeshThumbnailBake(entry, uploadMeshPreview, resolvePublicUrl));
   }
-  return last;
+  const results = await Promise.all(jobs);
+  return results.some(Boolean);
 }

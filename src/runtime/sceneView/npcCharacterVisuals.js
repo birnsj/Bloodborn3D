@@ -44,6 +44,7 @@ export class NpcCharacterVisualMethods {
 
     const characterId = comp?.characterId ? String(comp.characterId) : '';
     if (!characterId) return;
+    marker.userData.characterPending = true;
 
     const visualEpoch = this._actorMeshes.get(actor.id)?.visualEpoch;
     const resolveCharacter = this.resolveCharacter || null;
@@ -106,6 +107,8 @@ export class NpcCharacterVisualMethods {
       if (this.selectedActorIds?.includes(actor.id)) {
         this.setSelection(this.selectedActorIds, actor.world);
       }
-    })();
+    })().finally(() => {
+      marker.userData.characterPending = false;
+    });
   }
 }

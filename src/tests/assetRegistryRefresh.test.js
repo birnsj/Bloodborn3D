@@ -16,6 +16,7 @@ vi.mock('../io/assetFileApi.js', () => ({
 }));
 
 const { fetchAssetRegistry, updateSkybox } = await import('../io/assetFileApi.js');
+const { clearSharedDefinitionCaches } = await import('../editor/assets/browser/useRegistryRefresh.js');
 const { AssetBrowserProvider, useAssetBrowser } = await import('../editor/assets/AssetBrowserContext.jsx');
 const { EditorDialogProvider } = await import('../ui/dialogs/EditorDialogContext.jsx');
 const { EditorSettingsProvider } = await import('../editor/EditorSettingsContext.jsx');
@@ -83,6 +84,7 @@ describe('AssetBrowserProvider registry refresh', () => {
     container?.remove();
     root = null;
     container = null;
+    clearSharedDefinitionCaches();
   });
 
   it('a refresh that read the registry before a save does not overwrite the save', async () => {

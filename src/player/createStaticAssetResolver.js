@@ -11,6 +11,7 @@ import { isMaterialInstance, resolveMaterialInstance } from '../materials/materi
 import { normalizePrefabDefinition } from '../prefabs/PrefabDefinition.js';
 import { isPrefabInstance, resolvePrefabInstance } from '../prefabs/prefabInstance.js';
 import { normalizeParticleSystemDefinition } from '../particles/ParticleSystemDefinition.js';
+import { versionedTextureUrl } from '../assets/assetCatalog.js';
 import { publicAssetUrl } from '../io/assetFileApi.js';
 import { skyboxFromRegistryEntry } from '../skybox/SkyboxDefinition.js';
 import { normalizeLensflareDefinition } from '../lensflare/LensflareDefinition.js';
@@ -47,7 +48,7 @@ export async function createStaticAssetResolver({
   const getTextureUrl = (id) => {
     const entry = findAsset(registry, id);
     if (!entry || entry.kind !== 'texture') return null;
-    return publicAssetUrl(entry.path);
+    return versionedTextureUrl(entry.path, entry.updatedAt);
   };
 
   const getAudioUrl = (id) => {

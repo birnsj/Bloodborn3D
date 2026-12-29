@@ -7,7 +7,6 @@ import {
 import {
   createPrefab,
   fetchAssetRegistry,
-  fetchPrefabDefinition,
   publicAssetUrl,
   updatePrefab,
   uploadPrefabPreview,
@@ -17,6 +16,12 @@ import {
   prefabDefinitionForDuplicate,
 } from '../../../prefabs/PrefabDefinition.js';
 import { enqueuePrefabThumbnailBake } from '../prefabThumbnailBake.js';
+import {
+  forgetSharedPrefabDefinition,
+  loadPrefabDefinition,
+  peekSharedPrefabDefinition,
+  rememberSharedPrefabDefinition,
+} from './useRegistryRefresh.js';
 
 export function usePrefabAssets({
   registry,
@@ -33,25 +38,19 @@ export function usePrefabAssets({
   const getPrefabDefinition = useCallback(async (id) => {
     if (!id) return null;
     if (prefabCacheRef.current[id]) return prefabCacheRef.current[id];
-    try {
-      let def;
-      try {
-        def = normalizePrefabDefinition(await fetchPrefabDefinition(id));
-      } catch {
-        const entry = findAsset(registry, id);
-        if (!entry?.path) return null;
-        const res = await fetch(`/assets/${entry.path}`);
-        if (!res.ok) return null;
-        def = normalizePrefabDefinition(await res.json());
-      }
-      if (def) {
-        prefabCacheRef.current[id] = def;
-        setPrefabDefs((prev) => ({ ...prev, [id]: def }));
-      }
-      return def;
-    } catch {
-      return null;
+    const shared = peekSharedPrefabDefinition(id);
+    if (shared) {
+      prefabCacheRef.current[id] = shared;
+      setPrefabDefs((prev) => ({ ...prev, [id]: shared }));
+      return shared;
     }
+    const entry = findAsset(registry, id) || { id, updatedAt: 0 };
+    const def = await loadPrefabDefinition(entry);
+    if (def) {
+      prefabCacheRef.current[id] = def;
+      setPrefabDefs((prev) => ({ ...prev, [id]: def }));
+    }
+    return def;
   }, [registry, prefabCacheRef, setPrefabDefs]);
 
   const getPrefabDefinitionSync = useCallback((id) => {
@@ -71,6 +70,7 @@ export function usePrefabAssets({
     const def = normalizePrefabDefinition(result.definition);
     if (def) {
       prefabCacheRef.current[def.id] = def;
+      rememberSharedPrefabDefinition(def);
       setPrefabDefs((prev) => ({ ...prev, [def.id]: def }));
     }
     setRegistry(normalizeRegistry(result.registry));
@@ -114,6 +114,7 @@ export function usePrefabAssets({
     const def = normalizePrefabDefinition(result.definition);
     if (def) {
       prefabCacheRef.current[def.id] = def;
+      rememberSharedPrefabDefinition(def);
       setPrefabDefs((prev) => ({ ...prev, [def.id]: def }));
     }
     setRegistry(normalizeRegistry(result.registry));
@@ -130,6 +131,7 @@ export function usePrefabAssets({
     duplicatePrefab,
     forgetPrefabCache: (id) => {
       if (id) delete prefabCacheRef.current[id];
+      forgetSharedPrefabDefinition(id);
     },
   };
 }

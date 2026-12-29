@@ -213,6 +213,7 @@ describe('dialogs never reload or replace the authored world (C1)', () => {
     expect(io.loadLevelFile).toHaveBeenCalledTimes(1);
     expect(io.loadLevelFile).toHaveBeenCalledWith('test-room.json');
     expect(actorIds()).toEqual(['a', 'b', 'c']);
+    expect(editor().startupReady).toBe(true);
   });
 
   it('prefers the last loaded level from Open Recent on startup', async () => {
@@ -230,6 +231,7 @@ describe('dialogs never reload or replace the authored world (C1)', () => {
     await mount({ startupLevel: null });
     expect(io.loadLevelFile).not.toHaveBeenCalled();
     expect(editor().world).toBeNull();
+    expect(editor().startupReady).toBe(true);
   });
 
   it('boots an empty starter session when this project has no game map', async () => {

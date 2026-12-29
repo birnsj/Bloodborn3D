@@ -3,7 +3,7 @@
 // editor already holds, or dropping it again places the old piece.
 import { createElement, act } from 'react';
 import { createRoot } from 'react-dom/client';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const server = vi.hoisted(() => ({ registry: null, definitions: {}, fetched: [] }));
 
@@ -17,7 +17,7 @@ vi.mock('../io/assetFileApi.js', async (original) => ({
 }));
 vi.mock('../editor/assets/prefabThumbnailBake.js', () => ({ enqueueMissingPrefabThumbnails: async () => {} }));
 
-const { useRegistryRefresh } = await import('../editor/assets/browser/useRegistryRefresh.js');
+const { clearSharedDefinitionCaches, useRegistryRefresh } = await import('../editor/assets/browser/useRegistryRefresh.js');
 
 const prefab = (id, updatedAt, name) => ({ schemaVersion: 1, id, name, type: 'prefab', actors: [], updatedAt });
 
@@ -53,6 +53,10 @@ async function mount() {
 }
 
 describe('registry refresh and cached prefabs', () => {
+  afterEach(() => {
+    clearSharedDefinitionCaches();
+  });
+
   it('re-reads a prefab that was rewritten on disk', async () => {
     publish(prefab('prefab_arch', 1000, 'Arch_256x256x32'));
     const app = await mount();
