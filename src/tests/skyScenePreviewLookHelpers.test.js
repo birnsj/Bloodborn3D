@@ -8,9 +8,6 @@ import {
   applySkyScenePreviewClipPlanes,
   attachSkyScenePreviewLookHelpers,
   createSkyScenePreviewLookHelpers,
-  ensureSkySceneViewportFraming,
-  isInflatedSkyScenePane,
-  skyScenePreviewHomePose,
 } from '../editor/skybox/skyScenePreviewLookHelpers.js';
 
 describe('skyScenePreviewLookHelpers', () => {
@@ -53,54 +50,6 @@ describe('skyScenePreviewLookHelpers', () => {
     });
     helpers.dispose();
     expect(helpers.root.removeFromParent).toHaveBeenCalled();
-  });
-
-  it('keeps Level-meter cameras and re-homes leftover ×100 framing', () => {
-    const home = skyScenePreviewHomePose('perspective');
-    expect(home.position).toEqual([6, 5, 8]);
-    expect(home.frustumSize).toBe(12);
-    expect(isInflatedSkyScenePane({
-      position: [6, 5, 8],
-      target: [0, 1.5, 0],
-      frustumSize: 12,
-      cameraMode: 'perspective',
-    })).toBe(false);
-    expect(isInflatedSkyScenePane({
-      ...home,
-      cameraMode: 'perspective',
-    })).toBe(false);
-    expect(isInflatedSkyScenePane({
-      position: [3500, 2200, 4500],
-      target: [0, 100, 0],
-      frustumSize: 500,
-      cameraMode: 'perspective',
-    })).toBe(true);
-    const meter = {
-      layoutMode: 'single',
-      panes: [{
-        id: 'pane-0',
-        cameraMode: 'perspective',
-        position: [6, 5, 8],
-        target: [0, 1.5, 0],
-        frustumSize: 12,
-      }],
-    };
-    expect(ensureSkySceneViewportFraming(meter)).toBe(meter);
-    const inflated = {
-      layoutMode: 'single',
-      panes: [{
-        id: 'pane-0',
-        cameraMode: 'perspective',
-        position: [3500, 2200, 4500],
-        target: [0, 100, 0],
-        frustumSize: 500,
-      }],
-    };
-    const framed = ensureSkySceneViewportFraming(inflated);
-    expect(framed).not.toBe(inflated);
-    expect(framed.panes[0].frustumSize).toBe(home.frustumSize);
-    expect(framed.panes[0].position[0]).toBe(home.position[0]);
-    expect(ensureSkySceneViewportFraming(framed)).toBe(framed);
   });
 
   it('widens camera far for the 80 m wire dome', () => {

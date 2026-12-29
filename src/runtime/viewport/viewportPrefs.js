@@ -435,7 +435,7 @@ export function clampViewportPrefs(partial = {}) {
 }
 
 /**
- * `storageKey` lets a nested viewport (see editor/viewport/viewportScope.js) keep its own prefs.
+ * `storageKey` lets another viewport keep its own prefs.
  * Omitted, it reads and writes the Level editor's key, and only that key has the v1 migration.
  */
 export function loadViewportPrefs(storageKey = null) {

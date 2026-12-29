@@ -6,6 +6,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createElement as h } from 'react';
 import { cleanupMounted, mount } from './helpers/reactTestUtils.js';
+import { publishAssetStatus } from '../editor/assets/assetStatusBridge.js';
 
 const fake = vi.hoisted(() => ({
   editor: {
@@ -31,6 +32,21 @@ afterEach(async () => {
 });
 
 describe('StatusBar workspace labels', () => {
+  it('shows Asset Browser messages while the status bar is mounted', async () => {
+    const setStatus = vi.fn();
+    fake.editor.setStatus = setStatus;
+    try {
+      const { unmount } = await mount(h(StatusBar));
+      publishAssetStatus('Placed “Crate” in the Prefab.');
+      expect(setStatus).toHaveBeenCalledWith('Placed “Crate” in the Prefab.');
+      await unmount();
+      publishAssetStatus('ignored');
+      expect(setStatus).toHaveBeenCalledTimes(1);
+    } finally {
+      delete fake.editor.setStatus;
+    }
+  });
+
   it('shows the Level map and world while the Level Editor is open', async () => {
     fake.layout.workspace = 'level';
     const { container } = await mount(h(StatusBar));

@@ -34,10 +34,6 @@ export function usePlacementAndPrefabs({
   world,
   /** When set, place helpers prefer `worldRef.current` (and optional `options.world`) over the render-time `world`. */
   worldRef = null,
-  // False inside a sky scene editor, which may not hold a Skybox actor.
-  allowSkyboxActor = true,
-  // Used when a Skybox asset is dropped into a sky scene: set World Settings sky instead of an actor.
-  updateWorldScene = null,
 }) {
 const resolvePlaceWorld = (options = {}) => options.world || worldRef?.current || world;
 
@@ -203,25 +199,7 @@ const placeMeshAsset = useCallback((asset, position, options = {}) => {
   const placeEnvironment = useCallback((envType = 'water2', position, options = {}) => {
     if (!world || mode === 'play') return null;
     if (rejectIfActiveLayerLocked('place')) return null;
-    if (envType === 'skybox') {
-      if (!allowSkyboxActor) {
-        // Sky scenes refuse nested Skybox actors (would recurse as a backdrop). A drop still
-        // applies the asset as this scene's World Settings sky so the nest viewport shows it.
-        const assetId = options.skyboxAssetId || null;
-        if (!assetId) {
-          notify?.('Pick a Skybox asset to set this sky scene\'s sky.', { dialog: false });
-          return null;
-        }
-        if (typeof updateWorldScene !== 'function') {
-          notify?.('A sky scene cannot hold a Skybox actor.', { dialog: false });
-          return null;
-        }
-        updateWorldScene({ skyboxAssetId: assetId }, { label: 'Set sky scene sky' });
-        notify?.(`Sky scene sky set to ${assetId}`, { dialog: false });
-        return null;
-      }
-      return placeSkyboxActor(position, options);
-    }
+    if (envType === 'skybox') return placeSkyboxActor(position, options);
     const snap = options.gridSnap ?? gridSnapRef.current;
     const g = snap ? (options.gridSize ?? gridRef.current) : 1;
     const actor = createEnvironmentActor({
@@ -246,7 +224,7 @@ const placeMeshAsset = useCallback((asset, position, options = {}) => {
       { selectIds: [actor.id] },
     );
     return actor;
-  }, [world, mode, executeCommand, placeSkyboxActor, allowSkyboxActor, notify, updateWorldScene]);
+  }, [world, mode, executeCommand, placeSkyboxActor]);
 
   const placePrimitiveMesh = useCallback((primitive = 'box', position, options = {}) => {
     if (!world || mode === 'play') return null;

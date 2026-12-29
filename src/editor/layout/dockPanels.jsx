@@ -5,8 +5,6 @@ import { LevelContentBrowserSplit } from './LevelContentBrowserSplit.jsx';
 import { AssetViewer } from './AssetViewer.jsx';
 import { Viewport } from '../Viewport.jsx';
 import { LayersPanel } from './LayersPanel.jsx';
-import { useEditor } from '../EditorContext.jsx';
-import { SKY_SCENE_VIEWPORT_SCOPE, ViewportScopeProvider } from '../viewport/viewportScope.js';
 
 function DockPanelShell({ children, className = '' }) {
   return (
@@ -17,20 +15,12 @@ function DockPanelShell({ children, className = '' }) {
 }
 
 export function ViewportDockPanel() {
-  const { isSkyScene } = useEditor();
-  const body = (
+  return (
     <DockPanelShell className="bb-dock-panel--viewport">
       <div className="bb-viewport-dock-stack">
         <Viewport />
       </div>
     </DockPanelShell>
-  );
-  // While editing a sky scene in the shell, keep pane/camera prefs off the Level key.
-  if (!isSkyScene) return body;
-  return (
-    <ViewportScopeProvider value={SKY_SCENE_VIEWPORT_SCOPE}>
-      {body}
-    </ViewportScopeProvider>
   );
 }
 

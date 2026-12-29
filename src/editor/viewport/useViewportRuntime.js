@@ -17,7 +17,6 @@ import { applyViewportShellSize } from './applyViewportShellSize.js';
 export function useViewportRuntime({
   attachCanvas,
   layout,
-  viewportStorageKey,
   setShellSize,
   setMarqueeScreen,
   shellRef,
@@ -203,7 +202,7 @@ export function useViewportRuntime({
         viewportPrefsRef.current,
         runtime.sceneView,
         controls.target,
-      ), viewportStorageKey);
+      ));
       controls.dispose();
       runtime.dispose();
       orbitRef.current = null;
@@ -211,5 +210,5 @@ export function useViewportRuntime({
       flyModeRef.current = false;
       lookRef.current.active = false;
     };
-  }, [attachCanvas, viewportStorageKey]);
+  }, [attachCanvas]);
 }

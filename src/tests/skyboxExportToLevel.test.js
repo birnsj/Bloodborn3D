@@ -14,7 +14,6 @@ import { normalizeAssetEntry } from '../assets/AssetRegistry.js';
 const state = {
   world: null,
   mode: 'edit',
-  isSkyScene: false,
   placeEnvironment: null,
   registry: null,
   saveSkyboxDefinition: null,
@@ -29,11 +28,7 @@ vi.mock('../editor/EditorContext.jsx', () => ({
     placeEnvironment: state.placeEnvironment,
     placeMeshAsset: () => null,
     placePrefabAsset: async () => null,
-    isSkyScene: state.isSkyScene,
-    beginSkySceneSession: async () => null,
-    endSkySceneSession: async () => null,
     saveLevel: async () => {},
-    saveSkySceneAs: async () => null,
     levelName: null,
     isDirty: false,
     runtimeRef: { current: null },
@@ -137,7 +132,6 @@ beforeEach(() => {
   state.registry = registryWith(draftDef, otherDef);
   state.world = { actors: [] };
   state.mode = 'edit';
-  state.isSkyScene = false;
   state.placeEnvironment = vi.fn(() => ({ id: 'actor_sky' }));
   state.saveSkyboxDefinition = vi.fn(async () => ({}));
   state.setStatus = vi.fn();
@@ -219,11 +213,5 @@ describe('Skybox workspace: Export to level', () => {
     state.mode = 'play';
     await mount();
     expect(exportButton().disabled).toBe(true);
-  });
-
-  it('stays available while Sky Works edits its own map (Level stays on the game map)', async () => {
-    state.isSkyScene = true;
-    await mount();
-    expect(exportButton().disabled).toBe(false);
   });
 });

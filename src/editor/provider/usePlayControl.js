@@ -3,7 +3,6 @@ import { loadEditorSettings } from '../editorSettingsPrefs.js';
 import { clearFaceTextureIntent } from '../projectArt/faceTextureIntent.js';
 import { closeExternalPlayWindow, isExternalPlayActive, openExternalPlayWindow, unsavedAssetsPlayNotice } from '../play/externalPlayWindow.js';
 import { listDirtySaveAllModules } from '../saveAllRegistry.js';
-import { isSkyWorksMapEditing } from '../ownedMap/skyWorksMapEditingStore.js';
 
 // Play (in-editor or external window) and Stop. Moved verbatim out of EditorContext.jsx.
 export function usePlayControl({
@@ -20,7 +19,6 @@ export function usePlayControl({
   notify,
   worldRef,
   levelNameRef,
-  isSkyScene,
 }) {
   const endExternalPlayUi = useCallback(() => {
     setMode('edit');
@@ -29,10 +27,6 @@ export function usePlayControl({
   }, [bump, setStatus]);
 
   const play = useCallback(async () => {
-    if (isSkyScene || isSkyWorksMapEditing()) {
-      setStatus('Play is not available in the sky scene editor');
-      return;
-    }
     const runtime = runtimeRef.current;
     // A second click while Rapier is still initializing must not start another session.
     if (!runtime || runtime.isPlayActive || isExternalPlayActive()) return;
@@ -71,7 +65,7 @@ export function usePlayControl({
       setMode('edit');
       notify(`Play failed: ${err.message}`);
     }
-  }, [notify, setStatus, setTool, endExternalPlayUi, isSkyScene]);
+  }, [notify, setStatus, setTool, endExternalPlayUi]);
 
   const stop = useCallback(() => {
     const runtime = runtimeRef.current;

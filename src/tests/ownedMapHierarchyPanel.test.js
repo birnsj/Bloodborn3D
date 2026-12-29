@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { createElement as h, useEffect, useState } from 'react';
 import { buttonByText, cleanupMounted, click, mount } from './helpers/reactTestUtils.js';
 import { createOwnedMapSession } from '../editor/ownedMap/ownedMapSession.js';
-import { PrefabHierarchyPanel } from '../editor/prefabs/PrefabHierarchyPanel.jsx';
+import { OwnedMapHierarchyPanel } from '../editor/ownedMap/OwnedMapHierarchyPanel.jsx';
 
 const { EditorDialogProvider } = await import('../ui/dialogs/EditorDialogContext.jsx');
 const { EditorContextMenuProvider } = await import('../ui/contextMenu/EditorContextMenu.jsx');
@@ -15,7 +15,7 @@ afterEach(async () => {
 function Harness({ session }) {
   const [snap, setSnap] = useState(() => session.snapshot());
   useEffect(() => session.subscribe(() => setSnap(session.snapshot())), [session]);
-  return h(PrefabHierarchyPanel, {
+  return h(OwnedMapHierarchyPanel, {
     session,
     world: snap.world,
     selectedActorIds: snap.selectedActorIds,
@@ -29,7 +29,7 @@ async function mountHierarchy(session) {
   );
 }
 
-describe('prefab editor hierarchy panel', () => {
+describe('owned map hierarchy panel', () => {
   it('shows the character-style toolbar and adds a folder under the selection', async () => {
     const session = createOwnedMapSession();
     session.loadEmpty('Prefab');

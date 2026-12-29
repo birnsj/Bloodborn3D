@@ -30,7 +30,8 @@ import {
 import { createOwnedMapSession } from '../ownedMap/ownedMapSession.js';
 import { OwnedMapInspector } from '../ownedMap/OwnedMapInspector.jsx';
 import { PrefabEditorPreview } from './PrefabEditorPreview.jsx';
-import { PrefabHierarchyPanel } from './PrefabHierarchyPanel.jsx';
+import { OwnedMapHierarchyPanel } from '../ownedMap/OwnedMapHierarchyPanel.jsx';
+import { useOwnedMapHotkeys } from '../ownedMap/useOwnedMapHotkeys.js';
 import { PrefabWeaponPanel } from './PrefabWeaponPanel.jsx';
 import { PrefabParentMenu } from './PrefabParentMenu.jsx';
 import { prefabDefinitionFromOwnedWorld } from './prefabEditorCapture.js';
@@ -57,7 +58,6 @@ export function PrefabEditorDockPanel({ api }) {
     savePrefabDefinition,
     notify,
     setStatus,
-    assetResolver,
   } = useAssetBrowser();
   const { prompt } = useEditorDialogs();
   const rootRef = useRef(null);
@@ -234,19 +234,7 @@ export function PrefabEditorDockPanel({ api }) {
     redo: () => session.redo(),
   });
 
-  useEffect(() => {
-    const onKey = (e) => {
-      if (!(e.target instanceof Node) || !rootRef.current?.contains(e.target)) return;
-      const key = e.key.toLowerCase();
-      if (key === 'delete' || key === 'backspace') {
-        if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-        e.preventDefault();
-        session.deleteSelected();
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [session]);
+  useOwnedMapHotkeys({ rootRef, session });
 
   const selectPrefab = useCallback(async (id) => {
     if (!(await allowAssetChange('prefabEditor'))) return;
@@ -346,8 +334,10 @@ export function PrefabEditorDockPanel({ api }) {
     <div className="bb-dock-panel bb-dock-panel--prefab-editor" ref={rootRef} tabIndex={-1}>
       <div className="bb-dock-panel__fill bb-prefab-editor-dock">
         <div className="bb-prefab-editor">
-          <aside className="bb-prefab-editor__hierarchy">
-            <PrefabHierarchyPanel
+          <aside className="bb-owned-map-hierarchy-pane">
+            <OwnedMapHierarchyPanel
+              collapseKey="prefabEditor.hierarchy"
+              rootLabel="prefab"
               session={session}
               world={mapSnap.world}
               selectedActorIds={mapSnap.selectedActorIds}
@@ -359,7 +349,6 @@ export function PrefabEditorDockPanel({ api }) {
             world={mapSnap.world}
             revision={mapSnap.revision}
             selectedActorIds={mapSnap.selectedActorIds}
-            assetResolver={assetResolver}
             prefabId={prefabId}
           />
           <div className="bb-prefab-editor__sidebar">

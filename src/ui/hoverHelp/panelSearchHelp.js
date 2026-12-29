@@ -40,9 +40,9 @@ export const PANEL_SEARCH_HELP = {
     title: 'Search hierarchy',
     body: 'Filters the pawn hierarchy by node name. Matching parents stay visible.',
   },
-  'prefab.hierarchySearch': {
+  'ownedMap.hierarchySearch': {
     title: 'Search hierarchy',
-    body: 'Filters the prefab hierarchy by actor name. Matching parents stay visible.',
+    body: 'Filters this hierarchy by actor name. Matching parents stay visible.',
   },
   'characters.inspectorSearch': {
     title: 'Search inspector',

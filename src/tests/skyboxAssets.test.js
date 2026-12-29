@@ -240,7 +240,6 @@ describe('Skybox grid and snap controls', () => {
     expect(panel.indexOf('<SkyboxToolBar />')).toBeLessThan(panel.indexOf('className="bb-skybox-editor"'));
     expect(panel).not.toContain('bb-skybox-editor__switch');
     expect(panel).toContain('useSkyWorksOwnedMap');
-    expect(panel).not.toContain('beginSkySceneSession');
     expect(panel).not.toContain('GridSnapControls');
     expect(panel).not.toContain('skyboxEditor.gridSnap');
   });

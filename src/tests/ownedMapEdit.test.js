@@ -1,13 +1,15 @@
 import { describe, expect, it, vi } from 'vitest';
+import { Scene } from 'three';
+import { BrushGizmo } from '../runtime/BrushGizmo.js';
 import {
-  beginSkySceneGizmoDrag,
-  endSkySceneGizmoDrag,
-  pickSkySceneActor,
-  refreshSkyScenePreviewActors,
-  syncSkyScenePreviewGizmo,
-} from '../editor/skybox/skyScenePreviewEdit.js';
+  beginOwnedMapGizmoDrag,
+  endOwnedMapGizmoDrag,
+  pickOwnedMapActor,
+  refreshOwnedMapActors,
+  syncOwnedMapGizmo,
+} from '../editor/ownedMap/ownedMapEdit.js';
 
-describe('skyScenePreviewEdit', () => {
+describe('ownedMapEdit', () => {
   it('syncs Select-tool gizmo options onto the Preview SceneView', () => {
     const order = [];
     const view = {
@@ -16,11 +18,11 @@ describe('skyScenePreviewEdit', () => {
       setPivotEditMode: vi.fn(() => { order.push('pivot'); }),
       setScaleHandleStyle: vi.fn(() => { order.push('scaleStyle'); }),
     };
-    syncSkyScenePreviewGizmo(view, {
+    syncOwnedMapGizmo(view, {
       transformMode: 'rotate',
       gizmoSpace: 'local',
       pivotEditMode: false,
-      scaleHandleStyle: 'gizmo',
+      scaleHandleStyle: 'face',
     });
     expect(view.setTransformMode).toHaveBeenCalledWith('rotate');
     expect(view.setGizmoSpace).toHaveBeenCalledWith('local');
@@ -30,6 +32,18 @@ describe('skyScenePreviewEdit', () => {
     expect(order.at(-1)).toBe('transform');
   });
 
+  it('gives brushes the axis scale gizmo on the first R press', () => {
+    const gizmo = new BrushGizmo(new Scene());
+    gizmo._hasBrushSize = true;
+    syncOwnedMapGizmo({
+      setScaleHandleStyle: (style) => gizmo.setScaleHandleStyle(style),
+      setTransformMode: (mode) => gizmo.setMode(mode),
+    }, { transformMode: 'scale', scaleHandleStyle: 'face' });
+    expect(gizmo.resizeGroup.visible).toBeFalsy();
+    expect(gizmo.scaleGroup.visible).toBe(true);
+    gizmo.dispose?.();
+  });
+
   it('refreshes Preview actor groups from the world', () => {
     const actor = { id: 'a1' };
     const view = {
@@ -37,7 +51,7 @@ describe('skyScenePreviewEdit', () => {
       setSelection: vi.fn(),
     };
     const world = { getActor: vi.fn((id) => (id === 'a1' ? actor : null)) };
-    refreshSkyScenePreviewActors(view, world, ['a1', 'missing']);
+    refreshOwnedMapActors(view, world, ['a1', 'missing']);
     expect(view.updateActorTransform).toHaveBeenCalledWith(actor);
     expect(view.setSelection).toHaveBeenCalledWith(['a1', 'missing'], world);
   });
@@ -46,7 +60,7 @@ describe('skyScenePreviewEdit', () => {
     const selectActor = vi.fn();
     const sceneView = { pickActorId: vi.fn(() => 'actor_1') };
     const e = { altKey: false, shiftKey: true, ctrlKey: false, metaKey: false };
-    expect(pickSkySceneActor(e, {
+    expect(pickOwnedMapActor(e, {
       sceneView,
       camera: {},
       nx: 0,
@@ -59,7 +73,7 @@ describe('skyScenePreviewEdit', () => {
   it('clears selection on empty click without modifiers', () => {
     const selectActor = vi.fn();
     const sceneView = { pickActorId: vi.fn(() => null) };
-    expect(pickSkySceneActor({ shiftKey: false }, {
+    expect(pickOwnedMapActor({ shiftKey: false }, {
       sceneView,
       camera: {},
       nx: 0,
@@ -103,7 +117,7 @@ describe('skyScenePreviewEdit', () => {
       pointerId: 1,
       currentTarget: { setPointerCapture: vi.fn(), releasePointerCapture: vi.fn() },
     };
-    const started = beginSkySceneGizmoDrag(e, {
+    const started = beginOwnedMapGizmoDrag(e, {
       world: { getActor: () => actor },
       sceneView,
       camera: {},
@@ -117,7 +131,7 @@ describe('skyScenePreviewEdit', () => {
     expect(started).toBe(true);
     expect(dragRef.current.type).toBe('move');
     expect(gizmo.beginDrag).toHaveBeenCalled();
-    endSkySceneGizmoDrag({
+    endOwnedMapGizmoDrag({
       world: { getActor: () => actor },
       sceneView,
       drag: dragRef.current,

@@ -5,9 +5,23 @@ import {
 } from '../../assets/assetCatalog.js';
 import { ASSET_KINDS, findAsset, isSkyImageAsset } from '../../assets/AssetRegistry.js';
 import { skyboxFromRegistryEntry } from '../../skybox/SkyboxDefinition.js';
+import {
+  dataTransferHasOwnedMapDrop,
+  ownedMapDropFromDataTransfer,
+} from '../ownedMap/ownedMapPlacement.js';
 
-/** Kinds that place into the sky scene Level world when dropped on the Skybox Preview. */
-export const SKY_PREVIEW_PLACEABLE_KINDS = Object.freeze(['mesh', 'prefab', 'particle']);
+/** Skyboxes and sky textures change the draft look instead of placing an actor. */
+export const SKY_SCENE_DROP_OPTIONS = Object.freeze({
+  targetLabel: 'sky scene',
+  ignoreKinds: Object.freeze(['skybox', 'texture']),
+});
+
+/** True when a drag may place onto the sky scene. Look drops are left to the stage. */
+export function dataTransferHasSkySceneDrop(dataTransfer) {
+  const types = [...(dataTransfer?.types || [])];
+  if (types.includes(ASSET_DRAG_MIME_SKYBOX) || types.includes(ASSET_DRAG_MIME_TEXTURE)) return false;
+  return dataTransferHasOwnedMapDrop(dataTransfer);
+}
 
 /** True when the drag can set the Preview sky or place a mesh/prefab into the sky scene. */
 export function dataTransferHasSkyPreviewDrop(dataTransfer) {
@@ -81,37 +95,9 @@ export function skyPreviewDropFromDataTransfer(dataTransfer, registry) {
 }
 
 /**
- * Resolve a mesh/prefab to place into the sky scene from an Asset Viewer drop on the Preview.
- * Returns null when the payload is not a placeable (caller should try sky look drop first).
- * @returns {{ assetId: string, assetKind: 'mesh'|'prefab', label: string, entry: object } | { error: string } | null}
+ * Resolve a mesh, prefab, or particle FX to place into the sky scene.
+ * Returns null for a look drop so the caller can try skyPreviewDropFromDataTransfer.
  */
 export function skyPreviewPlaceableFromDataTransfer(dataTransfer, registry) {
-  if (!dataTransfer || !registry) return null;
-
-  let payload = null;
-  try {
-    const raw = dataTransfer.getData(ASSET_DRAG_MIME);
-    if (raw) payload = JSON.parse(raw);
-  } catch {
-    payload = null;
-  }
-  const id = String(payload?.id || dataTransfer.getData('text/plain') || '').trim();
-  if (!id) return null;
-
-  const entry = findAsset(registry, id);
-  const kind = payload?.kind || payload?.type || entry?.kind;
-  if (!SKY_PREVIEW_PLACEABLE_KINDS.includes(kind)) {
-    if (kind === 'skybox' || kind === 'texture') return null;
-    return { error: `Drop a mesh, prefab, or particle FX to place it in the sky scene (got ${kind || 'unknown'}).` };
-  }
-  if (!entry || entry.kind !== kind) {
-    const label = kind === 'prefab' ? 'Prefab' : kind === 'particle' ? 'Particle' : 'Mesh';
-    return { error: `${label} “${id}” was not found.` };
-  }
-  return {
-    assetId: id,
-    assetKind: kind,
-    label: payload?.name || entry.name || id,
-    entry,
-  };
+  return ownedMapDropFromDataTransfer(dataTransfer, registry, SKY_SCENE_DROP_OPTIONS);
 }

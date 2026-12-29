@@ -15,7 +15,7 @@ import { PREVIEW_VIEWPORT_STORAGE } from '../preview/previewMultiViewport.js';
 import { usePreviewMultiViewport } from '../preview/usePreviewMultiViewport.js';
 import { ViewportLayout } from '../viewport/ViewportLayout.jsx';
 import { attachPreviewScaleMarks } from '../preview/previewScaleMarksHost.js';
-import { skyWorksPreviewOpenPrefs } from './skyWorksPreviewViewport.js';
+import { ownedMapOpenPrefs } from '../ownedMap/ownedMapViewPrefs.js';
 
 /**
  * Live preview of a Skybox object: the sky as backdrop, a mirror sphere and a
@@ -35,7 +35,7 @@ export function SkyboxPreviewCanvas({ definition }) {
   useEffect(() => {
     if (!lookPrefs || lookOpenedRef.current) return;
     lookOpenedRef.current = true;
-    const next = skyWorksPreviewOpenPrefs(lookPrefs);
+    const next = ownedMapOpenPrefs(lookPrefs, { meterFraming: false });
     if (next !== lookPrefs) setLookPrefs(next);
   }, [lookPrefs, setLookPrefs]);
   const hostRef = useRef(null);

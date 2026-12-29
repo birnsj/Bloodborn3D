@@ -2,6 +2,7 @@ import { useEditor } from '../EditorContext.jsx';
 import { useLayout } from './LayoutContext.jsx';
 import { WORKSPACES } from './layoutPrefs.js';
 import { DiskSaveNotice } from '../persistence/DiskSaveNotice.jsx';
+import { useAssetStatusBridge } from '../assets/assetStatusBridge.js';
 
 export function StatusBar() {
   const {
@@ -12,7 +13,9 @@ export function StatusBar() {
     world,
     mode,
     status,
+    setStatus,
   } = useEditor();
+  useAssetStatusBridge(setStatus);
   const { layout } = useLayout();
   const isLevel = layout.workspace === 'level';
   const workspaceLabel = WORKSPACES.find((ws) => ws.id === layout.workspace)?.label || 'Workspace';

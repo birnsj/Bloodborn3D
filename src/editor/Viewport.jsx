@@ -17,7 +17,6 @@ import {
   viewportViewFromPrefs,
 } from './viewport/viewportPrefs.js';
 import { useLayout } from './layout/LayoutContext.jsx';
-import { useViewportScope } from './viewport/viewportScope.js';
 import { ViewportLayout } from './viewport/ViewportLayout.jsx';
 import { resolvePointerInPanes, syncActivePaneCamera } from './viewport/viewportRuntimeBridge.js';
 import { openViewportContextMenu } from './viewport/viewportContextMenu.js';
@@ -53,11 +52,7 @@ export function Viewport() {
   const canvasRef = useRef(null);
   const orbitRef = useRef(null);
   const dragRef = useRef(null);
-  // A nested viewport (sky scene) keeps its own prefs key and stays out of the Level editor's layout.
-  const viewportScope = useViewportScope();
-  // Read once: a viewport's scope does not change while it is mounted.
-  const [viewportStorageKey] = useState(viewportScope.storageKey);
-  const viewportPrefsRef = useRef(prefsWithSharedLayout(loadViewportPrefs(viewportScope.storageKey)));
+  const viewportPrefsRef = useRef(prefsWithSharedLayout(loadViewportPrefs()));
   const shellSizeRef = useRef({ width: 1, height: 1 });
   const persistTimerRef = useRef(0);
   const [viewportPrefs, setViewportPrefsState] = useState(() => viewportPrefsRef.current);
@@ -203,7 +198,7 @@ export function Viewport() {
     // Only push layout chrome (single/multi) — ignore freelook pose churn.
     const prevView = viewportViewFromPrefs(prev);
     const nextView = viewportViewFromPrefs(clamped);
-    if (!viewportScope.isolated && JSON.stringify(prevView) !== JSON.stringify(nextView)) {
+    if (JSON.stringify(prevView) !== JSON.stringify(nextView)) {
       setViewportView(nextView);
     }
     // Tutorials verify Cam / layout — notify when those change (poses alone do not).
@@ -224,9 +219,9 @@ export function Viewport() {
     }
     if (persistTimerRef.current) clearTimeout(persistTimerRef.current);
     persistTimerRef.current = setTimeout(() => {
-      saveViewportPrefs(viewportPrefsRef.current, viewportScope.storageKey);
+      saveViewportPrefs(viewportPrefsRef.current);
     }, 200);
-  }, [setViewportView, viewportScope]);
+  }, [setViewportView]);
 
   const toggleActivePaneGameView = useCallback(() => {
     const prev = viewportPrefsRef.current;
@@ -250,13 +245,11 @@ export function Viewport() {
 
   // Session / named-layout viewport chrome → live prefs (poses preserved).
   useEffect(() => {
-    // A nested viewport keeps its own pane layout; it must not take the Level editor's session view.
-    if (viewportScope.isolated) return undefined;
     const applyView = (view) => {
       const merged = mergeViewportViewIntoPrefs(viewportPrefsRef.current, view);
       viewportPrefsRef.current = merged;
       setViewportPrefsState(merged);
-      saveViewportPrefs(merged, viewportScope.storageKey);
+      saveViewportPrefs(merged);
     };
     // Another display may have changed the shared layout while this viewport was unmounted.
     applyView({ ...layout.viewportView, layoutMode: readSharedViewportLayoutMode() });
@@ -290,7 +283,6 @@ export function Viewport() {
   useViewportRuntime({
     attachCanvas,
     layout,
-    viewportStorageKey,
     setShellSize,
     setMarqueeScreen,
     shellRef,
@@ -771,7 +763,6 @@ export function Viewport() {
     runtimeRef,
     focusSelected,
     orbitRef,
-    viewportScope,
     viewportPrefsRef,
     shellSizeRef,
     setViewportPrefs,

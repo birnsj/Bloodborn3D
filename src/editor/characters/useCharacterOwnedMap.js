@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef } from 'react';
 import { loadCharacterPrefab, saveCharacterPrefab } from '../../io/charactersClient.js';
 import { levelDataFromPrefab, prefabFromWorld } from '../../characters/characterPrefab.js';
 import { useOwnedMapSession } from '../ownedMap/useOwnedMapSession.js';
+import { placeOwnedMapDrop } from '../ownedMap/ownedMapPlacement.js';
 import { registerUnsavedProbe } from '../persistence/unsavedWork.js';
 
 /** Load / save the Prefab that belongs to the selected character. */
@@ -65,14 +66,13 @@ export function useCharacterOwnedMap({ characterId, getPrefabDefinition, setStat
 
   const placeDrop = useCallback(async (drop, position = { x: 80, y: 0, z: 80 }) => {
     if (!drop || drop.action !== 'place') return null;
-    if (drop.assetKind === 'prefab') {
-      const definition = await getPrefabDefinition?.(drop.assetId);
-      return map.session.placePrefabAsset(definition, position, { snapY: false });
-    }
-    if (drop.assetKind === 'particle') {
-      return map.session.placeParticleAsset(drop.entry, position, { snapY: false });
-    }
-    return map.session.placeMeshAsset(drop.entry, position, { snapY: false });
+    const { placed } = await placeOwnedMapDrop({
+      session: map.session,
+      drop,
+      pose: { position },
+      getPrefabDefinition,
+    });
+    return placed || null;
   }, [getPrefabDefinition, map.session]);
 
   return {

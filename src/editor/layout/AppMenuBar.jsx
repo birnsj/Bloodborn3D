@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useEditor } from '../EditorContext.jsx';
-import { isSkyWorksMapEditing, subscribeSkyWorksMapEditing } from '../ownedMap/skyWorksMapEditingStore.js';
 import { EditorSettingsDialog } from '../EditorSettingsDialog.jsx';
 import { GameSettingsDialog } from '../GameSettingsDialog.jsx';
 import { RenderingSettingsDialog } from '../RenderingSettingsDialog.jsx';
@@ -191,8 +190,6 @@ export function AppMenuBar() {
     runtimeRef,
     placeEnvironment,
     setDirty,
-    isSkyScene,
-    levelSession,
   } = useEditor();
   const { settings: editorSettings } = useEditorSettings();
   const {
@@ -324,15 +321,7 @@ export function AppMenuBar() {
     return () => { cancelled = true; };
   }, []);
 
-  const levelLabel = isSkyScene
-    ? `Sky scene: ${String(levelSession?.displayName || levelName || 'untitled').trim()}`
-    : (String(levelName || world?.name || 'Untitled').trim() || 'Untitled');
-  const skyWorksMapEditing = useSyncExternalStore(
-    subscribeSkyWorksMapEditing,
-    isSkyWorksMapEditing,
-    () => false,
-  );
-  const skySceneBusy = Boolean(isSkyScene || skyWorksMapEditing);
+  const levelLabel = String(levelName || world?.name || 'Untitled').trim() || 'Untitled';
   const sceneTitle = isDirty
     ? `${activeProjectName} / ${levelLabel} (unsaved changes)`
     : `${activeProjectName} / ${levelLabel}`;
@@ -506,10 +495,10 @@ export function AppMenuBar() {
           <>
             <Item
               label="New Level…"
-              disabled={isPlay || skySceneBusy}
+              disabled={isPlay}
               close={close}
               helpId="file.newLevel"
-              disabledReason={skySceneBusy ? 'Finish sky scene editing (Done editing) first.' : 'Unavailable during Play mode.'}
+              disabledReason="Unavailable during Play mode."
               onClick={async () => {
                 const setup = await newMapSetup({
                   title: 'New Level',
@@ -538,10 +527,10 @@ export function AppMenuBar() {
             />
             <Item
               label="Open Level…"
-              disabled={isPlay || skySceneBusy}
+              disabled={isPlay}
               close={close}
               helpId="file.openLevel"
-              disabledReason={skySceneBusy ? 'Finish sky scene editing (Done editing) first.' : 'Unavailable during Play mode.'}
+              disabledReason="Unavailable during Play mode."
               onClick={() => { void onOpenLevel(); }}
             />
             <Item
@@ -566,11 +555,11 @@ export function AppMenuBar() {
             <Item label="Save All" shortcut="Ctrl+Shift+S" disabled={isPlay} close={close} onClick={() => saveAll()} helpId="menu.saveAll" disabledReason="Unavailable during Play mode." />
             <Item
               label="Reload Level"
-              disabled={isPlay || skySceneBusy}
+              disabled={isPlay}
               close={close}
               onClick={() => loadLevel(levelName)}
               helpId="menu.reloadLevel"
-              disabledReason={skySceneBusy ? 'Finish sky scene editing (Done editing) first.' : 'Unavailable during Play mode.'}
+              disabledReason="Unavailable during Play mode."
             />
             <SubMenu label="Open Recent">
               {(subClose) => {
@@ -595,12 +584,12 @@ export function AppMenuBar() {
                       <Item
                         key={name}
                         label={name}
-                        disabled={isPlay || skySceneBusy}
+                        disabled={isPlay}
                         close={done}
                         checked={name === levelName}
                         onClick={() => { void loadLevel(name); }}
                         helpId="file.openRecent"
-                        disabledReason={skySceneBusy ? 'Finish sky scene editing (Done editing) first.' : 'Unavailable during Play mode.'}
+                        disabledReason="Unavailable during Play mode."
                       />
                     ))}
                   </>

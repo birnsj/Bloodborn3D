@@ -4648,6 +4648,7 @@ body.bb-dock-drag-through .dv-resize-container {
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  outline: none;
 }
 
 .bb-skybox-editor {
@@ -4721,18 +4722,6 @@ body.bb-dock-drag-through .dv-resize-container {
   touch-action: none;
 }
 
-.bb-skybox-preview--sky-scene .bb-skybox-preview__sky-scene-hint {
-  position: absolute;
-  left: 8px;
-  bottom: 8px;
-  z-index: 2;
-  margin: 0;
-  padding: 4px 8px;
-  border-radius: 3px;
-  background: rgba(12, 14, 18, 0.72);
-  pointer-events: none;
-  font-size: var(--bb-font-size-xs);
-}
 
 .bb-skybox-editor__empty {
   margin: auto;
@@ -4753,6 +4742,11 @@ body.bb-dock-drag-through .dv-resize-container {
   scrollbar-gutter: stable;
   scrollbar-width: thin;
   scrollbar-color: var(--bb-scrollbar-color);
+}
+
+.bb-owned-map-hierarchy-pane ~ .bb-skybox-editor__sidebar {
+  flex-basis: min(300px, 38%);
+  width: min(300px, 38%);
 }
 
 .bb-skybox-editor__sidebar-toolbar {
@@ -13821,10 +13815,11 @@ body.bb-dock-drag-through .dv-resize-container {
   background: var(--bb-bg-panel);
 }
 
-.bb-prefab-editor__hierarchy {
-  flex: 0 0 240px;
-  width: 240px;
-  min-width: 200px;
+.bb-owned-map-hierarchy-pane {
+  /* Leaves the scene view usable in a narrow floating window. */
+  flex: 0 0 min(240px, 24%);
+  width: min(240px, 24%);
+  min-width: 150px;
   min-height: 0;
   display: flex;
   flex-direction: column;
@@ -13833,7 +13828,7 @@ body.bb-dock-drag-through .dv-resize-container {
   overflow: hidden;
 }
 
-.bb-prefab-hierarchy {
+.bb-owned-map-hierarchy {
   flex: 1 1 auto;
   min-height: 0;
   display: flex;
@@ -13841,7 +13836,7 @@ body.bb-dock-drag-through .dv-resize-container {
   overflow: hidden;
 }
 
-.bb-prefab-hierarchy__head {
+.bb-owned-map-hierarchy__head {
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -13849,14 +13844,14 @@ body.bb-dock-drag-through .dv-resize-container {
   flex: 0 0 auto;
 }
 
-.bb-prefab-hierarchy__head-actions {
+.bb-owned-map-hierarchy__head-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
   align-items: center;
 }
 
-.bb-prefab-hierarchy__tree {
+.bb-owned-map-hierarchy__tree {
   display: flex;
   flex-direction: column;
   gap: 1px;
@@ -13868,27 +13863,27 @@ body.bb-dock-drag-through .dv-resize-container {
   padding: 4px;
 }
 
-.bb-prefab-hierarchy__row {
+.bb-owned-map-hierarchy__row {
   display: flex;
   align-items: center;
   gap: 2px;
   border-radius: var(--bb-radius);
 }
 
-.bb-prefab-hierarchy__row.is-selected {
+.bb-owned-map-hierarchy__row.is-selected {
   background: rgba(77, 126, 168, 0.28);
   color: var(--bb-text-bright);
 }
 
-.bb-prefab-hierarchy__row:hover {
+.bb-owned-map-hierarchy__row:hover {
   background: rgba(255, 255, 255, 0.06);
 }
 
-.bb-prefab-hierarchy__row.is-selected:hover {
+.bb-owned-map-hierarchy__row.is-selected:hover {
   background: rgba(77, 126, 168, 0.34);
 }
 
-.bb-prefab-hierarchy__node {
+.bb-owned-map-hierarchy__node {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -13905,26 +13900,30 @@ body.bb-dock-drag-through .dv-resize-container {
   cursor: pointer;
 }
 
-.bb-prefab-hierarchy__name {
+.bb-owned-map-hierarchy__name {
   font-weight: 500;
 }
 
-.bb-prefab-hierarchy__empty {
+.bb-owned-map-hierarchy__empty {
   margin: 6px 4px;
   font-size: 12px;
   line-height: 1.35;
 }
 
-.bb-prefab-editor__viewport {
+.bb-owned-map-viewport {
   position: relative;
   flex: 1 1 auto;
   min-width: 0;
   min-height: 0;
   background: #0c1016;
+  outline: none;
+}
+
+.bb-owned-map-viewport--divided {
   border-right: 1px solid var(--bb-border);
 }
 
-.bb-prefab-editor__viewport.is-drop-target::after {
+.bb-owned-map-viewport.is-drop-target::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -13934,21 +13933,21 @@ body.bb-dock-drag-through .dv-resize-container {
   z-index: 6;
 }
 
-.bb-prefab-editor__host {
+.bb-owned-map-viewport__host {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
 }
 
-.bb-prefab-editor__canvas {
+.bb-owned-map-viewport__canvas {
   width: 100%;
   height: 100%;
   display: block;
   touch-action: none;
 }
 
-.bb-prefab-editor__hint {
+.bb-owned-map-viewport__hint {
   position: absolute;
   left: 8px;
   bottom: 8px;

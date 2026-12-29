@@ -58,7 +58,9 @@ import {
   skyPreviewDropFromDataTransfer,
   skyPreviewPlaceableFromDataTransfer,
 } from './skyboxPreviewDrop.js';
-import { getSkyScenePreviewBridge } from './skyScenePreviewPlacement.js';
+import { OWNED_MAP_FALLBACK_POSE, placeOwnedMapDrop } from '../ownedMap/ownedMapPlacement.js';
+import { OwnedMapHierarchyPanel } from '../ownedMap/OwnedMapHierarchyPanel.jsx';
+import { useOwnedMapHotkeys } from '../ownedMap/useOwnedMapHotkeys.js';
 import {
   getSkyboxEditorAssetId,
   setSkyboxEditorAssetId,
@@ -139,8 +141,8 @@ export function SkyboxWorkspace({ api = null } = {}) {
     draft,
     mode,
     setStatus,
-    getPrefabDefinition,
   });
+  const skyViewportApiRef = useRef(null);
   const mapEditing = skyMap.editing;
   const mapDirty = skyMap.dirty;
   const closeOwnedMap = skyMap.closeOwnedMap;
@@ -494,19 +496,7 @@ export function SkyboxWorkspace({ api = null } = {}) {
 
   useDraftUndoHotkey({ rootRef, undo: onUndo, redo: onRedo });
 
-  useEffect(() => {
-    const onKey = (e) => {
-      if (!(e.target instanceof Node) || !rootRef.current?.contains(e.target)) return;
-      const key = e.key.toLowerCase();
-      if (mapEditing && (key === 'delete' || key === 'backspace')) {
-        if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-        e.preventDefault();
-        skyMap.session.deleteSelected();
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [mapEditing, skyMap]);
+  useOwnedMapHotkeys({ rootRef, session: skyMap.session, enabled: mapEditing });
 
   const levelSkyboxName = (() => {
     const id = activeSkyboxAssetId(world);
@@ -572,45 +562,45 @@ export function SkyboxWorkspace({ api = null } = {}) {
     void (async () => {
       const ensured = await ensureSkySceneForPlaceableDrop();
       if (!ensured.ok) return;
-      // Let sky-scene Preview mount + Viewport remount before surface picking.
-      await new Promise((resolve) => {
-        requestAnimationFrame(() => requestAnimationFrame(resolve));
-      });
-      const bridge = getSkyScenePreviewBridge();
-      const pose = bridge?.resolvePoseFromEvent?.(e)
-        || { valid: true, position: { x: 0, y: 50, z: 0 }, rotation: { x: 0, y: 0, z: 0 } };
+      // Let the sky-scene viewport mount before surface picking.
+      const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+      await nextFrame();
+      for (let i = 0; i < 30 && !skyViewportApiRef.current; i += 1) await nextFrame();
+      await nextFrame();
+      const pose = skyViewportApiRef.current?.resolvePoseFromEvent(e) || {
+        ...OWNED_MAP_FALLBACK_POSE,
+        position: { ...OWNED_MAP_FALLBACK_POSE.position },
+        rotation: { ...OWNED_MAP_FALLBACK_POSE.rotation },
+      };
       if (!pose?.valid || !pose.position) {
         setStatus('Could not find a place surface under the cursor.');
         return;
       }
-      const poseOpts = {
-        snapY: false,
-        rotation: pose.rotation,
-      };
-      let placed = null;
-      if (placeable.assetKind === 'prefab') {
-        placed = await skyMap.previewSession?.placePrefabAsset?.(placeable.entry, pose.position, poseOpts)
-          || await skyMap.session.placePrefabAsset(
-            await getPrefabDefinition?.(placeable.assetId),
-            pose.position,
-            poseOpts,
-          );
-      } else if (placeable.assetKind === 'particle') {
-        placed = skyMap.session.placeParticleAsset(placeable.entry, pose.position, poseOpts);
-      } else {
-        placed = skyMap.session.placeMeshAsset(placeable.entry, pose.position, poseOpts);
-      }
-      bridge?.clearGhost?.();
-      if (placed) {
-        setStatus(`Placed “${placeable.label}” in the sky scene.`);
-      }
-    })();
+      const { placed } = await placeOwnedMapDrop({
+        session: skyMap.session,
+        drop: placeable,
+        pose,
+        getPrefabDefinition,
+      });
+      if (placed) setStatus(`Placed “${placeable.label}” in the sky scene.`);
+    })().catch((err) => setStatus(err.message || 'Could not place in the sky scene.'));
   };
 
   return (
-    <div className="bb-skybox-editor-root" ref={rootRef}>
+    <div className="bb-skybox-editor-root" ref={rootRef} tabIndex={-1}>
       <SkyboxToolBar />
       <div className="bb-skybox-editor">
+        {mapEditing ? (
+          <aside className="bb-owned-map-hierarchy-pane" aria-label="Sky scene hierarchy">
+            <OwnedMapHierarchyPanel
+              collapseKey="skyWorks.hierarchy"
+              rootLabel="sky scene"
+              session={skyMap.session}
+              world={skyMap.world}
+              selectedActorIds={skyMap.selectedActorIds}
+            />
+          </aside>
+        ) : null}
         <div className="bb-skybox-editor__viewport" aria-label="Skybox preview">
           <div
             className={`bb-skybox-editor__stage${previewDropHover ? ' is-drop-target' : ''}`}
@@ -619,7 +609,14 @@ export function SkyboxWorkspace({ api = null } = {}) {
             onDrop={onPreviewDrop}
           >
             {mapEditing ? (
-              <SkySceneWorkspacePreview definition={draft} mapSession={skyMap.previewSession} />
+              <SkySceneWorkspacePreview
+                definition={draft}
+                session={skyMap.session}
+                world={skyMap.world}
+                revision={skyMap.revision}
+                selectedActorIds={skyMap.selectedActorIds}
+                apiRef={skyViewportApiRef}
+              />
             ) : draft ? (
               <SkyboxPreviewCanvas definition={draft} />
             ) : (
@@ -843,6 +840,7 @@ export function SkyboxWorkspace({ api = null } = {}) {
                         session={skyMap.session}
                         world={skyMap.world}
                         selectedActorIds={skyMap.selectedActorIds}
+                        showActorList={false}
                       />
                     </>
                   ) : null}

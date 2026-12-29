@@ -2,13 +2,7 @@
 import { useCallback } from 'react';
 import { deserializeLevel } from '../../serialization/LevelDeserializer.js';
 import { serializeLevel } from '../../serialization/LevelSerializer.js';
-import { World } from '../../core/World.js';
-import {
-  LEVELS_FOLDER_SOURCE,
-  bareSkySceneName,
-  createSkySceneSource,
-} from './levelSources.js';
-import { skySceneExists } from '../../io/skySceneFileApi.js';
+import { LEVELS_FOLDER_SOURCE } from './levelSources.js';
 import { levelFingerprint } from '../dirtyTracking.js';
 import { copyLevelChecklist } from '../checklists/levelChecklistApi.js';
 import { runSaveAll } from '../saveAllRegistry.js';
@@ -38,11 +32,10 @@ export function useLevelLifecycle({
   gridRef,
   gridSnapRef,
   historyRef,
-  isSkySceneRef,
   levelName,
   levelNameRef,
   levelSession,
-  /** Always-current source; begin/end sky session update this synchronously before load/save. */
+  /** Load/save target; tests inject their own source. */
   levelSourceRef,
   notify,
   refreshRegistry,
@@ -55,10 +48,8 @@ export function useLevelLifecycle({
   setGeometrySelectionState,
   setGridSizeState,
   setGridSnapState,
-  setIsSkyScene,
   setLevelName,
   setLevelSession,
-  setLevelSourceState,
   setLevels,
   setMode,
   setSelectedActorIds,
@@ -67,7 +58,6 @@ export function useLevelLifecycle({
   setStatus,
   setTool,
   setWorld,
-  skySceneSavedRef,
   world,
   worldRef,
 }) {
@@ -110,8 +100,7 @@ const persistGridPrefs = useCallback((partial) => {
     savedStateRef.current.markSaved(baseline);
     setDirty(baseline !== currentFingerprint);
     setWorld(resolved);
-    // Keep the ref in sync immediately so place-after-load (e.g. Skybox Preview → sky scene)
-    // does not wait for the next React render.
+    // Keep the ref in sync immediately so callers right after a load see the new world.
     if (worldRef) worldRef.current = resolved;
     if (fileName != null) setLevelName(fileName);
     setSelectedActorIds([]);
@@ -156,30 +145,20 @@ const persistGridPrefs = useCallback((partial) => {
     setStatus(`Loading ${name}…`);
     // Pull fresh material JSON so disk edits (e.g. Reflective / roughness) apply.
     try { await refreshRegistry?.(); } catch { /* non-fatal */ }
-    // A sky-scene session can start while this load is in flight (Sky Works opens
-    // the linked scene as soon as the skybox is showing). Applying the project
-    // level afterward would replace the sky world and leave Done editing with
-    // nothing to restore.
-    const source = levelSourceRef.current;
-    const skyAtStart = isSkySceneRef.current;
-    const data = await source.load(name);
-    if (isSkySceneRef.current !== skyAtStart || levelSourceRef.current !== source) {
-      return null;
-    }
-    const kind = skyAtStart ? 'skyScene' : 'project';
+    const data = await levelSourceRef.current.load(name);
     const world = applyLevelData(data, {
       fileName: name,
       session: {
-        kind,
+        kind: 'project',
         readOnlyDisk: false,
         lessonId: null,
         displayName: name,
       },
       statusMessage: `Loaded ${name}`,
     });
-    if (kind === 'project') rememberRecentLevel(name);
+    rememberRecentLevel(name);
     return world;
-  }, [applyLevelData, setStatus, levelSourceRef, isSkySceneRef, refreshRegistry]);
+  }, [applyLevelData, setStatus, levelSourceRef, refreshRegistry]);
 
   /** True when the current world differs from its last loaded/saved state. */
   const isDirtyNow = useCallback(
@@ -198,10 +177,6 @@ const persistGridPrefs = useCallback((partial) => {
 
   /** User-facing load (menus): confirms before discarding edits, reports errors. */
   const loadLevel = useCallback(async (name) => {
-    if (isSkySceneRef.current) {
-      notify('Finish sky scene editing (Done editing) before opening a level.');
-      return null;
-    }
     if (!(await confirmDiscardChanges(`Load ${name}`))) return null;
     try {
       return await loadLevelUnchecked(name);
@@ -209,14 +184,10 @@ const persistGridPrefs = useCallback((partial) => {
       notify(`Load failed: ${err.message}`);
       return null;
     }
-  }, [confirmDiscardChanges, loadLevelUnchecked, notify, isSkySceneRef]);
+  }, [confirmDiscardChanges, loadLevelUnchecked, notify]);
 
   const beginTutorialSession = useCallback(async ({ lessonId, levelData, starterPath }) => {
     if (!lessonId) throw new Error('beginTutorialSession requires lessonId');
-    if (isSkySceneRef.current || levelSession.kind === 'skyScene') {
-      notify('Finish sky scene editing before starting a tutorial.');
-      return null;
-    }
     if (runtimeRef.current?.mode === 'play') {
       runtimeRef.current.stop();
       setMode('edit');
@@ -229,8 +200,6 @@ const persistGridPrefs = useCallback((partial) => {
         session: { ...levelSession },
         // Keep the clean baseline so unsaved edits are still "dirty" after restore.
         savedFingerprint: savedStateRef.current.savedFingerprint,
-        levelSource: levelSourceRef.current,
-        isSkyScene: false,
       });
     }
     let data = levelData;
@@ -248,7 +217,7 @@ const persistGridPrefs = useCallback((partial) => {
       },
       statusMessage: `Tutorial: ${lessonId}`,
     });
-  }, [applyLevelData, levelName, levelSession, isSkySceneRef, levelSourceRef, notify]);
+  }, [applyLevelData, levelName, levelSession]);
 
   const endTutorialSession = useCallback(() => {
     const prev = sessionStackRef.current.pop();
@@ -261,14 +230,6 @@ const persistGridPrefs = useCallback((partial) => {
       });
       return null;
     }
-    if (prev.levelSource) {
-      levelSourceRef.current = prev.levelSource;
-      setLevelSourceState?.(prev.levelSource);
-    }
-    if (prev.isSkyScene != null) {
-      isSkySceneRef.current = Boolean(prev.isSkyScene);
-      setIsSkyScene?.(Boolean(prev.isSkyScene));
-    }
     return applyLevelData(prev.snapshot, {
       fileName: prev.levelName,
       session: prev.session || {
@@ -280,7 +241,7 @@ const persistGridPrefs = useCallback((partial) => {
       statusMessage: `Restored ${prev.levelName}`,
       savedFingerprint: prev.savedFingerprint,
     });
-  }, [applyLevelData, levelSourceRef, isSkySceneRef, setLevelSourceState, setIsSkyScene]);
+  }, [applyLevelData]);
 
   /**
    * Restore the original project after nested tutorial begins.
@@ -341,10 +302,6 @@ const persistGridPrefs = useCallback((partial) => {
     setDirty(savedStateRef.current.isDirty(worldRef.current));
     // Exit tutorial into a normal project session targeting the new file.
     sessionStackRef.current = [];
-    levelSourceRef.current = LEVELS_FOLDER_SOURCE;
-    setLevelSourceState?.(LEVELS_FOLDER_SOURCE);
-    isSkySceneRef.current = false;
-    setIsSkyScene?.(false);
     setLevelSession({
       kind: 'project',
       readOnlyDisk: false,
@@ -357,7 +314,7 @@ const persistGridPrefs = useCallback((partial) => {
     await refreshLevels();
     void refreshRegistry?.();
     return name;
-  }, [world, notify, refreshLevels, refreshRegistry, levelSourceRef, isSkySceneRef, setLevelSourceState, setIsSkyScene]);
+  }, [world, notify, refreshLevels, refreshRegistry, levelSourceRef]);
 
   const normalizeLevelFileName = useCallback((fileName) => {
     let name = String(fileName || '').trim();
@@ -369,15 +326,9 @@ const persistGridPrefs = useCallback((partial) => {
 
   const writeLevelFile = useCallback(async (fileName) => {
     if (!world) return null;
-    // Sky scenes use bare names (`city-sky`); the API rejects `city-sky.json`. Project levels
-    // keep the `.json` suffix. Saving the open project level keeps its folder (Levels/Sub/).
-    let name;
-    if (isSkySceneRef.current) {
-      name = bareSkySceneName(fileName);
-    } else {
-      const keepsFolder = fileName === levelNameRef.current && String(fileName).includes('/');
-      name = keepsFolder ? String(fileName) : normalizeLevelFileName(fileName);
-    }
+    // Saving the open project level keeps its folder (Levels/Sub/).
+    const keepsFolder = fileName === levelNameRef.current && String(fileName).includes('/');
+    const name = keepsFolder ? String(fileName) : normalizeLevelFileName(fileName);
     if (!name) return null;
     const data = serializeLevel(world);
     data.name = data.name || name.replace(/\.json$/i, '');
@@ -397,7 +348,7 @@ const persistGridPrefs = useCallback((partial) => {
     await refreshLevels();
     void refreshRegistry?.();
     return name;
-  }, [world, normalizeLevelFileName, notify, refreshLevels, refreshRegistry, levelSourceRef, isSkySceneRef]);
+  }, [world, normalizeLevelFileName, notify, refreshLevels, refreshRegistry, levelSourceRef]);
 
   const saveLevel = useCallback(async () => {
     if (!world) return;
@@ -454,10 +405,6 @@ const persistGridPrefs = useCallback((partial) => {
       notify('Stop Play before saving');
       return;
     }
-    if (isSkySceneRef.current || levelSession.kind === 'skyScene') {
-      notify('Use Save Sky Scene As in the Skybox editor to name a sky scene.');
-      return;
-    }
     const suggested = (levelSession.readOnlyDisk || levelSession.kind === 'tutorial')
       ? 'my-tutorial-room.json'
       : (levelName || 'untitled.json');
@@ -479,37 +426,7 @@ const persistGridPrefs = useCallback((partial) => {
       return;
     }
     await writeLevelFile(picked.name);
-  }, [world, levelName, notify, levelSession, saveTutorialWorkAs, writeLevelFile, isSkySceneRef]);
-
-  /**
-   * Save the open sky scene under a new bare name (no `.json`). Updates the session
-   * display name so later Save writes to the same file.
-   */
-  const saveSkySceneAs = useCallback(async (bareName) => {
-    if (!world) return null;
-    if (!isSkySceneRef.current && levelSession.kind !== 'skyScene') {
-      notify('Save Sky Scene As is only available while editing a sky scene.');
-      return null;
-    }
-    if (runtimeRef.current?.mode === 'play') {
-      notify('Stop Play before saving');
-      return null;
-    }
-    const name = bareSkySceneName(bareName);
-    if (!name) {
-      notify('Sky scene needs a valid name (letters, digits, - and _).');
-      return null;
-    }
-    const written = await writeLevelFile(name);
-    if (!written) return null;
-    setLevelSession((prev) => ({
-      ...prev,
-      kind: 'skyScene',
-      readOnlyDisk: false,
-      displayName: written,
-    }));
-    return written;
-  }, [world, levelSession.kind, notify, writeLevelFile, isSkySceneRef, setLevelSession]);
+  }, [world, levelName, notify, levelSession, saveTutorialWorkAs, writeLevelFile]);
 
   /**
    * File → New Level… — create additive (empty) or subtractive (World Solid) level,
@@ -523,10 +440,6 @@ const persistGridPrefs = useCallback((partial) => {
   } = {}) => {
     if (runtimeRef.current?.mode === 'play') {
       notify('Stop Play before creating a new level');
-      return null;
-    }
-    if (isSkySceneRef.current) {
-      notify('Finish sky scene editing (Done editing) before creating a new level.');
       return null;
     }
     if (!skipDiscardConfirm && !(await confirmDiscardChanges('Create a new level'))) return null;
@@ -577,200 +490,14 @@ const persistGridPrefs = useCallback((partial) => {
     refreshRegistry,
     notify,
     levelSourceRef,
-    isSkySceneRef,
-  ]);
-
-  /**
-   * Temporarily load a sky scene into the shell Level panels (tutorial-session style).
-   * Snapshots the open level in memory (keeps dirty fingerprint); does not force-save.
-   * Returns false when refused; null on soft failure; the sky world on success.
-   */
-  const beginSkySceneSession = useCallback(async ({
-    sceneName,
-    createIfMissing = false,
-    onSceneSaved = null,
-  } = {}) => {
-    const name = bareSkySceneName(sceneName);
-    if (!name) {
-      notify('Sky scene needs a valid name (letters, digits, - and _).');
-      return null;
-    }
-    if (isSkySceneRef.current || levelSession.kind === 'skyScene') {
-      notify('Already editing a sky scene. Choose Done editing first.');
-      return null;
-    }
-    if (levelSession.kind === 'tutorial') {
-      notify('Finish the tutorial before editing a sky scene.');
-      return null;
-    }
-    if (runtimeRef.current?.mode === 'play') {
-      runtimeRef.current.stop();
-      setMode('edit');
-    }
-
-    const currentWorld = worldRef.current;
-    if (currentWorld) {
-      sessionStackRef.current.push({
-        snapshot: serializeLevel(currentWorld),
-        levelName: levelNameRef.current,
-        session: { ...levelSession },
-        savedFingerprint: savedStateRef.current.savedFingerprint,
-        levelSource: levelSourceRef.current,
-        isSkyScene: false,
-      });
-    }
-
-    if (skySceneSavedRef) skySceneSavedRef.current = onSceneSaved;
-    const skySource = createSkySceneSource({
-      onAfterSave: async (bare) => {
-        await skySceneSavedRef?.current?.(bare);
-      },
-    });
-    levelSourceRef.current = skySource;
-    setLevelSourceState?.(skySource);
-    // Save/load guards read the ref while the sky file loads. Preview mounts on React state,
-    // so that state waits until the sky world is applied.
-    isSkySceneRef.current = true;
-
-    const session = {
-      kind: 'skyScene',
-      readOnlyDisk: false,
-      lessonId: null,
-      displayName: name,
-    };
-
-    const restoreAfterFailure = () => {
-      const prev = sessionStackRef.current.pop();
-      if (skySceneSavedRef) skySceneSavedRef.current = null;
-      if (prev?.levelSource) {
-        levelSourceRef.current = prev.levelSource;
-        setLevelSourceState?.(prev.levelSource);
-      } else {
-        levelSourceRef.current = LEVELS_FOLDER_SOURCE;
-        setLevelSourceState?.(LEVELS_FOLDER_SOURCE);
-      }
-      isSkySceneRef.current = false;
-      setIsSkyScene?.(false);
-      if (prev) {
-        applyLevelData(prev.snapshot, {
-          fileName: prev.levelName,
-          session: prev.session,
-          savedFingerprint: prev.savedFingerprint,
-        });
-      }
-    };
-
-    try {
-      const exists = await skySceneExists(name);
-      if (exists) {
-        const data = await skySource.load(name);
-        const skyWorld = applyLevelData(data, {
-          fileName: name,
-          session,
-          statusMessage: `Editing sky scene ${name}`,
-        });
-        setIsSkyScene?.(true);
-        return skyWorld;
-      }
-      if (!createIfMissing) {
-        notify(`Sky scene "${name}" was not found.`);
-        restoreAfterFailure();
-        return null;
-      }
-      const skyWorld = applyLevelData(
-        serializeLevel(new World({ name, schemaVersion: 2 })),
-        {
-          fileName: name,
-          session,
-          statusMessage: `New sky scene ${name} (not saved yet)`,
-          savedFingerprint: '',
-        },
-      );
-      setIsSkyScene?.(true);
-      return skyWorld;
-    } catch (err) {
-      notify(`Sky scene: ${err.message}`);
-      restoreAfterFailure();
-      return null;
-    }
-  }, [
-    applyLevelData,
-    levelSession,
-    levelNameRef,
-    levelSourceRef,
-    isSkySceneRef,
-    notify,
-    setIsSkyScene,
-    setLevelSourceState,
-    setMode,
-    skySceneSavedRef,
-  ]);
-
-  /**
-   * Restore the stacked project level after a sky scene session.
-   * Returns false if the user cancels a dirty-sky discard prompt; otherwise the restored world or null.
-   */
-  const endSkySceneSession = useCallback(async ({ discardSky = false } = {}) => {
-    if (!isSkySceneRef.current && levelSession.kind !== 'skyScene') return null;
-
-    if (!discardSky && isDirtyNow()) {
-      const discard = await dialogs.confirm('Discard unsaved sky scene changes?', {
-        title: 'Unsaved sky scene',
-        confirmLabel: 'Discard',
-        cancelLabel: 'Stay',
-      });
-      if (!discard) return false;
-    }
-
-    if (skySceneSavedRef) skySceneSavedRef.current = null;
-    const prev = sessionStackRef.current.pop();
-    levelSourceRef.current = prev?.levelSource || LEVELS_FOLDER_SOURCE;
-    setLevelSourceState?.(levelSourceRef.current);
-    isSkySceneRef.current = Boolean(prev?.isSkyScene);
-    setIsSkyScene?.(Boolean(prev?.isSkyScene));
-
-    if (!prev) {
-      setLevelSession({
-        kind: 'project',
-        readOnlyDisk: false,
-        lessonId: null,
-        displayName: null,
-      });
-      return null;
-    }
-
-    return applyLevelData(prev.snapshot, {
-      fileName: prev.levelName,
-      session: prev.session || {
-        kind: 'project',
-        readOnlyDisk: false,
-        lessonId: null,
-        displayName: prev.levelName,
-      },
-      statusMessage: `Restored ${prev.levelName}`,
-      savedFingerprint: prev.savedFingerprint,
-    });
-  }, [
-    applyLevelData,
-    dialogs,
-    isDirtyNow,
-    isSkySceneRef,
-    levelSession.kind,
-    levelSourceRef,
-    setIsSkyScene,
-    setLevelSession,
-    setLevelSourceState,
-    skySceneSavedRef,
   ]);
 
   return {
     applyLevelData,
-    beginSkySceneSession,
     beginTutorialSession,
     confirmDiscardChanges,
     createNewMap,
     endAllTutorialSessions,
-    endSkySceneSession,
     endTutorialSession,
     loadLevel,
     loadLevelUnchecked,
@@ -779,7 +506,6 @@ const persistGridPrefs = useCallback((partial) => {
     saveAll,
     saveLevel,
     saveLevelAs,
-    saveSkySceneAs,
     saveTutorialWorkAs,
     setGridSize,
     setGridSnap,

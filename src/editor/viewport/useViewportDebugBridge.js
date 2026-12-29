@@ -5,15 +5,12 @@ export function useViewportDebugBridge({
   runtimeRef,
   focusSelected,
   orbitRef,
-  viewportScope,
   viewportPrefsRef,
   shellSizeRef,
   setViewportPrefs,
 }) {
   // Harness / debug bridge for Phase 2F.6 acceptance.
   useEffect(() => {
-    // Only the Level viewport publishes this slot: the autosave reads it and would take a nested view.
-    if (viewportScope.isolated) return undefined;
     window.__bloodboundViewport = {
       getPrefs: () => ({ ...viewportPrefsRef.current }),
       setPrefs: (partial) => {
@@ -160,5 +157,5 @@ export function useViewportDebugBridge({
     return () => {
       delete window.__bloodboundViewport;
     };
-  }, [setViewportPrefs, focusSelected, runtimeRef, viewportScope]);
+  }, [setViewportPrefs, focusSelected, runtimeRef]);
 }

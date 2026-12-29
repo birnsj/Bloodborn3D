@@ -389,19 +389,17 @@ describe('EditorProvider — Play and Stop', () => {
     expect(editor().mode).toBe('edit');
   });
 
-  it('the sky scene editor refuses to start Play', async () => {
+  it('no longer offers the shell sky scene session', async () => {
     container = document.createElement('div');
     document.body.appendChild(container);
     root = createRoot(container);
     await act(async () => {
-      root.render(h(EditorDialogProvider, null, h(EditorProvider, { isSkyScene: true }, h(Probe))));
+      root.render(h(EditorDialogProvider, null, h(EditorProvider, null, h(Probe))));
     });
-    await act(async () => { editor().attachCanvas({}); });
     await settle();
-    await act(async () => { await editor().play(); });
-    expect(editor().mode).toBe('edit');
-    expect(editor().status).toBe('Play is not available in the sky scene editor');
-    expect(editor().allowSkyboxActor).toBe(false);
+    for (const key of ['isSkyScene', 'beginSkySceneSession', 'endSkySceneSession', 'saveSkySceneAs', 'allowSkyboxActor']) {
+      expect(editor(), key).not.toHaveProperty(key);
+    }
   });
 
   it('Play starts the runtime in play mode and Stop brings edit mode back', async () => {

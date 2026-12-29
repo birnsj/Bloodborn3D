@@ -25,11 +25,7 @@ vi.mock('../editor/EditorContext.jsx', () => ({
     placeEnvironment: null,
     placeMeshAsset: () => null,
     placePrefabAsset: async () => null,
-    isSkyScene: false,
-    beginSkySceneSession: async () => null,
-    endSkySceneSession: async () => null,
     saveLevel: async () => 'sky_draft-scene',
-    saveSkySceneAs: async () => null,
     levelName: null,
     isDirty: false,
     runtimeRef: { current: null },
@@ -61,6 +57,7 @@ vi.mock('../ui/dialogs/EditorDialogContext.jsx', () => ({
 
 vi.mock('../editor/skybox/SkyboxPreviewCanvas.jsx', () => ({ SkyboxPreviewCanvas: () => null }));
 vi.mock('../editor/skybox/SkySceneWorkspacePreview.jsx', () => ({ SkySceneWorkspacePreview: () => null }));
+vi.mock('../editor/ownedMap/OwnedMapHierarchyPanel.jsx', () => ({ OwnedMapHierarchyPanel: () => null }));
 vi.mock('../editor/skybox/SkyboxToolBar.jsx', () => ({ SkyboxToolBar: () => null }));
 
 const { SkyboxWorkspace } = await import('../editor/skybox/SkyboxWorkspace.jsx');

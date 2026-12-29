@@ -22,6 +22,7 @@ import { useAssetDuplicate } from './browser/useAssetDuplicate.js';
 import { useAssetFolders } from './browser/useAssetFolders.js';
 import { useAssetLibraries } from './browser/useAssetLibraries.js';
 import { beginAssetDrag } from './browser/assetDrag.js';
+import { publishAssetStatus } from './assetStatusBridge.js';
 import { normalizeRegistryWithContentCategories } from './browser/registryHelpers.js';
 import {
   adoptExternalAssetRename,
@@ -55,18 +56,20 @@ export function AssetBrowserProvider({ children }) {
   const prefabCacheRef = useRef({});
 
   const setStatus = useCallback((message) => {
-    setStatusState(String(message ?? ''));
+    const next = String(message ?? '');
+    setStatusState(next);
+    publishAssetStatus(next);
   }, []);
 
   const notify = useCallback((message, options = {}) => {
     // Default: status bar + dialog only when the message is not a quiet routine update.
     // Pass `{ dialog: true }` to force, or `{ dialog: false }` for status-only.
     // Settings → Show notice dialogs off keeps auto notices on the status bar only.
-    reportEditorMessage(setStatusState, dialogs, message, {
+    reportEditorMessage(setStatus, dialogs, message, {
       ...options,
       allowDialogs: settings.showNoticeDialogs !== false,
     });
-  }, [dialogs, settings.showNoticeDialogs]);
+  }, [dialogs, settings.showNoticeDialogs, setStatus]);
 
   const { refreshRegistry } = useRegistryRefresh({
     notify,

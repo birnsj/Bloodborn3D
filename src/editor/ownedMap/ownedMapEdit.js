@@ -1,33 +1,34 @@
 /**
- * Level-like select + transform gizmo editing inside the sky-scene Preview SceneView.
- * W/E/R / Tab / Delete / Undo still come from the Level viewport keyboard (shared EditorContext);
- * this module syncs those modes onto the Preview SceneView and handles LMB pick / gizmo drag there.
+ * Level-like select + transform gizmo editing inside an owned-map viewport's SceneView.
+ * W/E/R / Tab modes are shared through EditorContext (see useOwnedMapHotkeys.js);
+ * this module syncs those modes onto that SceneView and handles LMB pick / gizmo drag there.
  */
 import * as THREE from 'three';
 import { getBrushSnapSize, snapMovedAxis } from '../gridSnap.js';
 import { isAdditiveSelectEvent } from '../viewport/selectionModifiers.js';
 import { filterGizmoAxisForOrtho } from '../viewport/viewportRuntimeBridge.js';
+import { focusCameraOnBox } from '../viewport/viewportCameras.js';
 
 /**
  * Push Select-tool gizmo options onto a Preview SceneView (same fields as Level).
  * Transform mode is applied last: SceneView.setPivotEditMode always forces the
  * gizmo to move (even when turning pivot off), which would wipe rotate/scale.
  */
-export function syncSkyScenePreviewGizmo(view, {
+export function syncOwnedMapGizmo(view, {
   transformMode,
   gizmoSpace,
   pivotEditMode,
-  scaleHandleStyle,
 } = {}) {
   if (!view) return;
   if (gizmoSpace != null) view.setGizmoSpace?.(gizmoSpace);
   if (pivotEditMode != null) view.setPivotEditMode?.(pivotEditMode);
-  if (scaleHandleStyle != null) view.setScaleHandleStyle?.(scaleHandleStyle);
+  // Brushes default to face-resize handles, which owned maps do not edit, so scale uses the axis gizmo.
+  view.setScaleHandleStyle?.('gizmo');
   if (transformMode != null) view.setTransformMode?.(transformMode);
 }
 
 /** Refresh Preview Three.js groups from live world data (during gizmo drag, revision does not bump). */
-export function refreshSkyScenePreviewActors(view, world, actorIds) {
+export function refreshOwnedMapActors(view, world, actorIds) {
   if (!view || !world) return;
   const ids = Array.isArray(actorIds) ? actorIds : [];
   for (const id of ids) {
@@ -50,7 +51,7 @@ function worldStartPosFromEntry(entry, actor) {
  * Start a move / rotate / scale gizmo drag on the Preview SceneView.
  * @returns {boolean} true when the press was consumed
  */
-export function beginSkySceneGizmoDrag(e, {
+export function beginOwnedMapGizmoDrag(e, {
   world,
   sceneView,
   camera,
@@ -157,7 +158,7 @@ export function beginSkySceneGizmoDrag(e, {
       camera,
     };
   } else {
-    // Face-resize / other gizmo kinds: leave for the Level Viewport.
+    // Face-resize / other gizmo kinds: not supported on owned maps.
     sceneView.gizmo.endDrag?.();
     return false;
   }
@@ -172,9 +173,9 @@ export function beginSkySceneGizmoDrag(e, {
 }
 
 /**
- * Live preview while dragging a sky-scene Preview gizmo.
+ * Live preview while dragging an owned-map gizmo.
  */
-export function moveSkySceneGizmoDrag(e, {
+export function moveOwnedMapGizmoDrag(e, {
   world,
   sceneView,
   camera,
@@ -228,7 +229,7 @@ export function moveSkySceneGizmoDrag(e, {
       return { actorId: s.actorId, position };
     });
     previewActorPositions?.(updates);
-    refreshSkyScenePreviewActors(sceneView, world, selectedActorIds);
+    refreshOwnedMapActors(sceneView, world, selectedActorIds);
     return;
   }
 
@@ -245,7 +246,7 @@ export function moveSkySceneGizmoDrag(e, {
       return { actorId: s.actorId, rotation };
     });
     previewActorLocalTransforms?.(updates);
-    refreshSkyScenePreviewActors(sceneView, world, selectedActorIds);
+    refreshOwnedMapActors(sceneView, world, selectedActorIds);
     return;
   }
 
@@ -267,14 +268,14 @@ export function moveSkySceneGizmoDrag(e, {
       return { actorId: s.actorId, scale };
     });
     previewActorLocalTransforms?.(updates);
-    refreshSkyScenePreviewActors(sceneView, world, selectedActorIds);
+    refreshOwnedMapActors(sceneView, world, selectedActorIds);
   }
 }
 
 /**
- * Commit a sky-scene Preview gizmo drag.
+ * Commit an owned-map gizmo drag.
  */
-export function endSkySceneGizmoDrag({
+export function endOwnedMapGizmoDrag({
   world,
   sceneView,
   drag,
@@ -303,7 +304,7 @@ export function endSkySceneGizmoDrag({
  * LMB pick on empty preview canvas (after gizmo miss): select actor under cursor.
  * @returns {boolean} true when an actor was selected
  */
-export function pickSkySceneActor(e, {
+export function pickOwnedMapActor(e, {
   sceneView,
   camera,
   nx,
@@ -317,5 +318,20 @@ export function pickSkySceneActor(e, {
     return false;
   }
   selectActor?.(actorId, { additive: isAdditiveSelectEvent(e) });
+  return true;
+}
+
+/** Frame the selected actors in the active pane camera. */
+export function focusOwnedMapCamera(view, camera, controls, selectedActorIds) {
+  if (!view || !camera || !controls || !selectedActorIds?.length) return false;
+  const box = new THREE.Box3();
+  for (const id of selectedActorIds) {
+    const group = view._actorMeshes?.get(id)?.group;
+    if (group) box.expandByObject(group);
+  }
+  if (box.isEmpty()) return false;
+  const framed = focusCameraOnBox(camera, box);
+  controls.target.copy(framed.target);
+  controls.update();
   return true;
 }

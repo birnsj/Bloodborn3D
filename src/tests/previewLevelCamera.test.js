@@ -133,7 +133,7 @@ describe('previewLevelCamera', () => {
     const root = join(process.cwd(), 'src');
     for (const rel of [
       'editor/skybox/SkyboxPreviewCanvas.jsx',
-      'editor/skybox/SkySceneWorkspacePreview.jsx',
+      'editor/ownedMap/OwnedMapViewport.jsx',
     ]) {
       const src = readFileSync(join(root, rel), 'utf8');
       expect(src, rel).toContain('createPreviewCameraRig');
@@ -142,9 +142,9 @@ describe('previewLevelCamera', () => {
       expect(src, rel).not.toContain('rig.update(0)');
       expect(src, rel).toMatch(/rig\.update\(dt\)/);
     }
-    const skyScene = readFileSync(join(root, 'editor/skybox/SkySceneWorkspacePreview.jsx'), 'utf8');
-    expect(skyScene).toContain('getFlySpeed');
-    expect(skyScene).toContain('cameraFlySpeed');
+    const ownedMap = readFileSync(join(root, 'editor/ownedMap/OwnedMapViewport.jsx'), 'utf8');
+    expect(ownedMap).toContain('getFlySpeed');
+    expect(ownedMap).toContain('cameraFlySpeed');
   });
 
   describe('behaviour (real pointer / key events on a jsdom canvas)', () => {

@@ -135,6 +135,24 @@ describe('AssetBrowserProvider assembled from its hooks', () => {
     }
   });
 
+  it('hands status and quiet notices to the status bar, even when repeated', async () => {
+    const { subscribeAssetStatus } = await import('../editor/assets/assetStatusBridge.js');
+    await mountProvider();
+    const heard = vi.fn();
+    const release = subscribeAssetStatus(heard);
+    try {
+      await act(async () => {
+        value.setStatus('Could not place.');
+        value.setStatus('Could not place.');
+        value.notify('Saved prefab Box', { dialog: false });
+      });
+      expect(heard.mock.calls.map(([m]) => m)).toEqual(['Could not place.', 'Could not place.', 'Saved prefab Box']);
+      expect(value.status).toBe('Saved prefab Box');
+    } finally {
+      release();
+    }
+  });
+
   it('loads the registry on mount, builds folders and fills material definitions', async () => {
     await mountProvider();
     expect(value.registry.assets.map((a) => a.id)).toEqual(expect.arrayContaining(['tex_a', 'tex_b', 'mat_a']));

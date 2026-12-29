@@ -17,9 +17,9 @@ import {
   ownedMapHierarchyChildren,
   ownedMapHierarchyRoots,
   visibleOwnedMapActorIds,
-} from '../ownedMap/ownedMapHierarchy.js';
+} from './ownedMapHierarchy.js';
 
-const PREFAB_HIERARCHY_DRAG = 'application/x-bb-prefab-hierarchy';
+const HIERARCHY_DRAG = 'application/x-bb-owned-map-hierarchy';
 
 function HierarchyRow({
   actor,
@@ -42,7 +42,7 @@ function HierarchyRow({
   const hasChildren = childCount > 0;
   return (
     <div
-      className={`bb-prefab-hierarchy__row bb-list-drop-line${selected ? ' is-selected' : ''}${dropEdge ? ` ${listDropEdgeClass(dropEdge)}` : ''}`}
+      className={`bb-owned-map-hierarchy__row bb-list-drop-line${selected ? ' is-selected' : ''}${dropEdge ? ` ${listDropEdgeClass(dropEdge)}` : ''}`}
       style={{ paddingLeft: 4 + depth * 12 }}
       draggable={!disabled}
       onDragStart={(e) => onDragStart?.(e, actor)}
@@ -63,12 +63,12 @@ function HierarchyRow({
       </button>
       <button
         type="button"
-        className="bb-prefab-hierarchy__node"
+        className="bb-owned-map-hierarchy__node"
         disabled={disabled}
         onClick={() => onSelect?.(actor.id)}
         onContextMenu={(e) => onContextMenu?.(e, actor)}
       >
-        <span className="bb-prefab-hierarchy__name">{actor.name || actor.id}</span>
+        <span className="bb-owned-map-hierarchy__name">{actor.name || actor.id}</span>
         <span className="bb-muted">{ownedMapActorKind(actor)}</span>
       </button>
     </div>
@@ -112,14 +112,16 @@ function renderTree(world, parentId, depth, props, out) {
 }
 
 /**
- * Prefab Editor left hierarchy. Same toolbar / search / tree format as the
- * Avatars pawn hierarchy: Folder, Collapse All, Add, Remove.
+ * Left actor hierarchy for an owned-map editor (Prefab Editor, Sky Works). Same toolbar / search /
+ * tree format as the Avatars pawn hierarchy: Folder, Collapse All, Add, Remove.
  */
-export function PrefabHierarchyPanel({
+export function OwnedMapHierarchyPanel({
   session,
   world,
   selectedActorIds,
   disabled = false,
+  collapseKey = 'ownedMap.hierarchy',
+  rootLabel = 'map',
 }) {
   const { prompt, confirm } = useEditorDialogs();
   const { openFromEvent } = useEditorContextMenu();
@@ -130,7 +132,7 @@ export function PrefabHierarchyPanel({
     setCollapsed,
     allCollapsed,
     setAllCollapsed,
-  } = usePersistedCollapseSet('prefabEditor.hierarchy');
+  } = usePersistedCollapseSet(collapseKey);
   const [dropTarget, setDropTarget] = useState(null);
   const [query, setQuery] = useState('');
   const visibleIds = useMemo(() => visibleOwnedMapActorIds(world, query), [world, query]);
@@ -199,13 +201,13 @@ export function PrefabHierarchyPanel({
       return;
     }
     selectActor(actor.id);
-    e.dataTransfer.setData(PREFAB_HIERARCHY_DRAG, actor.id);
+    e.dataTransfer.setData(HIERARCHY_DRAG, actor.id);
     e.dataTransfer.setData('text/plain', actor.id);
     e.dataTransfer.effectAllowed = 'move';
   }, [disabled, selectActor]);
 
   const onDragOver = useCallback((e, actor) => {
-    if (!dataTransferHasType(e.dataTransfer, [PREFAB_HIERARCHY_DRAG])) return;
+    if (!dataTransferHasType(e.dataTransfer, [HIERARCHY_DRAG])) return;
     e.preventDefault();
     e.stopPropagation();
     const edge = getListDropEdge(e.clientY, e.currentTarget, { allowInto: true });
@@ -221,7 +223,7 @@ export function PrefabHierarchyPanel({
   const onDrop = useCallback((e, actor) => {
     e.preventDefault();
     e.stopPropagation();
-    const dragId = e.dataTransfer.getData(PREFAB_HIERARCHY_DRAG);
+    const dragId = e.dataTransfer.getData(HIERARCHY_DRAG);
     const edge = dropTarget?.id === actor.id
       ? dropTarget.edge
       : getListDropEdge(e.clientY, e.currentTarget, { allowInto: true });
@@ -324,7 +326,7 @@ export function PrefabHierarchyPanel({
 
   const openPaneMenu = useCallback((event) => {
     if (disabled) return;
-    if (event.target.closest('.bb-prefab-hierarchy__row, button, a, input, textarea, select, label')) {
+    if (event.target.closest('.bb-owned-map-hierarchy__row, button, a, input, textarea, select, label')) {
       return;
     }
     openFromEvent(event, [
@@ -359,14 +361,14 @@ export function PrefabHierarchyPanel({
   }
 
   return (
-    <div className="bb-prefab-hierarchy" onContextMenu={openPaneMenu}>
-      <div className="bb-prefab-hierarchy__head">
-        <div className="bb-prefab-hierarchy__head-actions">
+    <div className="bb-owned-map-hierarchy" onContextMenu={openPaneMenu}>
+      <div className="bb-owned-map-hierarchy__head">
+        <div className="bb-owned-map-hierarchy__head-actions">
           <button
             type="button"
             className="bb-btn bb-btn--ghost"
             disabled={disabled}
-            title="Add a folder at the prefab root"
+            title={`Add a folder at the ${rootLabel} root`}
             onClick={() => { void promptFolder(null); }}
           >
             Folder
@@ -407,11 +409,11 @@ export function PrefabHierarchyPanel({
           placeholder="Search hierarchy"
           ariaLabel="Search hierarchy"
           disabled={disabled}
-          helpId="prefab.hierarchySearch"
+          helpId="ownedMap.hierarchySearch"
         />
       </div>
-      <div className="bb-prefab-hierarchy__tree">
-        {rows.length ? rows : <p className="bb-muted bb-prefab-hierarchy__empty">No actors yet. Drop a mesh, prefab, or FX, or add a folder.</p>}
+      <div className="bb-owned-map-hierarchy__tree">
+        {rows.length ? rows : <p className="bb-muted bb-owned-map-hierarchy__empty">No actors yet. Drop a mesh, prefab, or FX, or add a folder.</p>}
       </div>
     </div>
   );

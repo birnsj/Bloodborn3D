@@ -134,6 +134,10 @@ export function createOwnedMapSession({ allowSkyboxActor = false } = {}) {
       }
       notify();
     },
+    selectAllActors() {
+      selectedActorIds = world.actors.map((actor) => actor.id);
+      notify();
+    },
     placeMeshAsset(asset, position, options = {}) {
       if (!asset?.id) return null;
       const actor = createStaticMeshActor({
@@ -204,23 +208,36 @@ export function createOwnedMapSession({ allowSkyboxActor = false } = {}) {
       execute(new SetTransformsCommand({ world, changes, label }));
     },
     duplicateSelected({ offset = null, label = 'Duplicate' } = {}) {
-      const copies = [];
       const dx = offset ? Number(offset.x) || 0 : 25;
       const dy = offset ? Number(offset.y) || 0 : 0;
       const dz = offset ? Number(offset.z) || 0 : 0;
-      for (const id of selectedActorIds) {
-        const actor = world.getActor(id);
-        if (!actor) continue;
+      const sources = selectedActorIds.map((id) => world.getActor(id)).filter(Boolean);
+      const idMap = new Map(sources.map((actor) => [actor.id, createId('actor')]));
+      // Copies of one placed prefab form a new instance instead of joining the source one.
+      const instanceIds = new Map();
+      const instanceId = (oldId) => {
+        if (!instanceIds.has(oldId)) instanceIds.set(oldId, createId('pinst'));
+        return instanceIds.get(oldId);
+      };
+      const copies = sources.map((actor) => {
         const json = structuredClone(actor.toJSON());
-        json.id = createId('actor');
+        json.id = idMap.get(actor.id);
         json.name = `${actor.name || 'Actor'} Copy`;
-        json.transform.position = {
-          x: (json.transform.position?.x || 0) + dx,
-          y: (json.transform.position?.y || 0) + dy,
-          z: (json.transform.position?.z || 0) + dz,
-        };
-        copies.push(json);
-      }
+        const parentCopy = json.parentId ? idMap.get(json.parentId) : null;
+        if (parentCopy) {
+          json.parentId = parentCopy;
+        } else {
+          json.transform.position = {
+            x: (json.transform.position?.x || 0) + dx,
+            y: (json.transform.position?.y || 0) + dy,
+            z: (json.transform.position?.z || 0) + dz,
+          };
+        }
+        if (json.prefab?.instanceId) json.prefab.instanceId = instanceId(json.prefab.instanceId);
+        if (json.prefab?.ownerInstanceId) json.prefab.ownerInstanceId = instanceId(json.prefab.ownerInstanceId);
+        for (const comp of json.components || []) comp.id = createId('comp');
+        return json;
+      });
       if (!copies.length) return [];
       const ids = copies.map((c) => c.id);
       execute(new AddActorsCommand({ world, actorsJson: copies, label }), ids);

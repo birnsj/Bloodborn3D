@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { isOrthographicMode } from './viewportPrefs.js';
+import { isOwnedMapKeyEvent } from '../ownedMap/ownedMapKeyboardScope.js';
 import { resolvePointerInPanes, syncActivePaneCamera } from './viewportRuntimeBridge.js';
 import {
   beginDualElevate,
@@ -157,6 +158,8 @@ export function createFlyCameraController({
   };
 
   const onFlyKeyDown = (e) => {
+    // Keys pressed in Sky Works or the Prefab Editor move that editor's camera.
+    if (isOwnedMapKeyEvent(e)) return;
     if (e.code === 'ControlLeft' || e.code === 'ControlRight') {
       ctrlOrbitHeldRef.current = true;
       ctrlOrbitTrack.primed = false;
