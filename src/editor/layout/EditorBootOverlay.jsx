@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
 import { useEditor } from '../EditorContext.jsx';
+import { useLayout } from './LayoutContext.jsx';
 import {
   countPendingLevelMeshes,
   editorBootProgress,
@@ -14,19 +15,31 @@ import {
 export function EditorBootOverlay() {
   const { assetsReady } = useAssetBrowser();
   const { startupReady, world, runtimeRef } = useEditor();
+  const { layout } = useLayout();
   const [meshesReady, setMeshesReady] = useState(false);
   const [worldReady, setWorldReady] = useState(false);
+  // Startup only. A later level open must not cover the editor again.
+  const [released, setReleased] = useState(false);
 
   const levelReady = !!startupReady;
   // A failed startup can leave no world. Do not trap the editor behind the bar.
   const startupFailed = levelReady && !world;
+  // The viewport mounts only in the Level workspace. Other workspaces never build the world.
+  const viewportExpected = layout.workspace === 'level';
 
   useEffect(() => {
-    if (!levelReady || !world) return undefined;
+    if (released || !levelReady || !world) return undefined;
     let frame = 0;
     let worldReadyAt = 0;
     const tick = () => {
       const runtime = runtimeRef.current;
+      // A closed viewport disposes the runtime and never builds this world.
+      if (!viewportExpected || runtime?._disposed) {
+        setWorldReady(true);
+        setMeshesReady(true);
+        setReleased(true);
+        return;
+      }
       const synced = !!(runtime && runtime.world === world);
       if (synced && !worldReadyAt) worldReadyAt = performance.now();
       setWorldReady((prev) => (prev === synced ? prev : synced));
@@ -37,11 +50,12 @@ export function EditorBootOverlay() {
         waitedMs: worldReadyAt ? performance.now() - worldReadyAt : 0,
       });
       setMeshesReady((prev) => (prev === ready ? prev : ready));
-      if (!ready) frame = requestAnimationFrame(tick);
+      if (ready) setReleased(true);
+      else frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [levelReady, world, runtimeRef]);
+  }, [released, levelReady, world, runtimeRef, viewportExpected]);
 
   const progress = editorBootProgress({
     assetsReady,
@@ -49,7 +63,7 @@ export function EditorBootOverlay() {
     worldReady: startupFailed || worldReady,
     meshesReady: startupFailed || meshesReady,
   });
-  if (progress.ready) return null;
+  if (released || progress.ready) return null;
 
   const percent = Math.round(progress.fraction * 100);
   return (

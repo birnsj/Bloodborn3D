@@ -76,4 +76,15 @@ describe('project switch asset cache isolation', () => {
       '/assets/Engine Content/Textures/tex_wall.png?v=1',
     ]);
   });
+
+  it('clears the asset selection and waits for preview unmount before the level is replaced', async () => {
+    const { releaseProjectPreviewBorrowers } = await import('../editor/assets/isolateProjectAssetCaches.js');
+    const order = [];
+    const clearSelection = () => { order.push('clear'); };
+    const pending = releaseProjectPreviewBorrowers(clearSelection).then(() => { order.push('released'); });
+    order.push('during-wait');
+    await pending;
+    order.push('bootstrap');
+    expect(order).toEqual(['clear', 'during-wait', 'released', 'bootstrap']);
+  });
 });

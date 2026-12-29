@@ -1,5 +1,5 @@
 // Part of AssetBrowserProvider, grouped by concern. Called once from AssetBrowserContext.jsx.
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { normalizeRegistry } from '../../../assets/AssetRegistry.js';
 import { normalizeMaterialDefinition } from '../../../materials/MaterialDefinition.js';
 import {
@@ -52,11 +52,15 @@ export function rememberSharedPrefabDefinition(def) {
 }
 
 export function forgetSharedMaterialDefinition(id) {
-  if (id) delete sharedMaterialDefs[id];
+  if (!id) return;
+  delete sharedMaterialDefs[id];
+  materialFetches.delete(id);
 }
 
 export function forgetSharedPrefabDefinition(id) {
-  if (id) delete sharedPrefabDefs[id];
+  if (!id) return;
+  delete sharedPrefabDefs[id];
+  prefabFetches.delete(id);
 }
 
 function seedCache(target, shared) {
@@ -67,64 +71,88 @@ function seedCache(target, shared) {
 }
 
 export async function loadMaterialDefinition(entry) {
-  const pending = materialFetches.get(entry.id);
-  if (pending) return pending;
-  const generation = sharedGeneration;
-  const task = (async () => {
-    try {
-      let def;
-      try {
-        def = normalizeMaterialDefinition(await fetchMaterialDefinition(entry.id));
-      } catch {
-        if (!entry?.path) return null;
-        const res = await fetch(`/assets/${entry.path}`);
-        if (!res.ok) return null;
-        def = normalizeMaterialDefinition(await res.json());
-      }
-      if (!def) return null;
-      const stamped = {
-        ...def,
-        updatedAt: Math.max(Number(def.updatedAt) || 0, Number(entry.updatedAt) || 0),
-      };
-      if (generation === sharedGeneration) sharedMaterialDefs[entry.id] = stamped;
-      return stamped;
-    } catch {
-      return null;
-    } finally {
-      if (materialFetches.get(entry.id) === task) materialFetches.delete(entry.id);
+  const stamp = Number(entry?.updatedAt) || 0;
+  for (;;) {
+    const pending = materialFetches.get(entry.id);
+    if (pending) {
+      // Same or newer stamp: share the in-flight read. An older read must finish first,
+      // then this caller fetches again if that result is still behind the registry.
+      if (pending.stamp >= stamp) return pending.promise;
+      await pending.promise;
+      const cached = sharedMaterialDefs[entry.id];
+      if (cached && (Number(cached.updatedAt) || 0) >= stamp) return cached;
+      continue;
     }
-  })();
-  materialFetches.set(entry.id, task);
-  return task;
+    const generation = sharedGeneration;
+    const task = (async () => {
+      try {
+        let def;
+        try {
+          def = normalizeMaterialDefinition(await fetchMaterialDefinition(entry.id));
+        } catch {
+          if (!entry?.path) return null;
+          const res = await fetch(`/assets/${entry.path}`);
+          if (!res.ok) return null;
+          def = normalizeMaterialDefinition(await res.json());
+        }
+        if (!def) return null;
+        const stamped = {
+          ...def,
+          updatedAt: Math.max(Number(def.updatedAt) || 0, stamp),
+        };
+        if (generation === sharedGeneration && materialFetches.get(entry.id)?.promise === task) {
+          sharedMaterialDefs[entry.id] = stamped;
+        }
+        return stamped;
+      } catch {
+        return null;
+      } finally {
+        if (materialFetches.get(entry.id)?.promise === task) materialFetches.delete(entry.id);
+      }
+    })();
+    materialFetches.set(entry.id, { promise: task, stamp });
+    return task;
+  }
 }
 
 export async function loadPrefabDefinition(entry) {
-  const pending = prefabFetches.get(entry.id);
-  if (pending) return pending;
-  const generation = sharedGeneration;
-  const task = (async () => {
-    try {
-      let def;
-      try {
-        def = normalizePrefabDefinition(await fetchPrefabDefinition(entry.id));
-      } catch {
-        if (!entry?.path) return null;
-        const res = await fetch(`/assets/${entry.path}`);
-        if (!res.ok) return null;
-        def = normalizePrefabDefinition(await res.json());
-      }
-      if (!def) return null;
-      const stamped = { ...def, updatedAt: Math.max(def.updatedAt, Number(entry.updatedAt) || 0) };
-      if (generation === sharedGeneration) sharedPrefabDefs[entry.id] = stamped;
-      return stamped;
-    } catch {
-      return null;
-    } finally {
-      if (prefabFetches.get(entry.id) === task) prefabFetches.delete(entry.id);
+  const stamp = Number(entry?.updatedAt) || 0;
+  for (;;) {
+    const pending = prefabFetches.get(entry.id);
+    if (pending) {
+      if (pending.stamp >= stamp) return pending.promise;
+      await pending.promise;
+      const cached = sharedPrefabDefs[entry.id];
+      if (cached && (Number(cached.updatedAt) || 0) >= stamp) return cached;
+      continue;
     }
-  })();
-  prefabFetches.set(entry.id, task);
-  return task;
+    const generation = sharedGeneration;
+    const task = (async () => {
+      try {
+        let def;
+        try {
+          def = normalizePrefabDefinition(await fetchPrefabDefinition(entry.id));
+        } catch {
+          if (!entry?.path) return null;
+          const res = await fetch(`/assets/${entry.path}`);
+          if (!res.ok) return null;
+          def = normalizePrefabDefinition(await res.json());
+        }
+        if (!def) return null;
+        const stamped = { ...def, updatedAt: Math.max(Number(def.updatedAt) || 0, stamp) };
+        if (generation === sharedGeneration && prefabFetches.get(entry.id)?.promise === task) {
+          sharedPrefabDefs[entry.id] = stamped;
+        }
+        return stamped;
+      } catch {
+        return null;
+      } finally {
+        if (prefabFetches.get(entry.id)?.promise === task) prefabFetches.delete(entry.id);
+      }
+    })();
+    prefabFetches.set(entry.id, { promise: task, stamp });
+    return task;
+  }
 }
 
 export function useRegistryRefresh({
@@ -137,6 +165,9 @@ export function useRegistryRefresh({
   materialCacheRef,
   prefabCacheRef,
 }) {
+  // Last registry this hook committed. A later refresh may replace that commit.
+  // A save writes a different object, and that save must win.
+  const lastRefreshRegistryRef = useRef(null);
   const refreshRegistry = useCallback(async () => {
     const registryAtStart = registryRef.current;
     try {
@@ -193,10 +224,17 @@ export function useRegistryRefresh({
         if (materialsUpdated) setMaterialDefs({ ...defs });
         if (prefabsUpdated) setPrefabDefs({ ...pdefs });
         // A save that landed while this refresh was reading is newer than `next`. The updater
-        // runs after any write already queued, so it sees that save and keeps it. The next
-        // refresh (focus, or the next save) picks up anything else.
+        // runs after any write already queued, so it sees that save and keeps it.
+        // Another refresh may have committed first. That commit is not a save, so a newer
+        // read still replaces it.
         if (registryChanged) {
-          setRegistry((current) => (current === registryAtStart ? next : current));
+          setRegistry((current) => {
+            if (current === registryAtStart || current === lastRefreshRegistryRef.current) {
+              lastRefreshRegistryRef.current = next;
+              return next;
+            }
+            return current;
+          });
         }
         setRevision((r) => r + 1);
       }

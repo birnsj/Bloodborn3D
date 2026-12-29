@@ -45,7 +45,7 @@ import {
 import { listLevels, pickOpenLevelFile, pickSaveLevelFile } from '../../io/levelFileApi.js';
 import { refreshTree as refreshProjectArtTree } from '../projectArt/projectArtStore.js';
 import { bootstrapProjectEditorSession, restoreOrBootstrapProjectSession } from '../projectSessionBootstrap.js';
-import { isolateProjectAssetCaches } from '../assets/isolateProjectAssetCaches.js';
+import { isolateProjectAssetCaches, releaseProjectPreviewBorrowers } from '../assets/isolateProjectAssetCaches.js';
 import {
   filterRecentLevels,
   getRecentLevelsSnapshot,
@@ -338,8 +338,10 @@ export function AppMenuBar() {
   const afterProjectSwitch = useCallback(async (project, { statusMessage } = {}) => {
     setActiveProjectName(String(project?.name || 'BloodBound'));
     // Drop the previous project's level so shared GPU objects have no live borrowers.
+    // Previews unmount after the selection clears; dispose only after that and after
+    // the starter session has replaced the previous level.
     try {
-      clearSelection?.();
+      await releaseProjectPreviewBorrowers(clearSelection);
       bootstrapProjectEditorSession({
         applyLevelData,
         selectAsset: () => {},

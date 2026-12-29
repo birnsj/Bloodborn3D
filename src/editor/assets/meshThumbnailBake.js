@@ -9,7 +9,7 @@ import { disposeObjectTree } from '../../runtime/gpuResources.js';
 export const MESH_THUMB_SIZE = 256;
 
 const pendingIds = new Set();
-/** Mesh id → failure key. A later refresh skips the same path/stamp until retry or the asset changes. */
+/** Mesh id → failure key. A later refresh skips the same path/stamp until the asset changes or the project switches. */
 const failedKeys = new Map();
 let queue = Promise.resolve();
 
@@ -128,16 +128,24 @@ export function enqueueMeshThumbnailBake(entry, uploadMeshPreview, resolvePublic
       if (entry.meta?.previewPath) return null;
       const url = resolvePublicUrl(entry.path);
       if (!url) return null;
-      const blob = await bakeMeshThumbnailBlob(url);
-      const uploaded = await uploadMeshPreview(entry.id, blob);
-      failedKeys.delete(entry.id);
-      return uploaded;
-    })
-    .catch((err) => {
-      // Keep the glyph thumb. The same path/stamp is not retried on the next refresh.
-      failedKeys.set(entry.id, meshThumbFailureKey(entry));
-      console.warn(`[mesh-thumb] ${entry.id}:`, err?.message || err);
-      return null;
+      let blob;
+      try {
+        blob = await bakeMeshThumbnailBlob(url);
+      } catch (err) {
+        // A broken mesh stays on the glyph. The same path/stamp is not retried on the next refresh.
+        failedKeys.set(entry.id, meshThumbFailureKey(entry));
+        console.warn(`[mesh-thumb] ${entry.id}:`, err?.message || err);
+        return null;
+      }
+      try {
+        const uploaded = await uploadMeshPreview(entry.id, blob);
+        failedKeys.delete(entry.id);
+        return uploaded;
+      } catch (err) {
+        // Upload can fail for a transient reason. The next refresh tries again.
+        console.warn(`[mesh-thumb] ${entry.id}:`, err?.message || err);
+        return null;
+      }
     })
     .finally(() => {
       pendingIds.delete(entry.id);

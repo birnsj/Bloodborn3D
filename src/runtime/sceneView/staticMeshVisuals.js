@@ -150,8 +150,9 @@ export class StaticMeshVisualMethods {
       });
     } catch (err) {
       console.warn('[BloodBound] static mesh build failed', actor?.id, err);
-      if (proxy.parent) proxy.parent.remove(proxy);
-      disposeObject(proxy);
+      // Keep the pick proxy so the actor stays selectable. Clear the boot flag
+      // so a failed build cannot hold the startup bar.
+      proxy.userData.placeholder = false;
       return;
     }
 

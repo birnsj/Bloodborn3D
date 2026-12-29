@@ -502,6 +502,65 @@ describe('dock panel open/close helpers', () => {
     expect(undockedFloatPosition({ width: 980, height: 630 }, null)).toEqual({ left: 24, top: 24 });
   });
 
+  it('places a new float from the open size when Dockview still reports a placeholder', async () => {
+    vi.stubGlobal('innerWidth', 1920);
+    vi.stubGlobal('innerHeight', 1080);
+    try {
+      const api = createMockApi(['viewport']);
+      api.width = 1400;
+      api.height = 900;
+      const position = vi.fn();
+      const overlay = {
+        offsetWidth: 100,
+        offsetHeight: 100,
+        classList: { contains: () => false },
+        style: {},
+      };
+      overlay.closest = () => overlay;
+      api.addPanel = vi.fn((opts) => {
+        const group = {
+          element: { closest: () => overlay },
+          api: {
+            width: 100,
+            height: 100,
+            location: { type: 'floating' },
+            setConstraints: vi.fn(),
+            setSize: vi.fn(),
+          },
+        };
+        const panel = {
+          id: opts.id,
+          group,
+          api: {
+            width: 100,
+            setActive: vi.fn(),
+            close: vi.fn(),
+            isMaximized: () => false,
+            maximize: vi.fn(),
+            exitMaximized: vi.fn(),
+            setConstraints: vi.fn(),
+            setSize: vi.fn(),
+            group,
+          },
+        };
+        api.panels.set(opts.id, panel);
+        return panel;
+      });
+      api.addFloatingGroup = vi.fn((panel) => {
+        api.floatingGroups = [{ group: panel.group, position }];
+      });
+      openTextureEditorPanel(api, { name: 'Brick_D' });
+      await Promise.resolve();
+      const size = assetEditorFloatSize({ width: 1920, height: 1080 }, 1, { width: 1400, height: 900 });
+      const expected = undockedFloatPosition(size, { width: 1400, height: 900 });
+      expect(position).toHaveBeenCalledWith(expected);
+      expect(undockedFloatPosition({ width: 100, height: 100 }, { width: 1400, height: 900 }).left)
+        .not.toBe(expected.left);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('opens Texture Editor as a floating tool window', () => {
     vi.stubGlobal('innerWidth', 1920);
     vi.stubGlobal('innerHeight', 1080);

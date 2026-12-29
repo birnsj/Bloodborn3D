@@ -12,3 +12,24 @@ export async function isolateProjectAssetCaches() {
   clearHdrThumbnailCache();
   return releaseSharedAssetCaches();
 }
+
+/** Let React unmount asset previews after the selection is cleared. */
+export function waitForAssetPreviewRelease() {
+  return new Promise((resolve) => {
+    const raf = globalThis.requestAnimationFrame;
+    if (typeof raf !== 'function') {
+      resolve();
+      return;
+    }
+    raf(() => raf(() => resolve()));
+  });
+}
+
+/**
+ * Clear the asset selection and wait for preview unmount before the caller
+ * replaces the level and disposes shared GPU caches.
+ */
+export async function releaseProjectPreviewBorrowers(clearSelection) {
+  clearSelection?.();
+  await waitForAssetPreviewRelease();
+}

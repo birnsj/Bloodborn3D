@@ -6,21 +6,23 @@ import { createElement, act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-const server = vi.hoisted(() => ({ registry: null, definitions: {}, fetched: [] }));
+const server = vi.hoisted(() => ({ registry: null, definitions: {}, fetched: [], gate: null }));
 
 vi.mock('../io/assetFileApi.js', async (original) => ({
   ...(await original()),
   fetchAssetRegistry: async () => structuredClone(server.registry),
   fetchMaterialDefinition: async (id) => {
     server.fetched.push(id);
-    return structuredClone(server.definitions[id]);
+    const snapshot = structuredClone(server.definitions[id]);
+    if (server.gate) await server.gate;
+    return snapshot;
   },
 }));
 vi.mock('../editor/assets/materialThumbnailBake.js', () => ({ enqueueMissingMaterialThumbnails: async () => {} }));
 vi.mock('../editor/assets/prefabThumbnailBake.js', () => ({ enqueueMissingPrefabThumbnails: async () => {} }));
 vi.mock('../editor/assets/meshThumbnailBake.js', () => ({ enqueueMissingMeshThumbnails: async () => false }));
 
-const { clearSharedDefinitionCaches, useRegistryRefresh } = await import('../editor/assets/browser/useRegistryRefresh.js');
+const { clearSharedDefinitionCaches, loadMaterialDefinition, useRegistryRefresh } = await import('../editor/assets/browser/useRegistryRefresh.js');
 
 const material = (id, updatedAt, name) => ({
   schemaVersion: 1, id, name, type: 'material', updatedAt, baseColor: '#888888',
@@ -73,6 +75,7 @@ async function mount() {
 describe('registry refresh and cached materials', () => {
   afterEach(() => {
     clearSharedDefinitionCaches();
+    server.gate = null;
   });
 
   it('re-reads a material when the registry stamp is newer', async () => {
@@ -111,6 +114,26 @@ describe('registry refresh and cached materials', () => {
     expect(app.cache.current.mat_wood.name).toBe('Oak');
     expect(app.revision()).toBeGreaterThan(revisionAfterFirst);
     await app.unmount();
+  });
+
+  it('does not reuse an in-flight material read after the registry stamp moves', async () => {
+    publish(material('mat_stamp', 1000, 'Old'));
+    server.fetched.length = 0;
+    let release;
+    server.gate = new Promise((resolve) => { release = resolve; });
+    const first = loadMaterialDefinition({
+      id: 'mat_stamp', updatedAt: 1000, path: 'Engine Content/mat_stamp.json',
+    });
+    await vi.waitFor(() => expect(server.fetched).toEqual(['mat_stamp']));
+    publish(material('mat_stamp', 2000, 'New'));
+    const second = loadMaterialDefinition({
+      id: 'mat_stamp', updatedAt: 2000, path: 'Engine Content/mat_stamp.json',
+    });
+    server.gate = null;
+    release();
+    const [, next] = await Promise.all([first, second]);
+    expect(server.fetched).toEqual(['mat_stamp', 'mat_stamp']);
+    expect(next.name).toBe('New');
   });
 
   it('overlapping refreshes fetch each material once', async () => {

@@ -122,6 +122,38 @@ describe('AssetBrowserProvider registry refresh', () => {
     expect(linkedSkyOf(api.registry)).toBe('sky_a-scene');
   });
 
+  it('a later overlapping refresh keeps the newer registry read', async () => {
+    fetchAssetRegistry.mockResolvedValueOnce(registryWith(skyEntry(100, null)));
+    await mount();
+
+    let releaseOlder;
+    fetchAssetRegistry.mockImplementationOnce(() => new Promise((resolve) => {
+      releaseOlder = () => resolve(registryWith(skyEntry(200, 'older-read')));
+    }));
+    let releaseNewer;
+    fetchAssetRegistry.mockImplementationOnce(() => new Promise((resolve) => {
+      releaseNewer = () => resolve(registryWith(skyEntry(300, 'newer-read')));
+    }));
+
+    let older;
+    let newer;
+    await act(async () => {
+      older = api.refreshRegistry();
+      newer = api.refreshRegistry();
+    });
+    await act(async () => {
+      releaseOlder();
+      await older;
+    });
+    await flush();
+    await act(async () => {
+      releaseNewer();
+      await newer;
+    });
+    await flush();
+    expect(linkedSkyOf(api.registry)).toBe('newer-read');
+  });
+
   it('a refresh with no save in between still commits what the disk now holds', async () => {
     fetchAssetRegistry.mockResolvedValueOnce(registryWith(skyEntry(100, null)));
     await mount();
