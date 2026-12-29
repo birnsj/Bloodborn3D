@@ -447,8 +447,14 @@ async function main() {
   await step('asset-editor-previews', async () => {
     const editors = [
       { tool: 'Light Works', canvas: '.bb-lensflare-preview > canvas', animated: true },
-      // Sky Works loads its sky scene after opening; "Done editing" then shows the look preview.
-      { tool: 'Sky Works', canvas: '.bb-skybox-preview__host > canvas', animated: true, button: 'Done editing' },
+      // Sky Works opens on its owned-map sky scene; "Done editing" then shows the look preview.
+      {
+        tool: 'Sky Works',
+        canvas: '.bb-skybox-preview__host > canvas',
+        sceneCanvas: '.bb-skybox-editor .bb-owned-map-viewport__host > canvas',
+        animated: true,
+        button: 'Done editing',
+      },
       { tool: 'Textures', canvas: '.bb-texture-preview > canvas', animated: false },
       { tool: 'Visual FX', canvas: '.bb-particle-preview-canvas', animated: true },
       { tool: 'Materials', canvas: '.bb-mesh-preview-canvas', animated: true },
@@ -468,9 +474,10 @@ async function main() {
         if (!(await clickText('.bb-workspace-tool', editor.tool))) throw new Error(`tool button "${editor.tool}" missing`);
         if (editor.button) {
           const hasButton = `Boolean(${byName('button', editor.button)})`;
-          // Both previews match the same selector, and the swap leaves a moment with neither. Wait for the
-          // scene (its button) before looking, then for the button to go before checking the look preview.
-          await page.waitFor(`(${hasButton}) && ${el}?.__bbDraws > 0`, { label: `${editor.tool} sky scene draws`, timeoutMs: 60000 });
+          const sceneEl = `document.querySelector(${JSON.stringify(editor.sceneCanvas)})`;
+          // The scene canvas and the look preview are different elements. Wait for the scene (its
+          // button) before looking, then for the button to go before checking the look preview.
+          await page.waitFor(`(${hasButton}) && ${sceneEl}?.__bbDraws > 0`, { label: `${editor.tool} sky scene draws`, timeoutMs: 60000 });
           await clickText('button', editor.button);
           await page.waitFor(`!(${hasButton})`, { label: `${editor.tool} sky scene closed`, timeoutMs: 30000 });
         }

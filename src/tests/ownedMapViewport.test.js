@@ -167,7 +167,8 @@ describe.each([
     const session = newSession();
     const { container, unmount } = await mount(h(Editor, props(session)));
     expect(container.querySelector('.bb-owned-map-viewport').getAttribute('aria-label')).toBe(ariaLabel);
-    expect(container.querySelector('canvas.bb-owned-map-viewport__canvas')).toBeTruthy();
+    expect(container.querySelector('.bb-owned-map-viewport__host > canvas.bb-owned-map-viewport__canvas')).toBeTruthy();
+    expect(container.querySelector('.bb-skybox-preview__host')).toBeNull();
     expect(env.storageKey).toBe(storageKey);
     expect(container.querySelector('.bb-owned-map-viewport__hint span').hidden).toBe(true);
     expect(env.views[0].assetResolver).toBe(env.browser.assetResolver);

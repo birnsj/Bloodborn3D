@@ -15,7 +15,7 @@ The report (`test-results/webgl-smoke/report.json`) records the renderer string 
 
 ## Steps
 
-`webgl-capability` (fatal: WebGL2 context must be creatable, never skipped), `editor-boot-and-level-render` (fatal), `multi-viewport-switching`, `level-camera-movement-persists`, `editor-play-stop-cycles`, `characters-preview-init-and-camera`, `animation-preview-init-and-camera`, `workspace-switch-disposal`, `standalone-player-startup-dev`, `standalone-player-startup-dist`.
+`webgl-capability` (fatal: WebGL2 context must be creatable, never skipped), `editor-boot-and-level-render` (fatal), `multi-viewport-switching`, `level-camera-movement-persists`, `editor-play-stop-cycles`, `characters-preview-init-and-camera`, `animation-preview-init-and-camera`, `workspace-switch-disposal`, `asset-editor-previews` (Sky Works waits for the owned-map sky scene canvas, then the look preview after Done editing), `standalone-player-startup-dev`, `standalone-player-startup-dist`.
 
 Any first-party console error, uncaught exception or HTTP 4xx/5xx during a step fails it. Ignored: SwiftShader's "GPU stall due to ReadPixels" and `[vite]` messages. Each step and the whole run have bounded timeouts. A failure writes `report.json`, `console.json`, `vite.log` and screenshots to `test-results/webgl-smoke/` (git-ignored; CI uploads it).
 
@@ -34,6 +34,6 @@ Any first-party console error, uncaught exception or HTTP 4xx/5xx during a step 
 3. Favicon 404 on `index.html`, `player.html`, `play-window.html`.
 4. `browserSmokeAcceptance.js` reported Play/Stop as `skipped` because the API it looked for never existed.
 
-## Result (2026-12-18, local, Chrome 159, SwiftShader)
+## Result (2026-12-29, local, Chrome 159, SwiftShader)
 
-10/10 steps pass in about 80 s. `hardwareGpuVerified=false`.
+11/11 steps pass twice in about 130 s. `hardwareGpuVerified=false`. `asset-editor-previews` waits for the Sky Works owned-map sky scene canvas, then the look preview.

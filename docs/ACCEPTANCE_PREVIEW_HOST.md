@@ -26,7 +26,9 @@ JavaScript object the cache still references.
 
 - `previewContextRelease` (host teardown order, context release, frame loop, sky copy disposal).
 - `smoke:webgl` step `asset-editor-previews`: Light Works, Sky Works, Textures, Visual FX and Materials draw, then
-  close, twice; closed contexts must not accumulate. Software WebGL only.
+  close, twice; closed contexts must not accumulate. Software WebGL only. Sky Works opens on its owned-map sky scene
+  (`.bb-skybox-editor .bb-owned-map-viewport__host > canvas`); after **Done editing** the step waits for the look
+  preview (`.bb-skybox-preview__host > canvas`).
 
 ## Manual (hardware GPU)
 
