@@ -1,4 +1,4 @@
-import { Fragment } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { WORKSPACE_ICON_COLORS } from '../../assets/assetKindColors.js';
 import { IconGlobe, IconImageEdit, IconLight, IconParticles, IconTexture } from '../../ui/icons.jsx';
 import { WORKSPACE_ICONS } from '../../ui/workspaceIcons.js';
@@ -24,6 +24,7 @@ import { useOpenLensflareEditor } from '../lensflare/useOpenLensflareEditor.js';
 import { useOpenTextureEditor } from '../assets/useOpenTextureEditor.js';
 import { useOpenImageEditor } from '../imageEdit/useOpenImageEditor.js';
 import { getLiveToolDockApi } from './liveToolDockApi.js';
+import { useWorkspaceNavFit } from './useWorkspaceNavFit.js';
 
 function TabIcon({ color, children }) {
   return (
@@ -81,6 +82,9 @@ export function WorkspaceNav() {
   const {
     layout, patch, setWorkspace, workspaces, dockApiRef, toolDockApiRef,
   } = useLayout();
+  const navRef = useRef(null);
+  const moreRef = useRef(null);
+  const [moreFor, setMoreFor] = useState('');
   const openMaterialEditor = useOpenMaterialEditor();
   const openPrefabEditor = useOpenPrefabEditor();
   const openParticleEditor = useOpenParticleEditor();
@@ -225,22 +229,101 @@ export function WorkspaceNav() {
     tutorialId = null,
     titleOpen,
     titleClosed,
+    hidden = false,
   }) => (
     <button
       type="button"
       className={`bb-workspace-tool${tools[panelKey] ? ' is-open' : ''}`}
       title={tools[panelKey] ? titleOpen : titleClosed}
+      aria-label={label}
       aria-pressed={tools[panelKey]}
+      hidden={hidden}
+      data-nav-item={panelKey}
+      data-nav-kind="tool"
       onClick={() => toggleToolEditor(panelKey, openFn)}
       {...(tutorialId ? tutorialProps(tutorialId) : {})}
     >
       {icon}
-      <span>{label}</span>
+      <span className="bb-workspace-tab__label">{label}</span>
     </button>
   );
 
+  const fitRevision = [
+    layout.workspace,
+    layout.uiScale,
+    Array.from(workspaces, (ws) => ws.id).join(','),
+    ...Object.values(tools).map((open) => (open ? '1' : '0')),
+    layout.charactersEditorVisible ? '1' : '0',
+    layout.animationEditorVisible ? '1' : '0',
+    layout.videoEditorVisible ? '1' : '0',
+  ].join('|');
+  const fit = useWorkspaceNavFit(navRef, fitRevision);
+  const overflow = new Set(fit.overflowIds);
+  const overflowed = (id) => overflow.has(id);
+  const toolIds = ['materialEditor', 'prefabEditor', 'textureEditor', 'imageEditor', 'particleEditor', 'skyboxEditor', 'lensflareEditor'];
+  const toolsOnBar = toolIds.some((id) => !overflowed(id));
+
+  const overflowKey = fit.overflowIds.join(',');
+  const moreOpen = Boolean(overflowKey) && moreFor === overflowKey;
+
+  useEffect(() => {
+    if (!moreOpen) return undefined;
+    const onPointer = (event) => {
+      if (moreRef.current?.contains(event.target)) return;
+      setMoreFor('');
+    };
+    const onKey = (event) => {
+      if (event.key === 'Escape') setMoreFor('');
+    };
+    window.addEventListener('pointerdown', onPointer);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('pointerdown', onPointer);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [moreOpen]);
+
+  const overflowEntries = [];
+  for (const ws of workspaces) {
+    if (ws.id === EDITOR_TABS_AFTER) {
+      overflowEntries.push(
+        { id: 'materialEditor', label: 'Materials', open: tools.materialEditor },
+        { id: 'prefabEditor', label: 'Prefabs', open: tools.prefabEditor },
+        { id: 'textureEditor', label: 'Textures', open: tools.textureEditor },
+        { id: 'imageEditor', label: 'Image Works', open: tools.imageEditor },
+        { id: 'particleEditor', label: 'Visual FX', open: tools.particleEditor },
+        { id: 'skyboxEditor', label: 'Sky Works', open: tools.skyboxEditor },
+        { id: 'lensflareEditor', label: 'Light Works', open: tools.lensflareEditor },
+      );
+    } else if (overflowed(ws.id)) {
+      overflowEntries.push({
+        id: ws.id,
+        label: ws.label,
+        open: isDockableWorkspace(ws.id)
+          ? Boolean(layout[DOCKABLE_VISIBLE_KEY[ws.id]])
+          : layout.workspace === ws.id,
+      });
+    }
+  }
+  const moreItems = overflowEntries.filter((entry) => overflowed(entry.id));
+
+  const runOverflowItem = (id) => {
+    if (id === 'materialEditor') toggleToolEditor('materialEditor', () => openMaterialEditor());
+    else if (id === 'prefabEditor') toggleToolEditor('prefabEditor', () => openPrefabEditor());
+    else if (id === 'textureEditor') toggleToolEditor('textureEditor', () => openTextureEditor());
+    else if (id === 'imageEditor') toggleToolEditor('imageEditor', () => openImageEditor());
+    else if (id === 'particleEditor') toggleToolEditor('particleEditor', () => openParticleEditor());
+    else if (id === 'skyboxEditor') toggleToolEditor('skyboxEditor', () => openSkyboxEditor());
+    else if (id === 'lensflareEditor') toggleToolEditor('lensflareEditor', () => openLensflareEditor());
+    else onWorkspaceClick(id);
+  };
+
   return (
-    <nav className="bb-workspace-nav" aria-label="Workspaces">
+    <nav
+      ref={navRef}
+      className={`bb-workspace-nav${fit.icons ? ' is-icons' : ''}`}
+      aria-label="Workspaces"
+    >
       <img
         className="bb-workspace-nav__logo"
         src={TOOL_MARK_URL}
@@ -254,13 +337,19 @@ export function WorkspaceNav() {
         const dockableOpen = dockable && Boolean(layout[DOCKABLE_VISIBLE_KEY[ws.id]]);
         const active = dockable ? dockableOpen : layout.workspace === ws.id;
         const live = LIVE_WORKSPACES.has(ws.id);
+        const pinLabel = ws.id === 'level' || layout.workspace === ws.id;
         return (
           <Fragment key={ws.id}>
             <button
               type="button"
-              className={`bb-workspace-tab${active ? (dockable ? ' is-open' : ' is-active') : ''}`}
+              className={`bb-workspace-tab${active ? (dockable ? ' is-open' : ' is-active') : ''}${pinLabel ? ' is-label-pin' : ''}`}
               onClick={() => onWorkspaceClick(ws.id)}
               title={live ? ws.label : `${ws.label} (extension point)`}
+              aria-label={live ? ws.label : `${ws.label} (extension point)`}
+              hidden={overflowed(ws.id)}
+              data-nav-item={ws.id}
+              data-nav-kind="workspace"
+              data-nav-pin={pinLabel ? '1' : undefined}
               {...tutorialProps(workspaceTutorialId(ws.id))}
             >
               {Icon ? (
@@ -268,13 +357,12 @@ export function WorkspaceNav() {
                   <Icon />
                 </TabIcon>
               ) : null}
-              <span>{ws.label}</span>
+              <span className="bb-workspace-tab__label">{ws.label}</span>
             </button>
             {ws.id === EDITOR_TABS_AFTER ? (
               <>
-                <span className="bb-workspace-nav__sep" aria-hidden="true" />
+                <span className="bb-workspace-nav__sep" data-nav-sep="" hidden={!toolsOnBar} aria-hidden="true" />
                 <div className="bb-workspace-tools" role="group" aria-label="Asset tool windows">
-                  <span className="bb-workspace-tools__label" aria-hidden="true">Tools</span>
                   {toolButton('materialEditor', 'Materials', () => openMaterialEditor(), {
                     icon: MaterialsIcon ? (
                       <TabIcon color={WORKSPACE_ICON_COLORS.materials}>
@@ -283,6 +371,7 @@ export function WorkspaceNav() {
                     ) : null,
                     titleOpen: 'Close the Material Editor',
                     titleClosed: 'Open the Material Editor window',
+                    hidden: overflowed('materialEditor'),
                   })}
                   {toolButton('prefabEditor', 'Prefabs', () => openPrefabEditor(), {
                     icon: PrefabsIcon ? (
@@ -292,6 +381,7 @@ export function WorkspaceNav() {
                     ) : null,
                     titleOpen: 'Close the Prefab Editor',
                     titleClosed: 'Open the Prefab Editor window',
+                    hidden: overflowed('prefabEditor'),
                   })}
                   {toolButton('textureEditor', 'Textures', () => openTextureEditor(), {
                     icon: (
@@ -301,6 +391,7 @@ export function WorkspaceNav() {
                     ),
                     titleOpen: 'Close the Texture Editor',
                     titleClosed: 'Open the Texture Editor window',
+                    hidden: overflowed('textureEditor'),
                   })}
                   {toolButton('imageEditor', 'Image Works', () => openImageEditor(), {
                     icon: (
@@ -310,6 +401,7 @@ export function WorkspaceNav() {
                     ),
                     titleOpen: 'Close Image Works',
                     titleClosed: 'Open the Image Works window',
+                    hidden: overflowed('imageEditor'),
                   })}
                   {toolButton('particleEditor', 'Visual FX', () => openParticleEditor(), {
                     icon: (
@@ -319,6 +411,7 @@ export function WorkspaceNav() {
                     ),
                     titleOpen: 'Close Visual FX',
                     titleClosed: 'Open the Visual FX window',
+                    hidden: overflowed('particleEditor'),
                   })}
                   {toolButton('skyboxEditor', 'Sky Works', () => openSkyboxEditor(), {
                     icon: (
@@ -329,6 +422,7 @@ export function WorkspaceNav() {
                     tutorialId: 'workspace.skybox',
                     titleOpen: 'Close Sky Works',
                     titleClosed: 'Open the Sky Works window',
+                    hidden: overflowed('skyboxEditor'),
                   })}
                   {toolButton('lensflareEditor', 'Light Works', () => openLensflareEditor(), {
                     icon: (
@@ -339,6 +433,7 @@ export function WorkspaceNav() {
                     tutorialId: 'workspace.lensflare',
                     titleOpen: 'Close Light Works',
                     titleClosed: 'Open the Light Works window',
+                    hidden: overflowed('lensflareEditor'),
                   })}
                 </div>
               </>
@@ -346,6 +441,40 @@ export function WorkspaceNav() {
           </Fragment>
         );
       })}
+      <div className="bb-workspace-nav__more" ref={moreRef}>
+        <button
+          type="button"
+          className="bb-workspace-nav__more-btn"
+          data-nav-more=""
+          hidden={!fit.overflowIds.length}
+          aria-label="More workspaces and tools"
+          aria-haspopup="menu"
+          aria-expanded={moreOpen}
+          title="More workspaces and tools"
+          onClick={() => setMoreFor((current) => (current === overflowKey ? '' : overflowKey))}
+        >
+          »
+        </button>
+        {moreOpen && moreItems.length ? (
+          <ul className="bb-workspace-nav__more-menu" role="menu">
+            {moreItems.map((entry) => (
+              <li key={entry.id} role="none">
+                <button
+                  type="button"
+                  role="menuitem"
+                  className={`bb-workspace-nav__more-item${entry.open ? ' is-open' : ''}`}
+                  onClick={() => {
+                    runOverflowItem(entry.id);
+                    setMoreFor('');
+                  }}
+                >
+                  {entry.label}
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </div>
     </nav>
   );
 }

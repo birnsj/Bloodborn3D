@@ -336,32 +336,17 @@ select {
   display: flex;
   align-items: stretch;
   flex: 0 0 auto;
+  flex-wrap: nowrap;
   min-height: var(--bb-workspace-h);
-  height: auto;
+  height: var(--bb-workspace-h);
   padding: 0 6px;
-  gap: 2px;
+  gap: 1px;
   background: var(--bb-bg-toolbar);
   border-bottom: 1px solid var(--bb-border);
-  overflow-x: auto;
-  overflow-y: hidden;
-  scrollbar-width: thin;
-  scrollbar-color: var(--bb-scrollbar-color);
+  overflow: visible;
   /* Above dockview floats (z≈999) so tool windows cannot cover mode buttons. */
   position: relative;
   z-index: 1000;
-}
-
-.bb-workspace-nav::-webkit-scrollbar {
-  height: 8px;
-}
-
-.bb-workspace-nav::-webkit-scrollbar-track {
-  background: #0c0e12;
-}
-
-.bb-workspace-nav::-webkit-scrollbar-thumb {
-  background: #5c6575;
-  border-radius: 4px;
 }
 
 .bb-workspace-nav__logo {
@@ -381,17 +366,17 @@ select {
   flex: 0 0 auto;
   width: 1px;
   align-self: stretch;
-  margin: 8px 6px;
+  margin: 8px 4px;
   background: var(--bb-border);
 }
 
 .bb-workspace-tab {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   height: auto;
   min-height: calc(var(--bb-workspace-h) - 1px);
-  padding: 0 10px;
+  padding: 0 7px;
   border: none;
   border-bottom: 2px solid transparent;
   background: transparent;
@@ -436,30 +421,19 @@ select {
   display: inline-flex;
   align-items: center;
   flex: 0 0 auto;
-  gap: 2px;
+  gap: 1px;
   height: 100%;
-  margin-left: 2px;
-  padding-left: 2px;
-}
-
-.bb-workspace-tools__label {
-  flex: 0 0 auto;
-  margin-right: 4px;
-  padding: 0 2px;
-  color: var(--bb-text-muted);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  margin-left: 1px;
+  padding-left: 1px;
 }
 
 .bb-workspace-tool {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   height: calc(100% - 8px);
   margin: 4px 0;
-  padding: 0 8px;
+  padding: 0 6px;
   border: 1px solid transparent;
   border-radius: 4px;
   background: transparent;
@@ -493,6 +467,81 @@ select {
   display: block;
   width: 20px;
   height: 20px;
+}
+
+.bb-workspace-nav.is-icons .bb-workspace-tab:not(.is-label-pin) .bb-workspace-tab__label,
+.bb-workspace-nav.is-icons .bb-workspace-tool .bb-workspace-tab__label {
+  display: none;
+}
+
+.bb-workspace-nav [hidden] {
+  display: none !important;
+}
+
+.bb-workspace-nav__more {
+  position: relative;
+  flex: 0 0 auto;
+  align-self: stretch;
+  display: inline-flex;
+  align-items: center;
+}
+
+.bb-workspace-nav__more-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: calc(100% - 8px);
+  margin: 4px 0;
+  padding: 0 6px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--bb-text);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.bb-workspace-nav__more-btn:hover,
+.bb-workspace-nav__more-btn[aria-expanded="true"] {
+  background: var(--bb-overlay-soft);
+  border-color: var(--bb-overlay-line);
+}
+
+.bb-workspace-nav__more-menu {
+  position: absolute;
+  top: calc(100% - 2px);
+  right: 0;
+  z-index: 2;
+  min-width: 168px;
+  margin: 0;
+  padding: 3px 0;
+  list-style: none;
+  background: #1c222b;
+  border: 1px solid var(--bb-border);
+  border-radius: 4px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+}
+
+.bb-workspace-nav__more-item {
+  display: block;
+  width: 100%;
+  padding: 5px 12px;
+  border: none;
+  background: transparent;
+  color: var(--bb-text);
+  font-size: var(--bb-font-size-sm);
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.bb-workspace-nav__more-item:hover,
+.bb-workspace-nav__more-item.is-open {
+  background: #2a3340;
+  color: var(--bb-text-bright);
 }
 
 /* —— Level toolbar —— */
@@ -6001,14 +6050,6 @@ body.bb-dock-drag-through .dv-resize-container {
 
 ::-webkit-scrollbar-thumb:hover {
   background: var(--bb-brand);
-}
-
-@media (max-width: 1200px) {
-  .bb-workspace-tab span,
-  .bb-workspace-tool span,
-  .bb-workspace-tools__label {
-    display: none;
-  }
 }
 
 /* —— Context-sensitive hover help —— */
