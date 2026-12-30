@@ -43,6 +43,27 @@ vi.mock('../runtime/SceneView.js', async () => {
   return { SceneView };
 });
 
+vi.mock('three/addons/controls/TransformControls.js', async () => {
+  const T = await import('three');
+  return {
+    TransformControls: class {
+      constructor() {
+        this.dragging = false;
+        this.axis = null;
+        this._helper = new T.Group();
+      }
+      setSize() {}
+      setMode() {}
+      setSpace() {}
+      attach() {}
+      detach() {}
+      addEventListener() {}
+      getHelper() { return this._helper; }
+      dispose() {}
+    },
+  };
+});
+
 vi.mock('three/addons/controls/OrbitControls.js', async () => {
   const T = await import('three');
   return {
@@ -249,6 +270,47 @@ describe.each([
     const note = container.querySelector('.bb-owned-map-viewport__hint span');
     expect(note.hidden).toBe(false);
     expect(note.textContent).toContain('needs WebGL');
+  });
+});
+
+describe('Prefab Editor actor framing', () => {
+  it('frames a small prefab on open so the actors fill the view', async () => {
+    const session = newSession();
+    const actor = session.placeMeshAsset({ id: 'mesh_a', name: 'Pistol' }, { x: 0, y: 0, z: 0 });
+    const { rerender } = await mount(h(PrefabEditorPreview, props(session, { prefabId: 'prefab_blockout' })));
+    const group = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.05, 0.22));
+    group.position.set(0, 0.03, -0.07);
+    group.updateMatrixWorld(true);
+    env.views[0]._actorMeshes = new Map([[actor.id, { group }]]);
+    const camera = env.rigs[0].camera;
+    camera.position.set(6, 5, 8);
+    camera.lookAt(0, 1.5, 0);
+    camera.updateMatrixWorld(true);
+    const snap = session.snapshot();
+    await rerender(h(PrefabEditorPreview, {
+      ...props(session, { prefabId: 'prefab_blockout' }),
+      revision: snap.revision + 1,
+    }));
+    expect(camera.position.distanceTo(new THREE.Vector3(0, 0.03, -0.07))).toBeLessThan(1);
+  });
+
+  it('leaves Sky Works on the level-scale home pose', async () => {
+    const session = newSession();
+    const actor = session.placeMeshAsset({ id: 'mesh_a', name: 'Crate' }, { x: 0, y: 0, z: 0 });
+    const { rerender } = await mount(h(SkySceneWorkspacePreview, props(session, { definition: { id: 'sky' } })));
+    const group = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.05, 0.22));
+    group.updateMatrixWorld(true);
+    env.views[0]._actorMeshes = new Map([[actor.id, { group }]]);
+    const camera = env.views[0].camera;
+    const before = camera.position.clone();
+    const snap = session.snapshot();
+    await rerender(h(SkySceneWorkspacePreview, {
+      ...props(session, { definition: { id: 'sky' } }),
+      revision: snap.revision + 1,
+    }));
+    expect(camera.position.x).toBeCloseTo(before.x);
+    expect(camera.position.y).toBeCloseTo(before.y);
+    expect(camera.position.z).toBeCloseTo(before.z);
   });
 });
 

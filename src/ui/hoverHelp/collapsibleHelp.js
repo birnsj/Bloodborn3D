@@ -286,6 +286,10 @@ export const COLLAPSIBLE_HELP = {
     title: 'NPC Character',
     body: 'Character and optional clip for this Play NPC.',
   },
+  'prefabEditor.npcCharacter': {
+    title: 'NPC Character',
+    body: 'Character and optional clip for this Play NPC.',
+  },
   'details.light.base': {
     title: 'Base',
     body: 'Core light fields: type, color, intensity, decay, and power.',

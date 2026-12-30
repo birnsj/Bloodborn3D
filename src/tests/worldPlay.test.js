@@ -29,6 +29,7 @@ describe('world.play', () => {
     expect(next.lookSensitivity).toBe(0.25);
     expect(next.firstPerson.eyeHeight).toBe(40);
     expect(next.firstPerson.fov).toBe(120);
+    expect(next.firstPerson.motion.gunLag.enabled).toBe(false);
     expect(next.thirdPerson.boomLag).toBe(100);
     expect(next.thirdPerson.pitchMin).toBeLessThanOrEqual(next.thirdPerson.pitchMax);
   });

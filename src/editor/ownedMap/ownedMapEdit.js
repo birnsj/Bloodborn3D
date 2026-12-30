@@ -321,6 +321,9 @@ export function pickOwnedMapActor(e, {
   return true;
 }
 
+/** Owned-map F / prefab framing can sit closer than the Level editor's 2 m floor. */
+const OWNED_MAP_FOCUS_MIN_DISTANCE_M = 0.25;
+
 /** Frame the selected actors in the active pane camera. */
 export function focusOwnedMapCamera(view, camera, controls, selectedActorIds) {
   if (!view || !camera || !controls || !selectedActorIds?.length) return false;
@@ -330,8 +333,14 @@ export function focusOwnedMapCamera(view, camera, controls, selectedActorIds) {
     if (group) box.expandByObject(group);
   }
   if (box.isEmpty()) return false;
-  const framed = focusCameraOnBox(camera, box);
+  const framed = focusCameraOnBox(camera, box, 1.25, OWNED_MAP_FOCUS_MIN_DISTANCE_M);
   controls.target.copy(framed.target);
   controls.update();
   return true;
+}
+
+/** Frame every actor mesh currently in the owned-map SceneView. */
+export function frameOwnedMapActors(view, camera, controls) {
+  if (!view?._actorMeshes?.size) return false;
+  return focusOwnedMapCamera(view, camera, controls, [...view._actorMeshes.keys()]);
 }

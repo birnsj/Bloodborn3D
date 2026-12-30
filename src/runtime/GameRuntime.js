@@ -15,7 +15,22 @@ import { createPlayAudio, playWorldSong } from './play/playAudio.js';
 import { createMaterialGameplaySounds } from './play/materialGameplaySounds.js';
 import { createPlayHitDecals } from './play/playHitDecals.js';
 import { createPlayHitParticles } from './play/playHitParticles.js';
-import { defaultPlayWeapon, loadEquippedPlayWeapon } from './play/playWeapon.js';
+import {
+  defaultPlayWeapon,
+  loadEquippedPlayWeapon,
+  loadResolvedPlayWeaponPrefab,
+  PISTOL_PREFAB_ID,
+} from './play/playWeapon.js';
+import { attachEquippedWeaponVisuals } from './play/equippedWeaponVisuals.js';
+import { createEquippedWeaponAnimator } from './play/equippedWeaponAnimator.js';
+import { createEquippedWeaponPlay } from './play/equippedWeaponPlay.js';
+import { createFirstPersonMotion } from './play/firstPersonMotion.js';
+import { createPlayHealth, resolvePlayHealthConfig } from './play/playHealth.js';
+import {
+  PLAYER_HEALTH_INSTANCE_ID,
+  resolvePlayPlayerPossession,
+} from './play/playPlayerPossession.js';
+import { resolvePlayNpcHit } from './play/playNpcHit.js';
 import { getDescendants, getWorldMatrix, getWorldTransform } from '../core/hierarchy.js';
 import { spawnYawDegreesFromMatrix } from '../core/spawnFacing.js';
 import { createFpsOverlay } from './fpsOverlay.js';
@@ -136,6 +151,24 @@ export class GameRuntime {
     this._hitDecals = null;
     /** @type {ReturnType<typeof createPlayHitParticles>|null} */
     this._hitParticles = null;
+    /** @type {ReturnType<typeof createPlayHealth>|null} */
+    this._playHealth = null;
+    /** @type {ReturnType<typeof createPlayHealth>|null} */
+    this._playerPlayHealth = null;
+    /** @type {Awaited<ReturnType<typeof resolvePlayPlayerPossession>>|null} */
+    this._playerPossession = null;
+    /** @type {Promise<unknown>|null} */
+    this._equippedWeaponLoad = null;
+    /** @type {{ hold: object, dispose: Function }|null} */
+    this._equippedWeaponVisuals = null;
+    /** @type {{ playFire: Function, update: Function, dispose: Function }|null} */
+    this._equippedWeaponAnim = null;
+    /** @type {ReturnType<typeof createEquippedWeaponPlay>|null} */
+    this._equippedWeaponPlay = null;
+    /** @type {ReturnType<typeof createFirstPersonMotion>|null} */
+    this._firstPersonMotion = null;
+    /** Fire that arrived before the weapon mixer finished attaching. */
+    this._pendingWeaponFire = false;
     /** @type {{ update: Function, dispose: Function, getDebug: Function }|null} Player movement clips. */
     this._playerAnim = null;
     /** @type {ReturnType<typeof createPlayCombatHud>|null} */
@@ -447,36 +480,22 @@ export class GameRuntime {
       this._captureEditorCamera();
 
       const { spawnComp } = resolvePlayerSpawnPose(this.world);
-      let characterDoc = null;
-      const characterId = spawnComp?.characterId;
-      if (characterId && typeof this.resolveCharacter === 'function') {
-        try {
-          characterDoc = await this.resolveCharacter(characterId);
-        } catch {
-          characterDoc = null;
-        }
-      }
-      let controllerDoc = null;
-      if (!characterDoc && typeof this.resolveController === 'function') {
-        const mode = this.world?.play?.controller;
-        const assetId = this.world?.play?.controllerAssetId;
-        // The level may bind a custom Controllers/ asset; a missing/deleted one falls back
-        // to the built-in for the authored mode so Play still starts.
-        for (const key of assetId ? [assetId, mode] : [mode]) {
-          try {
-            controllerDoc = await this.resolveController(key);
-          } catch {
-            controllerDoc = null;
-          }
-          if (controllerDoc) break;
-        }
+      const possession = await resolvePlayPlayerPossession({
+        spawnComp,
+        world: this.world,
+        getPrefabDefinition: (id) => this.sceneView?.assetResolver?.getPrefabDefinition?.(id) || null,
+        resolveCharacter: this.resolveCharacter,
+        resolveController: this.resolveController,
+      });
+      for (const message of possession.diagnostics) {
+        console.warn(`[player possession] ${message}`);
       }
       if (token !== this._playToken || this._disposed) {
         this.physics.dispose();
         return;
       }
 
-      this._beginPlaySession(characterDoc, controllerDoc);
+      this._beginPlaySession(possession.characterDoc, possession.controllerDoc, possession);
     } catch (err) {
       this._abortPlaySession();
       throw err;
@@ -485,7 +504,8 @@ export class GameRuntime {
     }
   }
 
-  _beginPlaySession(characterDoc = null, controllerDoc = null) {
+  _beginPlaySession(characterDoc = null, controllerDoc = null, possession = null) {
+    this._playerPossession = possession;
     this.physics.resetAccumulator();
     this.physics.buildFromWorld(this.world);
 
@@ -509,6 +529,7 @@ export class GameRuntime {
       spawnComp,
       characterDoc,
       controllerDoc,
+      controllerOwnsPlay: possession?.controllerOwnsPlay === true,
       aspect,
     });
 
@@ -528,6 +549,16 @@ export class GameRuntime {
       invertY: settings.invertY,
     });
     this.player.start({ position: spawnPos, yawDegrees: yaw });
+    try { this._firstPersonMotion?.dispose?.(); } catch { /* ignore */ }
+    this._firstPersonMotion = settings.controller === 'firstPerson'
+      ? createFirstPersonMotion({
+        camera: pawn.camera,
+        physics: this.physics,
+        getLookDelta: () => (typeof player.getLookDelta === 'function' ? player.getLookDelta() : null),
+        getMotionSettings: () => settings.firstPerson.motion,
+        moveSpeedEditorUnits: settings.moveSpeed,
+      })
+      : null;
 
     // Third-person / isometric show the Character's mesh (first person would put it in the
     // camera). Loads async; Stop or a new Play discards a late result.
@@ -567,15 +598,202 @@ export class GameRuntime {
     this.onModeChange(this.mode);
 
     this._equippedWeapon = defaultPlayWeapon();
-    void loadEquippedPlayWeapon(this.sceneView?.assetResolver).then((weapon) => {
-      if (this.mode === 'play') this._equippedWeapon = weapon;
+    this._disposeEquippedWeaponVisuals();
+    this._pendingWeaponFire = false;
+    this._equippedWeaponPlay = createEquippedWeaponPlay();
+    const weaponPrefabId = possession?.mode === 'playerPrefab'
+      ? possession.startingWeaponPrefabId
+      : undefined;
+    this._equippedWeaponLoad = (
+      possession?.mode === 'playerPrefab' && !weaponPrefabId
+        ? Promise.resolve(defaultPlayWeapon())
+        : loadEquippedPlayWeapon(this.sceneView?.assetResolver, weaponPrefabId)
+    ).then((weapon) => {
+      if (this.mode === 'play' && playToken === this._playToken) this._equippedWeapon = weapon;
+      return weapon;
     });
+    const visualWeaponId = possession?.mode === 'playerPrefab'
+      ? weaponPrefabId
+      : PISTOL_PREFAB_ID;
+    if (settings.controller === 'firstPerson' && visualWeaponId) {
+      void loadResolvedPlayWeaponPrefab(this.sceneView?.assetResolver, visualWeaponId)
+        .then((definition) => attachEquippedWeaponVisuals({
+          camera: pawn.camera,
+          definition,
+          weaponAttach: possession?.playerDef?.player?.weaponAttach || null,
+          assetResolver: this.sceneView?.assetResolver,
+          isCurrent,
+        }).then((attached) => ({ attached, definition })))
+        .then(async ({ attached, definition }) => {
+          if (!attached || !isCurrent()) {
+            attached?.dispose?.();
+            return;
+          }
+          this._equippedWeaponVisuals = attached;
+          const animator = await createEquippedWeaponAnimator({
+            hold: attached.hold,
+            fireAnimationId: definition?.weapon?.fireAnimationId,
+            equipAnimationId: definition?.weapon?.equipAnimationId,
+            reloadAnimationId: definition?.weapon?.reloadAnimationId,
+            holsterAnimationId: definition?.weapon?.holsterAnimationId,
+            idleAnimationId: definition?.weapon?.idleAnimationId,
+            resolveAnimation: this.resolveAnimation,
+            isCurrent,
+          });
+          if (!isCurrent()) {
+            animator?.dispose?.();
+            return;
+          }
+          this._equippedWeaponAnim = animator;
+          if (this._pendingWeaponFire) {
+            this._pendingWeaponFire = false;
+            animator?.playFire?.();
+          } else {
+            animator?.playEquip?.();
+          }
+        })
+        .catch(() => {
+          /* Weapon visual attach failures must not abort Play */
+        });
+    }
     this._startMaterialSounds();
     playWorldSong(this._playAudio, this.world?.play);
     this._startHitDecals();
     this._startHitParticles();
+    this._startPlayHealth();
+    this._startPlayerPrefabHealth();
     this._startNpcAndCombatHud();
     this._startLoop();
+  }
+
+  _startPlayHealth() {
+    try { this._playHealth?.dispose?.(); } catch { /* ignore */ }
+    this._playHealth = null;
+    const playToken = this._playToken;
+    const health = createPlayHealth();
+    this._playHealth = health;
+    const resolver = this.sceneView?.assetResolver || null;
+    void health.start(this.world, (id) => resolver?.getPrefabDefinition?.(id) || null).then(() => {
+      if (this._playHealth !== health || playToken !== this._playToken || this.mode !== 'play') {
+        health.dispose();
+        return;
+      }
+      this._ragdollDeadHealthNpcs();
+    }).catch(() => {
+      /* A missing prefab must not abort Play. Actors without Health stay unchanged. */
+      if (this._playHealth === health) this._ragdollDeadHealthNpcs();
+    });
+  }
+
+  _startPlayerPrefabHealth() {
+    this._disposePlayerPrefabHealth();
+    const prefabId = this._playerPossession?.healthPrefabId;
+    if (!prefabId) return;
+    const playToken = this._playToken;
+    const health = createPlayHealth();
+    this._playerPlayHealth = health;
+    const resolver = this.sceneView?.assetResolver || null;
+    void resolvePlayHealthConfig(prefabId, (id) => resolver?.getPrefabDefinition?.(id) || null).then((config) => {
+      if (this._playerPlayHealth !== health || playToken !== this._playToken || this.mode !== 'play') {
+        health.dispose();
+        return;
+      }
+      if (!config) return;
+      return health.start({
+        actors: [{
+          id: PLAYER_HEALTH_INSTANCE_ID,
+          prefab: { instanceId: PLAYER_HEALTH_INSTANCE_ID, prefabId, isRoot: true },
+        }],
+      }, (id) => resolver?.getPrefabDefinition?.(id) || null);
+    }).catch(() => {
+      /* A missing Player Health block must not abort Play. */
+    });
+  }
+
+  _disposePlayHealth() {
+    try { this._playHealth?.dispose?.(); } catch { /* ignore */ }
+    this._playHealth = null;
+    this._disposePlayerPrefabHealth();
+  }
+
+  _disposePlayerPrefabHealth() {
+    try { this._playerPlayHealth?.dispose?.(); } catch { /* ignore */ }
+    this._playerPlayHealth = null;
+  }
+
+  getPlayHealth(id) {
+    return this._playerPlayHealth?.get?.(id) || this._playHealth?.get?.(id) || null;
+  }
+
+  damagePlayHealth(id, amount) {
+    return this._playerPlayHealth?.damage?.(id, amount)
+      || this._playHealth?.damage?.(id, amount)
+      || null;
+  }
+
+  healPlayHealth(id, amount) {
+    return this._playerPlayHealth?.heal?.(id, amount)
+      || this._playHealth?.heal?.(id, amount)
+      || null;
+  }
+
+  subscribePlayHealth(listener) {
+    const offPlayer = this._playerPlayHealth?.subscribe?.(listener) || (() => {});
+    const offNpc = this._playHealth?.subscribe?.(listener) || (() => {});
+    return () => {
+      offPlayer();
+      offNpc();
+    };
+  }
+
+  getPossessedPlayerDebug() {
+    const possession = this._playerPossession;
+    if (!possession) return null;
+    return {
+      mode: possession.mode,
+      playerPrefabId: possession.playerPrefabId,
+      controller: this.player ? undefined : null,
+      controllerId: possession.controllerDoc?.controllerId || possession.controllerDoc?.play?.controller || null,
+      characterId: possession.characterDoc?.id || possession.playerDef?.player?.characterId || null,
+      startingWeaponPrefabId: possession.startingWeaponPrefabId,
+      health: this.getPlayHealth(PLAYER_HEALTH_INSTANCE_ID),
+      weaponDamage: this._equippedWeapon?.damage ?? null,
+      diagnostics: possession.diagnostics,
+    };
+  }
+
+  _playNpcForce() {
+    return this._combatHud?.getForce?.() ?? (this._equippedWeapon?.npcForce ?? 0.68);
+  }
+
+  _ragdollDeadHealthNpcs() {
+    if (this.mode !== 'play' || !this._npcPlay || this._playHealth?.isReady?.() !== true) return;
+    const camera = this.player?.camera || this.playerPawn?.camera;
+    if (!camera) return;
+    const force = this._playNpcForce();
+    for (const npc of this._npcPlay.list?.() || []) {
+      const health = this._playHealth.get?.(npc.actorId);
+      if (health?.dead && !npc.ragdolled) {
+        void this._npcPlay.fire?.(camera, { force, actorId: npc.actorId });
+      }
+    }
+  }
+
+  async _applyPlayNpcHit(pick, camera, force) {
+    const actorId = pick?.actorId;
+    if (!actorId || !camera) return;
+    const playToken = this._playToken;
+    const result = await resolvePlayNpcHit({
+      actorId,
+      actor: this.world?.getActor?.(actorId) || null,
+      playHealth: this._playHealth,
+      getWeaponDamage: () => this._equippedWeapon?.damage,
+      waitForWeapon: () => this._equippedWeaponLoad,
+      isCurrent: () => this.mode === 'play' && playToken === this._playToken,
+    });
+    if (!result.ragdoll) return;
+    if (this.mode !== 'play' || playToken !== this._playToken) return;
+    void this._npcPlay?.fire?.(camera, { force, actorId });
   }
 
   _startMaterialSounds() {
@@ -668,7 +886,11 @@ export class GameRuntime {
       force: this._equippedWeapon?.npcForce ?? 0.68,
       onReset: () => {
         if (this.mode !== 'play' || token !== this._playToken) return;
-        void this._npcPlay?.resetAll?.();
+        this._playHealth?.reset?.();
+        void this._npcPlay?.resetAll?.().then(() => {
+          if (this.mode !== 'play' || token !== this._playToken) return;
+          this._ragdollDeadHealthNpcs();
+        });
       },
     });
     if (typeof document !== 'undefined') {
@@ -690,6 +912,7 @@ export class GameRuntime {
         return;
       }
       this._npcPlay = sys;
+      this._ragdollDeadHealthNpcs();
     }).catch(() => {
       /* NPC spawn failures must not abort Play */
     });
@@ -709,9 +932,13 @@ export class GameRuntime {
     this._firePlayShot(cam, force);
   }
 
-  /** Hitscan from the camera: fire sound, then nearer NPC ragdoll or world hit. */
+  /** Hitscan from the camera: fire sound, then nearer NPC Health hit or world hit. */
   _firePlayShot(camera, force) {
     if (!camera) return;
+    if (this._equippedWeaponPlay && !this._equippedWeaponPlay.canFire(this._equippedWeaponAnim)) {
+      return;
+    }
+    this._playEquippedWeaponFire();
     const ray = cameraShotRay(camera);
     const range = Number(this._equippedWeapon?.range) > 0 ? Number(this._equippedWeapon.range) : PLAY_SHOT_RANGE;
     const worldHit = this.physics?.castPlayRay?.(ray.origin, ray.dir, range) || null;
@@ -722,7 +949,7 @@ export class GameRuntime {
     const fireSoundId = this._equippedWeapon?.fireSoundId;
     if (fireSoundId) this._playAudio?.play?.(fireSoundId);
     if (shot.kind === 'npc') {
-      void this._npcPlay?.fire?.(camera, { force });
+      const pending = this._applyPlayNpcHit(shot.npcPick, camera, force);
       const pick = shot.npcPick;
       const actor = pick?.actorId ? this.world?.getActor?.(pick.actorId) : null;
       if (actor && pick?.point) {
@@ -732,13 +959,44 @@ export class GameRuntime {
           normal: pick.normal,
         });
       }
-      return;
+      return pending;
     }
     if (shot.kind === 'world') {
       this._materialSounds?.playBulletHit?.(shot.worldHit);
       void this._hitDecals?.spawn?.(shot.worldHit, this._equippedWeapon);
       void this._hitParticles?.spawn?.(shot.worldHit);
     }
+  }
+
+  _playEquippedWeaponFire() {
+    if (this._equippedWeaponAnim) {
+      this._equippedWeaponAnim.playFire();
+      this._pendingWeaponFire = false;
+      return;
+    }
+    this._pendingWeaponFire = true;
+  }
+
+  _consumeEquippedWeaponKeys() {
+    const input = this.player?.input;
+    const reload = input?.consumeReload?.() === true;
+    const holster = input?.consumeHolsterToggle?.() === true;
+    if (this.isPlayConsoleOpen()) return;
+    const play = this._equippedWeaponPlay;
+    const hold = this._equippedWeaponVisuals?.hold || null;
+    if (!play || !hold) return;
+    if (reload) play.reload(this._equippedWeaponAnim);
+    if (holster) play.toggleHolster({ anim: this._equippedWeaponAnim, hold });
+  }
+
+  _disposeEquippedWeaponVisuals() {
+    try { this._equippedWeaponAnim?.dispose?.(); } catch { /* ignore */ }
+    this._equippedWeaponAnim = null;
+    this._pendingWeaponFire = false;
+    this._equippedWeaponPlay?.reset?.();
+    this._equippedWeaponPlay = null;
+    try { this._equippedWeaponVisuals?.dispose?.(); } catch { /* ignore */ }
+    this._equippedWeaponVisuals = null;
   }
 
   _disposeNpcAndCombatHud() {
@@ -756,12 +1014,16 @@ export class GameRuntime {
     // still disposes the pawn and cannot leave a half-torn-down session.
     this._disposeHitDecals();
     this._disposeHitParticles();
+    this._disposePlayHealth();
     this._disposeMaterialSounds();
     this._disposeNpcAndCombatHud();
     try { this._playerAnim?.dispose(); } catch { /* ignore */ }
     this._playerAnim = null;
     try { this._playerPrefabVisuals?.dispose?.(); } catch { /* ignore */ }
     this._playerPrefabVisuals = null;
+    this._disposeEquippedWeaponVisuals();
+    try { this._firstPersonMotion?.dispose?.(); } catch { /* ignore */ }
+    this._firstPersonMotion = null;
     const { player, playerPawn } = this;
     this.player = null;
     this.playerPawn = null;
@@ -775,6 +1037,7 @@ export class GameRuntime {
   /** Undo a half-started Play so a failed start leaves a clean edit session. */
   _abortPlaySession() {
     this._disposePlayerSession();
+    this._playerPossession = null;
     this.physics.dispose();
     this.authoredSnapshot = null;
     this._editorCamera = null;
@@ -797,6 +1060,7 @@ export class GameRuntime {
     try {
       try {
         this._disposePlayerSession();
+        this._playerPossession = null;
       } finally {
         try {
           this.physics.dispose();
@@ -973,9 +1237,17 @@ export class GameRuntime {
       this.player?.update(dt);
       this.physics.step(dt);
       this._npcPlay?.update?.(dt);
+      this._playHealth?.update?.(dt);
       this._materialSounds?.update?.(dt);
       if (this._playerAnim) this._playerAnim.update(dt, samplePlayerMotion(this.physics));
+      this._consumeEquippedWeaponKeys();
+      this._equippedWeaponAnim?.update?.(dt);
+      this._equippedWeaponPlay?.update?.({
+        anim: this._equippedWeaponAnim,
+        hold: this._equippedWeaponVisuals?.hold || null,
+      });
       this.player?.syncCamera?.(dt);
+      this._firstPersonMotion?.update?.(dt);
       this.sceneView.render(this.player.camera);
     } else if (this.viewportPanes?.length) {
       this.sceneView.renderViewports(this.viewportPanes);

@@ -1,0 +1,98 @@
+/**
+ * Engine-neutral prefab sockets. A socket is a named attach point with local
+ * position (editor units), rotation (degrees), and scale.
+ */
+
+export const PREFAB_SOCKET_KIND = 'socket';
+
+function finiteNumber(raw, fallback) {
+  const n = Number(raw);
+  return Number.isFinite(n) ? n : fallback;
+}
+
+function vec3(raw, fallback) {
+  const src = raw && typeof raw === 'object' ? raw : {};
+  return {
+    x: finiteNumber(src.x, fallback.x),
+    y: finiteNumber(src.y, fallback.y),
+    z: finiteNumber(src.z, fallback.z),
+  };
+}
+
+const ZERO = Object.freeze({ x: 0, y: 0, z: 0 });
+const ONE = Object.freeze({ x: 1, y: 1, z: 1 });
+
+export function createPrefabSocketId() {
+  return `sock_${Math.random().toString(36).slice(2, 10)}`;
+}
+
+/**
+ * @param {unknown} raw
+ * @returns {object|null}
+ */
+export function normalizePrefabSocket(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const id = String(raw.id || '').trim();
+  if (!id) return null;
+  const parentId = raw.parentId == null || raw.parentId === ''
+    ? null
+    : String(raw.parentId);
+  return {
+    id,
+    name: String(raw.name || 'Socket').trim() || 'Socket',
+    parentId,
+    position: vec3(raw.position, ZERO),
+    rotation: vec3(raw.rotation, ZERO),
+    scale: vec3(raw.scale, ONE),
+  };
+}
+
+/**
+ * @param {unknown} raw
+ * @returns {object[]}
+ */
+export function normalizePrefabSockets(raw) {
+  if (!Array.isArray(raw)) return [];
+  const seen = new Set();
+  const sockets = [];
+  for (const entry of raw) {
+    const socket = normalizePrefabSocket(entry);
+    if (!socket || seen.has(socket.id)) continue;
+    seen.add(socket.id);
+    sockets.push(socket);
+  }
+  return sockets;
+}
+
+export function createPrefabSocket({
+  id,
+  name = 'Socket',
+  parentId = null,
+  position,
+  rotation,
+  scale,
+} = {}) {
+  return normalizePrefabSocket({
+    id: id || createPrefabSocketId(),
+    name,
+    parentId,
+    position,
+    rotation,
+    scale,
+  });
+}
+
+/** First socket whose name is Grip, ignoring case. */
+export function findGripSocket(sockets) {
+  const list = Array.isArray(sockets) ? sockets : [];
+  return list.find((socket) => String(socket?.name || '').trim().toLowerCase() === 'grip') || null;
+}
+
+export function clonePrefabSockets(sockets) {
+  return normalizePrefabSockets(sockets).map((socket) => ({
+    ...socket,
+    position: { ...socket.position },
+    rotation: { ...socket.rotation },
+    scale: { ...socket.scale },
+  }));
+}

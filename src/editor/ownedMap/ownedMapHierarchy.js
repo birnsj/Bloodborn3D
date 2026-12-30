@@ -10,6 +10,7 @@ export function ownedMapActorKind(actor) {
   if (actor.getComponent?.('Cell')) return 'folder';
   if (actor.getComponent?.('StaticMesh')) return 'mesh';
   if (actor.getComponent?.('ParticleEmitter')) return 'fx';
+  if (actor.getComponent?.('NpcCharacter')) return 'npc';
   return actor.components?.[0]?.type?.toLowerCase() || 'actor';
 }
 

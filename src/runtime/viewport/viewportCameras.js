@@ -267,7 +267,7 @@ export function readPanePose(camera, pane, orbitTarget = null) {
  * Frame a world-space AABB (meters) into the camera. Mutates camera + optional target.
  * @returns {{ target: THREE.Vector3, frustumSize?: number, distance?: number }}
  */
-export function focusCameraOnBox(camera, box, padding = 1.25) {
+export function focusCameraOnBox(camera, box, padding = 1.25, minDistance = 2) {
   if (!camera || !box || box.isEmpty()) {
     return { target: new THREE.Vector3(0, 1.5, 0) };
   }
@@ -305,10 +305,11 @@ export function focusCameraOnBox(camera, box, padding = 1.25) {
   const dir = new THREE.Vector3();
   camera.getWorldDirection(dir);
   if (dir.lengthSq() < 1e-8) dir.set(0, -0.3, -1).normalize();
-  camera.position.copy(center).addScaledVector(dir, -Math.max(distance, 2));
+  const floor = Number.isFinite(minDistance) ? Math.max(0, minDistance) : 2;
+  camera.position.copy(center).addScaledVector(dir, -Math.max(distance, floor));
   camera.lookAt(center);
   camera.updateProjectionMatrix();
-  return { target: center, distance: Math.max(distance, 2) };
+  return { target: center, distance: Math.max(distance, floor) };
 }
 
 /** Grid plane for ortho modes: 'xz' | 'xy' | 'zy' */

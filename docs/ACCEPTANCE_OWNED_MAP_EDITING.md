@@ -12,7 +12,7 @@ Sky Works and the Prefab Editor now share one set of scene-editing pieces in `sr
 ## What each editor adds
 
 - **Sky Works** (`skybox/SkySceneWorkspacePreview.jsx`, `skybox/skySceneViewportAddon.js`): the draft sky and clouds, the look spheres and wire dome, and the 250 m camera range. Skybox and texture drops go to the stage so they still change the draft look.
-- **Prefab Editor** (`prefabs/PrefabEditorPreview.jsx`, `prefabs/prefabEditorDrop.js`): refuses dropping a prefab that would nest the open prefab inside itself.
+- **Prefab Editor** (`prefabs/PrefabEditorPreview.jsx`, `prefabs/prefabEditorDrop.js`): refuses dropping a prefab that would nest the open prefab inside itself. Opening a Weapon prefab frames its actors. Sockets are a Prefab-only viewport addon and hierarchy list.
 
 A new scene-editing feature for both editors goes in the owned-map modules. A feature for one editor is passed in through the viewport props (`createSceneAddon`, `acceptsDrag`, `dropOptions`, `checkPrefab`).
 
@@ -60,3 +60,5 @@ Run these in Sky Works on a skybox with a sky scene, then in the Prefab Editor.
 Automated: `ownedMapViewport`, `ownedMapPlacement`, `ownedMapEdit`, `ownedMapViewPrefs`, `ownedMapHierarchyPanel`, `ownedMapHotkeys`, `prefabEditorDrop`, `skyboxSkySceneAutoOpen`, `editorProviderWiring`, `assetBrowserProviderWiring`, `statusBarWorkspace`, `characterPrefabDrop`. `smoke:webgl` step `asset-editor-previews` waits for the Sky Works owned-map canvas while the sky scene is open.
 
 Browser (2026-12-28, edits discarded): Sky Works showed the hierarchy, sky, clouds and 250 m camera range; drops highlighted and placed under the cursor, including the first drop from the look preview; gizmo move, folder creation, Delete and Ctrl+Z worked with the level's selected actor untouched. The Prefab Editor placed, selected and deleted actors and refused nesting itself. In both editors Ctrl+A, Ctrl+D and F acted on that editor only, Level-only shortcuts left the level unchanged, and drop results showed in the status bar. One R press scaled a brush in both editors. With an unsaved sky edit open, the File menu offered every level command, and opening another level, reloading it and playing and stopping it kept that edit. Viewport rigs were released when the editors closed. The Avatars drop (19) was checked by tests only, because a live drop saves the character Prefab immediately. Save and reopen (14) and Play (15) still need a manual pass.
+
+Browser 2026-12-29: opening Blockout Pistol in the Prefab Editor framed the gun without Reset, listed the five parts and Grip / Muzzle / Mag sockets, and drew socket helpers. A Mag move and Undo left the prefab unsaved.

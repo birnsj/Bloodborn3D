@@ -13,22 +13,28 @@ import { applyPawnHierarchy } from './applyPawnHierarchy.js';
 /**
  * Resolve play settings: Character play (if bound) else world.play,
  * with PlayerSpawn eye/speed fallbacks when still at factory defaults.
+ * When a Player prefab is assigned, Controller play wins over Character play.
  */
-export function resolvePlaySettings(world, spawnComp = null, characterDoc = null) {
-  const fromCharacter = Boolean(characterDoc?.play);
-  const play = normalizeWorldPlay(fromCharacter ? characterDoc.play : world?.play);
+export function resolvePlaySettings(world, spawnComp = null, characterDoc = null, options = {}) {
+  const preferController = options?.preferController === true;
+  const controllerDoc = options?.controllerDoc || null;
+  const fromController = preferController && Boolean(controllerDoc?.play);
+  const fromCharacter = !preferController && Boolean(characterDoc?.play);
+  const play = normalizeWorldPlay(
+    fromController ? controllerDoc.play : fromCharacter ? characterDoc.play : world?.play,
+  );
   const spawnEye = Number(spawnComp?.eyeHeight);
   const spawnSpeed = Number(spawnComp?.moveSpeed);
 
   let eyeHeight = play.firstPerson.eyeHeight;
-  if (!fromCharacter
+  if (!fromCharacter && !fromController
     && play.firstPerson.eyeHeight === DEFAULT_WORLD_PLAY.firstPerson.eyeHeight
     && Number.isFinite(spawnEye)) {
     eyeHeight = spawnEye;
   }
 
   let moveSpeed = play.moveSpeed;
-  if (!fromCharacter
+  if (!fromCharacter && !fromController
     && play.moveSpeed === DEFAULT_WORLD_PLAY.moveSpeed
     && Number.isFinite(spawnSpeed)) {
     moveSpeed = spawnSpeed;
@@ -44,6 +50,7 @@ export function resolvePlaySettings(world, spawnComp = null, characterDoc = null
 /**
  * Build pawn hierarchy + possessing controller for Play.
  * Hierarchy: Character pawn → Controller asset pawn → default capsule.
+ * When a Player prefab is assigned, Controller pawn wins over Character pawn.
  * @returns {{ pawn: PlayerPawn, player: object, settings: object, characterDoc: object|null }}
  */
 export function createPlayController({
@@ -54,10 +61,14 @@ export function createPlayController({
   spawnComp = null,
   characterDoc = null,
   controllerDoc = null,
+  controllerOwnsPlay = false,
   aspect = 1,
   getGamepads = null,
 }) {
-  const settings = resolvePlaySettings(world, spawnComp, characterDoc);
+  const settings = resolvePlaySettings(world, spawnComp, characterDoc, {
+    preferController: controllerOwnsPlay,
+    controllerDoc,
+  });
   const lookSens = (Number(settings.lookSensitivity) || 1) * 0.002;
   const fov = settings.controller === 'thirdPerson'
     ? settings.thirdPerson.fov
@@ -66,11 +77,17 @@ export function createPlayController({
   const pawn = new PlayerPawn({ scene, fov });
   pawn.setAspect(aspect);
 
-  const hierarchy = characterDoc?.pawn
-    ? normalizePlayerPawnHierarchy(characterDoc.pawn)
-    : controllerDoc?.pawn
+  const hierarchy = controllerOwnsPlay
+    ? (controllerDoc?.pawn
       ? normalizePlayerPawnHierarchy(controllerDoc.pawn)
-      : normalizePlayerPawnHierarchy(null);
+      : characterDoc?.pawn
+        ? normalizePlayerPawnHierarchy(characterDoc.pawn)
+        : normalizePlayerPawnHierarchy(null))
+    : (characterDoc?.pawn
+      ? normalizePlayerPawnHierarchy(characterDoc.pawn)
+      : controllerDoc?.pawn
+        ? normalizePlayerPawnHierarchy(controllerDoc.pawn)
+        : normalizePlayerPawnHierarchy(null));
 
   applyPawnHierarchy(pawn, hierarchy);
 

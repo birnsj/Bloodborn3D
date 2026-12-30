@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 2,
+  "id": "prefab_player_weapon_test",
+  "name": "Weapon Test Player",
+  "type": "prefab",
+  "parentId": "prefab_player",
+  "overrides": {
+    "player.startingWeaponPrefabId": "prefab_weapon_pistol_blockout",
+    "player.weaponAttach.position.x": 14,
+    "player.weaponAttach.position.y": -11,
+    "player.weaponAttach.position.z": -32,
+    "player.weaponAttach.rotation.x": 0,
+    "player.weaponAttach.rotation.y": 0,
+    "player.weaponAttach.rotation.z": 0
+  },
+  "rootTemplateIds": [],
+  "actors": [],
+  "nestedPrefabIds": [],
+  "createdAt": 1798593600000,
+  "updatedAt": 1798593600000
+}

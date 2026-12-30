@@ -22,6 +22,7 @@ import {
   beginOwnedMapGizmoDrag,
   endOwnedMapGizmoDrag,
   focusOwnedMapCamera,
+  frameOwnedMapActors,
   moveOwnedMapGizmoDrag,
   pickOwnedMapActor,
   syncOwnedMapGizmo,
@@ -39,6 +40,7 @@ import { captureActivePreviewPanePose } from '../preview/previewMultiViewport.js
  * - `acceptsDrag` decides which drags this view takes; the rest bubble to the parent.
  * - `checkPrefab` may refuse a prefab drop with a message.
  * - `apiRef` receives `{ resolvePoseFromEvent }` for drops that arrive as the view mounts.
+ * - `frameActorsKey` frames the camera on the map's actors once per key (Prefab Editor).
  */
 export function OwnedMapViewport({
   session,
@@ -55,6 +57,7 @@ export function OwnedMapViewport({
   sceneAddonState,
   apiRef,
   className = '',
+  frameActorsKey = null,
 }) {
   const {
     gridSize,
@@ -89,13 +92,14 @@ export function OwnedMapViewport({
   const gridRef = useRef({ gridSize, gridSnap });
   const editCtxRef = useRef({});
   const latestRef = useRef({});
+  const framedActorsKeyRef = useRef(null);
 
   useEffect(() => {
     gridRef.current = { gridSize, gridSnap };
   }, [gridSize, gridSnap]);
 
   useEffect(() => {
-    latestRef.current = { assetResolver, sceneAddonState };
+    latestRef.current = { assetResolver, sceneAddonState, frameActorsKey, multiVpHost };
   });
 
   useEffect(() => {
@@ -152,6 +156,18 @@ export function OwnedMapViewport({
   };
 
   const onResetCamera = (paneId) => {
+    if (frameActorsKey) {
+      const view = viewRef.current;
+      const controls = controlsRef.current;
+      if (view && controls) {
+        const camera = controls.object || rigRef.current?.camera || view.camera;
+        if (frameOwnedMapActors(view, camera, controls)) {
+          const live = multiVpHost?.getPrefs?.();
+          if (live) multiVpHost.persistPrefs(captureActivePreviewPanePose(live, camera, controls.target));
+          return;
+        }
+      }
+    }
     multiVp.setPrefs((prev) => {
       if (!prev) return prev;
       const panes = (prev.panes || []).map((p) => {
@@ -235,7 +251,7 @@ export function OwnedMapViewport({
         viewport: multiVpHost,
         // Same Perspective controls as the Level viewport.
         getClassicOrbitWanted: () => false,
-        isBlocked: () => Boolean(dragRef.current),
+        isBlocked: () => Boolean(dragRef.current) || Boolean(addonRef.current?.isBlocking?.()),
         getFlySpeed: () => flyRef.current.speed,
         getFlyBoost: () => flyRef.current.boost,
       });
@@ -264,6 +280,13 @@ export function OwnedMapViewport({
         if (ctx.mode !== 'edit' || !ctx.world) return;
         const pick = resolvePick(e, { activate: true });
         if (!pick) return;
+        const addonHit = addonRef.current?.onPointerDown?.(e, pick);
+        if (addonHit === 'gizmo') return;
+        if (addonHit) {
+          e.preventDefault();
+          e.stopPropagation();
+          return;
+        }
 
         if (beginOwnedMapGizmoDrag(e, {
           world: ctx.world,
@@ -362,6 +385,20 @@ export function OwnedMapViewport({
         addon?.beforeCamera?.(rig);
         rig.update(dt);
         addon?.afterCamera?.(rig, dt);
+        const frameKey = latestRef.current.frameActorsKey;
+        if (frameKey && framedActorsKeyRef.current !== frameKey) {
+          const controlsNow = controlsRef.current;
+          const cameraNow = controlsNow?.object || rigRef.current?.camera || view.camera;
+          if (controlsNow && frameOwnedMapActors(view, cameraNow, controlsNow)) {
+            framedActorsKeyRef.current = frameKey;
+            const live = latestRef.current.multiVpHost?.getPrefs?.();
+            if (live) {
+              latestRef.current.multiVpHost.persistPrefs(
+                captureActivePreviewPanePose(live, cameraNow, controlsNow.target),
+              );
+            }
+          }
+        }
         rig.render(view.scene);
       };
       tick();
@@ -393,6 +430,7 @@ export function OwnedMapViewport({
       view?.dispose?.();
       viewRef.current = null;
       rigRef.current = null;
+      framedActorsKeyRef.current = null;
       if (canvas.parentNode === host) host.removeChild(canvas);
     };
   }, [multiVpHost, createSceneAddon]);
@@ -411,6 +449,15 @@ export function OwnedMapViewport({
       pivotEditMode,
     });
     addonRef.current?.afterSync?.();
+    if (frameActorsKey && framedActorsKeyRef.current !== frameActorsKey) {
+      const controls = controlsRef.current;
+      const camera = controls?.object || rigRef.current?.camera || view.camera;
+      if (controls && frameOwnedMapActors(view, camera, controls)) {
+        framedActorsKeyRef.current = frameActorsKey;
+        const live = multiVpHost?.getPrefs?.();
+        if (live) multiVpHost.persistPrefs(captureActivePreviewPanePose(live, camera, controls.target));
+      }
+    }
   }, [
     world,
     revision,
@@ -421,6 +468,7 @@ export function OwnedMapViewport({
     pivotEditMode,
     multiVpHost,
     createSceneAddon,
+    frameActorsKey,
   ]);
 
   useEffect(() => {

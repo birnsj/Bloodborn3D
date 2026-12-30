@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 2,
+  "id": "prefab_player",
+  "name": "Player",
+  "type": "prefab",
+  "parentId": null,
+  "overrides": {},
+  "rootTemplateIds": [],
+  "actors": [],
+  "nestedPrefabIds": [],
+  "createdAt": 1766865600000,
+  "updatedAt": 1766865600000,
+  "health": {
+    "maximumHealth": 100,
+    "startingHealth": 100,
+    "invulnerable": false,
+    "regenerationEnabled": false,
+    "regenerationRate": 1,
+    "regenerationDelay": 5
+  },
+  "player": {
+    "controllerAssetId": "controller_firstPerson",
+    "characterId": "",
+    "startingWeaponPrefabId": "prefab_weapon_pistol",
+    "weaponAttach": {
+      "position": { "x": 0, "y": 0, "z": 0 },
+      "rotation": { "x": 0, "y": 0, "z": 0 },
+      "scale": { "x": 1, "y": 1, "z": 1 }
+    }
+  }
+}

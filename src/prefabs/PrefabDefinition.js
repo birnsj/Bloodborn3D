@@ -1,11 +1,15 @@
 /**
  * Engine-neutral prefab asset definition.
  * Actors use stable template IDs; parentId on an actor references other template IDs.
- * Schema 2 adds prefab parent/child inheritance (`parentId` + sparse `overrides`) and an optional
- * `weapon` block. Schema 1 files migrate on load.
+ * Schema 2 adds prefab parent/child inheritance (`parentId` + sparse `overrides`) and optional
+ * `weapon`, `health` and `player` blocks plus `sockets`. Schema 1 files migrate on load. Health and Player
+ * are configuration only.
  */
 
 import { normalizeWeaponBlock } from './weaponPrefab.js';
+import { normalizeHealthBlock } from './healthPrefab.js';
+import { normalizePlayerBlock } from './playerPrefab.js';
+import { clonePrefabSockets, normalizePrefabSockets } from './prefabSockets.js';
 
 export const PREFAB_SCHEMA_VERSION = 2;
 export const MIN_SUPPORTED_PREFAB_SCHEMA_VERSION = 1;
@@ -52,6 +56,7 @@ export function createEmptyPrefabDefinition({
     overrides: {},
     rootTemplateIds: [],
     actors: [],
+    sockets: [],
     nestedPrefabIds: [],
     createdAt: Date.now(),
     updatedAt: Date.now(),
@@ -89,6 +94,13 @@ export function normalizePrefabDefinition(raw) {
     }
   }
 
+  const sockets = normalizePrefabSockets(raw.sockets).map((socket) => {
+    if (socket.parentId && !seen.has(String(socket.parentId))) {
+      return { ...socket, parentId: null };
+    }
+    return socket;
+  });
+
   const rootTemplateIds = Array.isArray(raw.rootTemplateIds)
     ? raw.rootTemplateIds.map(String).filter((tid) => seen.has(tid))
     : uniqueActors.filter((a) => !a.parentId).map((a) => a.id);
@@ -105,6 +117,8 @@ export function normalizePrefabDefinition(raw) {
     ? raw.parentId.trim()
     : null;
   const weapon = normalizeWeaponBlock(raw.weapon);
+  const health = normalizeHealthBlock(raw.health);
+  const player = normalizePlayerBlock(raw.player);
   const next = {
     schemaVersion: PREFAB_SCHEMA_VERSION,
     id,
@@ -114,12 +128,15 @@ export function normalizePrefabDefinition(raw) {
     overrides: parentId ? cloneOverrides(raw.overrides) : {},
     rootTemplateIds,
     actors: uniqueActors,
+    sockets,
     nestedPrefabIds: [...nested],
     createdAt: Number(raw.createdAt) || Date.now(),
     updatedAt: Number(raw.updatedAt) || Date.now(),
   };
   if (weapon) next.weapon = weapon;
-  // Schema 1 had no parent/overrides/weapon; migrate leaves them at defaults unless authored.
+  if (health) next.health = health;
+  if (player) next.player = player;
+  // Schema 1 had no parent/overrides/weapon/health/player; migrate leaves them at defaults unless authored.
   void fromVersion;
   return next;
 }
@@ -134,8 +151,11 @@ export function prefabDefinitionForDuplicate(source, nameSuffix = ' Copy') {
     overrides: structuredClone(def.overrides || {}),
     rootTemplateIds: def.rootTemplateIds,
     actors: def.actors.map((a) => structuredClone(a)),
+    sockets: clonePrefabSockets(def.sockets),
     nestedPrefabIds: [...def.nestedPrefabIds],
   };
   if (def.weapon) payload.weapon = structuredClone(def.weapon);
+  if (def.health) payload.health = structuredClone(def.health);
+  if (def.player) payload.player = structuredClone(def.player);
   return payload;
 }

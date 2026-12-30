@@ -28,6 +28,9 @@ export class FirstPersonController {
     this.input = new PlayInput({ canvas, mouseSensitivity, invertY, getGamepads });
     this.yaw = 0;
     this.pitch = 0;
+    this.lookYawDelta = 0;
+    this.lookPitchDelta = 0;
+    this._lookDelta = { yaw: 0, pitch: 0 };
     this.enabled = false;
   }
 
@@ -38,6 +41,10 @@ export class FirstPersonController {
   start({ yawDegrees = 0 } = {}) {
     this.yaw = THREE.MathUtils.degToRad(yawDegrees);
     this.pitch = 0;
+    this.lookYawDelta = 0;
+    this.lookPitchDelta = 0;
+    this._lookDelta.yaw = 0;
+    this._lookDelta.pitch = 0;
     this.enabled = true;
     this.pawn.setPerspectiveFov(this.fov);
     this.pawn.setFirstPersonEye(this.eyeHeight, this.capsuleHeight);
@@ -47,7 +54,15 @@ export class FirstPersonController {
 
   stop() {
     this.enabled = false;
+    this.lookYawDelta = 0;
+    this.lookPitchDelta = 0;
+    this._lookDelta.yaw = 0;
+    this._lookDelta.pitch = 0;
     this.input.stop();
+  }
+
+  getLookDelta() {
+    return this._lookDelta;
   }
 
   setLookOptions(opts) {
@@ -71,6 +86,10 @@ export class FirstPersonController {
     });
     this.yaw += lookYaw;
     this.pitch += lookPitch;
+    this.lookYawDelta = look.x + lookYaw;
+    this.lookPitchDelta = look.y + lookPitch;
+    this._lookDelta.yaw = this.lookYawDelta;
+    this._lookDelta.pitch = this.lookPitchDelta;
     this._clampPitch();
 
     const jumpQueued = this.input.consumeJump();

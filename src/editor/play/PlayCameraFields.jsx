@@ -7,6 +7,7 @@ import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 import { SettingSliderNumber } from '../details/worldSettingSlider.jsx';
 import { useSnapshotGesture } from '../details/useSnapshotGesture.js';
+import { FirstPersonMotionFields } from './FirstPersonMotionFields.jsx';
 
 function PlayNumber({
   sliders,
@@ -182,6 +183,14 @@ export function PlayCameraFields({
               onChange: (v) => patch({ firstPerson: { fov: v } }),
             })}
           </Row>
+          <FirstPersonMotionFields
+            motion={fp.motion}
+            disabled={disabled}
+            rowClass={rowClass}
+            Row={Row}
+            number={number}
+            onPatch={(motion) => patch({ firstPerson: { motion } })}
+          />
         </>
       )}
 

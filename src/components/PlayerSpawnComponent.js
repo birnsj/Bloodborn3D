@@ -2,7 +2,8 @@ import { Component } from '../core/Component.js';
 
 /**
  * Marks an actor as the Play-mode spawn point.
- * Optional characterId binds a Characters-library pawn + play settings.
+ * Optional playerPrefabId binds a Player prefab for Play.
+ * Optional characterId binds a Characters-library pawn + play settings when no Player prefab is set.
  */
 export class PlayerSpawnComponent extends Component {
   constructor({
@@ -11,6 +12,7 @@ export class PlayerSpawnComponent extends Component {
     eyeHeight = 160,
     moveSpeed = 450,
     characterId = null,
+    playerPrefabId = null,
   } = {}) {
     super({ id, type: PlayerSpawnComponent.componentType, enabled });
     this.eyeHeight = eyeHeight;
@@ -18,6 +20,9 @@ export class PlayerSpawnComponent extends Component {
     this.characterId = characterId == null || characterId === ''
       ? null
       : String(characterId);
+    this.playerPrefabId = playerPrefabId == null || playerPrefabId === ''
+      ? null
+      : String(playerPrefabId);
   }
 
   toJSON() {
@@ -28,6 +33,7 @@ export class PlayerSpawnComponent extends Component {
       eyeHeight: this.eyeHeight,
       moveSpeed: this.moveSpeed,
       characterId: this.characterId,
+      playerPrefabId: this.playerPrefabId,
     };
   }
 

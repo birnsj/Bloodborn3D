@@ -38,7 +38,7 @@ describe('extractAssetReferences', () => {
             { type: 'ParticleEmitter', particleAssetId: 'fx_a' },
             { type: 'Light', lensflareAssetId: 'flare_a', lensflareElements: [{ textureAssetId: 'tex_flare' }], spotMapId: 'tex_spot' },
             { type: 'Environment', normalMap0Id: 'tex_n0', normalMap1Id: 'tex_n1', mapId: 'tex_decal' },
-            { type: 'PlayerSpawn', characterId: 'char_a' },
+            { type: 'PlayerSpawn', characterId: 'char_a', playerPrefabId: 'prefab_player' },
           ],
           prefab: { prefabId: 'prefab_a' },
         },
@@ -48,6 +48,7 @@ describe('extractAssetReferences', () => {
     };
     expect(pairs(extractAssetReferences(level, { ownerId: 'level_x' }))).toEqual([
       'assetId:mesh_a', 'assetId:mesh_lod', 'characterId:char_a', 'controllerAssetId:controller_a',
+      'playerPrefabId:prefab_player',
       'environmentAssetId:tex_env', 'faceMaterials:mat_b', 'faceMaterials:mat_c',
       'lensflareAssetId:flare_a', 'mapId:tex_decal', 'materialId:mat_a', 'materialOverrides:mat_d',
       'normalMap0Id:tex_n0', 'normalMap1Id:tex_n1', 'particleAssetId:fx_a', 'prefabId:prefab_a',

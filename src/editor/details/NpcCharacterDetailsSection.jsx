@@ -14,6 +14,7 @@ export function NpcCharacterDetailsSection({
   disabled = false,
   materials = [],
   updateSelectedNpcCharacter,
+  storageKey = 'details.npcCharacter',
 }) {
   const [characterChoices, setCharacterChoices] = useState([]);
   const [animationChoices, setAnimationChoices] = useState([]);
@@ -57,7 +58,7 @@ export function NpcCharacterDetailsSection({
   const characters = active ? characterChoices : [];
 
   return (
-    <Collapsible title="NPC Character" storageKey="details.npcCharacter" defaultOpen>
+    <Collapsible title="NPC Character" storageKey={storageKey} defaultOpen>
       <label className="bb-field" {...helpProps('details.npcCharacter.character')}>
         <span className="bb-field__label">Character</span>
         <AssetSelect

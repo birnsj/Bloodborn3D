@@ -22,7 +22,7 @@ const noop = () => {};
  * Shortcuts pressed inside an owned-map editor (Sky Works, Prefab Editor).
  * Returns true when the key was used by this editor.
  */
-export function handleOwnedMapKeyDown(e, { session, editor = {} }) {
+export function handleOwnedMapKeyDown(e, { session, editor = {}, onDelete = null } = {}) {
   const key = String(e.key || '').toLowerCase();
   const mod = e.ctrlKey || e.metaKey;
   const setStatus = editor.setStatus || noop;
@@ -63,6 +63,7 @@ export function handleOwnedMapKeyDown(e, { session, editor = {} }) {
   if (e.key === 'Delete' || e.key === 'Backspace') {
     if (!session) return false;
     e.preventDefault();
+    if (onDelete?.()) return true;
     session.deleteSelected();
     return true;
   }
@@ -118,11 +119,11 @@ export function handleOwnedMapKeyDown(e, { session, editor = {} }) {
  * Keyboard shortcuts for an owned-map editor. Key presses inside `rootRef` never run the
  * Level shortcuts, which check `isOwnedMapKeyEvent`. `enabled` is false while no map is open.
  */
-export function useOwnedMapHotkeys({ rootRef, session, enabled = true }) {
+export function useOwnedMapHotkeys({ rootRef, session, enabled = true, onDelete = null }) {
   const editor = useEditor();
-  const latestRef = useRef({ session, enabled, editor });
+  const latestRef = useRef({ session, enabled, editor, onDelete });
   useEffect(() => {
-    latestRef.current = { session, enabled, editor };
+    latestRef.current = { session, enabled, editor, onDelete };
   });
 
   useEffect(() => {
@@ -134,7 +135,7 @@ export function useOwnedMapHotkeys({ rootRef, session, enabled = true }) {
       const current = latestRef.current;
       if (current.editor?.mode && current.editor.mode !== 'edit') return;
       const active = current.enabled ? current.session : null;
-      if (handleOwnedMapKeyDown(e, { session: active, editor: current.editor || {} })
+      if (handleOwnedMapKeyDown(e, { session: active, editor: current.editor || {}, onDelete: current.onDelete })
         && (e.key === 'Delete' || e.key === 'Backspace')) {
         e.stopPropagation();
       }

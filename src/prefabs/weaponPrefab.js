@@ -1,6 +1,6 @@
 /**
  * Engine-neutral weapon block stored on a prefab.
- * Play reads range, force, and hit-decal fields. Damage and ammo are stored for later.
+ * Play reads range, force, damage, and hit-decal fields. Ammo is stored for later.
  */
 
 import {
@@ -24,6 +24,11 @@ export const WEAPON_FIELD_KEYS = Object.freeze([
   'ammo',
   'reloadSeconds',
   'fireSoundId',
+  'fireAnimationId',
+  'equipAnimationId',
+  'reloadAnimationId',
+  'holsterAnimationId',
+  'idleAnimationId',
   'reloadSoundId',
   'emptySoundId',
   'hitDecalMaterialId',
@@ -70,6 +75,11 @@ export function normalizeWeaponBlock(raw) {
     ammo: Math.max(0, Math.trunc(finiteNumber(raw.ammo, 0))),
     reloadSeconds: nonNegative(raw.reloadSeconds, 0),
     fireSoundId: optionalId(raw.fireSoundId),
+    fireAnimationId: optionalId(raw.fireAnimationId),
+    equipAnimationId: optionalId(raw.equipAnimationId),
+    reloadAnimationId: optionalId(raw.reloadAnimationId),
+    holsterAnimationId: optionalId(raw.holsterAnimationId),
+    idleAnimationId: optionalId(raw.idleAnimationId),
     reloadSoundId: optionalId(raw.reloadSoundId),
     emptySoundId: optionalId(raw.emptySoundId),
     hitDecalMaterialId: hole || DEFAULT_HIT_DECAL_MATERIAL_IDS[0],

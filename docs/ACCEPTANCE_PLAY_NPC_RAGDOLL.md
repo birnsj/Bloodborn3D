@@ -6,6 +6,8 @@ Minimal Characters-in-Play combat slice (designer-approved 1A/2A): placeable NPC
 
 Project Content: `ragdoll-test-room` (`player.html?level=ragdoll-test-room`).
 
+Combat Health room: `combat-test-room` (`player.html?level=combat-test-room`). Same room as `ragdoll-test-room`. Two placed Enemy prefab instances (`prefab_a26e649f-4535-4e41-af22-814527ae38f7`) with Health 100 / 100 and regeneration off. Pistol damage is 25. `ragdoll-test-room` still uses four loose NPCs with first-hit ragdoll.
+
 - Small brush room, Player Spawn facing −Z.
 - Directional Sun shadow bias and normal bias are both 0, so the floor stays dark where it meets the walls.
 - Collidable obstacles: crate, pillar, low barrier, and a rotated corner block.
@@ -24,12 +26,14 @@ Project Content: `ragdoll-test-room` (`player.html?level=ragdoll-test-room`).
 4. Click the canvas to pointer-lock; LMB on an NPC along the look ray knocks them into limp. Settled legs stay mostly extended or lightly bent; they do not fold shut with the feet parked at the hips. Hand bones always simulate with the arms, so the wrists follow the fall. Hands fall beside the body instead of crossing on the chest. A T-pose / mid-swing death does not hold the arms out stiff. The limp hits the room walls and obstacles and rebounds instead of falling through them. A body that lands on a crate or block slides off to the floor instead of freezing draped on the edge. The same slide-off applies if a limp stalls piled against a wall. Walk and look around: a settled corpse stays visible even when the original spawn point is behind the camera or off screen. Change **Force** between shots.
 5. **Reset NPCs** stands them back on their authored feet poses and restarts the loop clips.
 6. Stop restores the authored level (no limp bodies left in edit).
+7. Open `combat-test-room`, press Play. Both Enemy instances start standing at 100 Health. Three Pistol shots leave the hit instance alive at 25. The fourth shot ragdolls that instance. The other instance stays at 100. **Reset NPCs** restores both.
 
 ## Standalone player
 
 1. `npm run dev` → open `/player.html?level=ragdoll-test-room`.
 2. Same crosshair / Force / LMB behavior as editor Play.
 3. No React / editor chrome.
+4. `player.html?level=combat-test-room` loads two standing Enemy instances, Pistol damage 25, and the same Health / ragdoll / Reset NPCs sequence.
 
 ## Out of scope (this slice)
 

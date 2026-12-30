@@ -33,11 +33,12 @@ import { PrefabEditorPreview } from './PrefabEditorPreview.jsx';
 import { OwnedMapHierarchyPanel } from '../ownedMap/OwnedMapHierarchyPanel.jsx';
 import { useOwnedMapHotkeys } from '../ownedMap/useOwnedMapHotkeys.js';
 import { PrefabWeaponPanel } from './PrefabWeaponPanel.jsx';
+import { PrefabHealthPanel } from './PrefabHealthPanel.jsx';
+import { PrefabPlayerPanel } from './PrefabPlayerPanel.jsx';
 import { PrefabParentMenu } from './PrefabParentMenu.jsx';
-import { prefabDefinitionFromOwnedWorld } from './prefabEditorCapture.js';
+import { buildPrefabEditorSaveDefinition } from './prefabEditorDraft.js';
 import { createEmptyPrefabDefinition, normalizePrefabDefinition } from '../../prefabs/PrefabDefinition.js';
 import {
-  applyInstanceEdit,
   isPrefabInstance,
   listOverrides,
   resetOverride,
@@ -45,16 +46,46 @@ import {
   validatePrefabInstance,
 } from '../../prefabs/prefabInstance.js';
 import { createPrefab } from '../../io/assetFileApi.js';
+import { prefabInstanceFolder } from '../../assets/prefabInstanceFolder.js';
 import { createDefaultWeaponBlock } from '../../prefabs/weaponPrefab.js';
+import { createDefaultHealthBlock, normalizeHealthBlock } from '../../prefabs/healthPrefab.js';
+import { createDefaultPlayerBlock, normalizePlayerBlock } from '../../prefabs/playerPrefab.js';
+import { NpcCharacterDetailsSection } from '../details/NpcCharacterDetailsSection.jsx';
+import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import {
+  playerPrefabSupportsFirstPersonPreview,
+  weaponAttachEquals,
+} from './prefabFirstPersonPreview.js';
+import {
+  createPrefabEditorUndoState,
+  notePrefabMapEdit,
+  notePrefabPlayerEdit,
+  prefabEditorCanRedo,
+  prefabEditorCanUndo,
+  redoPrefabEditor,
+  resetPrefabEditorUndo,
+  undoPrefabEditor,
+} from './prefabEditorUndo.js';
+import { clonePrefabSockets } from '../../prefabs/prefabSockets.js';
+import { PrefabSocketInspector } from './PrefabSocketInspector.jsx';
+import { usePrefabEditorSockets } from './usePrefabEditorSockets.js';
 
-function snapshotDraft({ name, weapon, parentId }) {
-  return JSON.stringify({ name, weapon: weapon || null, parentId: parentId || null });
+function snapshotDraft({ name, weapon, health, player, parentId, sockets }) {
+  return JSON.stringify({
+    name,
+    weapon: weapon || null,
+    health: health || null,
+    player: player || null,
+    parentId: parentId || null,
+    sockets: sockets || [],
+  });
 }
 
 export function PrefabEditorDockPanel({ api }) {
   const {
     registry,
     getPrefabDefinition,
+    getControllerDefinition,
     savePrefabDefinition,
     notify,
     setStatus,
@@ -70,10 +101,27 @@ export function PrefabEditorDockPanel({ api }) {
   const [effective, setEffective] = useState(null);
   const [name, setName] = useState('');
   const [weapon, setWeapon] = useState(null);
+  const [health, setHealth] = useState(null);
+  const [player, setPlayer] = useState(null);
+  const [sockets, setSockets] = useState([]);
+  const [selectedSocketId, setSelectedSocketId] = useState(null);
+  const [weaponPrefabs, setWeaponPrefabs] = useState([]);
   const [parentId, setParentId] = useState(null);
   const [baselineKey, setBaselineKey] = useState('');
   const [saving, setSaving] = useState(false);
   const [parentMenuAnchor, setParentMenuAnchor] = useState(null);
+  const [previewMode, setPreviewMode] = useState('prefab');
+  const [previewAspect, setPreviewAspect] = useState('fit');
+  const [controllerDoc, setControllerDoc] = useState(null);
+  const [canUndo, setCanUndo] = useState(false);
+  const [canRedo, setCanRedo] = useState(false);
+  const undoRef = useRef(createPrefabEditorUndoState());
+  const applyingHistoryRef = useRef(false);
+  const lastMapRevRef = useRef(0);
+  const playerRef = useRef(null);
+  useEffect(() => {
+    playerRef.current = player;
+  }, [player]);
 
   // The dock tab carries the prefab name, as the other asset editor tabs do.
   useEffect(() => {
@@ -81,7 +129,37 @@ export function PrefabEditorDockPanel({ api }) {
   }, [api, raw?.name]);
 
   useEffect(() => subscribePrefabEditorAsset(setSessionId), []);
-  useEffect(() => session.subscribe(() => setMapSnap(session.snapshot())), [session]);
+  const refreshUndoFlags = useCallback((snap = session.snapshot()) => {
+    setCanUndo(prefabEditorCanUndo(undoRef.current, snap.canUndo));
+    setCanRedo(prefabEditorCanRedo(undoRef.current, snap.canRedo));
+  }, [session]);
+
+  const refreshControllerDoc = useCallback((controllerAssetId) => {
+    if (!controllerAssetId) {
+      setControllerDoc(null);
+      return;
+    }
+    void getControllerDefinition(controllerAssetId).then((doc) => {
+      setControllerDoc(doc);
+    }).catch(() => {
+      setControllerDoc(null);
+    });
+  }, [getControllerDefinition]);
+
+  useEffect(() => session.subscribe(() => {
+    const snap = session.snapshot();
+    setMapSnap(snap);
+    if (applyingHistoryRef.current) {
+      lastMapRevRef.current = snap.revision;
+      refreshUndoFlags(snap);
+      return;
+    }
+    if (snap.revision !== lastMapRevRef.current) {
+      lastMapRevRef.current = snap.revision;
+      if (snap.canUndo) notePrefabMapEdit(undoRef.current);
+    }
+    refreshUndoFlags(snap);
+  }), [session, refreshUndoFlags]);
 
   const prefabId = sessionId || pickDefaultPrefabAssetId(registry);
   const items = useMemo(
@@ -92,12 +170,85 @@ export function PrefabEditorDockPanel({ api }) {
     () => items.filter((asset) => asset.id !== prefabId),
     [items, prefabId],
   );
+  const materials = useMemo(
+    () => listByKind(registry, ASSET_KINDS.material),
+    [registry],
+  );
+  const controllers = useMemo(
+    () => listByKind(registry, ASSET_KINDS.controller).map((entry) => toCatalogAsset(entry)),
+    [registry],
+  );
+
+  useEffect(() => {
+    let cancelled = false;
+    const entries = listByKind(registry, ASSET_KINDS.prefab);
+    void Promise.all(entries.map(async (entry) => {
+      const def = await getPrefabDefinition(entry.id);
+      if (!def) return null;
+      let resolved = def;
+      if (def.parentId) {
+        const parent = await getPrefabDefinition(def.parentId);
+        resolved = resolvePrefabInstance(def, parent).definition || def;
+      }
+      return resolved?.weapon ? toCatalogAsset(entry) : null;
+    })).then((rows) => {
+      if (!cancelled) setWeaponPrefabs(rows.filter(Boolean));
+    }).catch(() => {
+      if (!cancelled) setWeaponPrefabs([]);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [registry, getPrefabDefinition]);
+  const selectedActor = mapSnap.selectedActorIds?.[0]
+    ? mapSnap.world?.getActor?.(mapSnap.selectedActorIds[0])
+    : null;
+  const selectedNpc = selectedActor?.getComponent?.('NpcCharacter') || null;
+  const firstPersonApplicable = playerPrefabSupportsFirstPersonPreview(player, controllerDoc);
+  const shownPreviewMode = firstPersonApplicable ? previewMode : 'prefab';
+  const selectedSocket = sockets.find((socket) => socket.id === selectedSocketId) || null;
+  const {
+    selectSocket,
+    addSocket,
+    removeSocket,
+    renameSocket,
+    changeSocket,
+    commitSocketPose,
+  } = usePrefabEditorSockets({
+    sockets,
+    setSockets,
+    setSelectedSocketId,
+    undoRef,
+    refreshUndoFlags,
+    session,
+    prompt,
+  });
+
+  const commitPlayer = useCallback((next, { record = true } = {}) => {
+    const normalized = next ? normalizePlayerBlock(next) : null;
+    const prev = playerRef.current;
+    if (record && JSON.stringify(prev) !== JSON.stringify(normalized)) {
+      notePrefabPlayerEdit(undoRef.current, prev, normalized);
+      refreshUndoFlags();
+    }
+    setPlayer(normalized);
+    if ((prev?.controllerAssetId || '') !== (normalized?.controllerAssetId || '')) {
+      refreshControllerDoc(normalized?.controllerAssetId);
+    }
+  }, [refreshUndoFlags, refreshControllerDoc]);
 
   const loadPrefab = useCallback(async (id) => {
     if (!id) {
       setRaw(null);
       setEffective(null);
       session.loadEmpty('Prefab');
+      resetPrefabEditorUndo(undoRef.current);
+      lastMapRevRef.current = session.snapshot().revision;
+      refreshUndoFlags();
+      setControllerDoc(null);
+      setPreviewMode('prefab');
+      setSockets([]);
+      setSelectedSocketId(null);
       return;
     }
     try {
@@ -114,19 +265,31 @@ export function PrefabEditorDockPanel({ api }) {
       setEffective(resolved);
       setName(resolved.name || nextRaw.name || id);
       setWeapon(resolved.weapon ? { ...resolved.weapon } : null);
+      setHealth(resolved.health ? { ...resolved.health } : null);
+      setPlayer(resolved.player ? structuredClone(resolved.player) : null);
+      setSockets(clonePrefabSockets(resolved.sockets));
+      setSelectedSocketId(null);
+      refreshControllerDoc(resolved.player?.controllerAssetId);
       setParentId(nextRaw.parentId || null);
       setBaselineKey(snapshotDraft({
         name: resolved.name || nextRaw.name || id,
         weapon: resolved.weapon || null,
+        health: resolved.health || null,
+        player: resolved.player || null,
         parentId: nextRaw.parentId || null,
+        sockets: clonePrefabSockets(resolved.sockets),
       }));
       session.loadActors(resolved.actors || [], resolved.name || 'Prefab');
+      resetPrefabEditorUndo(undoRef.current);
+      lastMapRevRef.current = session.snapshot().revision;
+      refreshUndoFlags();
+      setPreviewMode('prefab');
     } catch (err) {
       notify(err.message || `Prefab not found: ${id}`);
     }
-  }, [getPrefabDefinition, notify, session]);
+  }, [getPrefabDefinition, notify, session, refreshUndoFlags, refreshControllerDoc]);
 
-  const draftDirty = snapshotDraft({ name, weapon, parentId }) !== baselineKey;
+  const draftDirty = snapshotDraft({ name, weapon, health, player, parentId, sockets }) !== baselineKey;
   const dirty = Boolean(raw) && (draftDirty || mapSnap.dirty);
   const dirtyRef = useRef(dirty);
   const loadedIdRef = useRef('');
@@ -149,53 +312,23 @@ export function PrefabEditorDockPanel({ api }) {
 
   useAdoptExternalAssetName(prefabId, dirty, (nextName) => {
     setName(nextName);
-    setBaselineKey(snapshotDraft({ name: nextName, weapon, parentId }));
+    setBaselineKey(snapshotDraft({ name: nextName, weapon, health, player, parentId, sockets }));
     setRaw((prev) => (prev ? { ...prev, name: nextName } : prev));
     setEffective((prev) => (prev ? { ...prev, name: nextName } : prev));
   });
 
-  const buildSaveDefinition = useCallback(() => {
-    if (!raw) return null;
-    const captured = prefabDefinitionFromOwnedWorld(mapSnap.world, {
-      ...effective,
-      id: raw.id,
-      name,
-      weapon: weapon || undefined,
-    });
-    if (!isPrefabInstance(raw) && !parentId) {
-      return normalizePrefabDefinition({
-        ...captured,
-        id: raw.id,
-        name,
-        parentId: null,
-        overrides: {},
-        weapon: weapon || undefined,
-      });
-    }
-    const nextEffective = {
-      ...effective,
-      ...captured,
-      id: raw.id,
-      name,
-      parentId: parentId || raw.parentId,
-      weapon: weapon || undefined,
-    };
-    const instanceBase = normalizePrefabDefinition({
-      ...raw,
-      id: raw.id,
-      name,
-      parentId: parentId || raw.parentId,
-    });
-    const edited = applyInstanceEdit(
-      { ...effective, name: effective?.name, parentId: parentId || raw.parentId },
-      nextEffective,
-      parentDef,
-    );
-    return normalizePrefabDefinition({
-      ...instanceBase,
-      overrides: edited.overrides || {},
-    });
-  }, [raw, effective, mapSnap.world, name, weapon, parentId, parentDef]);
+  const buildSaveDefinition = useCallback(() => buildPrefabEditorSaveDefinition({
+    raw,
+    effective,
+    world: mapSnap.world,
+    name,
+    weapon,
+    health,
+    player,
+    sockets,
+    parentId,
+    parentDef,
+  }), [raw, effective, mapSnap.world, name, weapon, health, player, sockets, parentId, parentDef]);
 
   const save = useCallback(async () => {
     const definition = buildSaveDefinition();
@@ -228,13 +361,57 @@ export function PrefabEditorDockPanel({ api }) {
 
   useAssetCloseGuard('prefabEditor', { label: 'Prefab', dirty, save, discard });
   useDraftSaveHotkey({ rootRef, dirty, saving, save });
+  const undo = useCallback(() => {
+    applyingHistoryRef.current = true;
+    undoPrefabEditor(undoRef.current, {
+      undoMap: () => session.undo(),
+      setPlayer: (next) => {
+        setPlayer(next);
+        refreshControllerDoc(next?.controllerAssetId);
+      },
+      setSockets: (next) => {
+        setSockets(clonePrefabSockets(next));
+      },
+    });
+    applyingHistoryRef.current = false;
+    lastMapRevRef.current = session.snapshot().revision;
+    setMapSnap(session.snapshot());
+    refreshUndoFlags();
+  }, [session, refreshUndoFlags, refreshControllerDoc]);
+
+  const redo = useCallback(() => {
+    applyingHistoryRef.current = true;
+    redoPrefabEditor(undoRef.current, {
+      redoMap: () => session.redo(),
+      setPlayer: (next) => {
+        setPlayer(next);
+        refreshControllerDoc(next?.controllerAssetId);
+      },
+      setSockets: (next) => {
+        setSockets(clonePrefabSockets(next));
+      },
+    });
+    applyingHistoryRef.current = false;
+    lastMapRevRef.current = session.snapshot().revision;
+    setMapSnap(session.snapshot());
+    refreshUndoFlags();
+  }, [session, refreshUndoFlags, refreshControllerDoc]);
+
   useDraftUndoHotkey({
     rootRef,
-    undo: () => session.undo(),
-    redo: () => session.redo(),
+    undo,
+    redo,
   });
 
-  useOwnedMapHotkeys({ rootRef, session });
+  useOwnedMapHotkeys({
+    rootRef,
+    session,
+    onDelete: () => {
+      if (!selectedSocketId) return false;
+      removeSocket(selectedSocketId);
+      return true;
+    },
+  });
 
   const selectPrefab = useCallback(async (id) => {
     if (!(await allowAssetChange('prefabEditor'))) return;
@@ -276,7 +453,7 @@ export function PrefabEditorDockPanel({ api }) {
       name: String(createdName).trim() || `${raw.name} Instance`,
       parentId: raw.id,
       overrides: {},
-      folder: entry?.folder || 'Project Content/Prefabs',
+      folder: prefabInstanceFolder({ parentFolder: entry?.folder }),
     });
     const def = normalizePrefabDefinition(result.definition);
     if (def) {
@@ -304,8 +481,16 @@ export function PrefabEditorDockPanel({ api }) {
     const resolved = resolvePrefabInstance(candidate, parent).definition;
     setEffective(resolved);
     setWeapon(resolved.weapon ? { ...resolved.weapon } : weapon);
+    setHealth(resolved.health ? { ...resolved.health } : null);
+    setPlayer(resolved.player ? structuredClone(resolved.player) : null);
+    setSockets(clonePrefabSockets(resolved.sockets));
+    setSelectedSocketId(null);
+    refreshControllerDoc(resolved.player?.controllerAssetId);
     session.loadActors(resolved.actors || [], resolved.name || name);
-  }, [raw, getPrefabDefinition, notify, session, weapon, name]);
+    resetPrefabEditorUndo(undoRef.current);
+    lastMapRevRef.current = session.snapshot().revision;
+    refreshUndoFlags();
+  }, [raw, getPrefabDefinition, notify, session, weapon, name, refreshUndoFlags, refreshControllerDoc]);
 
   const onSaveAs = useCallback(async () => {
     const nextName = await promptSaveAsName(prompt, { kindLabel: 'Prefab', currentName: name });
@@ -326,8 +511,9 @@ export function PrefabEditorDockPanel({ api }) {
     }
   }, [prompt, name, buildSaveDefinition, registry, raw, notify]);
 
-  const overrides = raw && isPrefabInstance({ ...raw, parentId })
-    ? listOverrides({ ...raw, parentId, overrides: raw.overrides }, parentDef)
+  const liveDraft = buildSaveDefinition();
+  const overrides = liveDraft && isPrefabInstance(liveDraft)
+    ? listOverrides(liveDraft, parentDef)
     : [];
 
   return (
@@ -342,6 +528,12 @@ export function PrefabEditorDockPanel({ api }) {
               world={mapSnap.world}
               selectedActorIds={mapSnap.selectedActorIds}
               disabled={!raw}
+              sockets={sockets}
+              selectedSocketId={selectedSocketId}
+              onSelectSocket={selectSocket}
+              onAddSocket={addSocket}
+              onRemoveSocket={removeSocket}
+              onRenameSocket={(id) => { void renameSocket(id); }}
             />
           </aside>
           <PrefabEditorPreview
@@ -350,6 +542,32 @@ export function PrefabEditorDockPanel({ api }) {
             revision={mapSnap.revision}
             selectedActorIds={mapSnap.selectedActorIds}
             prefabId={prefabId}
+            player={player}
+            previewMode={shownPreviewMode}
+            onPreviewMode={setPreviewMode}
+            aspectId={previewAspect}
+            onAspectId={setPreviewAspect}
+            firstPersonApplicable={firstPersonApplicable}
+            onWeaponAttachLive={(weaponAttach) => {
+              const prev = playerRef.current;
+              if (!prev) return;
+              setPlayer(normalizePlayerBlock({ ...prev, weaponAttach }));
+            }}
+            onWeaponAttachCommit={(weaponAttach, startAttach) => {
+              const prev = playerRef.current;
+              if (!prev) return;
+              const after = normalizePlayerBlock({ ...prev, weaponAttach });
+              const before = normalizePlayerBlock({ ...prev, weaponAttach: startAttach });
+              if (!weaponAttachEquals(before.weaponAttach, after.weaponAttach)) {
+                notePrefabPlayerEdit(undoRef.current, before, after);
+                refreshUndoFlags();
+              }
+              setPlayer(after);
+            }}
+            sockets={sockets}
+            selectedSocketId={selectedSocketId}
+            onSelectSocket={selectSocket}
+            onCommitSocket={commitSocketPose}
           />
           <div className="bb-prefab-editor__sidebar">
             <EditorIdentityBar editorId="prefabEditor" />
@@ -367,8 +585,8 @@ export function PrefabEditorDockPanel({ api }) {
                   actions: [
                     { label: 'Save', icon: <IconSave />, primary: true, disabled: !dirty || saving, onClick: () => { save().catch(() => {}); } },
                     { label: SAVE_AS_LABEL, icon: <IconSaveAs />, disabled: !raw, onClick: () => { onSaveAs().catch(() => {}); } },
-                    { label: 'Undo', icon: <IconUndo />, disabled: !mapSnap.canUndo, onClick: () => session.undo() },
-                    { label: 'Redo', icon: <IconRedo />, disabled: !mapSnap.canRedo, onClick: () => session.redo() },
+                    { label: 'Undo', icon: <IconUndo />, disabled: !canUndo, onClick: undo },
+                    { label: 'Redo', icon: <IconRedo />, disabled: !canRedo, onClick: redo },
                     { label: 'Cancel', icon: <IconCancel />, disabled: !dirty, onClick: discard },
                   ],
                 },
@@ -421,12 +639,18 @@ export function PrefabEditorDockPanel({ api }) {
                       type="button"
                       className="bb-btn"
                       onClick={() => {
-                        const next = resetOverride({ ...raw, parentId, overrides: raw.overrides }, row.key);
+                        const live = buildSaveDefinition();
+                        const next = resetOverride(live || { ...raw, parentId, overrides: raw.overrides }, row.key);
                         const resolved = resolvePrefabInstance({ ...next, name, parentId }, parentDef).definition;
                         setRaw({ ...raw, overrides: next.overrides });
                         setEffective(resolved);
                         setWeapon(resolved.weapon ? { ...resolved.weapon } : null);
+                        setHealth(resolved.health ? { ...resolved.health } : null);
+                        commitPlayer(resolved.player ? structuredClone(resolved.player) : null);
+                        setSockets(clonePrefabSockets(resolved.sockets));
+                        setSelectedSocketId(null);
                         session.loadActors(resolved.actors || [], resolved.name);
+                        lastMapRevRef.current = session.snapshot().revision;
                       }}
                     >
                       Reset
@@ -447,12 +671,75 @@ export function PrefabEditorDockPanel({ api }) {
                 Add weapon block
               </button>
             )}
-            <OwnedMapInspector
-              session={session}
-              world={mapSnap.world}
-              selectedActorIds={mapSnap.selectedActorIds}
-              showActorList={false}
-            />
+            {health ? (
+              <PrefabHealthPanel
+                health={health}
+                disabled={!raw}
+                onChange={(next) => setHealth(normalizeHealthBlock(next))}
+                onRemove={parentId ? undefined : () => setHealth(null)}
+              />
+            ) : (
+              <button
+                type="button"
+                className="bb-btn"
+                disabled={!raw || Boolean(parentId)}
+                onClick={() => setHealth(createDefaultHealthBlock())}
+              >
+                Add Health
+              </button>
+            )}
+            {player ? (
+              <PrefabPlayerPanel
+                player={player}
+                disabled={!raw}
+                controllers={controllers}
+                weapons={weaponPrefabs}
+                onChange={(next) => commitPlayer(next)}
+                onRemove={parentId ? undefined : () => commitPlayer(null)}
+              />
+            ) : (
+              <button
+                type="button"
+                className="bb-btn"
+                disabled={!raw || Boolean(parentId)}
+                onClick={() => commitPlayer(createDefaultPlayerBlock())}
+              >
+                Add Player
+              </button>
+            )}
+            <button
+              type="button"
+              className="bb-btn"
+              disabled={!raw}
+              onClick={() => session.placeNpcCharacter({ x: 0, y: 0, z: 0 })}
+              {...helpProps('toolbar.npcCharacter')}
+            >
+              Add NPC Character
+            </button>
+            {selectedNpc ? (
+              <NpcCharacterDetailsSection
+                npc={selectedNpc}
+                actorId={selectedActor.id}
+                disabled={!raw}
+                materials={materials}
+                updateSelectedNpcCharacter={(partial) => session.updateSelectedNpcCharacter(partial)}
+                storageKey="prefabEditor.npcCharacter"
+              />
+            ) : null}
+            {selectedSocket ? (
+              <PrefabSocketInspector
+                socket={selectedSocket}
+                disabled={!raw}
+                onChange={changeSocket}
+              />
+            ) : (
+              <OwnedMapInspector
+                session={session}
+                world={mapSnap.world}
+                selectedActorIds={mapSnap.selectedActorIds}
+                showActorList={false}
+              />
+            )}
           </div>
         </div>
         {parentMenuAnchor ? (

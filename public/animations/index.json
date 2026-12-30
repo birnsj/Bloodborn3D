@@ -75,6 +75,81 @@
         "sourceClipName": "retarget_clip"
       },
       "updatedAt": 1796789835440
+    },
+    {
+      "id": "anim_blockout_pistol_fire",
+      "name": "Blockout Pistol Fire",
+      "duration": 0.15,
+      "characterId": null,
+      "meshAssetId": null,
+      "source": {
+        "kind": "authored",
+        "prompt": null,
+        "meshyMotionTaskId": null,
+        "meshyAnimateTaskId": null,
+        "sourceClipName": null
+      },
+      "updatedAt": 1798593600000
+    },
+    {
+      "id": "anim_blockout_pistol_equip",
+      "name": "Blockout Pistol Equip",
+      "duration": 0.28,
+      "characterId": null,
+      "meshAssetId": null,
+      "source": {
+        "kind": "authored",
+        "prompt": null,
+        "meshyMotionTaskId": null,
+        "meshyAnimateTaskId": null,
+        "sourceClipName": null
+      },
+      "updatedAt": 1798597200000
+    },
+    {
+      "id": "anim_blockout_pistol_reload",
+      "name": "Blockout Pistol Reload",
+      "duration": 0.4,
+      "characterId": null,
+      "meshAssetId": null,
+      "source": {
+        "kind": "authored",
+        "prompt": null,
+        "meshyMotionTaskId": null,
+        "meshyAnimateTaskId": null,
+        "sourceClipName": null
+      },
+      "updatedAt": 1798597200000
+    },
+    {
+      "id": "anim_blockout_pistol_holster",
+      "name": "Blockout Pistol Holster",
+      "duration": 0.28,
+      "characterId": null,
+      "meshAssetId": null,
+      "source": {
+        "kind": "authored",
+        "prompt": null,
+        "meshyMotionTaskId": null,
+        "meshyAnimateTaskId": null,
+        "sourceClipName": null
+      },
+      "updatedAt": 1798597200000
+    },
+    {
+      "id": "anim_blockout_pistol_idle",
+      "name": "Blockout Pistol Idle",
+      "duration": 2.4,
+      "characterId": null,
+      "meshAssetId": null,
+      "source": {
+        "kind": "authored",
+        "prompt": null,
+        "meshyMotionTaskId": null,
+        "meshyAnimateTaskId": null,
+        "sourceClipName": null
+      },
+      "updatedAt": 1798600800000
     }
   ],
   "library": {

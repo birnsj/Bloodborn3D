@@ -3,6 +3,7 @@ import { useCallback } from 'react';
 import {
   normalizeRegistry,
   findAsset,
+  folderForKind,
 } from '../../../assets/AssetRegistry.js';
 import {
   createPrefab,
@@ -63,9 +64,21 @@ export function usePrefabAssets({
     const existing = findAsset(registry, normalized.id);
     let result;
     if (existing?.kind === 'prefab') {
-      result = await updatePrefab(normalized.id, normalized);
+      // Updates merge with the file on disk. An omitted Health or Player block would survive;
+      // null tells normalize to drop it so Remove Health / Remove Player can save.
+      result = await updatePrefab(
+        normalized.id,
+        {
+          ...normalized,
+          health: normalized.health ?? null,
+          player: normalized.player ?? null,
+        },
+      );
     } else {
-      result = await createPrefab(normalized);
+      result = await createPrefab({
+        ...normalized,
+        folder: folderForKind('prefab'),
+      });
     }
     const def = normalizePrefabDefinition(result.definition);
     if (def) {
@@ -109,7 +122,7 @@ export function usePrefabAssets({
     const entry = findAsset(registry, id);
     const result = await createPrefab({
       ...payload,
-      folder: entry?.folder || 'Prefabs',
+      folder: entry?.folder || folderForKind('prefab'),
     });
     const def = normalizePrefabDefinition(result.definition);
     if (def) {

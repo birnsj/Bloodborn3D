@@ -45,7 +45,7 @@ function referencedAssetIds(node, out = new Set()) {
     for (const [key, value] of Object.entries(node)) {
       if (key === 'faceMaterials' && value && typeof value === 'object') {
         Object.values(value).forEach((v) => typeof v === 'string' && v && out.add(v));
-      } else if (/(^materialId$|AssetId$|^assetId$)/.test(key) && typeof value === 'string' && value) {
+      } else if (/(^materialId$|AssetId$|^assetId$|^playerPrefabId$)/.test(key) && typeof value === 'string' && value) {
         out.add(value);
       } else {
         referencedAssetIds(value, out);

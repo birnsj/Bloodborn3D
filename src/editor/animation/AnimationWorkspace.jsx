@@ -43,6 +43,9 @@ import {
 } from '../../animation/editAnimationClip.js';
 import { recommendLoopPoints } from '../../animation/recommendLoopPoints.js';
 import { MeshyModelPreview } from '../meshy/MeshyModelPreview.jsx';
+import { WeaponClipPreview } from './WeaponClipPreview.jsx';
+import { WeaponPreviewHierarchy } from './WeaponPreviewHierarchy.jsx';
+import { findWeaponForClip } from './weaponClipPreviewLookup.js';
 import { PREVIEW_VIEWPORT_STORAGE } from '../preview/previewMultiViewport.js';
 import { animationDocToThreeClip } from './clipThreeBridge.js';
 import { extractClipFromGltf } from './extractClipFromGltf.js';
@@ -75,7 +78,7 @@ function loadEditorSplitPct() {
  * Target character supplies mesh + Meshy rig for preview and retarget.
  */
 export function AnimationWorkspace() {
-  const { registry, refreshRegistry } = useAssetBrowser();
+  const { registry, refreshRegistry, getPrefabDefinition, assetResolver } = useAssetBrowser();
   const { prompt, confirm, alert } = useEditorDialogs();
   const { openFromEvent } = useEditorContextMenu();
   const { confirmDelete, referencesMenuItem } = useAssetReferences();
@@ -213,6 +216,7 @@ export function AnimationWorkspace() {
     : null;
 
   const [libraryDocs, setLibraryDocs] = useState([]);
+  const [weaponForClip, setWeaponForClip] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -243,6 +247,25 @@ export function AnimationWorkspace() {
     if (docState.key === selectedId && docState.doc) return docState.doc;
     return libraryDocs.find((d) => d.id === selectedId) || null;
   }, [selectedId, docState, libraryDocs]);
+
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      if (!selectedId) {
+        if (!cancelled) setWeaponForClip(null);
+        return;
+      }
+      try {
+        const weapon = await findWeaponForClip(selectedId, registry, getPrefabDefinition);
+        if (!cancelled) setWeaponForClip(weapon);
+      } catch {
+        if (!cancelled) setWeaponForClip(null);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedId, registry, getPrefabDefinition]);
 
   const trimIn = trimMarks.id === selectedId ? trimMarks.in : null;
   const trimOut = trimMarks.id === selectedId ? trimMarks.out : null;
@@ -934,7 +957,20 @@ export function AnimationWorkspace() {
           style={{ flexBasis: `${topPct}%` }}
           onContextMenu={openDetailMenu}
         >
-          {previewUrl ? (
+          {weaponForClip ? (
+            <div className="bb-animation__preview">
+              <WeaponPreviewHierarchy definition={weaponForClip} />
+              <WeaponClipPreview
+                definition={weaponForClip}
+                clipDoc={selectedDoc}
+                assetResolver={assetResolver}
+                playing={libraryControlled ? playbackPlaying : true}
+                loop={libraryControlled ? playbackLoop : true}
+                seek={libraryControlled ? playbackSeek : null}
+                onPlaybackTime={libraryControlled ? onPlaybackTime : null}
+              />
+            </div>
+          ) : previewUrl ? (
             <div className="bb-animation__preview">
               <PreviewSkyOverlay
                 sky={previewSkyUi.sky}

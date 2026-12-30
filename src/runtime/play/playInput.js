@@ -28,6 +28,8 @@ export class PlayInput {
 
     this.keys = new Set();
     this.jumpQueued = false;
+    this.reloadQueued = false;
+    this.holsterQueued = false;
     this._gamepadJumpHeld = false;
     this._lookDeltaX = 0;
     this._lookDeltaY = 0;
@@ -42,6 +44,8 @@ export class PlayInput {
   start() {
     this.keys.clear();
     this.jumpQueued = false;
+    this.reloadQueued = false;
+    this.holsterQueued = false;
     this._gamepadJumpHeld = false;
     this._lookDeltaX = 0;
     this._lookDeltaY = 0;
@@ -58,6 +62,8 @@ export class PlayInput {
   stop() {
     this.keys.clear();
     this.jumpQueued = false;
+    this.reloadQueued = false;
+    this.holsterQueued = false;
     this._gamepadJumpHeld = false;
     if (typeof window !== 'undefined') {
       window.removeEventListener('keydown', this._onKeyDown);
@@ -95,6 +101,18 @@ export class PlayInput {
     return j;
   }
 
+  consumeReload() {
+    const queued = this.reloadQueued;
+    this.reloadQueued = false;
+    return queued;
+  }
+
+  consumeHolsterToggle() {
+    const queued = this.holsterQueued;
+    this.holsterQueued = false;
+    return queued;
+  }
+
   _onClick() {
     if (document.pointerLockElement !== this.canvas) {
       this.canvas.requestPointerLock();
@@ -118,6 +136,10 @@ export class PlayInput {
   _onKeyDown(e) {
     if (e.code === 'Space' && !this.keys.has('Space') && !e.repeat) {
       this.jumpQueued = true;
+    }
+    if (!e.repeat && !isTypingTarget(e.target)) {
+      if (e.code === 'KeyR') this.reloadQueued = true;
+      if (e.code === 'KeyH') this.holsterQueued = true;
     }
     this.keys.add(e.code);
   }
@@ -175,6 +197,13 @@ export class PlayInput {
 
     return { wish, lookYaw, lookPitch, speedMps };
   }
+}
+
+function isTypingTarget(el) {
+  if (!el || typeof el !== 'object') return false;
+  const tag = String(el.tagName || '').toLowerCase();
+  if (tag === 'input' || tag === 'textarea' || tag === 'select') return true;
+  return Boolean(el.isContentEditable);
 }
 
 /**

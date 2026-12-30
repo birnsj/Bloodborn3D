@@ -10,6 +10,7 @@ import { DEFAULT_WORLD_AMBIENT, WORLD_AMBIENT_LIGHT_RATIO, migrateLegacyWorldAmb
 import { PostProcessingController } from '../postprocessing/PostProcessingController.js';
 import { normalizePostProcessing } from '../postprocessing/postProcessingState.js';
 import { syncCameraAtmosphereLayer } from '../atmosphere/AtmosphereController.js';
+import { drawFirstPersonWeaponOverlay } from '../play/firstPersonWeaponOverlay.js';
 import { tickEnvironmentVisuals } from '../createThreeEnvironment.js';
 import { gridPlaneForCameraMode } from '../viewport/viewportCameras.js';
 import { applyGridPlane } from '../previewGrid.js';
@@ -626,7 +627,12 @@ export class SceneSettingsMethods {
       if (usePostProcess && this.postProcessingController?.isActive) {
         try {
           const ok = this.postProcessingController.render(camera, undefined, { scissor });
-          if (ok) return;
+          if (ok) {
+            // World color is already tone-mapped on the canvas. Overlay the weapon
+            // with the world operator so ACES is not applied twice to the level.
+            this._drawFirstPersonWeaponOverlay(camera);
+            return;
+          }
         } catch (err) {
           console.error('[BloodBound] post-processing render failed', err);
         }
@@ -647,6 +653,7 @@ export class SceneSettingsMethods {
         renderer.clearDepth();
       }
       this.renderer.render(this.scene, camera);
+      this._drawFirstPersonWeaponOverlay(camera);
     } finally {
       if (backdropOn) {
         this.scene.background = authoredBackground;
@@ -662,6 +669,22 @@ export class SceneSettingsMethods {
       renderer.toneMappingExposure = prevExposure;
       renderer.autoClear = prevAutoClear;
     }
+  }
+
+  /**
+   * After the world/composer draw: clear depth and paint the camera-held weapon.
+   * No-ops when the camera has no first-person weapon hold.
+   */
+  _drawFirstPersonWeaponOverlay(camera) {
+    const r = this._worldRenderer;
+    drawFirstPersonWeaponOverlay({
+      renderer: this.renderer,
+      scene: this.scene,
+      camera,
+      toneMapping: r ? this._toneMappingFromName(r.toneMapping) : null,
+      toneMappingExposure: r ? r.toneMappingExposure : null,
+      gizmoRoot: this.gizmo?.root || null,
+    });
   }
 
   _syncAmbientFromWorld() {

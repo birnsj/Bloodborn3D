@@ -138,6 +138,9 @@ A Skybox may name a cloud texture. The runtime draws one transparent sphere afte
 5. Anything the game needs at play time must work in `player.html`, not only in editor Play.
 6. Do not call `shadowMap.needsUpdate = true` per frame or add shadow-casting objects that mutate every
    frame without need; both defeat the static shadow cache.
+7. First-person weapon visuals stay on camera layer 3. After the world or composer draw, `SceneView`
+   clears depth and draws that layer with the Play camera. Weapon materials keep depth testing. Cost
+   note: `docs/perf/first-person-weapon-overlay.md`.
 
 ## Known gaps
 

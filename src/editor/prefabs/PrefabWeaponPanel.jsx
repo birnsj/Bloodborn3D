@@ -61,6 +61,11 @@ export function PrefabWeaponPanel({ weapon, disabled, onChange }) {
       <NumberField label="Ammo" value={weapon.ammo} disabled={disabled} onChange={(ammo) => patch({ ammo })} />
       <NumberField label="Reload seconds" value={weapon.reloadSeconds} disabled={disabled} step={0.1} onChange={(reloadSeconds) => patch({ reloadSeconds })} />
       <TextField label="Fire sound" value={weapon.fireSoundId} disabled={disabled} onChange={(fireSoundId) => patch({ fireSoundId })} />
+      <TextField label="Fire animation" value={weapon.fireAnimationId} disabled={disabled} onChange={(fireAnimationId) => patch({ fireAnimationId })} />
+      <TextField label="Equip animation" value={weapon.equipAnimationId} disabled={disabled} onChange={(equipAnimationId) => patch({ equipAnimationId })} />
+      <TextField label="Reload animation" value={weapon.reloadAnimationId} disabled={disabled} onChange={(reloadAnimationId) => patch({ reloadAnimationId })} />
+      <TextField label="Holster animation" value={weapon.holsterAnimationId} disabled={disabled} onChange={(holsterAnimationId) => patch({ holsterAnimationId })} />
+      <TextField label="Idle animation" value={weapon.idleAnimationId} disabled={disabled} onChange={(idleAnimationId) => patch({ idleAnimationId })} />
       <TextField label="Reload sound" value={weapon.reloadSoundId} disabled={disabled} onChange={(reloadSoundId) => patch({ reloadSoundId })} />
       <TextField label="Empty sound" value={weapon.emptySoundId} disabled={disabled} onChange={(emptySoundId) => patch({ emptySoundId })} />
       <TextField label="Hit decal" value={weapon.hitDecalMaterialId} disabled={disabled} onChange={(hitDecalMaterialId) => patch({ hitDecalMaterialId })} />

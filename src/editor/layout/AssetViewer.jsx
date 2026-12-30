@@ -396,7 +396,7 @@ export function AssetViewer({ docked = false } = {}) {
                 });
                 if (!name?.trim()) return;
                 const result = await createPrefabFromSelection(name.trim());
-                if (result) patch({ contentFolder: 'Prefabs' });
+                if (result) patch({ contentFolder: result.asset?.folder || 'Project Content/Prefabs' });
               } catch (err) {
                 notifyEditor(err.message);
               }

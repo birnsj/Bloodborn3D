@@ -156,6 +156,7 @@ export async function createNpcPlaySystem({
    *   mixer: THREE.AnimationMixer|null,
    *   ragdoll: object|null,
    *   ragdolled: boolean,
+   *   ragdolling: boolean,
    *   characterDoc: object|null,
    *   meshUrl: string,
    *   heightM: number,
@@ -183,6 +184,7 @@ export async function createNpcPlaySystem({
     try { npc.ragdoll?.dispose?.(); } catch { /* ignore */ }
     npc.ragdoll = null;
     npc.ragdolled = false;
+    npc.ragdolling = false;
 
     if (npc.mesh) {
       if (npc.mesh.parent) npc.mesh.parent.remove(npc.mesh);
@@ -336,6 +338,7 @@ export async function createNpcPlaySystem({
       mixer,
       ragdoll: null,
       ragdolled: false,
+      ragdolling: false,
       characterDoc,
       prefabVisuals,
       meshUrl,
@@ -387,68 +390,73 @@ export async function createNpcPlaySystem({
 
     /**
      * Hitscan from camera center; first standing NPC goes limp along look.
+     * Pass `actorId` to ragdoll the NPC already chosen by the Play shot.
      * @param {THREE.Camera} camera
-     * @param {{ force?: number }} [opts]
+     * @param {{ force?: number, actorId?: string }} [opts]
      * @returns {Promise<boolean>}
      */
     async fire(camera, opts = {}) {
       if (disposed || !camera) return false;
-      const pick = pickNpcAlongCameraRay(this.list(), camera);
-      if (!pick) return false;
-      const npc = npcs.get(pick.actorId);
-      if (!npc || npc.ragdolled || !npc.mesh) return false;
-
-      camera.getWorldDirection(_look);
-      const flat = flattenCameraLookToXZ({ x: _look.x, z: _look.z });
-      const force = THREE.MathUtils.clamp(
-        Number.isFinite(opts.force) ? Number(opts.force) : 0.68,
-        0,
-        1.5,
-      );
-
-      npc.mixer?.stopAllAction?.();
-      npc.mixer = null;
-
-      const floorY = npc.root.position.y;
-      let ragdoll = null;
+      const actorId = opts.actorId || pickNpcAlongCameraRay(this.list(), camera)?.actorId;
+      if (!actorId) return false;
+      const npc = npcs.get(actorId);
+      if (!npc || npc.ragdolled || npc.ragdolling || !npc.mesh) return false;
+      npc.ragdolling = true;
       try {
-        ragdoll = await createPreviewRagdoll(npc.mesh, {
-          floorY,
-          environmentColliders: physics?.exportStaticColliderSnapshots?.() || [],
-          settings: {
-            ...(npc.characterDoc?.ragdoll || {}),
-            enabled: true,
-            impulseStrength: force,
-            impulseAim: 'forward',
-            impulseTarget: 'hips',
-            impulseUpBias: 0.12,
-            shoveDirX: flat.x,
-            shoveDirZ: flat.z,
-          },
-        });
-      } catch {
-        ragdoll = null;
-      }
-      if (disposed || !isCurrent() || !ragdoll) {
-        ragdoll?.dispose?.();
-        return false;
-      }
+        camera.getWorldDirection(_look);
+        const flat = flattenCameraLookToXZ({ x: _look.x, z: _look.z });
+        const force = THREE.MathUtils.clamp(
+          Number.isFinite(opts.force) ? Number(opts.force) : 0.68,
+          0,
+          1.5,
+        );
 
-      npc.ragdoll = ragdoll;
-      npc.ragdolled = true;
-      if (ragdoll.helpers && scene && !ragdoll.helpers.parent) {
-        scene.add(ragdoll.helpers);
-        ragdoll.setHelpersVisible?.(false);
+        npc.mixer?.stopAllAction?.();
+        npc.mixer = null;
+
+        const floorY = npc.root.position.y;
+        let ragdoll = null;
+        try {
+          ragdoll = await createPreviewRagdoll(npc.mesh, {
+            floorY,
+            environmentColliders: physics?.exportStaticColliderSnapshots?.() || [],
+            settings: {
+              ...(npc.characterDoc?.ragdoll || {}),
+              enabled: true,
+              impulseStrength: force,
+              impulseAim: 'forward',
+              impulseTarget: 'hips',
+              impulseUpBias: 0.12,
+              shoveDirX: flat.x,
+              shoveDirZ: flat.z,
+            },
+          });
+        } catch {
+          ragdoll = null;
+        }
+        if (disposed || !isCurrent() || !ragdoll) {
+          ragdoll?.dispose?.();
+          return false;
+        }
+
+        npc.ragdoll = ragdoll;
+        npc.ragdolled = true;
+        if (ragdoll.helpers && scene && !ragdoll.helpers.parent) {
+          scene.add(ragdoll.helpers);
+          ragdoll.setHelpersVisible?.(false);
+        }
+        ragdoll.applyHit?.({
+          impulseStrength: force,
+          impulseAim: 'forward',
+          impulseTarget: 'hips',
+          impulseUpBias: 0.12,
+          shoveDirX: flat.x,
+          shoveDirZ: flat.z,
+        });
+        return true;
+      } finally {
+        npc.ragdolling = false;
       }
-      ragdoll.applyHit?.({
-        impulseStrength: force,
-        impulseAim: 'forward',
-        impulseTarget: 'hips',
-        impulseUpBias: 0.12,
-        shoveDirX: flat.x,
-        shoveDirZ: flat.z,
-      });
-      return true;
     },
 
     /**

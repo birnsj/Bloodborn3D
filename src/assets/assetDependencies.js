@@ -36,7 +36,7 @@ const HARD_KEYS = new Set([
   'materialId', 'assetId', 'textureAssetId', 'meshAssetId', 'imageAssetId',
   'cloudTextureAssetId',
   'environmentAssetId', 'skyboxAssetId', 'lensflareAssetId', 'particleAssetId',
-  'prefabId', 'nestedPrefabIds', 'controllerAssetId', 'characterId', 'defaultClip',
+  'prefabId', 'nestedPrefabIds', 'playerPrefabId', 'controllerAssetId', 'characterId', 'startingWeaponPrefabId', 'defaultClip',
   'animationId', 'mapId', 'spotMapId',
   'footstepSoundId', 'bodyHitSoundId', 'objectHitSoundId', 'wallSoundId',
   'hitDecalMaterialId',
@@ -79,8 +79,10 @@ const REFERENCE_LABELS = {
   particleAssetId: 'Particle system',
   prefabId: 'Prefab',
   nestedPrefabIds: 'Nested prefab',
+  playerPrefabId: 'Player prefab',
   controllerAssetId: 'Play controller',
   characterId: 'Character',
+  startingWeaponPrefabId: 'Starting weapon',
   defaultClip: 'Default clip',
   animationId: 'Animation',
   mapId: 'Texture',
@@ -114,6 +116,8 @@ const REFERENCE_LABELS = {
 export function referenceKeyLabel(key) {
   const k = String(key || '');
   if (REFERENCE_LABELS[k]) return REFERENCE_LABELS[k];
+  const leaf = leafReferenceKey(k);
+  if (leaf !== k && REFERENCE_LABELS[leaf]) return REFERENCE_LABELS[leaf];
   const m = k.match(/^(.*?)(?:MapId|Map\d+Id)$/);
   const anim = k.match(/^([a-z]+)AnimationId$/);
   if (anim) return `${anim[1].charAt(0).toUpperCase()}${anim[1].slice(1)} animation`;
@@ -124,9 +128,21 @@ export function referenceKeyLabel(key) {
   return k;
 }
 
+function leafReferenceKey(key) {
+  const k = String(key || '');
+  const dot = k.lastIndexOf('.');
+  return dot >= 0 ? k.slice(dot + 1) : k;
+}
+
 function referenceKind(key, parentKey) {
   if (SOFT_KEYS.has(key)) return 'soft';
   if (HARD_KEYS.has(key) || MAP_SLOT_KEY.test(key) || ANIMATION_SLOT_KEY.test(key)) return 'hard';
+  // Prefab instance overrides use dotted keys such as `player.startingWeaponPrefabId`.
+  if (parentKey === 'overrides') {
+    const leaf = leafReferenceKey(key);
+    if (SOFT_KEYS.has(leaf)) return 'soft';
+    if (HARD_KEYS.has(leaf) || MAP_SLOT_KEY.test(leaf) || ANIMATION_SLOT_KEY.test(leaf)) return 'hard';
+  }
   if (MATERIAL_MAP_CONTAINERS.has(parentKey)) return 'container';
   return null;
 }

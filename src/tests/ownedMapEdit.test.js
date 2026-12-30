@@ -1,9 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
 import { Scene } from 'three';
 import { BrushGizmo } from '../runtime/BrushGizmo.js';
+import * as THREE from 'three';
 import {
   beginOwnedMapGizmoDrag,
   endOwnedMapGizmoDrag,
+  focusOwnedMapCamera,
+  frameOwnedMapActors,
   pickOwnedMapActor,
   refreshOwnedMapActors,
   syncOwnedMapGizmo,
@@ -144,5 +147,22 @@ describe('ownedMapEdit', () => {
       [expect.objectContaining({ actorId: 'a1' })],
       'Move',
     );
+  });
+
+  it('frames every actor mesh so a small weapon sits in view', () => {
+    const group = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.05, 0.22));
+    group.position.set(0, 0.03, -0.07);
+    group.updateMatrixWorld(true);
+    const camera = new THREE.PerspectiveCamera(60, 1, 0.05, 500);
+    camera.position.set(6, 5, 8);
+    camera.lookAt(0, 1.5, 0);
+    camera.updateMatrixWorld(true);
+    const controls = { target: new THREE.Vector3(0, 1.5, 0), update() {} };
+    const view = { _actorMeshes: new Map([['slide', { group }]]) };
+    expect(frameOwnedMapActors(view, camera, controls)).toBe(true);
+    expect(camera.position.distanceTo(controls.target)).toBeLessThan(1);
+    expect(controls.target.y).toBeCloseTo(0.03, 1);
+    expect(focusOwnedMapCamera(view, camera, controls, [])).toBe(false);
+    expect(frameOwnedMapActors({ _actorMeshes: new Map() }, camera, controls)).toBe(false);
   });
 });

@@ -6,12 +6,20 @@
  *
  * Rules (single level, same as materials):
  * - The parent must itself be a standalone prefab (no chains, no cycles, not itself).
- * - A missing or invalid parent never blocks loading: the instance keeps its own actors/weapon and
+ * - A missing or invalid parent never blocks loading: the instance keeps its own actors/weapon/health/player and
  *   a diagnostic is returned for the UI.
  */
 
 import { normalizePrefabDefinition } from './PrefabDefinition.js';
 import { normalizeWeaponBlock, WEAPON_FIELD_KEYS } from './weaponPrefab.js';
+import { HEALTH_FIELD_KEYS, normalizeHealthBlock } from './healthPrefab.js';
+import {
+  PLAYER_FIELD_KEYS,
+  normalizePlayerBlock,
+  readPlayerField,
+  writePlayerField,
+} from './playerPrefab.js';
+import { clonePrefabSockets } from './prefabSockets.js';
 
 export const PREFAB_INSTANCE_DIAGNOSTICS = Object.freeze({
   MISSING_PARENT: 'MISSING_PARENT',
@@ -20,7 +28,7 @@ export const PREFAB_INSTANCE_DIAGNOSTICS = Object.freeze({
   OVERRIDE_IGNORED: 'OVERRIDE_IGNORED',
 });
 
-const STRUCTURAL_KEYS = Object.freeze(['actors', 'rootTemplateIds', 'nestedPrefabIds']);
+const STRUCTURAL_KEYS = Object.freeze(['actors', 'rootTemplateIds', 'nestedPrefabIds', 'sockets']);
 
 export function isPrefabInstance(def) {
   return Boolean(def && typeof def === 'object' && def.parentId);
@@ -31,6 +39,14 @@ export function overridablePrefabKeys(parentDef = null) {
   const weapon = parentDef ? parentDef.weapon : true;
   if (weapon) {
     for (const field of WEAPON_FIELD_KEYS) keys.push(`weapon.${field}`);
+  }
+  const health = parentDef ? parentDef.health : true;
+  if (health) {
+    for (const field of HEALTH_FIELD_KEYS) keys.push(`health.${field}`);
+  }
+  const player = parentDef ? parentDef.player : true;
+  if (player) {
+    for (const field of PLAYER_FIELD_KEYS) keys.push(`player.${field}`);
   }
   return keys;
 }
@@ -81,6 +97,20 @@ function writeWeaponField(weapon, field, value) {
   return normalizeWeaponBlock(next);
 }
 
+function readHealthField(def, field) {
+  return def?.health ? def.health[field] : undefined;
+}
+
+function writeHealthField(health, field, value) {
+  const next = { ...(health || {}) };
+  next[field] = value;
+  return normalizeHealthBlock(next);
+}
+
+function readPlayerOverride(def, field) {
+  return def?.player ? readPlayerField(def.player, field) : undefined;
+}
+
 /**
  * Flatten an instance and its parent into an effective definition.
  * A standalone prefab is returned unchanged with no diagnostics.
@@ -122,6 +152,9 @@ export function resolvePrefabInstance(instanceDef, parentDef) {
   const nestedPrefabIds = Object.prototype.hasOwnProperty.call(applied, 'nestedPrefabIds')
     ? [...applied.nestedPrefabIds.map(String)]
     : [...(base.nestedPrefabIds || [])];
+  const sockets = Object.prototype.hasOwnProperty.call(applied, 'sockets')
+    ? clonePrefabSockets(applied.sockets)
+    : clonePrefabSockets(base.sockets);
 
   let weapon = base.weapon ? structuredClone(base.weapon) : (instance.weapon ? structuredClone(instance.weapon) : null);
   for (const field of WEAPON_FIELD_KEYS) {
@@ -132,6 +165,24 @@ export function resolvePrefabInstance(instanceDef, parentDef) {
   }
   if (weapon) weapon = normalizeWeaponBlock(weapon);
 
+  let health = base.health ? structuredClone(base.health) : (instance.health ? structuredClone(instance.health) : null);
+  for (const field of HEALTH_FIELD_KEYS) {
+    const key = `health.${field}`;
+    if (Object.prototype.hasOwnProperty.call(applied, key)) {
+      health = writeHealthField(health, field, applied[key]);
+    }
+  }
+  if (health) health = normalizeHealthBlock(health);
+
+  let player = base.player ? structuredClone(base.player) : (instance.player ? structuredClone(instance.player) : null);
+  for (const field of PLAYER_FIELD_KEYS) {
+    const key = `player.${field}`;
+    if (Object.prototype.hasOwnProperty.call(applied, key)) {
+      player = writePlayerField(player, field, applied[key]);
+    }
+  }
+  if (player) player = normalizePlayerBlock(player);
+
   const definition = normalizePrefabDefinition({
     ...base,
     id: instance.id,
@@ -141,7 +192,10 @@ export function resolvePrefabInstance(instanceDef, parentDef) {
     actors,
     rootTemplateIds,
     nestedPrefabIds,
+    sockets,
     weapon: weapon || undefined,
+    health: health || undefined,
+    player: player || undefined,
     createdAt: instance.createdAt,
     updatedAt: Math.max(Number(instance.updatedAt) || 0, Number(base.updatedAt) || 0) || undefined,
   });
@@ -183,6 +237,7 @@ export function createPrefabInstance(parentDef, { name, overrides = {}, id } = {
     parentId: parent.id,
     overrides: kept,
     actors: [],
+    sockets: [],
     rootTemplateIds: [],
     nestedPrefabIds: [],
   });
@@ -201,11 +256,15 @@ export function resetAllOverrides(instanceDef) {
 
 function parentValueForKey(parentDef, key) {
   if (key.startsWith('weapon.')) return readWeaponField(parentDef, key.slice(7));
+  if (key.startsWith('health.')) return readHealthField(parentDef, key.slice(7));
+  if (key.startsWith('player.')) return readPlayerOverride(parentDef, key.slice(7));
   return parentDef ? parentDef[key] : undefined;
 }
 
 function effectiveValueForKey(effective, key) {
   if (key.startsWith('weapon.')) return readWeaponField(effective, key.slice(7));
+  if (key.startsWith('health.')) return readHealthField(effective, key.slice(7));
+  if (key.startsWith('player.')) return readPlayerOverride(effective, key.slice(7));
   return effective ? effective[key] : undefined;
 }
 
@@ -266,6 +325,7 @@ export function prefabInstanceForDisk(definition) {
     overrides: structuredClone(def.overrides || {}),
     rootTemplateIds: [],
     actors: [],
+    sockets: [],
     nestedPrefabIds: [],
     createdAt: def.createdAt,
     updatedAt: def.updatedAt,

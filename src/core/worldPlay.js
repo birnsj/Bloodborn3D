@@ -30,6 +30,32 @@ export const DEFAULT_WORLD_PLAY = Object.freeze({
   firstPerson: Object.freeze({
     eyeHeight: 160,
     fov: 60,
+    motion: Object.freeze({
+      gunLag: Object.freeze({
+        enabled: false,
+        horizontal: 0.9,
+        vertical: 0.7,
+        rotation: 1.4,
+        maxDisplacement: 3,
+        maxRotation: 3,
+        recovery: 12,
+      }),
+      gunSway: Object.freeze({
+        enabled: false,
+        horizontal: 1.1,
+        vertical: 0.7,
+        rotation: 1.1,
+        frequency: 1.5,
+        smoothing: 10,
+      }),
+      headBob: Object.freeze({
+        enabled: false,
+        horizontal: 0.8,
+        vertical: 1.4,
+        frequency: 1.7,
+        smoothing: 10,
+      }),
+    }),
   }),
   thirdPerson: Object.freeze({
     boomLength: 350,
@@ -57,12 +83,82 @@ function clampNum(value, fallback, { min = -Infinity, max = Infinity } = {}) {
   return Math.min(max, Math.max(min, n));
 }
 
+function asObject(value) {
+  return value && typeof value === 'object' ? value : {};
+}
+
+function normalizeGunLag(value) {
+  const d = DEFAULT_WORLD_PLAY.firstPerson.motion.gunLag;
+  const src = asObject(value);
+  return {
+    enabled: src.enabled === true,
+    horizontal: clampNum(src.horizontal, d.horizontal, { min: 0, max: 8 }),
+    vertical: clampNum(src.vertical, d.vertical, { min: 0, max: 8 }),
+    rotation: clampNum(src.rotation, d.rotation, { min: 0, max: 12 }),
+    maxDisplacement: clampNum(src.maxDisplacement, d.maxDisplacement, { min: 0, max: 20 }),
+    maxRotation: clampNum(src.maxRotation, d.maxRotation, { min: 0, max: 20 }),
+    recovery: clampNum(src.recovery, d.recovery, { min: 0.5, max: 40 }),
+  };
+}
+
+function normalizeGunSway(value) {
+  const d = DEFAULT_WORLD_PLAY.firstPerson.motion.gunSway;
+  const src = asObject(value);
+  return {
+    enabled: src.enabled === true,
+    horizontal: clampNum(src.horizontal, d.horizontal, { min: 0, max: 12 }),
+    vertical: clampNum(src.vertical, d.vertical, { min: 0, max: 12 }),
+    rotation: clampNum(src.rotation, d.rotation, { min: 0, max: 12 }),
+    frequency: clampNum(src.frequency, d.frequency, { min: 0.2, max: 6 }),
+    smoothing: clampNum(src.smoothing, d.smoothing, { min: 0.5, max: 40 }),
+  };
+}
+
+function normalizeHeadBob(value) {
+  const d = DEFAULT_WORLD_PLAY.firstPerson.motion.headBob;
+  const src = asObject(value);
+  return {
+    enabled: src.enabled === true,
+    horizontal: clampNum(src.horizontal, d.horizontal, { min: 0, max: 12 }),
+    vertical: clampNum(src.vertical, d.vertical, { min: 0, max: 12 }),
+    frequency: clampNum(src.frequency, d.frequency, { min: 0.2, max: 6 }),
+    smoothing: clampNum(src.smoothing, d.smoothing, { min: 0.5, max: 40 }),
+  };
+}
+
+/** Engine-neutral first-person procedural motion. Missing blocks stay off. */
+export function normalizeFirstPersonMotion(value) {
+  const src = asObject(value);
+  return {
+    gunLag: normalizeGunLag(src.gunLag),
+    gunSway: normalizeGunSway(src.gunSway),
+    headBob: normalizeHeadBob(src.headBob),
+  };
+}
+
+function mergeMotionBlock(base, partial) {
+  const b = asObject(base);
+  const p = asObject(partial);
+  return { ...b, ...p };
+}
+
+function mergeFirstPersonMotion(base, partial) {
+  if (!partial || typeof partial !== 'object') return normalizeFirstPersonMotion(base);
+  const b = normalizeFirstPersonMotion(base);
+  return normalizeFirstPersonMotion({
+    gunLag: mergeMotionBlock(b.gunLag, partial.gunLag),
+    gunSway: mergeMotionBlock(b.gunSway, partial.gunSway),
+    headBob: mergeMotionBlock(b.headBob, partial.headBob),
+  });
+}
+
 function normalizeFirstPerson(value) {
   const d = DEFAULT_WORLD_PLAY.firstPerson;
   const src = value && typeof value === 'object' ? value : {};
   return {
     eyeHeight: clampNum(src.eyeHeight, d.eyeHeight, { min: 40, max: 400 }),
     fov: clampNum(src.fov, d.fov, { min: 30, max: 120 }),
+    motion: normalizeFirstPersonMotion(src.motion),
   };
 }
 
@@ -152,12 +248,14 @@ export function normalizeWorldPlay(value) {
 export function mergeWorldPlay(base, partial) {
   const b = normalizeWorldPlay(base);
   const p = partial && typeof partial === 'object' ? partial : {};
+  const pFirst = p.firstPerson && typeof p.firstPerson === 'object' ? p.firstPerson : {};
   return normalizeWorldPlay({
     ...b,
     ...p,
     firstPerson: {
       ...b.firstPerson,
-      ...(p.firstPerson && typeof p.firstPerson === 'object' ? p.firstPerson : {}),
+      ...pFirst,
+      motion: mergeFirstPersonMotion(b.firstPerson.motion, pFirst.motion),
     },
     thirdPerson: {
       ...b.thirdPerson,

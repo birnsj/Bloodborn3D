@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 2,
+  "id": "prefab_a26e649f-4535-4e41-af22-814527ae38f7",
+  "name": "Enemy",
+  "type": "prefab",
+  "parentId": null,
+  "overrides": {},
+  "rootTemplateIds": [
+    "tpl_342707ac-e96c-4f94-b0e1-e3af899a8100"
+  ],
+  "actors": [
+    {
+      "id": "tpl_342707ac-e96c-4f94-b0e1-e3af899a8100",
+      "name": "NPC Front",
+      "transform": {
+        "position": {
+          "x": 0,
+          "y": 20,
+          "z": -180
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "npc"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_rtr_npc1",
+          "type": "NpcCharacter",
+          "enabled": true,
+          "characterId": "char_5168eabbe8e0",
+          "animationId": "anim_15061e69f8f0",
+          "loop": true,
+          "materialId": "mat_enemy_flesh"
+        }
+      ]
+    }
+  ],
+  "nestedPrefabIds": [],
+  "createdAt": 1798582728420,
+  "updatedAt": 1798582906893,
+  "health": {
+    "maximumHealth": 100,
+    "startingHealth": 100,
+    "invulnerable": false,
+    "regenerationEnabled": false,
+    "regenerationRate": 1,
+    "regenerationDelay": 5
+  }
+}

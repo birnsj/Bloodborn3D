@@ -1,0 +1,200 @@
+{
+  "schemaVersion": 2,
+  "id": "prefab_weapon_pistol_blockout",
+  "name": "Blockout Pistol",
+  "type": "prefab",
+  "parentId": "prefab_weapon",
+  "overrides": {
+    "weapon.damage": 25,
+    "weapon.fireAnimationId": "anim_blockout_pistol_fire",
+    "weapon.equipAnimationId": "anim_blockout_pistol_equip",
+    "weapon.reloadAnimationId": "anim_blockout_pistol_reload",
+    "weapon.holsterAnimationId": "anim_blockout_pistol_holster",
+    "weapon.idleAnimationId": "anim_blockout_pistol_idle",
+    "sockets": [
+      {
+        "id": "sock_blockout_grip",
+        "name": "Grip",
+        "parentId": "tpl_blockout_grip",
+        "position": { "x": 0, "y": 0, "z": 0 },
+        "rotation": { "x": 0, "y": 0, "z": 0 },
+        "scale": { "x": 1, "y": 1, "z": 1 }
+      },
+      {
+        "id": "sock_blockout_muzzle",
+        "name": "Muzzle",
+        "parentId": "tpl_blockout_barrel",
+        "position": { "x": 0, "y": 4, "z": 0 },
+        "rotation": { "x": 0, "y": 0, "z": 0 },
+        "scale": { "x": 1, "y": 1, "z": 1 }
+      },
+      {
+        "id": "sock_blockout_mag",
+        "name": "Mag",
+        "parentId": "tpl_blockout_grip",
+        "position": { "x": 0, "y": 2.2, "z": -1.4 },
+        "rotation": { "x": 0, "y": 0, "z": 0 },
+        "scale": { "x": 1, "y": 1, "z": 1 }
+      }
+    ],
+    "rootTemplateIds": [
+      "tpl_blockout_slide",
+      "tpl_blockout_barrel",
+      "tpl_blockout_grip",
+      "tpl_blockout_guard",
+      "tpl_blockout_sight"
+    ],
+    "actors": [
+      {
+        "id": "tpl_blockout_slide",
+        "name": "Slide",
+        "transform": {
+          "position": { "x": 0, "y": 3.2, "z": -7 },
+          "rotation": { "x": 0, "y": 0, "z": 0 },
+          "scale": { "x": 1, "y": 1, "z": 1 }
+        },
+        "tags": ["weapon", "blockout"],
+        "parentId": null,
+        "visible": true,
+        "locked": false,
+        "components": [
+          {
+            "id": "comp_blockout_slide",
+            "type": "PrimitiveMesh",
+            "enabled": true,
+            "primitive": "box",
+            "width": 5.2,
+            "height": 5.4,
+            "depth": 16,
+            "materialId": "mat_starter_brushed_steel",
+            "collidable": false,
+            "collisionType": "none",
+            "castShadow": false,
+            "receiveShadow": true
+          }
+        ]
+      },
+      {
+        "id": "tpl_blockout_barrel",
+        "name": "Barrel",
+        "transform": {
+          "position": { "x": 0, "y": 3.4, "z": -17.5 },
+          "rotation": { "x": -90, "y": 0, "z": 0 },
+          "scale": { "x": 1, "y": 1, "z": 1 }
+        },
+        "tags": ["weapon", "blockout"],
+        "parentId": null,
+        "visible": true,
+        "locked": false,
+        "components": [
+          {
+            "id": "comp_blockout_barrel",
+            "type": "PrimitiveMesh",
+            "enabled": true,
+            "primitive": "cylinder",
+            "radiusTop": 1.35,
+            "radiusBottom": 1.35,
+            "height": 8,
+            "materialId": "mat_starter_dark_iron",
+            "collidable": false,
+            "collisionType": "none",
+            "castShadow": false,
+            "receiveShadow": true
+          }
+        ]
+      },
+      {
+        "id": "tpl_blockout_grip",
+        "name": "Grip",
+        "transform": {
+          "position": { "x": 0, "y": -3.4, "z": -1.2 },
+          "rotation": { "x": 12, "y": 0, "z": 0 },
+          "scale": { "x": 1, "y": 1, "z": 1 }
+        },
+        "tags": ["weapon", "blockout"],
+        "parentId": null,
+        "visible": true,
+        "locked": false,
+        "components": [
+          {
+            "id": "comp_blockout_grip",
+            "type": "PrimitiveMesh",
+            "enabled": true,
+            "primitive": "box",
+            "width": 4.4,
+            "height": 11,
+            "depth": 5.2,
+            "materialId": "mat_starter_dark_iron",
+            "collidable": false,
+            "collisionType": "none",
+            "castShadow": false,
+            "receiveShadow": true
+          }
+        ]
+      },
+      {
+        "id": "tpl_blockout_guard",
+        "name": "Trigger Guard",
+        "transform": {
+          "position": { "x": 0, "y": -0.4, "z": -5.4 },
+          "rotation": { "x": 0, "y": 0, "z": 0 },
+          "scale": { "x": 1, "y": 1, "z": 1 }
+        },
+        "tags": ["weapon", "blockout"],
+        "parentId": null,
+        "visible": true,
+        "locked": false,
+        "components": [
+          {
+            "id": "comp_blockout_guard",
+            "type": "PrimitiveMesh",
+            "enabled": true,
+            "primitive": "box",
+            "width": 3.2,
+            "height": 3.4,
+            "depth": 4.6,
+            "materialId": "mat_starter_brushed_steel",
+            "collidable": false,
+            "collisionType": "none",
+            "castShadow": false,
+            "receiveShadow": true
+          }
+        ]
+      },
+      {
+        "id": "tpl_blockout_sight",
+        "name": "Front Sight",
+        "transform": {
+          "position": { "x": 0, "y": 6.4, "z": -13.6 },
+          "rotation": { "x": 0, "y": 0, "z": 0 },
+          "scale": { "x": 1, "y": 1, "z": 1 }
+        },
+        "tags": ["weapon", "blockout"],
+        "parentId": null,
+        "visible": true,
+        "locked": false,
+        "components": [
+          {
+            "id": "comp_blockout_sight",
+            "type": "PrimitiveMesh",
+            "enabled": true,
+            "primitive": "box",
+            "width": 1.2,
+            "height": 1.8,
+            "depth": 1.6,
+            "materialId": "mat_starter_dark_iron",
+            "collidable": false,
+            "collisionType": "none",
+            "castShadow": false,
+            "receiveShadow": true
+          }
+        ]
+      }
+    ]
+  },
+  "rootTemplateIds": [],
+  "actors": [],
+  "nestedPrefabIds": [],
+  "createdAt": 1798593600000,
+  "updatedAt": 1798593600000
+}

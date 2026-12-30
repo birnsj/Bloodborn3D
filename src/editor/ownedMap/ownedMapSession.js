@@ -12,10 +12,12 @@ import {
   RenameActorCommand,
   ReparentActorsCommand,
   SetActorOrderCommand,
+  SetNpcCharacterPropertiesCommand,
   SetTransformsCommand,
 } from '../history/commands.js';
 import { createStaticMeshActor } from '../meshFactory.js';
 import { createParticleEmitterActor } from '../particleEmitterFactory.js';
+import { createNpcCharacterActor } from '../npcCharacterFactory.js';
 import { createCellActor } from '../cellFactory.js';
 import { reparentActor } from '../../core/hierarchy.js';
 import { planOwnedMapActorPlace } from './ownedMapHierarchy.js';
@@ -23,6 +25,7 @@ import { instantiatePrefab } from '../../prefabs/prefabOps.js';
 import { deserializeLevel } from '../../serialization/LevelDeserializer.js';
 import { serializeLevel } from '../../serialization/LevelSerializer.js';
 import { findSkyboxActor } from '../../rules/skyboxActorRule.js';
+import { buildPropertyPatch, propertySnapshotsEqual } from '../propertyEditing.js';
 
 function fingerprint(world) {
   return JSON.stringify(serializeLevel(world));
@@ -155,6 +158,41 @@ export function createOwnedMapSession({ allowSkyboxActor = false } = {}) {
         label: 'Place mesh',
       }), [actor.id]);
       return actor;
+    },
+    placeNpcCharacter(position, options = {}) {
+      const actor = createNpcCharacterActor({
+        name: options.name || 'NPC Character',
+        characterId: options.characterId || null,
+        animationId: options.animationId || null,
+        loop: options.loop !== false,
+        materialId: options.materialId,
+        position: position || { x: 0, y: 0, z: 0 },
+        rotation: options.rotation,
+        gridSize: options.gridSize ?? 25,
+        snapY: options.snapY ?? false,
+      });
+      execute(new AddActorsCommand({
+        world,
+        actorsJson: [actor.toJSON()],
+        label: 'Place NPC Character',
+      }), [actor.id]);
+      return actor;
+    },
+    updateSelectedNpcCharacter(partial = {}) {
+      const actorId = selectedActorIds[selectedActorIds.length - 1];
+      const actor = actorId ? world.getActor(actorId) : null;
+      const npc = actor?.getComponent?.('NpcCharacter');
+      if (!npc || !partial || typeof partial !== 'object') return false;
+      const { before, after } = buildPropertyPatch(npc, partial);
+      if (propertySnapshotsEqual(before, after)) return false;
+      execute(new SetNpcCharacterPropertiesCommand({
+        world,
+        actorId,
+        before,
+        after,
+        label: 'Edit NPC character',
+      }), [actorId]);
+      return true;
     },
     placeParticleAsset(asset, position, options = {}) {
       const actor = createParticleEmitterActor({

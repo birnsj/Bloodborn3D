@@ -83,6 +83,27 @@ describe('viewportCameras', () => {
     expect(framed.frustumSize).toBeGreaterThan(1);
   });
 
+  it('keeps the Level 2 m floor unless a closer owned-map distance is asked for', () => {
+    const box = new THREE.Box3(
+      new THREE.Vector3(-0.08, 0, -0.11),
+      new THREE.Vector3(0.08, 0.05, 0.11),
+    );
+    const levelCam = createPaneCamera('perspective', 1);
+    levelCam.position.set(6, 5, 8);
+    levelCam.lookAt(0, 1.5, 0);
+    levelCam.updateMatrixWorld(true);
+    const level = focusCameraOnBox(levelCam, box);
+    expect(level.distance).toBe(2);
+
+    const ownedCam = createPaneCamera('perspective', 1);
+    ownedCam.position.set(6, 5, 8);
+    ownedCam.lookAt(0, 1.5, 0);
+    ownedCam.updateMatrixWorld(true);
+    const owned = focusCameraOnBox(ownedCam, box, 1.25, 0.25);
+    expect(owned.distance).toBeLessThan(1);
+    expect(owned.distance).toBeGreaterThanOrEqual(0.25);
+  });
+
   it('filters Move gizmo axes in ortho views (Scale/resize use all axes)', () => {
     expect(filterGizmoAxisForOrtho('top', 'y')).toBeNull();
     expect(filterGizmoAxisForOrtho('top', 'x')).toBe('x');

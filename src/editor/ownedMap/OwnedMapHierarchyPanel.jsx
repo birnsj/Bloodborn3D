@@ -75,6 +75,45 @@ function HierarchyRow({
   );
 }
 
+function socketMatchesQuery(socket, query) {
+  const needle = String(query || '').trim().toLowerCase();
+  if (!needle) return true;
+  return String(socket.name || '').toLowerCase().includes(needle)
+    || String(socket.id || '').toLowerCase().includes(needle);
+}
+
+function SocketRow({
+  socket,
+  depth,
+  selectedSocketId,
+  disabled,
+  onSelectSocket,
+  onRenameSocket,
+}) {
+  return (
+    <div
+      key={socket.id}
+      className={`bb-owned-map-hierarchy__row bb-list-drop-line${selectedSocketId === socket.id ? ' is-selected' : ''}`}
+      style={{ paddingLeft: 4 + depth * 12 }}
+    >
+      <span className="bb-outliner-twist bb-content-category-twist">·</span>
+      <button
+        type="button"
+        className="bb-owned-map-hierarchy__node"
+        disabled={disabled}
+        onClick={() => onSelectSocket?.(socket.id)}
+        onDoubleClick={() => {
+          if (disabled || !onRenameSocket) return;
+          onRenameSocket(socket.id);
+        }}
+      >
+        <span className="bb-owned-map-hierarchy__name">{socket.name || socket.id}</span>
+        <span className="bb-muted">socket</span>
+      </button>
+    </div>
+  );
+}
+
 function renderTree(world, parentId, depth, props, out) {
   const children = parentId
     ? ownedMapHierarchyChildren(world, parentId)
@@ -85,13 +124,16 @@ function renderTree(world, parentId, depth, props, out) {
     const visibleKids = props.visibleIds
       ? kids.filter((kid) => props.visibleIds.has(kid.id))
       : kids;
+    const childSockets = (props.sockets || []).filter((socket) => (
+      socket.parentId === child.id && socketMatchesQuery(socket, props.query)
+    ));
     const collapsed = props.searching ? false : props.collapsed.has(child.id);
     out.push(
       <HierarchyRow
         key={child.id}
         actor={child}
         depth={depth}
-        childCount={visibleKids.length}
+        childCount={visibleKids.length + childSockets.length}
         collapsed={collapsed}
         selectedId={props.selectedId}
         dropEdge={props.dropTarget?.id === child.id ? props.dropTarget.edge : null}
@@ -106,7 +148,39 @@ function renderTree(world, parentId, depth, props, out) {
         disabled={props.disabled}
       />,
     );
-    if (!collapsed) renderTree(world, child.id, depth + 1, props, out);
+    if (!collapsed) {
+      for (const socket of childSockets) {
+        out.push(
+          <SocketRow
+            key={socket.id}
+            socket={socket}
+            depth={depth + 1}
+            selectedSocketId={props.selectedSocketId}
+            disabled={props.disabled}
+            onSelectSocket={props.onSelectSocket}
+            onRenameSocket={props.onRenameSocket}
+          />,
+        );
+      }
+      renderTree(world, child.id, depth + 1, props, out);
+    }
+  }
+  if (!parentId) {
+    for (const socket of (props.sockets || []).filter((entry) => (
+      !entry.parentId && socketMatchesQuery(entry, props.query)
+    ))) {
+      out.push(
+        <SocketRow
+          key={socket.id}
+          socket={socket}
+          depth={0}
+          selectedSocketId={props.selectedSocketId}
+          disabled={props.disabled}
+          onSelectSocket={props.onSelectSocket}
+          onRenameSocket={props.onRenameSocket}
+        />,
+      );
+    }
   }
   return out;
 }
@@ -122,6 +196,12 @@ export function OwnedMapHierarchyPanel({
   disabled = false,
   collapseKey = 'ownedMap.hierarchy',
   rootLabel = 'map',
+  sockets = null,
+  selectedSocketId = null,
+  onSelectSocket = null,
+  onAddSocket = null,
+  onRemoveSocket = null,
+  onRenameSocket = null,
 }) {
   const { prompt, confirm } = useEditorDialogs();
   const { openFromEvent } = useEditorContextMenu();
@@ -139,7 +219,8 @@ export function OwnedMapHierarchyPanel({
 
   const selectActor = useCallback((id) => {
     session?.selectActor(id);
-  }, [session]);
+    onSelectSocket?.(null);
+  }, [session, onSelectSocket]);
 
   const addFolder = useCallback((parentId = null) => {
     if (!session || disabled) return null;
@@ -357,6 +438,11 @@ export function OwnedMapHierarchyPanel({
       disabled,
       visibleIds,
       searching: Boolean(query.trim()),
+      sockets,
+      selectedSocketId,
+      onSelectSocket,
+      onRenameSocket,
+      query,
     }, rows);
   }
 
@@ -391,12 +477,26 @@ export function OwnedMapHierarchyPanel({
           >
             Add
           </button>
+          {onAddSocket ? (
+            <button
+              type="button"
+              className="bb-btn bb-btn--ghost"
+              disabled={disabled}
+              title="Add a socket under the selected actor"
+              onClick={() => onAddSocket(selected?.id || null)}
+            >
+              Socket
+            </button>
+          ) : null}
           <button
             type="button"
             className="bb-btn bb-btn--ghost"
-            disabled={disabled || !selected}
-            title="Remove the selected actor"
-            onClick={() => session.deleteSelected()}
+            disabled={disabled || (!selected && !selectedSocketId)}
+            title={selectedSocketId ? 'Remove the selected socket' : 'Remove the selected actor'}
+            onClick={() => {
+              if (selectedSocketId) onRemoveSocket?.(selectedSocketId);
+              else session.deleteSelected();
+            }}
           >
             Remove
           </button>

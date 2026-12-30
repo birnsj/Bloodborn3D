@@ -4,10 +4,12 @@
   "name": "Pistol",
   "type": "prefab",
   "parentId": "prefab_weapon",
-  "overrides": {},
+  "overrides": {
+    "weapon.damage": 25
+  },
   "rootTemplateIds": [],
   "actors": [],
   "nestedPrefabIds": [],
   "createdAt": 1766865600000,
-  "updatedAt": 1766865600000
+  "updatedAt": 1798582783484
 }

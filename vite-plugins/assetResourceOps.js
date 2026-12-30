@@ -36,6 +36,7 @@ import {
   mutateRegistry,
 } from './assetRegistryCore.js';
 import { normalizePrefabDefinition } from '../src/prefabs/PrefabDefinition.js';
+import { folderForKind } from '../src/assets/AssetRegistry.js';
 import {
   isPrefabInstance,
   prefabInstanceForDisk,
@@ -372,7 +373,7 @@ export async function createPrefabAsset(body) {
 
   const entryFolder = (typeof body.folder === 'string' && body.folder.trim())
     ? body.folder.replace(/\\/g, '/').replace(/^\/+|\/+$/g, '')
-    : 'Prefabs';
+    : folderForKind('prefab');
   const { assetPathInFolder: prefabPathInFolder } = await import('../src/assets/assetDiskLayout.js');
   const relPath = alignKindRootCase(prefabPathInFolder(entryFolder, `${id}.json`));
   const full = resolveSafeAssetPath(relPath);

@@ -16519,7 +16519,7 @@
         "previewBytes": 6287
       },
       "createdAt": 1766865600000,
-      "updatedAt": 1798406060883
+      "updatedAt": 1798582785237
     },
     {
       "id": "fx_hit_spark_burst",
@@ -16861,6 +16861,94 @@
       },
       "createdAt": 1798414722935,
       "updatedAt": 1798414722935
+    },
+    {
+      "id": "level_combat-test-room",
+      "kind": "level",
+      "name": "combat-test-room",
+      "folder": "Project Content/Levels",
+      "path": "Project Content/Levels/combat-test-room.json",
+      "originalName": "combat-test-room.json",
+      "tags": [
+        "level"
+      ],
+      "meta": {
+        "levelFile": "combat-test-room.json"
+      },
+      "createdAt": 1798582691227,
+      "updatedAt": 1798582691227
+    },
+    {
+      "id": "prefab_a26e649f-4535-4e41-af22-814527ae38f7",
+      "kind": "prefab",
+      "name": "Enemy",
+      "folder": "Project Content/Prefabs",
+      "path": "Project Content/Prefabs/prefab_a26e649f-4535-4e41-af22-814527ae38f7.json",
+      "originalName": "prefab_a26e649f-4535-4e41-af22-814527ae38f7.json",
+      "tags": [],
+      "meta": {
+        "actorCount": 1,
+        "nestedCount": 0,
+        "rootCount": 1,
+        "previewPath": "previews/prefab_a26e649f-4535-4e41-af22-814527ae38f7_prefab.png",
+        "previewBytes": 6287
+      },
+      "createdAt": 1798582728420,
+      "updatedAt": 1798582994787
+    },
+    {
+      "id": "prefab_player",
+      "kind": "prefab",
+      "name": "Player",
+      "folder": "Engine Content/Prefabs",
+      "path": "Engine Content/Prefabs/prefab_player.json",
+      "originalName": "prefab_player.json",
+      "tags": [],
+      "meta": {
+        "actorCount": 0,
+        "nestedCount": 0,
+        "rootCount": 0,
+        "previewPath": "previews/prefab_player_prefab.png",
+        "previewBytes": 6287
+      },
+      "createdAt": 1766865600000,
+      "updatedAt": 1798584795104
+    },
+    {
+      "id": "prefab_weapon_pistol_blockout",
+      "kind": "prefab",
+      "name": "Blockout Pistol",
+      "folder": "Project Content/Prefabs",
+      "path": "Project Content/Prefabs/prefab_weapon_pistol_blockout.json",
+      "originalName": "prefab_weapon_pistol_blockout.json",
+      "tags": [],
+      "meta": {
+        "actorCount": 5,
+        "nestedCount": 0,
+        "rootCount": 5,
+        "previewPath": "previews/prefab_weapon_pistol_blockout_prefab.png",
+        "previewBytes": 6287
+      },
+      "createdAt": 1798593600000,
+      "updatedAt": 1798588138115
+    },
+    {
+      "id": "prefab_player_weapon_test",
+      "kind": "prefab",
+      "name": "Weapon Test Player",
+      "folder": "Project Content/Prefabs",
+      "path": "Project Content/Prefabs/prefab_player_weapon_test.json",
+      "originalName": "prefab_player_weapon_test.json",
+      "tags": [],
+      "meta": {
+        "actorCount": 0,
+        "nestedCount": 0,
+        "rootCount": 0,
+        "previewPath": "previews/prefab_player_weapon_test_prefab.png",
+        "previewBytes": 6287
+      },
+      "createdAt": 1798593600000,
+      "updatedAt": 1798593532890
     }
   ]
 }
