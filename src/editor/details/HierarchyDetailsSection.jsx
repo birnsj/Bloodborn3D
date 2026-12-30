@@ -32,6 +32,11 @@ export function HierarchyDetailsSection({
                 {a.name}{a.getComponent('Cell') ? ' [Folder]' : ''}
               </option>
             ))}
+          {(world?.sockets || []).map((socket) => (
+            <option key={socket.id} value={socket.id}>
+              {socket.name || socket.id}
+            </option>
+          ))}
         </select>
       </label>
       <label className="bb-field" {...helpProps('details.visible')}>

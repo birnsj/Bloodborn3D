@@ -30,6 +30,10 @@ export const COLLAPSIBLE_HELP = {
     title: 'Mesh',
     body: 'Skeletal mesh assigned to this character, plus rig notes. Only skinned meshes appear in the picker.',
   },
+  'characters.prefabNode': {
+    title: 'Prefab node',
+    body: 'Mesh picker and Location / Rotation / Scale for the selected Character Prefab actor or socket.',
+  },
   'characters.previewIk': {
     title: 'Preview IK',
     body: 'Preview-only foot, hand, and look-at IK while a Rig check clip plays. Not saved as an animation clip.',

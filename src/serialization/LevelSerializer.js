@@ -11,6 +11,9 @@
  * Optional `play` (player controller + camera) defaults when absent. No schema bump.
  * Optional `legacyPlanarMigrated` is written only when true, after legacy Reflective
  * floors have been converted to Planar Reflector actors. No schema bump.
+ * Optional `sockets` is written when the world has prefab sockets, so a saved
+ * actor `parentId` can name a socket. Older editors refuse those parent ids
+ * instead of dropping them. No schema bump.
  */
 
 import {
@@ -23,6 +26,7 @@ import {
 import { normalizeOutlinerLayout } from '../core/outlinerLayout.js';
 import { cameraBookmarksForSerialize } from '../core/cameraBookmarks.js';
 import { normalizePostProcessing } from '../core/postprocessing/postProcessingState.js';
+import { socketsForSerialize } from './levelSockets.js';
 
 export const LEVEL_SCHEMA_VERSION = 3;
 /** Oldest level schema the deserializer still accepts. */
@@ -62,5 +66,7 @@ export function serializeLevel(world) {
   const cameraBookmarks = cameraBookmarksForSerialize(world.cameraBookmarks);
   if (cameraBookmarks) data.cameraBookmarks = cameraBookmarks;
   if (world.legacyPlanarMigrated === true) data.legacyPlanarMigrated = true;
+  const sockets = socketsForSerialize(world);
+  if (sockets) data.sockets = sockets;
   return data;
 }

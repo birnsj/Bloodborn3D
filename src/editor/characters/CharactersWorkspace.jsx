@@ -81,7 +81,9 @@ import { useCharacterOwnedMap } from './useCharacterOwnedMap.js';
 import { useDraftUndoHotkey } from '../useDraftUndoHotkey.js';
 import { useAssetCloseGuard } from '../useAssetCloseGuard.js';
 import { allowAssetChange } from '../persistence/assetCloseGuard.js';
-import { OwnedMapInspector } from '../ownedMap/OwnedMapInspector.jsx';
+import { OwnedMapHierarchyPanel } from '../ownedMap/OwnedMapHierarchyPanel.jsx';
+import { useOwnedMapHotkeys } from '../ownedMap/useOwnedMapHotkeys.js';
+import { createPrefabSocket } from '../../prefabs/prefabSockets.js';
 
 /**
  * Characters — controllers (default Play pawn) + body/rig library.
@@ -94,11 +96,10 @@ export function CharactersWorkspace() {
     createNewController,
     getControllerDefinition,
     saveControllerDefinition,
-    getMeshUrl,
-    getTextureUrl,
     getPrefabDefinition,
     getParticleDefinition,
     setStatus,
+    assetResolver,
   } = useAssetBrowser();
   const { prompt, confirm, alert } = useEditorDialogs();
   const { openFromEvent } = useEditorContextMenu();
@@ -116,6 +117,7 @@ export function CharactersWorkspace() {
     () => getCharactersUiState().selectedControllerId,
     () => DEFAULT_CONTROLLER_ASSET_ID,
   );
+  const [prefabSocketId, setPrefabSocketId] = useState(null);
   const [controllerDoc, setControllerDoc] = useState(null);
   const [controllerOverride, setControllerOverride] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -846,10 +848,33 @@ export function CharactersWorkspace() {
     ]);
   };
 
+  const addPrefabSocket = (parentId = null) => {
+    const created = createPrefabSocket({
+      name: 'Socket',
+      parentId: parentId || null,
+    });
+    characterMap.commitSockets([...(characterMap.sockets || []), created]);
+    characterMap.session.selectActor(null);
+    setPrefabSocketId(created.id);
+    return created;
+  };
+
   useDraftUndoHotkey({
     rootRef,
-    undo: () => { if (selected && characterMap.canUndo) characterMap.session.undo(); },
-    redo: () => { if (selected && characterMap.canRedo) characterMap.session.redo(); },
+    undo: () => { if (selected && characterMap.canUndo) characterMap.undo(); },
+    redo: () => { if (selected && characterMap.canRedo) characterMap.redo(); },
+  });
+  useOwnedMapHotkeys({
+    rootRef,
+    session: selected ? characterMap.session : null,
+    enabled: Boolean(selected),
+    onDelete: () => {
+      if (!prefabSocketId) return false;
+      characterMap.session.removeSocket(prefabSocketId);
+      characterMap.commitSockets(characterMap.session.world.sockets, { record: false });
+      setPrefabSocketId(null);
+      return true;
+    },
   });
 
   return (
@@ -857,13 +882,49 @@ export function CharactersWorkspace() {
       <aside className="bb-characters__left">
         <div className="bb-characters__left-pane bb-characters__left-hierarchy" {...tutorialProps('characters.pawn')}>
           {error && <p className="bb-muted is-bad bb-characters__left-hierarchy-empty">{error}</p>}
-          <PawnHierarchyPanel
-            pawn={activePawn}
-            disabled={busy}
-            onChange={onChangePawn}
-            selectedId={pawnNodeId}
-            onSelectNode={setPawnNodeId}
-          />
+          {selected ? (
+            <OwnedMapHierarchyPanel
+              collapseKey="characters.prefabHierarchy"
+              rootLabel="character"
+              session={characterMap.session}
+              world={characterMap.world}
+              selectedActorIds={characterMap.selectedActorIds}
+              disabled={busy}
+              characterConstruction
+              sockets={characterMap.sockets}
+              selectedSocketId={prefabSocketId}
+              onSelectSocket={(id) => {
+                setPrefabSocketId(id);
+                if (id) characterMap.session.selectActor(null);
+              }}
+              onAddSocket={addPrefabSocket}
+              onRemoveSocket={(id) => {
+                characterMap.session.removeSocket(id);
+                characterMap.commitSockets(characterMap.session.world.sockets, { record: false });
+                setPrefabSocketId((prev) => (prev === id ? null : prev));
+              }}
+              onRenameSocket={async (id) => {
+                const current = (characterMap.sockets || []).find((socket) => socket.id === id);
+                if (!current) return;
+                const name = await prompt('Socket name', {
+                  title: 'Rename',
+                  initialValue: current.name,
+                });
+                if (name == null || name === current.name) return;
+                characterMap.commitSockets((characterMap.sockets || []).map((socket) => (
+                  socket.id === id ? { ...socket, name: String(name).trim() || socket.name } : socket
+                )));
+              }}
+            />
+          ) : (
+            <PawnHierarchyPanel
+              pawn={activePawn}
+              disabled={busy}
+              onChange={onChangePawn}
+              selectedId={pawnNodeId}
+              onSelectNode={setPawnNodeId}
+            />
+          )}
         </div>
       </aside>
 
@@ -970,21 +1031,13 @@ export function CharactersWorkspace() {
               }}
               onRagdollSettled={ragdollAutoReset ? onResetRagdollPreview : null}
               mapWorld={characterMap.world}
+              mapSockets={characterMap.sockets}
               mapRevision={characterMap.revision}
-              getMeshUrl={getMeshUrl}
+              getMeshUrl={assetResolver?.getMeshUrl}
               getParticleDefinition={getParticleDefinition}
-              resolveTextureUrl={getTextureUrl}
+              resolveTextureUrl={assetResolver?.getTextureUrl}
             />
           )}
-          {selected ? (
-            <div className="bb-characters__map-bar">
-              <OwnedMapInspector
-                session={characterMap.session}
-                world={characterMap.world}
-                selectedActorIds={characterMap.selectedActorIds}
-              />
-            </div>
-          ) : null}
         </div>
       </section>
 
@@ -1016,6 +1069,18 @@ export function CharactersWorkspace() {
         onDeleteRagdollPreset={onDeleteRagdollPreset}
         onChangeHeight={onChangeHeight}
         onChangeMesh={onChangeMesh}
+        prefabSession={selected ? characterMap.session : null}
+        prefabWorld={selected ? characterMap.world : null}
+        prefabSelectedActorIds={selected ? characterMap.selectedActorIds : []}
+        prefabSockets={selected ? characterMap.sockets : []}
+        prefabSelectedSocketId={selected ? prefabSocketId : null}
+        prefabMeshes={allMeshes}
+        onChangePrefabSocket={(next) => {
+          if (!next?.id) return;
+          characterMap.commitSockets((characterMap.sockets || []).map((socket) => (
+            socket.id === next.id ? next : socket
+          )));
+        }}
         onChangePlay={onChangePlay}
         onChangeControllerPlay={onChangeControllerPlay}
         onRenameCharacter={() => { void onRename(); }}
@@ -1024,8 +1089,8 @@ export function CharactersWorkspace() {
         prefabDirty={Boolean(selected && characterMap.dirty)}
         canUndoPrefab={Boolean(selected && characterMap.canUndo)}
         canRedoPrefab={Boolean(selected && characterMap.canRedo)}
-        onUndoPrefab={() => characterMap.session.undo()}
-        onRedoPrefab={() => characterMap.session.redo()}
+        onUndoPrefab={() => characterMap.undo()}
+        onRedoPrefab={() => characterMap.redo()}
         onRevertPrefab={() => {
           if (!selected || !characterMap.dirty) return;
           void characterMap.reload().then(() => setStatus?.(`Reverted ${selected.name}'s Prefab.`));

@@ -25,6 +25,7 @@ import {
 } from './CharacterSliderFields.jsx';
 import { isSkeletalMeshAsset } from './skeletalMeshAssets.js';
 import { CharactersMeshAssetPanel } from './CharactersMeshAssetPanel.jsx';
+import { CharacterPrefabNodeInspector } from './CharacterPrefabNodeInspector.jsx';
 import { AssetSelect } from '../assets/AssetSelect.jsx';
 import { AiAuthoringPanel } from '../aiAuthoring/AiAuthoringPanel.jsx';
 import { SAVE_AS_LABEL } from '../saveAs.js';
@@ -107,6 +108,13 @@ export function CharactersInspectorPanel({
   onDeleteRagdollPreset,
   onChangeHeight,
   onChangeMesh,
+  prefabSession = null,
+  prefabWorld = null,
+  prefabSelectedActorIds = [],
+  prefabSockets = [],
+  prefabSelectedSocketId = null,
+  prefabMeshes = [],
+  onChangePrefabSocket = null,
   onChangePlay,
   onChangeControllerPlay,
   onRenameCharacter,
@@ -525,6 +533,21 @@ export function CharactersInspectorPanel({
             </p>
           )}
         </Collapsible>
+
+        {(prefabSelectedSocketId || prefabSelectedActorIds?.[0]) ? (
+          <Collapsible title="Prefab node" storageKey="characters.prefabNode" defaultOpen>
+            <CharacterPrefabNodeInspector
+              session={prefabSession}
+              world={prefabWorld}
+              selectedActorIds={prefabSelectedActorIds}
+              sockets={prefabSockets}
+              selectedSocketId={prefabSelectedSocketId}
+              meshes={prefabMeshes}
+              disabled={busy}
+              onChangeSocket={onChangePrefabSocket}
+            />
+          </Collapsible>
+        ) : null}
 
         <Collapsible title="Preview" storageKey="characters.preview" defaultOpen>
           {previewUi && (

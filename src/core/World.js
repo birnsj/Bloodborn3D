@@ -588,6 +588,8 @@ export class World {
       ? normalizeCameraBookmarksDoc(cameraBookmarks)
       : emptyCameraBookmarks();
     this.actors = [];
+    /** Prefab sockets for this world. Level JSON may persist them so socket parents load. */
+    this.sockets = [];
     this.mode = 'edit'; // 'edit' | 'play'
     this._byId = new Map();
   }
@@ -628,6 +630,7 @@ export class World {
     }
     this.actors = [];
     this._byId.clear();
+    this.sockets = [];
   }
 
   toJSON() {

@@ -11,7 +11,8 @@ import {
   createEmptyPrefabDefinition,
   normalizePrefabDefinition,
 } from '../prefabs/PrefabDefinition.js';
-import { createPrefabFromActors } from '../prefabs/prefabOps.js';
+import { clonePrefabSockets } from '../prefabs/prefabSockets.js';
+import { validPrefabParentIds } from '../prefabs/prefabSocketParenting.js';
 
 export function ownedCharacterPrefabId(characterId) {
   const id = String(characterId || '').trim();
@@ -48,13 +49,21 @@ export function characterPrefabFromMap(mapData, { id, name } = {}) {
   return prefabFromWorld(world, { id: prefabId, name });
 }
 
+function remapSocketParents(sockets, idMap) {
+  return clonePrefabSockets(sockets).map((socket) => ({
+    ...socket,
+    parentId: socket.parentId ? (idMap.get(socket.parentId) || socket.parentId) : null,
+  }));
+}
+
 /**
  * Place Prefab source actors into a world for editing. Does not stamp instance
  * links to the Character Prefab itself, so a later save cannot nest the Prefab in itself.
+ * @returns {{ actors: object[], idMap: Map<string, string> }}
  */
 export function placePrefabSourceActors(definition, world) {
   const def = normalizePrefabDefinition(definition);
-  if (!def || !world) return [];
+  if (!def || !world) return { actors: [], idMap: new Map() };
   const idMap = new Map();
   for (const tpl of def.actors) {
     idMap.set(tpl.id, createId('actor'));
@@ -63,33 +72,69 @@ export function placePrefabSourceActors(definition, world) {
   for (const tpl of def.actors) {
     const json = structuredClone(tpl);
     json.id = idMap.get(tpl.id);
-    json.parentId = tpl.parentId ? (idMap.get(tpl.parentId) || null) : null;
+    json.parentId = tpl.parentId
+      ? (idMap.get(tpl.parentId) || (def.sockets.some((socket) => socket.id === tpl.parentId) ? tpl.parentId : null))
+      : null;
     const actor = Actor.fromJSON(json, createComponentFromJSON);
     world.addActor(actor);
     placed.push(actor);
   }
-  return placed;
+  return { actors: placed, idMap };
 }
 
-export function prefabFromWorld(world, { id, name } = {}) {
+export function prefabFromWorld(world, { id, name, sockets } = {}) {
   const prefabId = id || createId('prefab');
-  const actorIds = (world?.actors || []).map((actor) => actor.id);
-  if (!actorIds.length) {
-    return createEmptyCharacterPrefab({ id: prefabId, name });
+  const actors = (world?.actors || []).map((actor) => {
+    const json = actor.toJSON();
+    if (json.prefab?.prefabId) {
+      json.prefab = {
+        prefabId: json.prefab.prefabId,
+        templateId: json.prefab.templateId || null,
+        isRoot: Boolean(json.prefab.isRoot),
+      };
+    } else {
+      delete json.prefab;
+    }
+    delete json.authoringLayerId;
+    return json;
+  });
+  const ids = validPrefabParentIds(actors, sockets);
+  for (const actor of actors) {
+    if (actor.parentId && !ids.has(String(actor.parentId))) actor.parentId = null;
   }
-  const created = createPrefabFromActors(world, actorIds, { id: prefabId, name });
-  if (!created.ok) {
-    throw new Error(created.error || 'Could not save the Character Prefab');
+  const nested = new Set();
+  for (const actor of actors) {
+    const pid = actor.prefab?.prefabId;
+    if (pid) nested.add(String(pid));
   }
-  return created.definition;
+  return normalizePrefabDefinition({
+    ...createEmptyCharacterPrefab({ id: prefabId, name }),
+    actors,
+    sockets: clonePrefabSockets(sockets),
+    rootTemplateIds: actors.filter((actor) => !actor.parentId).map((actor) => actor.id),
+    nestedPrefabIds: [...nested],
+  });
 }
 
 export function levelDataFromPrefab(definition, name) {
+  const loaded = characterPrefabEditState(definition, name);
+  return loaded.level;
+}
+
+/** Actors plus remapped sockets for Avatars editing. */
+export function characterPrefabEditState(definition, name) {
   const world = new World({ name: name || 'Character', schemaVersion: 2 });
-  placePrefabSourceActors(definition, world);
+  const { idMap } = placePrefabSourceActors(definition, world);
+  const def = normalizePrefabDefinition(definition);
+  const sockets = remapSocketParents(def?.sockets, idMap);
+  world.sockets = sockets;
   return {
-    schemaVersion: 2,
-    name: name || 'Character',
-    actors: world.actors.map((actor) => actor.toJSON()),
+    level: {
+      schemaVersion: 2,
+      name: name || 'Character',
+      actors: world.actors.map((actor) => actor.toJSON()),
+      sockets,
+    },
+    sockets,
   };
 }

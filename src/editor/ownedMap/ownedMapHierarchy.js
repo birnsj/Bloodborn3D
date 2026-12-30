@@ -2,13 +2,16 @@
  * Owned-map hierarchy helpers. Actors keep local transforms and parentId.
  */
 import { getChildren, getRootActors, wouldCreateCycle } from '../../core/hierarchy.js';
+import { getWorldSocket, socketChildActors, wouldCreateSocketParentCycle } from '../../prefabs/prefabSocketParenting.js';
 import { LIST_DROP_AFTER, LIST_DROP_BEFORE, LIST_DROP_INTO } from '../dnd/listDropEdge.js';
 
 export function ownedMapActorKind(actor) {
   if (!actor) return 'actor';
   if (actor.prefab?.prefabId) return 'prefab';
   if (actor.getComponent?.('Cell')) return 'folder';
-  if (actor.getComponent?.('StaticMesh')) return 'mesh';
+  if (actor.getComponent?.('StaticMesh')) {
+    return (Array.isArray(actor.tags) && actor.tags.includes('skeletal')) ? 'skeletal' : 'mesh';
+  }
   if (actor.getComponent?.('ParticleEmitter')) return 'fx';
   if (actor.getComponent?.('NpcCharacter')) return 'npc';
   if (actor.getComponent?.('PrimitiveMesh')) return 'shape';
@@ -42,7 +45,9 @@ export function visibleOwnedMapActorIds(world, query) {
     while (parentId && !seen.has(parentId)) {
       seen.add(parentId);
       ids.add(parentId);
-      parentId = world.getActor(parentId)?.parentId || null;
+      parentId = world.getActor(parentId)?.parentId
+        || getWorldSocket(world, parentId)?.parentId
+        || null;
     }
   }
   return ids;
@@ -100,4 +105,26 @@ export function planOwnedMapActorPlace(world, dragId, { targetId, edge } = {}) {
     afterIds: ids,
     edge: edge || LIST_DROP_AFTER,
   };
+}
+
+export function planOwnedMapSocketPlace(world, dragId, socketId) {
+  if (!world || !dragId || !socketId) return null;
+  const drag = world.getActor(dragId);
+  const socket = getWorldSocket(world, socketId);
+  if (!drag || !socket) return null;
+  if (wouldCreateCycle(dragId, socketId, world) || wouldCreateSocketParentCycle(dragId, socket, world)) {
+    return null;
+  }
+  if ((drag.parentId || null) === socketId) return null;
+  return {
+    parentId: socketId,
+    afterIds: world.actors.map((actor) => actor.id),
+    edge: 'into',
+    snapIdentity: true,
+    socketId,
+  };
+}
+
+export function ownedMapSocketChildren(world, socketId) {
+  return socketChildActors(world, socketId);
 }

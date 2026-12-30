@@ -285,10 +285,13 @@ export function createEquippedWeaponActorVisuals({ firstPersonLayer = true } = {
         applyActorPose(node, actor);
         nodes.set(actor.id, node);
       }
+      syncWeaponSocketNodes(root, definition.sockets);
       for (const actor of actors) {
         const node = nodes.get(actor.id);
         if (!node) continue;
-        const parent = actor.parentId ? nodes.get(actor.parentId) : root;
+        const parent = actor.parentId
+          ? (nodes.get(actor.parentId) || root.getObjectByName(actor.parentId))
+          : root;
         (parent || root).add(node);
       }
       const keep = new Set(actors.map((actor) => nodeName(actor)));
@@ -299,7 +302,6 @@ export function createEquippedWeaponActorVisuals({ firstPersonLayer = true } = {
         disposeObjectTree(child);
         root.remove(child);
       }
-      syncWeaponSocketNodes(root, definition.sockets);
       return root;
     },
     disposeChildren() {

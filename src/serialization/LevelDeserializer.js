@@ -20,6 +20,7 @@ import {
   validateLevelPayloads,
   validateWorldSubtractLimits,
 } from './levelGeometryValidation.js';
+import { cloneLevelSockets, normalizeLevelSocket } from './levelSockets.js';
 
 /**
  * Shared scene loading used by editor and game runtime.
@@ -62,6 +63,7 @@ export function deserializeLevel(data, { validateGeometry = true } = {}) {
     }
     world.addActor(actor);
   }
+  world.sockets = cloneLevelSockets(data.sockets);
 
   // Normalize outliner after actors exist so rootOrder can resolve root ids.
   world.outliner = normalizeOutlinerLayout(world.outliner, world);
@@ -141,6 +143,22 @@ export function validateLevelData(data) {
     seenIds.add(actorData.id);
   }
 
+  const sockets = Array.isArray(data.sockets) ? data.sockets : [];
+  const socketIds = new Set();
+  const socketsById = new Map();
+  for (const raw of sockets) {
+    const socket = normalizeLevelSocket(raw);
+    if (!socket) {
+      throw new Error('Level has an invalid socket entry');
+    }
+    if (seenIds.has(socket.id) || socketIds.has(socket.id)) {
+      throw new Error(`Duplicate actor or socket id: ${socket.id}`);
+    }
+    socketIds.add(socket.id);
+    socketsById.set(socket.id, socket);
+  }
+
+  const parentIds = new Set([...seenIds, ...socketIds]);
   for (const actorData of data.actors) {
     const parentId = actorData.parentId || null;
     if (!parentId) continue;
@@ -150,28 +168,43 @@ export function validateLevelData(data) {
     if (parentId === actorData.id) {
       throw new Error(`Actor ${actorData.id} cannot parent itself`);
     }
-    if (!seenIds.has(parentId)) {
+    if (!parentIds.has(parentId)) {
       throw new Error(`Actor ${actorData.id} references missing parent ${parentId}`);
     }
   }
 
-  // Cycle check on the JSON graph (before Actor construction).
+  for (const socket of socketsById.values()) {
+    const parentId = socket.parentId || null;
+    if (!parentId) continue;
+    if (!seenIds.has(parentId)) {
+      throw new Error(`Socket ${socket.id} references missing parent ${parentId}`);
+    }
+  }
+
   const byId = new Map(data.actors.map((a) => [a.id, a]));
-  for (const actorData of data.actors) {
-    if (!actorData.parentId) continue;
+  const parentOf = (id) => {
+    if (byId.has(id)) return byId.get(id).parentId || null;
+    return socketsById.get(id)?.parentId || null;
+  };
+  const assertNoCycle = (startId, label) => {
     const seen = new Set();
-    let current = actorData.parentId;
+    let current = parentOf(startId);
     while (current) {
-      if (current === actorData.id) {
-        throw new Error(`Circular hierarchy involving actor ${actorData.id}`);
+      if (current === startId) {
+        throw new Error(`Circular hierarchy involving ${label} ${startId}`);
       }
       if (seen.has(current)) {
-        throw new Error(`Circular hierarchy involving actor ${actorData.id}`);
+        throw new Error(`Circular hierarchy involving ${label} ${startId}`);
       }
       seen.add(current);
-      const parent = byId.get(current);
-      current = parent?.parentId || null;
+      current = parentOf(current);
     }
+  };
+  for (const actorData of data.actors) {
+    if (actorData.parentId) assertNoCycle(actorData.id, 'actor');
+  }
+  for (const socket of socketsById.values()) {
+    if (socket.parentId) assertNoCycle(socket.id, 'socket');
   }
 }
 
@@ -268,13 +301,20 @@ function validateComponentData(actorId, comp) {
 
 /** Second-pass hierarchy check against the live World (defensive). */
 function assertHierarchyIntegrity(world) {
+  const socketIds = new Set((world.sockets || []).map((socket) => socket.id));
   for (const actor of world.actors) {
     if (!actor.parentId) continue;
-    if (!world.getActor(actor.parentId)) {
+    if (!world.getActor(actor.parentId) && !socketIds.has(actor.parentId)) {
       throw new Error(`Actor ${actor.id} references missing parent ${actor.parentId}`);
     }
     if (wouldCreateCycle(actor.id, actor.parentId, world)) {
       throw new Error(`Circular hierarchy involving actor ${actor.id}`);
+    }
+  }
+  for (const socket of world.sockets || []) {
+    if (!socket.parentId) continue;
+    if (!world.getActor(socket.parentId)) {
+      throw new Error(`Socket ${socket.id} references missing parent ${socket.parentId}`);
     }
   }
 }

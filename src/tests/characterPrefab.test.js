@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { World } from '../core/World.js';
 import { createCharacterDoc, normalizeCharacter } from '../characters/characterSchema.js';
 import {
+  characterPrefabEditState,
   characterPrefabFromMap,
   characterPrefabRelPath,
   isCharacterPrefabPath,
@@ -12,6 +13,8 @@ import {
   ownedCharacterPrefabId,
   prefabFromWorld,
 } from '../characters/characterPrefab.js';
+import { createCharacterPrefabMeshActor } from '../characters/characterPrefabMesh.js';
+import { createPrefabSocket } from '../prefabs/prefabSockets.js';
 import { createStaticMeshActor } from '../editor/meshFactory.js';
 import {
   copyCharacterPrefab,
@@ -67,6 +70,39 @@ describe('character prefab', () => {
     const level = levelDataFromPrefab(prefab, 'Guard');
     expect(level.actors).toHaveLength(1);
     expect(level.actors[0].components.some((c) => c.assetId === 'mesh_crate')).toBe(true);
+  });
+
+  it('keeps sockets and unassigned mesh actors through save and reopen', () => {
+    const world = new World({ name: 'Guard', schemaVersion: 2 });
+    const body = createCharacterPrefabMeshActor({ skeletal: true, name: 'Armor' });
+    const child = createCharacterPrefabMeshActor({
+      skeletal: false,
+      name: 'Pack',
+      parentId: body.id,
+    });
+    world.addActor(body);
+    world.addActor(child);
+    const socket = createPrefabSocket({ name: 'Grip', parentId: body.id });
+    const prefab = prefabFromWorld(world, {
+      id: 'prefab_char_a',
+      name: 'Guard',
+      sockets: [socket],
+    });
+    expect(prefab.actors).toHaveLength(2);
+    expect(prefab.sockets).toHaveLength(1);
+    expect(prefab.actors.find((actor) => actor.id === child.id).parentId).toBe(body.id);
+    const loaded = characterPrefabEditState(prefab, 'Guard');
+    expect(loaded.level.actors).toHaveLength(2);
+    expect(loaded.sockets).toHaveLength(1);
+    expect(loaded.sockets[0].parentId).toBe(
+      loaded.level.actors.find((actor) => actor.name === 'Armor').id,
+    );
+    expect(loaded.level.actors.find((actor) => actor.name === 'Pack').parentId).toBe(
+      loaded.level.actors.find((actor) => actor.name === 'Armor').id,
+    );
+    expect(loaded.level.actors.find((actor) => actor.name === 'Armor').tags).toContain('skeletal');
+    expect(loaded.level.actors.find((actor) => actor.name === 'Pack').components
+      .find((component) => component.type === 'StaticMesh').assetId).toBeNull();
   });
 
   it('migrates a leftover character map into a Prefab on first load', async () => {

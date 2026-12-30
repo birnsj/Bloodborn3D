@@ -1,17 +1,18 @@
 /**
  * Engine-neutral prefab asset definition.
- * Actors use stable template IDs; parentId on an actor references other template IDs.
+ * Actors use stable template IDs; parentId on an actor references another actor or a socket.
  * Schema 2 adds prefab parent/child inheritance (`parentId` + sparse `overrides`) and optional
- * `weapon`, `health` and `player` blocks plus `sockets`. Schema 1 files migrate on load. Health and Player
- * are configuration only.
+ * `weapon`, `health` and `player` blocks plus `sockets`. Schema 3 lets an actor parent to a socket.
+ * Schema 1 and 2 files migrate on load. Health and Player are configuration only.
  */
 
 import { normalizeWeaponBlock } from './weaponPrefab.js';
 import { normalizeHealthBlock } from './healthPrefab.js';
 import { normalizePlayerBlock } from './playerPrefab.js';
 import { clonePrefabSockets, normalizePrefabSockets } from './prefabSockets.js';
+import { validPrefabParentIds } from './prefabSocketParenting.js';
 
-export const PREFAB_SCHEMA_VERSION = 2;
+export const PREFAB_SCHEMA_VERSION = 3;
 export const MIN_SUPPORTED_PREFAB_SCHEMA_VERSION = 1;
 
 export function assertSupportedPrefabSchemaVersion(version) {
@@ -88,11 +89,6 @@ export function normalizePrefabDefinition(raw) {
     seen.add(tid);
     uniqueActors.push(actor);
   }
-  for (const actor of uniqueActors) {
-    if (actor.parentId && !seen.has(String(actor.parentId))) {
-      actor.parentId = null;
-    }
-  }
 
   const sockets = normalizePrefabSockets(raw.sockets).map((socket) => {
     if (socket.parentId && !seen.has(String(socket.parentId))) {
@@ -100,6 +96,12 @@ export function normalizePrefabDefinition(raw) {
     }
     return socket;
   });
+  const parentIds = validPrefabParentIds(uniqueActors, sockets);
+  for (const actor of uniqueActors) {
+    if (actor.parentId && !parentIds.has(String(actor.parentId))) {
+      actor.parentId = null;
+    }
+  }
 
   const rootTemplateIds = Array.isArray(raw.rootTemplateIds)
     ? raw.rootTemplateIds.map(String).filter((tid) => seen.has(tid))

@@ -4,7 +4,7 @@
  */
 import { normalizePrefabDefinition } from '../../prefabs/PrefabDefinition.js';
 
-export function capturePrefabActorsFromWorld(world) {
+export function capturePrefabActorsFromWorld(world, sockets = []) {
   const actors = (world?.actors || []).map((actor) => {
     const json = actor.toJSON();
     if (json.prefab?.prefabId) {
@@ -20,6 +20,9 @@ export function capturePrefabActorsFromWorld(world) {
     return json;
   });
   const ids = new Set(actors.map((a) => String(a.id)));
+  for (const socket of sockets || []) {
+    if (socket?.id) ids.add(String(socket.id));
+  }
   for (const actor of actors) {
     if (actor.parentId && !ids.has(String(actor.parentId))) actor.parentId = null;
   }
@@ -35,7 +38,7 @@ export function capturePrefabActorsFromWorld(world) {
 }
 
 export function prefabDefinitionFromOwnedWorld(world, base) {
-  const captured = capturePrefabActorsFromWorld(world);
+  const captured = capturePrefabActorsFromWorld(world, base?.sockets);
   return normalizePrefabDefinition({
     ...base,
     actors: captured.actors,

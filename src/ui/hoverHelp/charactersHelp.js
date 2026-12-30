@@ -40,6 +40,10 @@ export const CHARACTERS_HELP = {
     body: 'Only skinned / rigged mesh assets appear here (Tripo or Meshy Auto-rig imports, or meshes tagged rigged / meta.hasSkinned). Static props are excluded from Avatars. You can also drag a skeletal mesh from Asset Viewer onto the Avatars preview to assign it.',
     tips: 'Run Auto-rig, then Import Model. An unrigged Tripo or Meshy mesh stays out of this list.',
   },
+  'characters.prefabMeshAsset': {
+    title: 'Prefab mesh',
+    body: 'Assigns the mesh on the selected Character Prefab node. Skeletal nodes list skinned meshes. Static nodes list unskinned meshes.',
+  },
   'characters.meshRig': {
     title: 'Mesh rig',
     body: 'Detected from bone names on the loaded mesh: Mixamo matches Motion Shop library clips best; Tripo native uses different names (Motion Shop preview remaps + rescales, but Spec=Mixamo still binds cleanest). Also listed under Mesh info.',

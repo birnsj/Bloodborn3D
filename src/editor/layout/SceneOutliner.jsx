@@ -11,7 +11,7 @@ import {
   IconSearch,
   IconSpawn,
 } from '../../ui/icons.jsx';
-import { getAncestors, getChildren, getRootActors } from '../../core/hierarchy.js';
+import { getAncestors, getAttachedChildren, getRootActors } from '../../core/hierarchy.js';
 import {
   normalizeAuthoringLayersState,
   resolveAuthoringLayerId,
@@ -108,7 +108,7 @@ function collectCollapsibleOutlinerIds(displayRoots, world, out = []) {
 }
 
 function collectCollapsibleActorIds(actorId, world, out) {
-  const kids = getChildren(actorId, world);
+  const kids = getAttachedChildren(actorId, world);
   if (!kids.length) return;
   out.push(actorId);
   for (const child of kids) {
@@ -129,7 +129,7 @@ function collectNestedCollapsibleOutlinerIds(displayRoots, world, out = []) {
       continue;
     }
     if (node.kind === 'actor' && node.actor) {
-      for (const child of getChildren(node.actor.id, world)) {
+      for (const child of getAttachedChildren(node.actor.id, world)) {
         collectCollapsibleActorIds(child.id, world, out);
       }
     }
@@ -203,7 +203,8 @@ export function SceneOutliner({ docked = false } = {}) {
         let p = a.parentId;
         while (p) {
           ids.add(p);
-          p = world.getActor(p)?.parentId;
+          p = world.getActor(p)?.parentId
+            || (world.sockets || []).find((socket) => socket.id === p)?.parentId;
         }
       }
     }
@@ -381,7 +382,7 @@ export function SceneOutliner({ docked = false } = {}) {
       : (!selectedActorIds.includes(actor.id) ? [actor.id] : [...selectedActorIds]);
     const moveRootIds = selectionMoveRootIds(menuSelectionIds, world);
     const revealFolderId = outlinerFolderToReveal(actor, world);
-    const hasChildren = getChildren(actor.id, world).length > 0;
+    const hasChildren = getAttachedChildren(actor.id, world).length > 0;
     openFromEvent(event, [
       {
         id: 'focus',
@@ -834,7 +835,7 @@ function OutlinerNode({
   setSelectedActorFlags,
   onActorContextMenu,
 }) {
-  const children = getChildren(actor.id, world)
+  const children = getAttachedChildren(actor.id, world)
     .filter((c) => !filteredIds || filteredIds.has(c.id));
   const hasChildren = children.length > 0;
   const isCollapsed = collapsed.has(actor.id);

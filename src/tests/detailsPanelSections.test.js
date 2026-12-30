@@ -104,6 +104,30 @@ describe('Hierarchy section', () => {
     expect(options).toEqual(['(world root)', 'Other']);
   });
 
+  it('shows a socket parent and lists sockets as parent choices', async () => {
+    const props = setup();
+    props.world.sockets = [{
+      id: 'sock_grip',
+      name: 'Grip',
+      parentId: 'other',
+      position: { x: 80, y: 50, z: 0 },
+      rotation: { x: 0, y: 0, z: 0 },
+      scale: { x: 1, y: 1, z: 1 },
+    }];
+    props.selectedActor.parentId = 'sock_grip';
+    const { container } = await mount(h(HierarchyDetailsSection, props));
+    const parent = fieldControl(container, 'Parent');
+    const options = [...parent.options].map((o) => ({ value: o.value, label: o.textContent.trim() }));
+    expect(parent.value).toBe('sock_grip');
+    expect(options).toEqual([
+      { value: '', label: '(world root)' },
+      { value: 'other', label: 'Other' },
+      { value: 'sock_grip', label: 'Grip' },
+    ]);
+    await setValue(parent, 'sock_grip');
+    expect(props.reparentSelected).toHaveBeenLastCalledWith('sock_grip');
+  });
+
   it('reparents to the chosen actor, and to null for world root', async () => {
     const props = setup();
     const { container } = await mount(h(HierarchyDetailsSection, props));

@@ -115,6 +115,7 @@ export function DefaultPawnCylinderPreview({
   multiViewportStorageKey = null,
   /** Character Prefab world (dropped FX / objects). */
   mapWorld = null,
+  mapSockets = null,
   mapRevision = 0,
   getMeshUrl = null,
   getParticleDefinition = null,
@@ -1330,11 +1331,12 @@ export function DefaultPawnCylinderPreview({
   useEffect(() => {
     void apiRef.current?.mapVisuals?.sync({
       world: mapWorld,
+      sockets: mapSockets,
       getMeshUrl,
       getParticleDefinition,
       resolveTextureUrl,
     });
-  }, [mapWorld, mapRevision, getMeshUrl, getParticleDefinition, resolveTextureUrl]);
+  }, [mapWorld, mapSockets, mapRevision, getMeshUrl, getParticleDefinition, resolveTextureUrl]);
 
   usePawnPreviewRagdollEffects({
     apiRef,

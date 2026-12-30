@@ -7,6 +7,7 @@ import { PhysicsWorld } from './PhysicsWorld.js';
 import { createPlayController } from './play/createPlayController.js';
 import { attachPlayerMesh } from './play/attachPlayerMesh.js';
 import { attachCharacterPrefabVisuals } from './play/characterPrefabVisuals.js';
+import { hideCharacterPrefabMeshes } from './play/characterPrefabHierarchy.js';
 import { createNpcPlaySystem, pickNpcAlongCameraRay } from './play/npcPlaySystem.js';
 import { cameraShotRay, PLAY_SHOT_RANGE, resolvePlayShot } from './play/playShot.js';
 import { createPlayerCharacterAnimator, samplePlayerMotion } from './play/playerCharacterAnimator.js';
@@ -32,6 +33,11 @@ import {
 } from './play/playPlayerPossession.js';
 import { resolvePlayNpcHit } from './play/playNpcHit.js';
 import { getDescendants, getWorldMatrix, getWorldTransform } from '../core/hierarchy.js';
+import {
+  collectPrefabInstanceIds,
+  rebuildWorldPrefabSockets,
+  rebuildWorldPrefabSocketsSync,
+} from '../prefabs/prefabSocketParenting.js';
 import { spawnYawDegreesFromMatrix } from '../core/spawnFacing.js';
 import { createFpsOverlay } from './fpsOverlay.js';
 import { createPlayConsole, parsePlayConsoleLine } from './playConsole.js';
@@ -261,12 +267,26 @@ export class GameRuntime {
       : this.sceneView.camera;
   }
 
+  _rebuildPrefabSockets(world) {
+    if (!world) return;
+    const resolver = this.sceneView?.assetResolver;
+    const getSync = (id) => resolver?.getPrefabDefinitionSync?.(id) || null;
+    rebuildWorldPrefabSocketsSync(world, getSync);
+    const instances = collectPrefabInstanceIds(world);
+    if (!instances.size || typeof resolver?.getPrefabDefinition !== 'function') return;
+    if ([...instances.values()].every((id) => getSync(id))) return;
+    void rebuildWorldPrefabSockets(world, (id) => resolver.getPrefabDefinition(id)).then(() => {
+      if (this.world === world) this.sceneView.syncFromWorld(world);
+    });
+  }
+
   setWorld(world) {
     // A Play that is still initializing must not start against the old world.
     if (this._playPending) this._playToken += 1;
     // Keep SceneView character lookup current for NpcCharacter edit previews.
     this.sceneView.resolveCharacter = this.resolveCharacter;
     this.world = world;
+    this._rebuildPrefabSockets(world);
     this.sceneView.syncFromWorld(world);
     this.sceneView.applyPostProcessing?.(world?.postProcessing);
   }
@@ -275,7 +295,10 @@ export class GameRuntime {
     this.sceneView.resolveCharacter = this.resolveCharacter;
     this.sceneView.setAssetResolver(resolver);
     this.physics.setAssetResolver(resolver);
-    if (this.world) this.sceneView.syncFromWorld(this.world);
+    if (this.world) {
+      this._rebuildPrefabSockets(this.world);
+      this.sceneView.syncFromWorld(this.world);
+    }
   }
 
   /** Render quality preset id (low, medium, high, ultra) or null for the default. */
@@ -369,6 +392,7 @@ export class GameRuntime {
 
   resyncWorld() {
     if (this.world) {
+      this._rebuildPrefabSockets(this.world);
       this.sceneView.syncFromWorld(this.world);
       this.sceneView.setSelection(this.sceneView.selectedActorIds, this.world);
     }
@@ -380,6 +404,7 @@ export class GameRuntime {
    */
   syncIncremental() {
     if (!this.world) return;
+    this._rebuildPrefabSockets(this.world);
     this.sceneView.syncIncremental(this.world);
   }
 
@@ -581,7 +606,10 @@ export class GameRuntime {
           assetResolver: this.sceneView.assetResolver,
           isCurrent,
         });
-        if (attached) this._playerPrefabVisuals = attached;
+        if (attached) {
+          if (settings.controller === 'firstPerson') hideCharacterPrefabMeshes(attached.root);
+          this._playerPrefabVisuals = attached;
+        }
       }).catch(() => {
         /* Prefab attach failures must not abort Play */
       });
@@ -1144,6 +1172,7 @@ export class GameRuntime {
     this.world.renderer = restored.renderer;
     this.world.play = restored.play;
     this.world.postProcessing = restored.postProcessing;
+    this.world.sockets = Array.isArray(restored.sockets) ? restored.sockets : [];
     for (const actor of restored.actors) {
       this.world.addActor(actor);
     }

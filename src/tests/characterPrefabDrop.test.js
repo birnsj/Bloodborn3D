@@ -6,7 +6,7 @@ import { normalizePrefabDefinition } from '../prefabs/PrefabDefinition.js';
 import { createOwnedMapSession } from '../editor/ownedMap/ownedMapSession.js';
 
 vi.mock('../io/charactersClient.js', () => ({
-  loadCharacterPrefab: async (id) => ({ prefab: { id: `prefab_${id}`, name: id, actors: [] } }),
+  loadCharacterPrefab: async (id) => ({ prefab: { id: `prefab_${id}`, name: id, actors: [], sockets: [] } }),
   saveCharacterPrefab: async () => ({ prefab: {} }),
 }));
 

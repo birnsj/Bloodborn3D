@@ -81,7 +81,13 @@ export function collectWorldPoseChangedIds(world, entries) {
           && entry.parentFingerprint !== actorParentFingerprint(actor));
     }
     if (!result && actor.parentId) {
-      result = poseChanged(world.getActor(actor.parentId), trail);
+      const parentActor = world.getActor(actor.parentId);
+      if (parentActor) {
+        result = poseChanged(parentActor, trail);
+      } else {
+        const socket = (world.sockets || []).find((entry) => entry.id === actor.parentId);
+        result = poseChanged(socket?.parentId ? world.getActor(socket.parentId) : null, trail);
+      }
     }
     memo.set(actor.id, result);
     return result;

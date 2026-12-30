@@ -747,6 +747,27 @@ export class SetConvexGeometryCommand {
 }
 
 /**
+ * Replace world.sockets. Used by Prefab Editor and Avatars so socket edits
+ * share the owned-map HistoryStack with actor commands.
+ */
+export class SetWorldSocketsCommand {
+  constructor({ world, before, after, label = 'Edit sockets' }) {
+    this.world = world;
+    this.before = structuredClone(before || []);
+    this.after = structuredClone(after || []);
+    this.label = label;
+  }
+
+  do() {
+    this.world.sockets = structuredClone(this.after);
+  }
+
+  undo() {
+    this.world.sockets = structuredClone(this.before);
+  }
+}
+
+/**
  * Run several commands as one undo step.
  * Failed do() rolls back already-applied sub-commands (Phase 2F.7E).
  */

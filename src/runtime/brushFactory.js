@@ -162,6 +162,9 @@ export function duplicateActors(actors, { offset = { x: 25, y: 0, z: 0 }, gridSi
     // Preserve source membership explicitly (do not stamp Active layer).
     // Keep null when source has null so resolve-to-default stays consistent.
     data.authoringLayerId = actor.authoringLayerId || null;
+    const socketParent = data.parentId && String(data.parentId).includes('::')
+      ? data.parentId
+      : null;
     if (data.parentId && idMap.has(data.parentId)) {
       data.parentId = idMap.get(data.parentId);
     }
@@ -173,11 +176,19 @@ export function duplicateActors(actors, { offset = { x: 25, y: 0, z: 0 }, gridSi
         data.prefab.ownerInstanceId = ensureInstanceId(data.prefab.ownerInstanceId);
       }
     }
-    data.transform.position = {
-      x: data.transform.position.x + snapToGrid(offset.x, g),
-      y: data.transform.position.y + snapToGrid(offset.y, g),
-      z: data.transform.position.z + snapToGrid(offset.z, g),
-    };
+    if (socketParent) {
+      const split = String(socketParent).indexOf('::');
+      const oldInstance = String(socketParent).slice(0, split);
+      const socketId = String(socketParent).slice(split + 2);
+      const nextInstance = instanceRemap.get(oldInstance);
+      data.parentId = nextInstance && socketId ? `${nextInstance}::${socketId}` : socketParent;
+    } else {
+      data.transform.position = {
+        x: data.transform.position.x + snapToGrid(offset.x, g),
+        y: data.transform.position.y + snapToGrid(offset.y, g),
+        z: data.transform.position.z + snapToGrid(offset.z, g),
+      };
+    }
     for (const comp of data.components || []) {
       comp.id = createId('comp');
     }

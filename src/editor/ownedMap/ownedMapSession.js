@@ -13,18 +13,28 @@ import {
   ReparentActorsCommand,
   SetActorOrderCommand,
   SetNpcCharacterPropertiesCommand,
+  SetStaticMeshPropertiesCommand,
   SetTransformsCommand,
+  SetWorldSocketsCommand,
 } from '../history/commands.js';
 import { createStaticMeshActor } from '../meshFactory.js';
+import { createCharacterPrefabMeshActor } from '../../characters/characterPrefabMesh.js';
 import { createParticleEmitterActor } from '../particleEmitterFactory.js';
 import { createNpcCharacterActor } from '../npcCharacterFactory.js';
 import { createCellActor } from '../cellFactory.js';
 import { createPrimitiveMeshActor, defaultPrimitiveMeshName } from '../primitiveMeshFactory.js';
 import { reparentActor } from '../../core/hierarchy.js';
-import { nextOwnedMapActorName, planOwnedMapActorPlace } from './ownedMapHierarchy.js';
+import { nextOwnedMapActorName, planOwnedMapActorPlace, planOwnedMapSocketPlace } from './ownedMapHierarchy.js';
+import {
+  detachActorsFromSocket,
+  getWorldSocket,
+  IDENTITY_LOCAL_TRANSFORM,
+  remapDuplicatedParentId,
+} from '../../prefabs/prefabSocketParenting.js';
 import { instantiatePrefab } from '../../prefabs/prefabOps.js';
 import { deserializeLevel } from '../../serialization/LevelDeserializer.js';
 import { serializeLevel } from '../../serialization/LevelSerializer.js';
+import { cloneLevelSockets } from '../../serialization/levelSockets.js';
 import { findSkyboxActor } from '../../rules/skyboxActorRule.js';
 import { buildPropertyPatch, propertySnapshotsEqual } from '../propertyEditing.js';
 
@@ -77,6 +87,7 @@ export function createOwnedMapSession({ allowSkyboxActor = false } = {}) {
           name: actor.name,
           position: { ...actor.transform.position },
         })),
+        sockets: cloneLevelSockets(world.sockets),
         dirty: fingerprint(world) !== savedFingerprint,
         canUndo: history.canUndo,
         canRedo: history.canRedo,
@@ -91,11 +102,12 @@ export function createOwnedMapSession({ allowSkyboxActor = false } = {}) {
       bump();
       return world;
     },
-    loadActors(actorJson, name) {
+    loadActors(actorJson, name, sockets = []) {
       world = deserializeLevel({
         schemaVersion: 2,
         name: name || 'Untitled Map',
         actors: Array.isArray(actorJson) ? actorJson : [],
+        sockets: Array.isArray(sockets) ? sockets : [],
       });
       selectedActorIds = [];
       history.undoStack.length = 0;
@@ -153,12 +165,48 @@ export function createOwnedMapSession({ allowSkyboxActor = false } = {}) {
         snapY: options.snapY ?? false,
         contentOffset: options.contentOffset ?? asset?.meta?.defaultContentOffset ?? null,
       });
+      if (options.parentId && getWorldSocket(world, options.parentId)) {
+        actor.parentId = options.parentId;
+        actor.transform.copyFrom(IDENTITY_LOCAL_TRANSFORM);
+      }
       execute(new AddActorsCommand({
         world,
         actorsJson: [actor.toJSON()],
         label: 'Place mesh',
       }), [actor.id]);
       return actor;
+    },
+    placeUnassignedMesh({ skeletal = false, parentId = null } = {}) {
+      const actor = createCharacterPrefabMeshActor({
+        skeletal,
+        parentId,
+        name: nextOwnedMapActorName(world, skeletal ? 'Skeletal Mesh' : 'Static Mesh'),
+      });
+      if (parentId && getWorldSocket(world, parentId)) {
+        actor.transform.copyFrom(IDENTITY_LOCAL_TRANSFORM);
+      }
+      execute(new AddActorsCommand({
+        world,
+        actorsJson: [actor.toJSON()],
+        label: skeletal ? 'Add Skeletal Mesh' : 'Add Static Mesh',
+      }), [actor.id]);
+      return actor;
+    },
+    updateSelectedStaticMesh(partial = {}) {
+      const actorId = selectedActorIds[selectedActorIds.length - 1];
+      const actor = actorId ? world.getActor(actorId) : null;
+      const mesh = actor?.getComponent?.('StaticMesh');
+      if (!mesh || !partial || typeof partial !== 'object') return false;
+      const { before, after } = buildPropertyPatch(mesh, partial);
+      if (propertySnapshotsEqual(before, after)) return false;
+      execute(new SetStaticMeshPropertiesCommand({
+        world,
+        actorId,
+        before,
+        after,
+        label: 'Assign mesh',
+      }));
+      return true;
     },
     placeNpcCharacter(position, options = {}) {
       const actor = createNpcCharacterActor({
@@ -262,18 +310,20 @@ export function createOwnedMapSession({ allowSkyboxActor = false } = {}) {
         const json = structuredClone(actor.toJSON());
         json.id = idMap.get(actor.id);
         json.name = `${actor.name || 'Actor'} Copy`;
-        const parentCopy = json.parentId ? idMap.get(json.parentId) : null;
-        if (parentCopy) {
-          json.parentId = parentCopy;
+        if (json.prefab?.instanceId) json.prefab.instanceId = instanceId(json.prefab.instanceId);
+        if (json.prefab?.ownerInstanceId) json.prefab.ownerInstanceId = instanceId(json.prefab.ownerInstanceId);
+        const nextParent = remapDuplicatedParentId(json.parentId, idMap, instanceIds);
+        const keepParent = nextParent && (idMap.has(json.parentId) || getWorldSocket(world, json.parentId) || String(json.parentId || '').includes('::'));
+        if (keepParent) {
+          json.parentId = nextParent;
         } else {
+          json.parentId = null;
           json.transform.position = {
             x: (json.transform.position?.x || 0) + dx,
             y: (json.transform.position?.y || 0) + dy,
             z: (json.transform.position?.z || 0) + dz,
           };
         }
-        if (json.prefab?.instanceId) json.prefab.instanceId = instanceId(json.prefab.instanceId);
-        if (json.prefab?.ownerInstanceId) json.prefab.ownerInstanceId = instanceId(json.prefab.ownerInstanceId);
         for (const comp of json.components || []) comp.id = createId('comp');
         return json;
       });
@@ -356,8 +406,107 @@ export function createOwnedMapSession({ allowSkyboxActor = false } = {}) {
       }), [actorId]);
       return true;
     },
+    setSockets(next) {
+      const list = cloneLevelSockets(next);
+      if (JSON.stringify(world.sockets || []) === JSON.stringify(list)) return;
+      world.sockets = list;
+      bump();
+    },
+    commitSockets(next, label = 'Edit sockets') {
+      const before = cloneLevelSockets(world.sockets);
+      const after = cloneLevelSockets(next);
+      if (JSON.stringify(before) === JSON.stringify(after)) return false;
+      execute(new SetWorldSocketsCommand({ world, before, after, label }));
+      return true;
+    },
+    removeSocket(socketId) {
+      const socket = getWorldSocket(world, socketId);
+      if (!socket) return false;
+      const beforeSockets = cloneLevelSockets(world.sockets);
+      const afterSockets = beforeSockets.filter((entry) => entry.id !== socketId);
+      const commands = [];
+      const children = (world.actors || []).filter((actor) => actor.parentId === socketId);
+      const changes = [];
+      for (const actor of children) {
+        const before = {
+          parentId: actor.parentId,
+          transform: actor.transform.toJSON(),
+        };
+        const result = reparentActor(actor, socket.parentId || null, world);
+        if (!result.ok) {
+          actor.parentId = before.parentId;
+          actor.transform.copyFrom(before.transform);
+          continue;
+        }
+        const after = {
+          parentId: actor.parentId,
+          transform: actor.transform.toJSON(),
+        };
+        actor.parentId = before.parentId;
+        actor.transform.copyFrom(before.transform);
+        changes.push({ actorId: actor.id, before, after });
+      }
+      if (changes.length) {
+        commands.push(new ReparentActorsCommand({
+          world,
+          changes,
+          label: 'Detach from socket',
+        }));
+      }
+      commands.push(new SetWorldSocketsCommand({
+        world,
+        before: beforeSockets,
+        after: afterSockets,
+        label: 'Delete socket',
+      }));
+      execute(
+        commands.length === 1
+          ? commands[0]
+          : new CompositeCommand({ commands, label: 'Delete socket' }),
+      );
+      return true;
+    },
+    detachSocketChildren(socketId) {
+      const socket = getWorldSocket(world, socketId);
+      if (!socket) return false;
+      const children = (world.actors || []).filter((actor) => actor.parentId === socketId);
+      if (!children.length) return false;
+      const commands = [];
+      for (const actor of children) {
+        const before = {
+          parentId: actor.parentId,
+          transform: actor.transform.toJSON(),
+        };
+        const result = reparentActor(actor, socket.parentId || null, world);
+        if (!result.ok) continue;
+        const after = {
+          parentId: actor.parentId,
+          transform: actor.transform.toJSON(),
+        };
+        actor.parentId = before.parentId;
+        actor.transform.copyFrom(before.transform);
+        commands.push(new ReparentActorsCommand({
+          world,
+          changes: [{ actorId: actor.id, before, after }],
+          label: 'Detach from socket',
+        }));
+      }
+      if (!commands.length) {
+        detachActorsFromSocket(world, socket);
+        bump();
+        return true;
+      }
+      execute(
+        commands.length === 1
+          ? commands[0]
+          : new CompositeCommand({ commands, label: 'Detach from socket' }),
+      );
+      return true;
+    },
     placeActor(dragId, drop) {
-      const plan = planOwnedMapActorPlace(world, dragId, drop);
+      const plan = drop?.socketId
+        ? planOwnedMapSocketPlace(world, dragId, drop.socketId)
+        : planOwnedMapActorPlace(world, dragId, drop);
       if (!plan) return false;
       const actor = world.getActor(dragId);
       const commands = [];
@@ -368,6 +517,7 @@ export function createOwnedMapSession({ allowSkyboxActor = false } = {}) {
         };
         const result = reparentActor(actor, plan.parentId || null, world);
         if (!result.ok) return false;
+        if (plan.snapIdentity) actor.transform.copyFrom(IDENTITY_LOCAL_TRANSFORM);
         const after = {
           parentId: actor.parentId,
           transform: actor.transform.toJSON(),

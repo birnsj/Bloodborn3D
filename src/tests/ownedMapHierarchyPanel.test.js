@@ -29,6 +29,7 @@ function Harness({
   onSelectSocket = null,
   onAddSocket = null,
   onRemoveSocket = null,
+  characterConstruction = false,
 }) {
   const [snap, setSnap] = useState(() => session.snapshot());
   useEffect(() => session.subscribe(() => setSnap(session.snapshot())), [session]);
@@ -41,6 +42,7 @@ function Harness({
     onSelectSocket,
     onAddSocket,
     onRemoveSocket,
+    characterConstruction,
   });
 }
 
@@ -236,5 +238,23 @@ describe('owned map hierarchy panel', () => {
     expect(session.world.getActor(mesh.id)).toBeNull();
     session.undo();
     expect(session.world.getActor(mesh.id)).toBeTruthy();
+  });
+
+  it('lists Static Mesh, Skeletal Mesh and Socket when Character construction is on', async () => {
+    const session = createOwnedMapSession();
+    session.loadEmpty('Character');
+    const { container } = await mountHierarchy(session, {
+      characterConstruction: true,
+      onAddSocket: () => {},
+    });
+    await openAdd(container);
+    expect(menuItem('Static Mesh')).toBeTruthy();
+    expect(menuItem('Skeletal Mesh')).toBeTruthy();
+    expect(menuItem('Socket')).toBeTruthy();
+    expect(menuItem('Shape')).toBeFalsy();
+    await click(menuItem('Skeletal Mesh'));
+    expect(session.world.actors).toHaveLength(1);
+    expect(session.world.actors[0].tags).toContain('skeletal');
+    expect(session.world.actors[0].getComponent('StaticMesh').assetId).toBeNull();
   });
 });

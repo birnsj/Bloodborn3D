@@ -82,6 +82,9 @@ const { GameRuntime } = await import('../runtime/GameRuntime.js');
 const { deserializeLevel } = await import('../serialization/LevelDeserializer.js');
 const { serializeLevel } = await import('../serialization/LevelSerializer.js');
 const { ensureRapier } = await import('../runtime/PhysicsWorld.js');
+const { World } = await import('../core/World.js');
+const { instantiatePrefab } = await import('../prefabs/prefabOps.js');
+const { normalizePrefabDefinition } = await import('../prefabs/PrefabDefinition.js');
 
 function loadTestRoom() {
   return deserializeLevel(
@@ -439,5 +442,48 @@ describe('GameRuntime Play/Stop lifecycle', () => {
       stubs.setHidden(false);
       expect(stubs.frames.size).toBe(0);
     });
+  });
+
+  it('Play/Stop restores sockets and socket-parented hierarchy exactly', async () => {
+    const def = normalizePrefabDefinition({
+      id: 'prefab_gun',
+      name: 'Gun',
+      actors: [
+        {
+          id: 'tpl_body',
+          name: 'Body',
+          parentId: null,
+          transform: { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0 }, scale: { x: 1, y: 1, z: 1 } },
+          components: [],
+        },
+        {
+          id: 'tpl_sight',
+          name: 'Sight',
+          parentId: 'sock_grip',
+          transform: { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0 }, scale: { x: 1, y: 1, z: 1 } },
+          components: [],
+        },
+      ],
+      sockets: [{
+        id: 'sock_grip',
+        name: 'Grip',
+        parentId: 'tpl_body',
+        position: { x: 80, y: 50, z: 0 },
+        rotation: { x: 0, y: 0, z: 0 },
+        scale: { x: 1, y: 1, z: 1 },
+      }],
+    });
+    const world = new World({ name: 'Play Sockets', schemaVersion: 2 });
+    const placed = instantiatePrefab(def, world, { position: { x: 0, y: 0, z: 0 } });
+    const sight = placed.actors.find((actor) => actor.prefab.templateId === 'tpl_sight');
+    runtime.setWorld(world);
+    await runtime.play();
+    runtime.world.sockets = [];
+    runtime.world.getActor(sight.id).parentId = placed.actors.find((actor) => actor.prefab.isRoot).id;
+    runtime.stop();
+    expect(runtime.world.sockets.map((socket) => socket.id)).toEqual([placed.sockets[0].id]);
+    expect(runtime.world.getActor(sight.id).parentId).toBe(placed.sockets[0].id);
+    expect(serializeLevel(runtime.world).actors.find((actor) => actor.id === sight.id).parentId)
+      .toBe(placed.sockets[0].id);
   });
 });

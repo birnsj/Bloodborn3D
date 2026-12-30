@@ -131,6 +131,9 @@ export function PrefabEditorDockPanel({ api }) {
   }, [api, raw?.name]);
 
   useEffect(() => subscribePrefabEditorAsset(setSessionId), []);
+  useEffect(() => {
+    session.setSockets(sockets);
+  }, [session, sockets, mapSnap.world]);
   const refreshUndoFlags = useCallback((snap = session.snapshot()) => {
     setCanUndo(prefabEditorCanUndo(undoRef.current, snap.canUndo));
     setCanRedo(prefabEditorCanRedo(undoRef.current, snap.canRedo));
@@ -220,7 +223,6 @@ export function PrefabEditorDockPanel({ api }) {
     sockets,
     setSockets,
     setSelectedSocketId,
-    undoRef,
     refreshUndoFlags,
     session,
     prompt,
@@ -281,7 +283,7 @@ export function PrefabEditorDockPanel({ api }) {
         parentId: nextRaw.parentId || null,
         sockets: clonePrefabSockets(resolved.sockets),
       }));
-      session.loadActors(resolved.actors || [], resolved.name || 'Prefab');
+      session.loadActors(resolved.actors || [], resolved.name || 'Prefab', resolved.sockets || []);
       resetPrefabEditorUndo(undoRef.current);
       lastMapRevRef.current = session.snapshot().revision;
       refreshUndoFlags();
@@ -372,9 +374,12 @@ export function PrefabEditorDockPanel({ api }) {
         refreshControllerDoc(next?.controllerAssetId);
       },
       setSockets: (next) => {
-        setSockets(clonePrefabSockets(next));
+        const cloned = clonePrefabSockets(next);
+        setSockets(cloned);
+        session.setSockets(cloned);
       },
     });
+    setSockets(clonePrefabSockets(session.world.sockets));
     applyingHistoryRef.current = false;
     lastMapRevRef.current = session.snapshot().revision;
     setMapSnap(session.snapshot());
@@ -390,9 +395,12 @@ export function PrefabEditorDockPanel({ api }) {
         refreshControllerDoc(next?.controllerAssetId);
       },
       setSockets: (next) => {
-        setSockets(clonePrefabSockets(next));
+        const cloned = clonePrefabSockets(next);
+        setSockets(cloned);
+        session.setSockets(cloned);
       },
     });
+    setSockets(clonePrefabSockets(session.world.sockets));
     applyingHistoryRef.current = false;
     lastMapRevRef.current = session.snapshot().revision;
     setMapSnap(session.snapshot());
@@ -488,7 +496,7 @@ export function PrefabEditorDockPanel({ api }) {
     setSockets(clonePrefabSockets(resolved.sockets));
     setSelectedSocketId(null);
     refreshControllerDoc(resolved.player?.controllerAssetId);
-    session.loadActors(resolved.actors || [], resolved.name || name);
+    session.loadActors(resolved.actors || [], resolved.name || name, resolved.sockets || []);
     resetPrefabEditorUndo(undoRef.current);
     lastMapRevRef.current = session.snapshot().revision;
     refreshUndoFlags();
@@ -662,7 +670,7 @@ export function PrefabEditorDockPanel({ api }) {
                         commitPlayer(resolved.player ? structuredClone(resolved.player) : null);
                         setSockets(clonePrefabSockets(resolved.sockets));
                         setSelectedSocketId(null);
-                        session.loadActors(resolved.actors || [], resolved.name);
+                        session.loadActors(resolved.actors || [], resolved.name, resolved.sockets || []);
                         lastMapRevRef.current = session.snapshot().revision;
                       }}
                     >

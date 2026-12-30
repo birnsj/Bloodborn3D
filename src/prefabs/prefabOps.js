@@ -7,6 +7,7 @@ import {
   normalizePrefabDefinition,
 } from './PrefabDefinition.js';
 import { effectivePrefabDefinition, isPrefabInstance } from './prefabInstance.js';
+import { remapPrefabSockets } from './prefabSocketParenting.js';
 
 /**
  * Prefab operations: create, instantiate, sync, overrides, unpack, cycles.
@@ -188,7 +189,7 @@ function groupNestedInstances(templateActors) {
 export function instantiatePrefab(definition, world, {
   position = { x: 0, y: 0, z: 0 },
   rotation = { x: 0, y: 0, z: 0 },
-  scale = { x: 1, y: 1, z: 1 },
+  scale = null,
   parentId = null,
   existingIdMap = null,
   existingInstanceId = null,
@@ -213,6 +214,11 @@ export function instantiatePrefab(definition, world, {
       idMap.set(tpl.id, createId('actor'));
     }
   }
+  for (const socket of def.sockets || []) {
+    if (!idMap.has(socket.id)) {
+      idMap.set(socket.id, `${instanceId}::${socket.id}`);
+    }
+  }
 
   const { groupOf } = groupNestedInstances(def.actors);
   const nestedInstanceIds = new Map();
@@ -234,7 +240,7 @@ export function instantiatePrefab(definition, world, {
     let json = deepCloneActorJson(tpl);
     json = applyOverrideToActorJson(json, overrideMap[tpl.id]);
     json.id = idMap.get(tpl.id);
-    json.parentId = tpl.parentId ? idMap.get(tpl.parentId) : null;
+    json.parentId = tpl.parentId ? (idMap.get(tpl.parentId) || null) : null;
 
     const isRoot = rootTemplateIds.includes(tpl.id);
     const nestedKey = groupOf.get(tpl.id);
@@ -314,11 +320,20 @@ export function instantiatePrefab(definition, world, {
           z: position.z + dz,
         },
         rotation: { ...rotation },
-        scale: { ...scale },
+        scale: scale ? { ...scale } : { ...root.transform.scale },
       };
       root.parentId = parentId || null;
       setWorldTransform(root, worldXform, world);
     }
+  }
+
+  const sockets = remapPrefabSockets(def.sockets, idMap, { instanceId }).map((socket) => ({
+    ...socket,
+    id: idMap.get(socket.templateId) || socket.id,
+  }));
+  if (world) {
+    const kept = (world.sockets || []).filter((socket) => socket.instanceId !== instanceId);
+    world.sockets = [...kept, ...sockets];
   }
 
   return {
@@ -326,6 +341,7 @@ export function instantiatePrefab(definition, world, {
     rootActorIds: placedRoots.map((a) => a.id),
     instanceId,
     idMap: Object.fromEntries(idMap),
+    sockets,
   };
 }
 

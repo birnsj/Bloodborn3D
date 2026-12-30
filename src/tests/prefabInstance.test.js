@@ -45,7 +45,7 @@ function standalone(partial = {}) {
 }
 
 describe('prefab schema 2', () => {
-  it('migrates schema 1 files to schema 2 and keeps standalone prefabs without a parent', () => {
+  it('migrates schema 1 files to the current schema and keeps standalone prefabs without a parent', () => {
     const def = normalizePrefabDefinition({
       schemaVersion: 1,
       id: 'prefab_old',

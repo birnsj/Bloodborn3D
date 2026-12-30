@@ -12,6 +12,13 @@ import { disposeObject, createEmptySyncStats, carveRoleForActor, countOwnedResou
 import { createPlayerSpawnArrow } from './playerSpawnArrow.js';
 import { spawnYawDegreesFromRotation } from '../../core/spawnFacing.js';
 import { actorAffectsColliders } from './levelCollisionOverlay.js';
+import {
+  clearPrefabSocketGroups,
+  desiredActorParentGroup,
+  detachPrefabSocketGroups,
+  rebuildScenePrefabSockets,
+  syncPrefabSocketGroups,
+} from './prefabSocketSync.js';
 
 /** Player spawn groups stay yaw-only so the floor arrow matches Play facing. */
 function applyActorGroupRotation(group, actor) {
@@ -39,6 +46,7 @@ export class ActorSyncMethods {
       disposeObject(entry.group);
     }
     this._actorMeshes.clear();
+    clearPrefabSocketGroups(this);
     this._clearSelectionHelpers();
     // Post-FX textures are SceneView-owned and must not survive level switches (C5).
     this._clearPpTextureCache();
@@ -64,6 +72,7 @@ export class ActorSyncMethods {
       this._syncSkySceneTarget(null);
     }
     this.clearWorldMeshes();
+    rebuildScenePrefabSockets(this, world);
     // Build root-first so parents exist before children attach.
     const roots = getRootActors(world);
     const visit = (actor) => {
@@ -79,6 +88,8 @@ export class ActorSyncMethods {
         this._addActorVisual(actor, token, world);
       }
     }
+    syncPrefabSocketGroups(this, world);
+    this._syncActorHierarchy(world);
     this.setSelection(this.selectedActorIds);
     if (this.selectedSurface) this._refreshSurfaceHighlight();
     if (this.geometrySelection?.items?.length) {
@@ -100,6 +111,7 @@ export class ActorSyncMethods {
     this.syncStats.incrementalSyncs += 1;
     if (!world) return;
     this.world = world;
+    rebuildScenePrefabSockets(this, world);
     world.ambient = migrateLegacyWorldAmbient(world.ambient);
     world.scene = normalizeWorldScene(world.scene);
     world.renderer = normalizeWorldRenderer(world.renderer);
@@ -214,6 +226,7 @@ export class ActorSyncMethods {
       if (!this._actorMeshes.has(actor.id)) syncOne(actor, { forceRebuild: false });
     }
 
+    syncPrefabSocketGroups(this, world);
     this._syncActorHierarchy(world);
     this.setSelection(this.selectedActorIds, world);
     if (this.selectedSurface) this._refreshSurfaceHighlight();
@@ -235,14 +248,10 @@ export class ActorSyncMethods {
       const parentFp = actorParentFingerprint(actor);
       if (entry.parentFingerprint === parentFp && entry.group.parent) {
         // Still verify parent pointer in case of prior detach.
-        const desired = actor.parentId
-          ? this._actorMeshes.get(actor.parentId)?.group
-          : this.root;
+        const desired = desiredActorParentGroup(this, actor) || this.root;
         if (desired && entry.group.parent === desired) continue;
       }
-      const desiredParent = actor.parentId
-        ? this._actorMeshes.get(actor.parentId)?.group
-        : this.root;
+      const desiredParent = desiredActorParentGroup(this, actor) || (actor.parentId ? null : this.root);
       if (!desiredParent) continue;
       if (entry.group.parent !== desiredParent) {
         desiredParent.add(entry.group);
@@ -270,6 +279,7 @@ export class ActorSyncMethods {
     }
 
     const childGroups = this._detachChildActorGroups(entry.group, actor.id);
+    detachPrefabSocketGroups(this, entry.group);
     for (const child of [...entry.group.children]) {
       entry.group.remove(child);
       disposeObject(child);
@@ -285,6 +295,7 @@ export class ActorSyncMethods {
     for (const child of childGroups) {
       entry.group.add(child);
     }
+    syncPrefabSocketGroups(this, world);
     this.updateActorTransform(actor);
     entry.contentFingerprint = actorContentFingerprint(actor);
     entry.transformFingerprint = actorTransformFingerprint(actor);
@@ -328,6 +339,7 @@ export class ActorSyncMethods {
     if (epoch > prev) this._actorEpochHighWater.set(actorId, epoch);
     // Re-parent nested actor groups before disposing so children stay in the map.
     this._detachChildActorGroups(entry.group, actorId);
+    detachPrefabSocketGroups(this, entry.group);
     if (entry.group.parent) entry.group.parent.remove(entry.group);
     disposeObject(entry.group);
     this._actorMeshes.delete(actorId);
@@ -394,6 +406,7 @@ export class ActorSyncMethods {
     }
 
     const childGroups = this._detachChildActorGroups(entry.group, actor.id);
+    detachPrefabSocketGroups(this, entry.group);
     for (const child of [...entry.group.children]) {
       entry.group.remove(child);
       disposeObject(child);
@@ -413,6 +426,7 @@ export class ActorSyncMethods {
     for (const child of childGroups) {
       entry.group.add(child);
     }
+    syncPrefabSocketGroups(this, actor.world);
 
     this.updateActorTransform(actor);
     entry.contentFingerprint = actorContentFingerprint(actor);
@@ -498,8 +512,8 @@ export class ActorSyncMethods {
       }
     });
 
-    const parentEntry = actor.parentId ? this._actorMeshes.get(actor.parentId) : null;
-    if (parentEntry) parentEntry.group.add(group);
+    const parentGroup = desiredActorParentGroup(this, actor);
+    if (parentGroup) parentGroup.add(group);
     else this.root.add(group);
   }
 

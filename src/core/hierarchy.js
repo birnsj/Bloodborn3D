@@ -2,12 +2,32 @@ import { matrixToTransform, mat4Invert, mat4Multiply, transformToMatrix } from '
 
 /**
  * Hierarchy helpers. Actor.transform is always LOCAL relative to parent
- * (or world if parentId is null).
+ * (or world if parentId is null). A parentId may also name a prefab socket
+ * stored on `world.sockets`.
  */
+
+function worldSocket(world, socketId) {
+  if (!world || !socketId || !Array.isArray(world.sockets)) return null;
+  return world.sockets.find((socket) => socket.id === socketId) || null;
+}
+
+function socketTransform(socket) {
+  return {
+    position: socket?.position || { x: 0, y: 0, z: 0 },
+    rotation: socket?.rotation || { x: 0, y: 0, z: 0 },
+    scale: socket?.scale || { x: 1, y: 1, z: 1 },
+  };
+}
 
 export function getParent(actor, world) {
   if (!actor?.parentId || !world) return null;
   return world.getActor(actor.parentId);
+}
+
+export function getParentSocket(actor, world) {
+  if (!actor?.parentId || !world) return null;
+  if (world.getActor(actor.parentId)) return null;
+  return worldSocket(world, actor.parentId);
 }
 
 export function getChildren(actorId, world) {
@@ -15,26 +35,43 @@ export function getChildren(actorId, world) {
   return world.actors.filter((a) => a.parentId === actorId);
 }
 
+/** Actor children plus actors parented to sockets that belong to this actor. */
+export function getAttachedChildren(actorId, world) {
+  const children = getChildren(actorId, world);
+  if (!world || !actorId) return children;
+  const extra = [];
+  for (const socket of world.sockets || []) {
+    if (socket.parentId !== actorId) continue;
+    extra.push(...world.actors.filter((actor) => actor.parentId === socket.id));
+  }
+  return extra.length ? [...children, ...extra] : children;
+}
+
 export function getDescendants(actorId, world) {
   const result = [];
-  const stack = [...getChildren(actorId, world)];
+  const stack = [...getAttachedChildren(actorId, world)];
   while (stack.length) {
     const child = stack.pop();
     result.push(child);
-    stack.push(...getChildren(child.id, world));
+    stack.push(...getAttachedChildren(child.id, world));
   }
   return result;
 }
 
 export function getAncestors(actor, world) {
   const result = [];
-  let current = getParent(actor, world);
+  let parentId = actor?.parentId || null;
   const seen = new Set();
-  while (current) {
-    if (seen.has(current.id)) break;
-    seen.add(current.id);
-    result.push(current);
-    current = getParent(current, world);
+  while (parentId) {
+    if (seen.has(parentId)) break;
+    seen.add(parentId);
+    const parentActor = world?.getActor?.(parentId);
+    if (parentActor) {
+      result.push(parentActor);
+      parentId = parentActor.parentId;
+      continue;
+    }
+    parentId = worldSocket(world, parentId)?.parentId || null;
   }
   return result;
 }
@@ -44,30 +81,75 @@ export function getRootActors(world) {
   return world.actors.filter((a) => !a.parentId);
 }
 
+function parentChainIds(startParentId, world) {
+  const ids = [];
+  let parentId = startParentId;
+  const seen = new Set();
+  while (parentId) {
+    if (seen.has(parentId)) break;
+    seen.add(parentId);
+    ids.push(parentId);
+    const actor = world.getActor(parentId);
+    if (actor) {
+      parentId = actor.parentId;
+      continue;
+    }
+    const socket = worldSocket(world, parentId);
+    parentId = socket?.parentId || null;
+  }
+  return ids;
+}
+
 /** True if making `actorId` a child of `newParentId` would create a cycle. */
 export function wouldCreateCycle(actorId, newParentId, world) {
   if (!newParentId) return false;
   if (actorId === newParentId) return true;
-  let current = world.getActor(newParentId);
-  const seen = new Set();
-  while (current) {
-    if (current.id === actorId) return true;
-    if (seen.has(current.id)) return true;
-    seen.add(current.id);
-    current = getParent(current, world);
+  return parentChainIds(newParentId, world).includes(actorId)
+    || descendantIdsThroughSockets(actorId, world).includes(newParentId);
+}
+
+function descendantIdsThroughSockets(actorId, world) {
+  const ids = [];
+  const stack = [...getChildren(actorId, world)];
+  for (const socket of world?.sockets || []) {
+    if (socket.parentId === actorId) {
+      stack.push(...(world.actors || []).filter((actor) => actor.parentId === socket.id));
+    }
   }
-  return false;
+  const seen = new Set();
+  while (stack.length) {
+    const child = stack.pop();
+    if (!child || seen.has(child.id)) continue;
+    seen.add(child.id);
+    ids.push(child.id);
+    stack.push(...getChildren(child.id, world));
+    for (const socket of world?.sockets || []) {
+      if (socket.parentId === child.id) {
+        ids.push(socket.id);
+        stack.push(...(world.actors || []).filter((actor) => actor.parentId === socket.id));
+      }
+    }
+  }
+  return ids;
 }
 
 export function getWorldMatrix(actor, world) {
   let matrix = transformToMatrix(actor.transform);
-  let current = getParent(actor, world);
+  let parentId = actor?.parentId || null;
   const seen = new Set([actor.id]);
-  while (current) {
-    if (seen.has(current.id)) break;
-    seen.add(current.id);
-    matrix = mat4Multiply(transformToMatrix(current.transform), matrix);
-    current = getParent(current, world);
+  while (parentId) {
+    if (seen.has(parentId)) break;
+    seen.add(parentId);
+    const parentActor = world.getActor(parentId);
+    if (parentActor) {
+      matrix = mat4Multiply(transformToMatrix(parentActor.transform), matrix);
+      parentId = parentActor.parentId;
+      continue;
+    }
+    const socket = worldSocket(world, parentId);
+    if (!socket) break;
+    matrix = mat4Multiply(transformToMatrix(socketTransform(socket)), matrix);
+    parentId = socket.parentId;
   }
   return matrix;
 }
@@ -81,16 +163,39 @@ export function getWorldTransform(actor, world) {
  */
 export function setWorldTransform(actor, worldTransform, world) {
   const parent = getParent(actor, world);
-  if (!parent) {
+  const parentSocket = parent ? null : getParentSocket(actor, world);
+  if (!parent && !parentSocket) {
     actor.transform.copyFrom(worldTransform);
     return actor.transform;
   }
-  const parentWorld = getWorldMatrix(parent, world);
+  const parentWorld = parent
+    ? getWorldMatrix(parent, world)
+    : getSocketWorldMatrix(parentSocket, world);
   const parentInv = mat4Invert(parentWorld);
   const desired = transformToMatrix(worldTransform);
   const local = mat4Multiply(parentInv, desired);
   actor.transform.copyFrom(matrixToTransform(local));
   return actor.transform;
+}
+
+function getSocketWorldMatrix(socket, world) {
+  let matrix = transformToMatrix(socketTransform(socket));
+  let parentId = socket?.parentId || null;
+  const seen = new Set([socket?.id].filter(Boolean));
+  while (parentId) {
+    if (seen.has(parentId)) break;
+    seen.add(parentId);
+    const parentActor = world.getActor(parentId);
+    if (parentActor) {
+      matrix = mat4Multiply(getWorldMatrix(parentActor, world), matrix);
+      break;
+    }
+    const parentSocket = worldSocket(world, parentId);
+    if (!parentSocket) break;
+    matrix = mat4Multiply(transformToMatrix(socketTransform(parentSocket)), matrix);
+    parentId = parentSocket.parentId;
+  }
+  return matrix;
 }
 
 /**
@@ -99,7 +204,7 @@ export function setWorldTransform(actor, worldTransform, world) {
 export function reparentActor(actor, newParentId, world) {
   const nextParent = newParentId || null;
   if (actor.parentId === nextParent) return { ok: true, changed: false };
-  if (nextParent && !world.getActor(nextParent)) {
+  if (nextParent && !world.getActor(nextParent) && !worldSocket(world, nextParent)) {
     return { ok: false, error: 'Parent actor not found' };
   }
   if (wouldCreateCycle(actor.id, nextParent, world)) {

@@ -13,12 +13,14 @@ import { HierarchyToolbar } from '../../ui/HierarchyToolbar.jsx';
 import { PanelSearch } from '../../ui/PanelSearch.jsx';
 import { buildCreationCategories } from '../creation/creationTools.js';
 import { loadCreationToolbarPrefs } from '../creation/creationToolbarPrefs.js';
+import { ASSET_DRAG_MIME } from '../../assets/assetCatalog.js';
 import {
   nestedOwnedMapActorsWithChildren,
   ownedMapActorKind,
   ownedMapActorsWithChildren,
   ownedMapHierarchyChildren,
   ownedMapHierarchyRoots,
+  ownedMapSocketChildren,
   visibleOwnedMapActorIds,
 } from './ownedMapHierarchy.js';
 
@@ -97,20 +99,39 @@ function socketMatchesQuery(socket, query) {
 function SocketRow({
   socket,
   depth,
+  childCount,
+  collapsed,
   selectedSocketId,
+  dropEdge,
   disabled,
   onSelectSocket,
   onRenameSocket,
   onContextMenu,
+  onToggle,
+  onDragOver,
+  onDragLeave,
+  onDrop,
 }) {
+  const hasChildren = childCount > 0;
   return (
     <div
       key={socket.id}
-      className={`bb-owned-map-hierarchy__row bb-list-drop-line${selectedSocketId === socket.id ? ' is-selected' : ''}`}
+      className={`bb-owned-map-hierarchy__row bb-list-drop-line${selectedSocketId === socket.id ? ' is-selected' : ''}${dropEdge ? ` ${listDropEdgeClass(dropEdge)}` : ''}`}
       style={{ paddingLeft: 4 + depth * 12 }}
       onContextMenu={(e) => onContextMenu?.(e, socket)}
+      onDragOver={(e) => onDragOver?.(e, socket)}
+      onDragLeave={(e) => onDragLeave?.(e, socket)}
+      onDrop={(e) => onDrop?.(e, socket)}
     >
-      <span className="bb-outliner-twist bb-content-category-twist">·</span>
+      <button
+        type="button"
+        className="bb-outliner-twist bb-content-category-twist"
+        disabled={disabled || !hasChildren}
+        aria-label={collapsed ? 'Expand' : 'Collapse'}
+        onClick={() => hasChildren && onToggle?.(socket.id)}
+      >
+        {hasChildren ? (collapsed ? '▸' : '▾') : '·'}
+      </button>
       <button
         type="button"
         className="bb-owned-map-hierarchy__node"
@@ -127,6 +148,70 @@ function SocketRow({
       </button>
     </div>
   );
+}
+
+function renderSocketBranch(world, socket, depth, props, out) {
+  const kids = ownedMapSocketChildren(world, socket.id);
+  const visibleKids = props.visibleIds
+    ? kids.filter((kid) => props.visibleIds.has(kid.id))
+    : kids;
+  const collapsed = props.searching ? false : props.collapsed.has(socket.id);
+  out.push(
+    <SocketRow
+      key={socket.id}
+      socket={socket}
+      depth={depth}
+      childCount={visibleKids.length}
+      collapsed={collapsed}
+      selectedSocketId={props.selectedSocketId}
+      dropEdge={props.dropTarget?.id === socket.id ? props.dropTarget.edge : null}
+      disabled={props.disabled}
+      onSelectSocket={props.onSelectSocket}
+      onRenameSocket={props.onRenameSocket}
+      onContextMenu={props.onSocketContextMenu}
+      onToggle={props.onToggle}
+      onDragOver={props.onSocketDragOver}
+      onDragLeave={props.onSocketDragLeave}
+      onDrop={props.onSocketDrop}
+    />,
+  );
+  if (collapsed) return;
+  for (const child of visibleKids) {
+    const nested = ownedMapHierarchyChildren(world, child.id);
+    const visibleNested = props.visibleIds
+      ? nested.filter((kid) => props.visibleIds.has(kid.id))
+      : nested;
+    const childSockets = (props.sockets || []).filter((entry) => (
+      entry.parentId === child.id && socketMatchesQuery(entry, props.query)
+    ));
+    const childCollapsed = props.searching ? false : props.collapsed.has(child.id);
+    out.push(
+      <HierarchyRow
+        key={child.id}
+        actor={child}
+        depth={depth + 1}
+        childCount={visibleNested.length + childSockets.length}
+        collapsed={childCollapsed}
+        selectedId={props.selectedId}
+        dropEdge={props.dropTarget?.id === child.id ? props.dropTarget.edge : null}
+        onSelect={props.onSelect}
+        onToggle={props.onToggle}
+        onContextMenu={props.onContextMenu}
+        onDragStart={props.onDragStart}
+        onDragOver={props.onDragOver}
+        onDragLeave={props.onDragLeave}
+        onDrop={props.onDrop}
+        onDragEnd={props.onDragEnd}
+        disabled={props.disabled}
+      />,
+    );
+    if (!childCollapsed) {
+      for (const nestedSocket of childSockets) {
+        renderSocketBranch(world, nestedSocket, depth + 2, props, out);
+      }
+      renderTree(world, child.id, depth + 2, props, out);
+    }
+  }
 }
 
 function renderTree(world, parentId, depth, props, out) {
@@ -165,18 +250,7 @@ function renderTree(world, parentId, depth, props, out) {
     );
     if (!collapsed) {
       for (const socket of childSockets) {
-        out.push(
-          <SocketRow
-            key={socket.id}
-            socket={socket}
-            depth={depth + 1}
-            selectedSocketId={props.selectedSocketId}
-            disabled={props.disabled}
-            onSelectSocket={props.onSelectSocket}
-            onRenameSocket={props.onRenameSocket}
-            onContextMenu={props.onSocketContextMenu}
-          />,
-        );
+        renderSocketBranch(world, socket, depth + 1, props, out);
       }
       renderTree(world, child.id, depth + 1, props, out);
     }
@@ -185,18 +259,7 @@ function renderTree(world, parentId, depth, props, out) {
     for (const socket of (props.sockets || []).filter((entry) => (
       !entry.parentId && socketMatchesQuery(entry, props.query)
     ))) {
-      out.push(
-        <SocketRow
-          key={socket.id}
-          socket={socket}
-          depth={0}
-          selectedSocketId={props.selectedSocketId}
-          disabled={props.disabled}
-          onSelectSocket={props.onSelectSocket}
-          onRenameSocket={props.onRenameSocket}
-          onContextMenu={props.onSocketContextMenu}
-        />,
-      );
+      renderSocketBranch(world, socket, 0, props, out);
     }
   }
   return out;
@@ -219,6 +282,7 @@ export function OwnedMapHierarchyPanel({
   onAddSocket = null,
   onRemoveSocket = null,
   onRenameSocket = null,
+  characterConstruction = false,
 }) {
   const { prompt, confirm } = useEditorDialogs();
   const { openFromEvent, openContextMenu } = useEditorContextMenu();
@@ -324,6 +388,51 @@ export function OwnedMapHierarchyPanel({
     }
     setDropTarget(null);
   }, [dropTarget, session, setCollapsed]);
+
+  const onSocketDragOver = useCallback((e, socket) => {
+    const hierarchy = dataTransferHasType(e.dataTransfer, [HIERARCHY_DRAG]);
+    const mesh = dataTransferHasType(e.dataTransfer, [ASSET_DRAG_MIME]);
+    if (!hierarchy && !mesh) return;
+    e.preventDefault();
+    e.stopPropagation();
+    setDropTarget({ id: socket.id, edge: LIST_DROP_INTO });
+  }, []);
+
+  const onSocketDragLeave = useCallback((e, socket) => {
+    clearListDropTargetOnLeave(e, () => {
+      setDropTarget((prev) => (prev?.id === socket.id ? null : prev));
+    });
+  }, []);
+
+  const onSocketDrop = useCallback((e, socket) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const dragId = e.dataTransfer.getData(HIERARCHY_DRAG);
+    if (dragId) {
+      session?.placeActor(dragId, { socketId: socket.id });
+    } else {
+      let payload = null;
+      try {
+        payload = JSON.parse(e.dataTransfer.getData(ASSET_DRAG_MIME) || 'null');
+      } catch {
+        payload = null;
+      }
+      const kind = payload?.kind || payload?.type;
+      if (kind === 'mesh' && payload?.id) {
+        session?.placeMeshAsset(
+          { id: payload.id, name: payload.name || 'Static Mesh' },
+          { x: 0, y: 0, z: 0 },
+          { parentId: socket.id, snapY: false },
+        );
+      }
+    }
+    setCollapsed((prev) => {
+      const next = new Set(prev);
+      next.delete(socket.id);
+      return next;
+    });
+    setDropTarget(null);
+  }, [session, setCollapsed]);
 
   const onDragEnd = useCallback(() => setDropTarget(null), []);
 
@@ -436,21 +545,42 @@ export function OwnedMapHierarchyPanel({
     if (disabled) return;
     const parentId = selected?.id || null;
     const rect = event.currentTarget.getBoundingClientRect();
-    const items = [
-      {
-        id: 'add-shape',
-        label: 'Shape',
-        submenu: ownedMapPrimitiveTools().map((tool) => ({
-          id: tool.id,
-          label: tool.label,
+    const items = characterConstruction
+      ? [
+        {
+          id: 'add-static-mesh',
+          label: 'Static Mesh',
           onSelect: () => {
-            const actor = session?.placePrimitive(tool.primitive, { parentId });
+            const actor = session?.placeUnassignedMesh?.({ skeletal: false, parentId });
             if (actor) revealParent(parentId);
             setQuery('');
           },
-        })),
-      },
-    ];
+        },
+        {
+          id: 'add-skeletal-mesh',
+          label: 'Skeletal Mesh',
+          onSelect: () => {
+            const actor = session?.placeUnassignedMesh?.({ skeletal: true, parentId });
+            if (actor) revealParent(parentId);
+            setQuery('');
+          },
+        },
+      ]
+      : [
+        {
+          id: 'add-shape',
+          label: 'Shape',
+          submenu: ownedMapPrimitiveTools().map((tool) => ({
+            id: tool.id,
+            label: tool.label,
+            onSelect: () => {
+              const actor = session?.placePrimitive(tool.primitive, { parentId });
+              if (actor) revealParent(parentId);
+              setQuery('');
+            },
+          })),
+        },
+      ];
     if (onAddSocket) {
       items.push({
         id: 'add-socket',
@@ -469,6 +599,7 @@ export function OwnedMapHierarchyPanel({
     });
   }, [
     disabled,
+    characterConstruction,
     onAddSocket,
     openContextMenu,
     revealParent,
@@ -504,6 +635,9 @@ export function OwnedMapHierarchyPanel({
       onDragLeave,
       onDrop,
       onDragEnd,
+      onSocketDragOver,
+      onSocketDragLeave,
+      onSocketDrop,
       dropTarget,
       collapsed,
       disabled,
@@ -523,7 +657,9 @@ export function OwnedMapHierarchyPanel({
       <div className="bb-owned-map-hierarchy__head">
         <HierarchyToolbar
           disabled={disabled}
-          addTitle={`Add a shape${onAddSocket ? ' or socket' : ''} under the selection or at the ${rootLabel} root`}
+          addTitle={characterConstruction
+            ? `Add a mesh or socket under the selection or at the ${rootLabel} root`
+            : `Add a shape${onAddSocket ? ' or socket' : ''} under the selection or at the ${rootLabel} root`}
           onAdd={openAddMenu}
           groupLabel="Folder"
           groupTitle="Add a folder under the selection or at the root"

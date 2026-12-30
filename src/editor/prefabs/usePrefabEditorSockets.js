@@ -3,16 +3,15 @@ import {
   clonePrefabSockets,
   createPrefabSocket,
 } from '../../prefabs/prefabSockets.js';
-import { notePrefabSocketEdit } from './prefabEditorUndo.js';
 
 /**
- * Prefab Editor socket draft: add, rename, move, delete, and undo snapshots.
+ * Prefab Editor socket draft: add, rename, move, delete through the owned-map
+ * HistoryStack so actor and socket edits share one undo order.
  */
 export function usePrefabEditorSockets({
   sockets,
   setSockets,
   setSelectedSocketId,
-  undoRef,
   refreshUndoFlags,
   session,
   prompt,
@@ -22,15 +21,12 @@ export function usePrefabEditorSockets({
     socketsRef.current = sockets;
   }, [sockets]);
 
-  const commitSockets = useCallback((next, { record = true } = {}) => {
+  const commitSockets = useCallback((next) => {
     const normalized = clonePrefabSockets(next);
-    const prev = socketsRef.current;
-    if (record && JSON.stringify(prev) !== JSON.stringify(normalized)) {
-      notePrefabSocketEdit(undoRef.current, prev, normalized);
-      refreshUndoFlags();
-    }
-    setSockets(normalized);
-  }, [refreshUndoFlags, setSockets, undoRef]);
+    session?.commitSockets?.(normalized);
+    setSockets(clonePrefabSockets(session?.world?.sockets || normalized));
+    refreshUndoFlags?.();
+  }, [refreshUndoFlags, session, setSockets]);
 
   const selectSocket = useCallback((id) => {
     setSelectedSocketId(id || null);
@@ -49,9 +45,11 @@ export function usePrefabEditorSockets({
 
   const removeSocket = useCallback((id) => {
     if (!id) return;
-    commitSockets((socketsRef.current || []).filter((socket) => socket.id !== id));
+    session?.removeSocket?.(id);
+    setSockets(clonePrefabSockets(session?.world?.sockets || []));
     setSelectedSocketId((prev) => (prev === id ? null : prev));
-  }, [commitSockets, setSelectedSocketId]);
+    refreshUndoFlags?.();
+  }, [refreshUndoFlags, session, setSelectedSocketId, setSockets]);
 
   const renameSocket = useCallback(async (id) => {
     const current = (socketsRef.current || []).find((socket) => socket.id === id);

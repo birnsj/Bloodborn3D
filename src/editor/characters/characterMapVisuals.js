@@ -1,37 +1,83 @@
 /**
- * Draw owned character-map actors in the Characters preview scene (meters).
+ * Draw owned character-map actors and sockets in the Characters preview (meters).
  * Pawn / ragdoll stay in DefaultPawnCylinderPreview.
  */
 import * as THREE from 'three';
-import { toMeters } from '../../core/units.js';
 import { cloneLoadedMesh } from '../../runtime/meshLoader.js';
 import { createParticleEmitterVisual } from '../../runtime/particles/createParticleEmitterVisual.js';
 import { disposeObjectTree } from '../../runtime/gpuResources.js';
+import {
+  actorMeshId,
+  actorParticleId,
+  applyLocalPose,
+  createUnassignedMeshHelper,
+  nestLocalNodes,
+} from '../../runtime/play/characterPrefabHierarchy.js';
 
-function actorMeshId(actor) {
-  const mesh = actor.components?.find?.((c) => c.type === 'StaticMesh')
-    || actor.getComponent?.('StaticMesh');
-  return mesh?.assetId || null;
-}
-
-function actorParticleId(actor) {
-  const particle = actor.components?.find?.((c) => c.type === 'ParticleEmitter')
-    || actor.getComponent?.('ParticleEmitter');
-  return particle?.particleAssetId || null;
-}
-
-function applyActorPose(object, actor) {
-  const t = actor.transform || {};
-  const p = t.position || {};
-  const r = t.rotation || {};
-  const s = t.scale || {};
-  object.position.set(toMeters(p.x || 0), toMeters(p.y || 0), toMeters(p.z || 0));
-  object.rotation.set(
-    THREE.MathUtils.degToRad(r.x || 0),
-    THREE.MathUtils.degToRad(r.y || 0),
-    THREE.MathUtils.degToRad(r.z || 0),
-  );
-  object.scale.set(s.x ?? 1, s.y ?? 1, s.z ?? 1);
+async function ensureActorContents(node, actor, { getMeshUrl, getParticleDefinition, resolveTextureUrl }, token, generation) {
+  const meshId = actorMeshId(actor);
+  const particleId = actorParticleId(actor);
+  if (
+    node.userData.prefabContentsReady
+    && node.userData.meshAssetId === meshId
+    && node.userData.particleAssetId === particleId
+  ) {
+    return true;
+  }
+  for (const child of [...node.children]) {
+    child.userData.disposeVisual?.();
+    disposeObjectTree(child);
+    node.remove(child);
+  }
+  node.userData.disposeVisual?.();
+  node.userData.disposeVisual = null;
+  node.userData.prefabContentsReady = false;
+  node.userData.meshAssetId = meshId;
+  node.userData.particleAssetId = particleId;
+  node.userData.bbCharacterPrefabMesh = Boolean(meshId || actor.getComponent?.('StaticMesh')
+    || actor.components?.some?.((c) => c.type === 'StaticMesh'));
+  node.userData.bbCharacterPrefabFx = Boolean(particleId);
+  const stale = () => {
+    node.userData.prefabContentsReady = false;
+    node.userData.meshAssetId = undefined;
+    node.userData.particleAssetId = undefined;
+  };
+  if (meshId && getMeshUrl) {
+    const url = getMeshUrl(meshId);
+    const clone = url ? await cloneLoadedMesh(url) : null;
+    if (token !== generation) {
+      if (clone?.root) disposeObjectTree(clone.root);
+      stale();
+      return false;
+    }
+    if (clone?.root) node.add(clone.root);
+    else node.add(createUnassignedMeshHelper());
+  } else if (particleId && getParticleDefinition) {
+    const def = await getParticleDefinition(particleId);
+    if (token !== generation) {
+      stale();
+      return false;
+    }
+    if (def) {
+      const visual = await createParticleEmitterVisual(def, {
+        resolveTextureUrl,
+        editMode: true,
+      });
+      if (token !== generation) {
+        visual?.dispose?.();
+        stale();
+        return false;
+      }
+      if (visual?.root) {
+        node.add(visual.root);
+        node.userData.disposeVisual = visual.dispose;
+      }
+    }
+  } else {
+    node.add(createUnassignedMeshHelper());
+  }
+  node.userData.prefabContentsReady = true;
+  return true;
 }
 
 export function createCharacterMapVisuals() {
@@ -41,65 +87,69 @@ export function createCharacterMapVisuals() {
 
   return {
     root,
-    async sync({ world, getMeshUrl, getParticleDefinition, resolveTextureUrl }) {
+    async sync({
+      world,
+      sockets = [],
+      getMeshUrl,
+      getParticleDefinition,
+      resolveTextureUrl,
+    }) {
       const token = ++generation;
       const keep = new Set();
+      const nodes = new Map();
       const actors = world?.actors || [];
       for (const actor of actors) {
         keep.add(actor.id);
-        let node = root.getObjectByName(actor.id);
+        let node = nodes.get(actor.id) || root.getObjectByName(actor.id);
         if (!node) {
           node = new THREE.Group();
           node.name = actor.id;
-          root.add(node);
-          const meshId = actorMeshId(actor);
-          const particleId = actorParticleId(actor);
-          if (meshId && getMeshUrl) {
-            const url = getMeshUrl(meshId);
-            const clone = url ? await cloneLoadedMesh(url) : null;
-            if (token !== generation) return;
-            if (clone) node.add(clone);
-          } else if (particleId && getParticleDefinition) {
-            const def = await getParticleDefinition(particleId);
-            if (token !== generation) return;
-            if (def) {
-              const visual = await createParticleEmitterVisual(def, {
-                resolveTextureUrl,
-                editMode: true,
-              });
-              if (token !== generation) {
-                visual?.dispose?.();
-                return;
-              }
-              if (visual?.root) {
-                node.add(visual.root);
-                node.userData.disposeVisual = visual.dispose;
-              }
-            }
-          } else {
-            const helper = new THREE.Mesh(
-              new THREE.BoxGeometry(0.4, 0.4, 0.4),
-              new THREE.MeshStandardMaterial({ color: 0x88aacc, transparent: true, opacity: 0.55 }),
-            );
-            node.add(helper);
-          }
+          node.userData.bbCharacterPrefabNode = true;
         }
-        applyActorPose(node, actor);
+        const ok = await ensureActorContents(
+          node,
+          actor,
+          { getMeshUrl, getParticleDefinition, resolveTextureUrl },
+          token,
+          generation,
+        );
+        if (!ok) return;
+        applyLocalPose(node, actor.transform);
+        nodes.set(actor.id, node);
       }
-      for (const child of [...root.children]) {
-        if (keep.has(child.name)) continue;
-        child.userData.disposeVisual?.();
-        disposeObjectTree(child);
-        root.remove(child);
+      for (const socket of sockets || []) {
+        keep.add(socket.id);
+        let node = root.getObjectByName(socket.id) || nodes.get(socket.id);
+        if (!node) {
+          node = new THREE.Group();
+          node.name = socket.id;
+          const helper = new THREE.AxesHelper(0.12);
+          node.add(helper);
+          node.userData.bbCharacterPrefabSocket = true;
+          node.userData.bbCharacterPrefabNode = true;
+        }
+        applyLocalPose(node, socket);
+        nodes.set(socket.id, node);
       }
+      nestLocalNodes(root, nodes, [...actors, ...(sockets || [])]);
+      prunePrefabNodes(root, keep);
     },
     dispose() {
       generation += 1;
-      for (const child of [...root.children]) {
-        child.userData.disposeVisual?.();
-        disposeObjectTree(child);
-        root.remove(child);
-      }
+      prunePrefabNodes(root, new Set());
     },
   };
+}
+
+function prunePrefabNodes(node, keep) {
+  for (const child of [...node.children]) {
+    if (child.userData?.bbCharacterPrefabNode && keep.has(child.name)) {
+      prunePrefabNodes(child, keep);
+      continue;
+    }
+    if (!child.userData?.bbCharacterPrefabNode) continue;
+    child.userData.disposeVisual?.();
+    disposeObjectTree(child);
+    node.remove(child);
+  }
 }

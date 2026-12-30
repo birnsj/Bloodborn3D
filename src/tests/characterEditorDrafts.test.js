@@ -15,6 +15,10 @@ vi.mock('../io/charactersClient.js', () => ({
 }));
 vi.mock('../characters/characterPrefab.js', () => ({
   levelDataFromPrefab: (prefab) => ({ schemaVersion: 2, name: prefab.name, actors: [] }),
+  characterPrefabEditState: (prefab) => ({
+    level: { schemaVersion: 2, name: prefab.name, actors: [] },
+    sockets: [],
+  }),
   prefabFromWorld: () => ({}),
 }));
 vi.mock('../editor/EditorContext.jsx', () => ({ useEditor: () => ({ levelName: 'Level' }) }));
