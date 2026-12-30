@@ -36,7 +36,7 @@ Run these in Sky Works on a skybox with a sky scene, then in the Prefab Editor.
 
 1. The view opens as one perspective pane and shows the scene's actors.
 2. Sky Works also shows the draft sky, clouds when set, the two look spheres and the wire dome. Changing rotation or exposure updates that sky.
-3. Pan, fly with WASD, and switch the pane layout. The layout mode change applies in this view.
+3. Pan, fly with WASD, and switch the pane layout. The layout mode change applies in this view. With Camera Damping at 0, middle-mouse pan and Ctrl-orbit stop when the mouse stops. A nonzero Camera Damping value coasts pan and orbit. Zoom does not coast.
 4. Drag a mesh over the view: the highlight and placement ghost appear. Drag away: both clear.
 5. Drop a mesh, a prefab and a particle FX. Each lands under the cursor and appears in the hierarchy.
 6. Drop a material. Nothing is placed.

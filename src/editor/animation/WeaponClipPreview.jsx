@@ -8,6 +8,7 @@ import {
   WEAPON_ANIM_ROOT_NAME,
 } from '../../runtime/play/equippedWeaponVisuals.js';
 import { animationDocToThreeClip } from './clipThreeBridge.js';
+import { applyLiveEditorOrbitDamping } from '../editorSettingsPrefs.js';
 
 function addLookOnlySocketHelpers(actorsRoot, sockets) {
   const helpers = [];
@@ -91,7 +92,6 @@ export function WeaponClipPreview({
       camera.far = 20;
       camera.updateProjectionMatrix();
       controls = new OrbitControls(camera, canvas);
-      controls.enableDamping = true;
 
       const root = new THREE.Group();
       root.name = 'weapon-preview-root';
@@ -148,6 +148,7 @@ export function WeaponClipPreview({
         }
         if (mixer && live.playing) mixer.update(dt);
         if (action && live.onPlaybackTime) live.onPlaybackTime(action.time);
+        applyLiveEditorOrbitDamping(controls);
         controls.update();
         view.renderer.render(view.scene, camera);
       };

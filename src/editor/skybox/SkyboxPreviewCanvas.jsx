@@ -62,7 +62,6 @@ export function SkyboxPreviewCanvas({ definition }) {
     const { renderer } = preview;
 
     const controls = new OrbitControls(camera, renderer.domElement);
-    controls.enableDamping = true;
     controls.target.set(0, 0, 0);
     controls.update();
     preview.own(controls);

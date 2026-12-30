@@ -239,7 +239,6 @@ export function DefaultPawnCylinderPreview({
     camera.position.set(2.2, 1.4, -2.8);
 
     const controls = new OrbitControls(camera, canvas);
-    controls.enableDamping = true;
 
     const transform = new TransformControls(camera, canvas);
     transform.setMode('translate');

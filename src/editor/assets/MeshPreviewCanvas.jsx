@@ -13,6 +13,7 @@ import { applyAssetPivotDragDelta } from '../../rules/assetPivotPreview.js';
 import { applyPreviewSky, applySkyLights, setPreviewSkyRotation } from '../../runtime/previewSky.js';
 import { DEFAULT_PREVIEW_SKY, PREVIEW_SHAPES, isPreviewSkyNone } from '../materials/previewDisplayOptions.js';
 import { attachPreviewLevelCamera } from '../preview/previewLevelCamera.js';
+import { applyLiveEditorOrbitDamping } from '../editorSettingsPrefs.js';
 import { attachPreviewScaleMarks } from '../preview/previewScaleMarksHost.js';
 import { createPreviewHost } from '../preview/previewHost.js';
 import {
@@ -145,7 +146,6 @@ export const MeshPreviewCanvas = forwardRef(function MeshPreviewCanvas({
     camera.position.set(1.8, 1.4, 2.2);
 
     const controls = new OrbitControls(camera, canvas);
-    controls.enableDamping = true;
     controls.target.set(0, 0.4, 0);
     const levelCam = attachPreviewLevelCamera({
       camera,
@@ -383,6 +383,7 @@ export const MeshPreviewCanvas = forwardRef(function MeshPreviewCanvas({
         if (preview.disposed) throw new Error('Mesh preview was closed');
         if (!root) throw new Error('Mesh is still loading');
 
+        applyLiveEditorOrbitDamping(controls);
         controls.update();
         const prevGrid = grid.visible;
         const prevOrigin = originMarker.visible;
@@ -461,6 +462,7 @@ export const MeshPreviewCanvas = forwardRef(function MeshPreviewCanvas({
     preview.loop((dt) => {
       syncPivotVisual();
       levelCam.update(dt);
+      applyLiveEditorOrbitDamping(controls);
       controls.update();
       renderer.render(scene, camera);
       levelCam.renderOverlay();
@@ -574,7 +576,6 @@ export const MaterialPreviewCanvas = forwardRef(function MaterialPreviewCanvas({
     camera.position.set(1.55, 0.85, 1.85);
 
     const controls = new OrbitControls(camera, canvas);
-    controls.enableDamping = true;
     controls.enablePan = false;
     controls.minDistance = 1.2;
     controls.maxDistance = 4;
@@ -727,6 +728,7 @@ export const MaterialPreviewCanvas = forwardRef(function MaterialPreviewCanvas({
       if (previewShape !== 'plane') {
         mesh.rotation.y += 0.006;
       }
+      applyLiveEditorOrbitDamping(controls);
       controls.update();
       renderer.render(scene, camera);
     });
@@ -752,6 +754,7 @@ export const MaterialPreviewCanvas = forwardRef(function MaterialPreviewCanvas({
         const prevPR = renderer.getPixelRatio();
 
         try {
+          applyLiveEditorOrbitDamping(controls);
           controls.update();
           // Keep the user's view angle, but dolly in and render square so the
           // sphere fills the thumb (wide detail preview left too much padding).
@@ -785,6 +788,7 @@ export const MaterialPreviewCanvas = forwardRef(function MaterialPreviewCanvas({
           controls.target.copy(prevTarget);
           camera.aspect = prevAspect;
           camera.updateProjectionMatrix();
+          applyLiveEditorOrbitDamping(controls);
           controls.update();
           renderer.setPixelRatio(prevPR);
           renderer.setSize(prevSize.x, prevSize.y, false);

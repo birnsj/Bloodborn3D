@@ -1639,15 +1639,15 @@ export const HELP_CONTENT = {
   },
   'settings.camera': {
     title: 'Camera Feel',
-    body: 'Orbit speed, wheel zoom, middle-mouse measure (units in Settings), Shift+middle-mouse pan (default fast), free-fly look/speed/boost, LMB+RMB move (strafe/up-down at fly speed; freelook pauses), and Invert Y. Orbit stops when you release — no after-drift.',
+    body: 'Orbit speed, Camera Damping, wheel zoom, middle-mouse measure (units in Settings), Shift+middle-mouse pan (default fast), free-fly look/speed/boost, LMB+RMB move (strafe/up-down at fly speed; freelook pauses), and Invert Y. Camera Damping 0 stops orbit and pan when you release. Zoom does not coast.',
   },
   'settings.appearance': {
     title: 'Appearance',
-    body: 'UI scale (chrome only, not browser zoom), Asset Viewer grid/list preference, Creation toolbox dock/scale, Preview view lag for Avatars / Motion Shop / Meshy orbit (Minimal = no after-drag coast), Open floating windows already tabbed (Texture / Material / Image Editor; Layers always floats), and Show notice dialogs (off keeps Notices on the status bar only). View → Theme switches chrome colors.',
+    body: 'UI scale (chrome only, not browser zoom), Asset Viewer grid/list preference, Creation toolbox dock/scale, Open floating windows already tabbed (Texture / Material / Image Editor; Layers always floats), and Show notice dialogs (off keeps Notices on the status bar only). View → Theme switches chrome colors.',
   },
-  'settings.previewOrbitLag': {
-    title: 'Preview view lag',
-    body: 'How much Avatars, Motion Shop, and Meshy 3D preview cameras keep drifting after you release orbit. Minimal (0) stops immediately; higher values feel floatier.',
+  'settings.cameraDamping': {
+    title: 'Camera Damping',
+    body: 'How much editor 3D cameras keep drifting after you release orbit or pan. 0 stops immediately; higher values feel floatier. Zoom does not coast. Play cameras are unchanged.',
   },
   'menu.play': {
     title: 'Play In Editor',

@@ -5,9 +5,6 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { cloneLoadedMesh, loadGltfScene } from '../../runtime/meshLoader.js';
 import { disposeObjectTree } from '../../runtime/gpuResources.js';
 import { characterHeightOverridesFromSettings } from '../../core/characterHeightPresets.js';
-import {
-  orbitDampingFromFloatiness,
-} from '../editorSettingsPrefs.js';
 import { useEditor } from '../EditorContext.jsx';
 import { useEditorSettings } from '../EditorSettingsContext.jsx';
 import { createPreviewGridHelper } from '../../runtime/previewGrid.js';
@@ -217,8 +214,6 @@ export function MeshyModelPreview({
 
   const gridSize = gridSizeProp ?? editorGridSize ?? 25;
   const { settings: editorSettings } = useEditorSettings();
-  const previewOrbitLagRef = useRef(editorSettings.previewOrbitLag ?? 0);
-  previewOrbitLagRef.current = editorSettings.previewOrbitLag ?? 0;
   const classicOrbitRef = useRef(Boolean(classicOrbit));
   useEffect(() => {
     classicOrbitRef.current = Boolean(classicOrbit);
@@ -443,11 +438,6 @@ export function MeshyModelPreview({
     camera.position.set(1.8, 1.4, 2.2);
 
     const controls = new OrbitControls(camera, canvas);
-    {
-      const damp = orbitDampingFromFloatiness(previewOrbitLagRef.current);
-      controls.enableDamping = damp.enableDamping;
-      controls.dampingFactor = damp.dampingFactor;
-    }
     controls.target.set(0, 0.4, 0);
     // Level-like by default; bar Orbit checkbox switches to classic LMB orbit.
     const rig = createPreviewCameraRig({
@@ -971,9 +961,6 @@ export function MeshyModelPreview({
         rotation: skyRotationRef.current,
         light: lightRef.current,
       });
-      const damp = orbitDampingFromFloatiness(previewOrbitLagRef.current);
-      controls.enableDamping = damp.enableDamping;
-      controls.dampingFactor = damp.dampingFactor;
       const dt = clock.getDelta();
       if (ragdoll) {
         if (footPlant) {

@@ -4,6 +4,7 @@ import {
   DEFAULT_EDITOR_SETTINGS,
   hexToColorInt,
   normalizeHexColor,
+  applyOrbitDampingFromFloatiness,
   orbitDampingFromFloatiness,
   viewportColorsFromSettings,
 } from '../editor/editorSettingsPrefs.js';
@@ -36,18 +37,25 @@ describe('editorSettingsPrefs', () => {
     expect(orbitDampingFromFloatiness(0).enableDamping).toBe(false);
   });
 
+  it('applies floatiness 0 as damping off on OrbitControls', () => {
+    const controls = { enableDamping: true, dampingFactor: 0.2 };
+    applyOrbitDampingFromFloatiness(controls, 0);
+    expect(controls.enableDamping).toBe(false);
+    applyOrbitDampingFromFloatiness(controls, 40);
+    expect(controls.enableDamping).toBe(true);
+    expect(controls.dampingFactor).toBe(orbitDampingFromFloatiness(40).dampingFactor);
+  });
+
   it('uses snappy cameras by default (no orbit float)', () => {
     expect(DEFAULT_EDITOR_SETTINGS.cameraOrbitFloatiness).toBe(0);
     expect(orbitDampingFromFloatiness(DEFAULT_EDITOR_SETTINGS.cameraOrbitFloatiness).enableDamping)
       .toBe(false);
   });
 
-  it('defaults preview view lag to Minimal (snappy Characters / Meshy orbit)', () => {
-    expect(DEFAULT_EDITOR_SETTINGS.previewOrbitLag).toBe(0);
-    expect(orbitDampingFromFloatiness(DEFAULT_EDITOR_SETTINGS.previewOrbitLag).enableDamping)
-      .toBe(false);
-    expect(clampEditorSettings({ previewOrbitLag: 250 }).previewOrbitLag).toBe(100);
-    expect(clampEditorSettings({ previewOrbitLag: -3 }).previewOrbitLag).toBe(0);
+  it('drops retired previewOrbitLag and keeps Camera Damping clamped', () => {
+    expect(DEFAULT_EDITOR_SETTINGS.previewOrbitLag).toBeUndefined();
+    expect(clampEditorSettings({ previewOrbitLag: 40 }).previewOrbitLag).toBeUndefined();
+    expect(clampEditorSettings({ cameraOrbitFloatiness: 250 }).cameraOrbitFloatiness).toBe(100);
     expect(DEFAULT_EDITOR_SETTINGS.openAlreadyTabbed).toBe(false);
     expect(clampEditorSettings({}).openAlreadyTabbed).toBe(false);
     expect(clampEditorSettings({ openAlreadyTabbed: false }).openAlreadyTabbed).toBe(false);

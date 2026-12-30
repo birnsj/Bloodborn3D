@@ -237,7 +237,6 @@ export function OwnedMapViewport({
 
       const home = ownedMapHomePose('perspective');
       controls = new OrbitControls(view.camera, canvas);
-      controls.enableDamping = true;
       controls.target.set(home.target[0], home.target[1], home.target[2]);
       view.camera.position.set(home.position[0], home.position[1], home.position[2]);
       controls.update();

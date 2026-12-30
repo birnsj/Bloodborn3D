@@ -80,6 +80,7 @@ export function useViewportEditorSync({
     editorSettings.cameraOrbitSpeed,
     editorSettings.cameraOrbitZoomSpeed,
     editorSettings.cameraOrbitPanSpeed,
+    editorSettings.cameraOrbitFloatiness,
     viewportPrefs.activePaneId,
     viewportPrefs.panes,
   ]);

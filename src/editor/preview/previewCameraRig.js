@@ -10,6 +10,7 @@
  * `rig.camera` for whatever needs the live (active pane) camera.
  */
 
+import { applyLiveEditorOrbitDamping } from '../editorSettingsPrefs.js';
 import { createPreviewMultiViewportHost } from './attachPreviewMultiViewport.js';
 import { attachPreviewLevelCamera, configurePreviewOrbitClassic } from './previewLevelCamera.js';
 
@@ -43,6 +44,9 @@ export function createPreviewCameraRig({
   transform,
   controlsOnly = false,
 }) {
+  const applyHostDamping = () => {
+    applyLiveEditorOrbitDamping(controls);
+  };
   let current = camera;
   let previewCam = null;
   let classicOrbitOn = null;
@@ -92,6 +96,7 @@ export function createPreviewCameraRig({
   });
 
   bind(classicWanted());
+  applyHostDamping();
 
   const onPointerDown = (e) => host.onPointerDown(e, canvas);
   canvas.addEventListener('pointerdown', onPointerDown);
@@ -99,6 +104,9 @@ export function createPreviewCameraRig({
   const api = {
     /** Live camera: the active pane's in multi-pane prefs, otherwise the setup camera. */
     get camera() { return current; },
+
+    /** Shared OrbitControls for this preview. */
+    get controls() { return controls; },
 
     /** Multi-pane host (pointer NDC, per-pane cameras) for placement drops. */
     get host() { return host; },
@@ -124,6 +132,7 @@ export function createPreviewCameraRig({
         bind(classicWanted());
       }
       if (!controlsOnly) previewCam?.update(dt);
+      applyHostDamping();
       controls.update();
     },
 

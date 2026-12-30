@@ -416,22 +416,6 @@ export function EditorSettingsDialog({ open, onClose }) {
                   ]}
                   onChange={(v) => patch({ contentViewMode: v })}
                 />
-                <RangeRow
-                  searchQuery={appearanceQuery}
-                  label="Preview view lag"
-                  hint="Orbit coast after drag in Characters, Animation, and Meshy 3D previews. Minimal = stops when you release."
-                  keywords="orbit lag preview"
-                  min={0}
-                  max={100}
-                  step={1}
-                  value={settings.previewOrbitLag}
-                  display={
-                    settings.previewOrbitLag <= 0
-                      ? 'Minimal'
-                      : `${settings.previewOrbitLag}%`
-                  }
-                  onChange={(v) => patchSettings({ previewOrbitLag: v })}
-                />
                 <CheckRow
                   searchQuery={appearanceQuery}
                   label="Open floating windows already tabbed"
@@ -767,7 +751,7 @@ export function EditorSettingsDialog({ open, onClose }) {
                 <RangeRow
                   searchQuery={cameraQuery}
                   label="Orbit speed"
-                  hint="How fast RMB orbit turns. Orbit stops when you release — no after-drift."
+                  hint="How fast orbit turns."
                   min={0.25}
                   max={4}
                   step={0.05}
@@ -775,6 +759,24 @@ export function EditorSettingsDialog({ open, onClose }) {
                   display={settings.cameraOrbitSpeed.toFixed(2)}
                   onChange={(v) => patchSettings({ cameraOrbitSpeed: v })}
                 />
+                <div {...helpProps('settings.cameraDamping')}>
+                  <RangeRow
+                    searchQuery={cameraQuery}
+                    label="Camera Damping"
+                    hint="Coast after orbit and pan in editor 3D views. 0 stops when you release. Zoom does not coast."
+                    keywords="damping floatiness lag coast inertia preview"
+                    min={0}
+                    max={100}
+                    step={1}
+                    value={settings.cameraOrbitFloatiness}
+                    display={
+                      settings.cameraOrbitFloatiness <= 0
+                        ? '0'
+                        : `${settings.cameraOrbitFloatiness}%`
+                    }
+                    onChange={(v) => patchSettings({ cameraOrbitFloatiness: v })}
+                  />
+                </div>
                 <RangeRow
                   searchQuery={cameraQuery}
                   label="Zoom speed"

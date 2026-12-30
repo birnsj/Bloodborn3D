@@ -13,7 +13,11 @@ import {
   readPanePose,
   snapOffsetToIsometric,
 } from './viewportCameras.js';
-import { viewportColorsFromSettings } from '../editorSettingsPrefs.js';
+import {
+  applyOrbitDampingFromFloatiness,
+  liveCameraOrbitFloatiness,
+  viewportColorsFromSettings,
+} from '../editorSettingsPrefs.js';
 import * as THREE from 'three';
 
 /** Push editor color + subtract-fill opacity + light-icon size into the live runtime. */
@@ -34,7 +38,7 @@ export function applyEditorViewportLook(runtime, settings) {
 
 /**
  * Bind OrbitControls to the active pane camera.
- * Damping stays off so orbit/pan stop when the mouse stops (no after-drift).
+ * Camera Damping comes from the shared editor setting (0 stops with the mouse).
  * Do not touch controls.state / internal deltas here — this runs on pane/settings
  * sync and must not abort an in-progress drag.
  *
@@ -53,7 +57,10 @@ export function configureOrbitForPane(controls, pane, settings = null, opts = {}
   controls.enablePan = true;
   controls.enableZoom = true;
   controls.screenSpacePanning = true;
-  controls.enableDamping = false;
+  applyOrbitDampingFromFloatiness(
+    controls,
+    settings?.cameraOrbitFloatiness ?? liveCameraOrbitFloatiness(),
+  );
   controls.mouseButtons = {
     LEFT: -1,
     MIDDLE: -1,

@@ -26,7 +26,7 @@ export { characterHeightOverridesFromSettings } from '../core/characterHeightPre
 const STORAGE_KEY = 'bloodbound.editor.settings.v1';
 const USER_DEFAULTS_KEY = 'bloodbound.editor.settings.defaults.v1';
 /** Bump to force one-shot migrations on existing installs. */
-export const EDITOR_SETTINGS_SCHEMA = 9;
+export const EDITOR_SETTINGS_SCHEMA = 10;
 
 /** Allowed rotation snap steps (degrees) when grid snap is on. */
 export const ROTATION_SNAP_INCREMENTS = [1, 5, 15, 30, 45, 90];
@@ -36,7 +36,7 @@ export const SCALE_SNAP_INCREMENTS = [0.05, 0.1, 0.25, 0.5, 1];
 /** Factory defaults — snappy cameras (no orbit float). */
 export const DEFAULT_EDITOR_SETTINGS = {
   settingsSchema: EDITOR_SETTINGS_SCHEMA,
-  /** 0 = snappy (no inertia); 100 = very floaty coast after orbit drag. */
+  /** 0 = snappy (no inertia); 100 = very floaty coast after orbit / pan. */
   cameraOrbitFloatiness: 0,
   /** OrbitControls.rotateSpeed multiplier. */
   cameraOrbitSpeed: 1,
@@ -108,12 +108,6 @@ export const DEFAULT_EDITOR_SETTINGS = {
   lightIconSize: 28,
   /** Which helpers Game View (G) hides. Defaults hide every listed helper. */
   gameViewHide: { ...DEFAULT_GAME_VIEW_HIDE },
-
-  /**
-   * Orbit coast on Characters / Animation / Meshy (and similar) 3D previews.
-   * 0 = Minimal (snappy, no after-drag lag); 100 = very floaty.
-   */
-  previewOrbitLag: 0,
 
   /**
    * When false (default), Texture / Material / Image Editor open as floating windows.
@@ -297,10 +291,7 @@ export function clampEditorSettings(partial = {}) {
     ? Math.min(LIGHT_ICON_SIZE_RANGE.max, Math.max(LIGHT_ICON_SIZE_RANGE.min, Math.round(lightIconSize)))
     : DEFAULT_EDITOR_SETTINGS.lightIconSize;
 
-  const previewLag = Number(next.previewOrbitLag);
-  next.previewOrbitLag = Number.isFinite(previewLag)
-    ? Math.min(100, Math.max(0, Math.round(previewLag)))
-    : DEFAULT_EDITOR_SETTINGS.previewOrbitLag;
+  delete next.previewOrbitLag;
 
   // Missing key (older saves) follows the factory default: docked beside Viewport.
   next.openAlreadyTabbed = next.openAlreadyTabbed == null
@@ -347,6 +338,34 @@ export function orbitDampingFromFloatiness(floatiness) {
   return { enableDamping: true, dampingFactor };
 }
 
+/** Apply Level orbit floatiness onto OrbitControls. Zero turns damping off. */
+export function applyOrbitDampingFromFloatiness(controls, floatiness) {
+  if (!controls) return;
+  const damp = orbitDampingFromFloatiness(floatiness);
+  controls.enableDamping = damp.enableDamping;
+  controls.dampingFactor = damp.dampingFactor;
+}
+
+function clampDampingPercent(value, fallback = 0) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(100, Math.max(0, Math.round(n)));
+}
+
+/**
+ * Schema 10: one Camera Damping value. Keep a nonzero `cameraOrbitFloatiness`;
+ * otherwise copy the retired Preview view lag (`previewOrbitLag`).
+ * Schema 2 still clears leftover floatiness on installs older than that bump.
+ */
+export function consolidateCameraDamping(parsed = {}, prevSchema = 1) {
+  const schema = Number(prevSchema) || 1;
+  const floatiness = schema < 2
+    ? 0
+    : clampDampingPercent(parsed.cameraOrbitFloatiness, 0);
+  if (floatiness > 0) return floatiness;
+  return clampDampingPercent(parsed.previewOrbitLag, 0);
+}
+
 /** SceneView-friendly color ints from settings. */
 export function viewportColorsFromSettings(settings) {
   const s = clampEditorSettings(settings || {});
@@ -359,12 +378,86 @@ export function viewportColorsFromSettings(settings) {
   };
 }
 
+/** Live copy of editor settings so viewports can read Camera Damping without localStorage each frame. */
+let liveEditorSettings = null;
+
+function rememberLiveEditorSettings(settings) {
+  liveEditorSettings = settings;
+  return settings;
+}
+
+/** Current editor settings. Loads once if nothing has been saved yet this session. */
+export function peekLiveEditorSettings() {
+  if (!liveEditorSettings) liveEditorSettings = loadEditorSettings();
+  return liveEditorSettings;
+}
+
+/** Shared Camera Damping (0–100) for every interactive editor 3D viewport. */
+export function liveCameraOrbitFloatiness() {
+  return peekLiveEditorSettings().cameraOrbitFloatiness ?? 0;
+}
+
+/** Apply the live Camera Damping setting onto OrbitControls. */
+export function applyLiveEditorOrbitDamping(controls) {
+  applyOrbitDampingFromFloatiness(controls, liveCameraOrbitFloatiness());
+}
+
+function migrateLoadedEditorSettings(parsed) {
+  const loaded = clampEditorSettings(parsed);
+  const prevSchema = Number(parsed?.settingsSchema) || 1;
+  if (prevSchema >= EDITOR_SETTINGS_SCHEMA) {
+    return loaded;
+  }
+  const statureToEye = (value, fallbackEye) => {
+    if (prevSchema >= 9) return value;
+    return eyeHeightFromStatureMeters(value, fallbackEye);
+  };
+  const migrated = clampEditorSettings({
+    ...loaded,
+    cameraOrbitFloatiness: consolidateCameraDamping(parsed, prevSchema),
+    // Schema 3: faster middle-mouse pan + fly look (only if still at old factory 1).
+    cameraOrbitPanSpeed:
+      prevSchema < 3 && Number(parsed.cameraOrbitPanSpeed) === 1
+        ? DEFAULT_EDITOR_SETTINGS.cameraOrbitPanSpeed
+        : loaded.cameraOrbitPanSpeed,
+    cameraFlyLookSensitivity:
+      prevSchema < 3 && Number(parsed.cameraFlyLookSensitivity) === 1
+        ? DEFAULT_EDITOR_SETTINGS.cameraFlyLookSensitivity
+        : loaded.cameraFlyLookSensitivity,
+    characterHeightAdultMeters: statureToEye(
+      parsed.characterHeightAdultMeters ?? loaded.characterHeightAdultMeters,
+      DEFAULT_CHARACTER_HEIGHT_METERS.adult,
+    ),
+    characterHeightTeenagerMeters: statureToEye(
+      parsed.characterHeightTeenagerMeters ?? loaded.characterHeightTeenagerMeters,
+      DEFAULT_CHARACTER_HEIGHT_METERS.teenager,
+    ),
+    characterHeightChildMeters: statureToEye(
+      parsed.characterHeightChildMeters ?? loaded.characterHeightChildMeters,
+      DEFAULT_CHARACTER_HEIGHT_METERS.child,
+    ),
+    settingsSchema: EDITOR_SETTINGS_SCHEMA,
+  });
+  return migrated;
+}
+
 /** User-saved defaults used by Reset / Save as Default (falls back to factory). */
 export function loadUserDefaultSettings() {
   try {
     const raw = localStorage.getItem(USER_DEFAULTS_KEY);
     if (!raw) return { ...DEFAULT_EDITOR_SETTINGS };
-    return clampEditorSettings(JSON.parse(raw));
+    const parsed = JSON.parse(raw);
+    const prevSchema = Number(parsed?.settingsSchema) || 1;
+    if (prevSchema < EDITOR_SETTINGS_SCHEMA) {
+      const migrated = migrateLoadedEditorSettings(parsed);
+      try {
+        localStorage.setItem(USER_DEFAULTS_KEY, JSON.stringify(migrated));
+      } catch {
+        /* ignore quota */
+      }
+      return migrated;
+    }
+    return clampEditorSettings(parsed);
   } catch {
     return { ...DEFAULT_EDITOR_SETTINGS };
   }
@@ -386,55 +479,25 @@ export function saveUserDefaultSettings(prefs) {
 export function loadEditorSettings() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return { ...loadUserDefaultSettings() };
+    if (!raw) return rememberLiveEditorSettings({ ...loadUserDefaultSettings() });
     const parsed = JSON.parse(raw);
-    const loaded = clampEditorSettings(parsed);
-    if (loaded.settingsSchema < EDITOR_SETTINGS_SCHEMA) {
-      const prevSchema = Number(parsed.settingsSchema) || 1;
-      // Schema 9: Character heights are eye lines (was standing stature).
-      const statureToEye = (value, fallbackEye) => {
-        if (prevSchema >= 9) return value;
-        return eyeHeightFromStatureMeters(value, fallbackEye);
-      };
-      const migrated = clampEditorSettings({
-        ...loaded,
-        // Schema 2: snappy cameras — clear leftover floatiness.
-        cameraOrbitFloatiness: 0,
-        // Schema 3: faster middle-mouse pan + fly look (only if still at old factory 1).
-        cameraOrbitPanSpeed:
-          prevSchema < 3 && Number(parsed.cameraOrbitPanSpeed) === 1
-            ? DEFAULT_EDITOR_SETTINGS.cameraOrbitPanSpeed
-            : loaded.cameraOrbitPanSpeed,
-        cameraFlyLookSensitivity:
-          prevSchema < 3 && Number(parsed.cameraFlyLookSensitivity) === 1
-            ? DEFAULT_EDITOR_SETTINGS.cameraFlyLookSensitivity
-            : loaded.cameraFlyLookSensitivity,
-        characterHeightAdultMeters: statureToEye(
-          parsed.characterHeightAdultMeters ?? loaded.characterHeightAdultMeters,
-          DEFAULT_CHARACTER_HEIGHT_METERS.adult,
-        ),
-        characterHeightTeenagerMeters: statureToEye(
-          parsed.characterHeightTeenagerMeters ?? loaded.characterHeightTeenagerMeters,
-          DEFAULT_CHARACTER_HEIGHT_METERS.teenager,
-        ),
-        characterHeightChildMeters: statureToEye(
-          parsed.characterHeightChildMeters ?? loaded.characterHeightChildMeters,
-          DEFAULT_CHARACTER_HEIGHT_METERS.child,
-        ),
-        settingsSchema: EDITOR_SETTINGS_SCHEMA,
-      });
+    const prevSchema = Number(parsed.settingsSchema) || 1;
+    if (prevSchema < EDITOR_SETTINGS_SCHEMA) {
+      const migrated = migrateLoadedEditorSettings(parsed);
       saveEditorSettings(migrated);
       return migrated;
     }
-    return loaded;
+    return rememberLiveEditorSettings(clampEditorSettings(parsed));
   } catch {
-    return { ...DEFAULT_EDITOR_SETTINGS };
+    return rememberLiveEditorSettings({ ...DEFAULT_EDITOR_SETTINGS });
   }
 }
 
 export function saveEditorSettings(prefs) {
+  const next = clampEditorSettings(prefs);
+  rememberLiveEditorSettings(next);
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(clampEditorSettings(prefs)));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
   } catch {
     /* ignore quota */
   }

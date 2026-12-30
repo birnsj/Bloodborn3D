@@ -19,6 +19,7 @@ export function useViewportDebugBridge({
       getRuntime: () => runtimeRef.current,
       getShellSize: () => ({ ...shellSizeRef.current }),
       focusSelected: () => focusSelected(),
+      getOrbitControls: () => orbitRef.current,
       /** Academy Tour / harness: rotate like RMB orbit (radians). */
       orbitCamera: ({ azimuth = 0, polar = 0 } = {}) => {
         const controls = orbitRef.current;

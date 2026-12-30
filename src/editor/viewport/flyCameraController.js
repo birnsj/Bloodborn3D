@@ -563,7 +563,7 @@ export function createFlyCameraController({
       && !lookRef.current.active
       && !ctrlOrbitHeldRef.current
     ) {
-      // Keep OrbitControls in sync (damping is off — no post-drag coast).
+      // Keep OrbitControls in sync so Camera Damping can coast after a drag.
       // Skip while Ctrl orbit / RMB / LMB+RMB elevate / WASD freelook owns the camera.
       controls.update();
     } else {

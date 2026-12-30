@@ -118,7 +118,6 @@ export function ParticlePreviewCanvas({
     camera.position.set(1.8, 1.2, 2.6);
 
     const controls = new OrbitControls(camera, canvas);
-    controls.enableDamping = false;
     controls.target.set(0, 0.45, 0);
     controls.update();
     preview.own(controls);
