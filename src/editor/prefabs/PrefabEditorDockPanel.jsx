@@ -18,6 +18,8 @@ import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
 import { SAVE_AS_LABEL, promptSaveAsName } from '../saveAs.js';
 import { EditorActionBar } from '../layout/EditorActionBar.jsx';
 import { EditorIdentityBar } from '../layout/EditorIdentityBar.jsx';
+import { Collapsible, CollapsibleGroup, CollapsibleGroupToolbar } from '../../ui/Collapsible.jsx';
+import { InspectorSearchBody } from '../../ui/InspectorSearchBody.jsx';
 import {
   IconCancel,
   IconCopy,
@@ -578,15 +580,23 @@ export function PrefabEditorDockPanel({ api }) {
               onSelect={selectPrefab}
               emptyText="No prefabs"
             />
-            <EditorActionBar
+            <InspectorSearchBody
+              helpId="prefabEditor.inspectorSearch"
+              placeholder="Search inspector"
+              ariaLabel="Search inspector"
+            >
+              <CollapsibleGroup showControls={false} storagePrefixes={['prefabEditor.']}>
+                <div className="bb-prefab-editor__sidebar-toolbar">
+                  <EditorActionBar
+              label="Prefab Editor actions"
               groups={[
                 {
                   label: 'Save',
                   actions: [
-                    { label: 'Save', icon: <IconSave />, primary: true, disabled: !dirty || saving, onClick: () => { save().catch(() => {}); } },
-                    { label: SAVE_AS_LABEL, icon: <IconSaveAs />, disabled: !raw, onClick: () => { onSaveAs().catch(() => {}); } },
-                    { label: 'Undo', icon: <IconUndo />, disabled: !canUndo, onClick: undo },
-                    { label: 'Redo', icon: <IconRedo />, disabled: !canRedo, onClick: redo },
+                    { label: 'Save', icon: <IconSave width={20} height={20} />, primary: true, large: true, disabled: !dirty || saving, onClick: () => { save().catch(() => {}); } },
+                    { label: SAVE_AS_LABEL, icon: <IconSaveAs width={20} height={20} />, large: true, disabled: !raw, onClick: () => { onSaveAs().catch(() => {}); } },
+                    { label: 'Undo', icon: <IconUndo width={20} height={20} />, large: true, disabled: !canUndo, onClick: undo },
+                    { label: 'Redo', icon: <IconRedo width={20} height={20} />, large: true, disabled: !canRedo, onClick: redo },
                     { label: 'Cancel', icon: <IconCancel />, disabled: !dirty, onClick: discard },
                   ],
                 },
@@ -600,6 +610,9 @@ export function PrefabEditorDockPanel({ api }) {
                 },
               ]}
             />
+            <CollapsibleGroupToolbar collapseHelpProps={helpProps('details.collapseAll')} />
+            </div>
+            <Collapsible title="Prefab" storageKey="prefabEditor.prefab" defaultOpen>
             <label className="bb-field">
               <span className="bb-field__label">Name</span>
               <input
@@ -628,9 +641,9 @@ export function PrefabEditorDockPanel({ api }) {
               </button>
               {parentId ? <span className="bb-prefab-editor__parent-id">{parentDef?.name || parentId}</span> : null}
             </div>
+            </Collapsible>
             {parentId ? (
-              <div className="bb-prefab-editor__overrides">
-                <div className="bb-prefab-editor__section-title">Overrides</div>
+              <Collapsible title="Overrides" storageKey="prefabEditor.overrides" defaultOpen>
                 {overrides.length === 0 ? <div className="bb-muted">No overrides</div> : null}
                 {overrides.map((row) => (
                   <div key={row.key} className="bb-prefab-editor__override">
@@ -657,10 +670,12 @@ export function PrefabEditorDockPanel({ api }) {
                     </button>
                   </div>
                 ))}
-              </div>
+              </Collapsible>
             ) : null}
             {weapon ? (
-              <PrefabWeaponPanel weapon={weapon} disabled={!raw} onChange={setWeapon} />
+              <Collapsible title="Weapon" storageKey="prefabEditor.weapon" defaultOpen>
+                <PrefabWeaponPanel weapon={weapon} disabled={!raw} onChange={setWeapon} />
+              </Collapsible>
             ) : (
               <button
                 type="button"
@@ -672,12 +687,14 @@ export function PrefabEditorDockPanel({ api }) {
               </button>
             )}
             {health ? (
-              <PrefabHealthPanel
-                health={health}
-                disabled={!raw}
-                onChange={(next) => setHealth(normalizeHealthBlock(next))}
-                onRemove={parentId ? undefined : () => setHealth(null)}
-              />
+              <Collapsible title="Health" storageKey="prefabEditor.health" defaultOpen>
+                <PrefabHealthPanel
+                  health={health}
+                  disabled={!raw}
+                  onChange={(next) => setHealth(normalizeHealthBlock(next))}
+                  onRemove={parentId ? undefined : () => setHealth(null)}
+                />
+              </Collapsible>
             ) : (
               <button
                 type="button"
@@ -689,14 +706,16 @@ export function PrefabEditorDockPanel({ api }) {
               </button>
             )}
             {player ? (
-              <PrefabPlayerPanel
-                player={player}
-                disabled={!raw}
-                controllers={controllers}
-                weapons={weaponPrefabs}
-                onChange={(next) => commitPlayer(next)}
-                onRemove={parentId ? undefined : () => commitPlayer(null)}
-              />
+              <Collapsible title="Player" storageKey="prefabEditor.player" defaultOpen>
+                <PrefabPlayerPanel
+                  player={player}
+                  disabled={!raw}
+                  controllers={controllers}
+                  weapons={weaponPrefabs}
+                  onChange={(next) => commitPlayer(next)}
+                  onRemove={parentId ? undefined : () => commitPlayer(null)}
+                />
+              </Collapsible>
             ) : (
               <button
                 type="button"
@@ -727,19 +746,25 @@ export function PrefabEditorDockPanel({ api }) {
               />
             ) : null}
             {selectedSocket ? (
-              <PrefabSocketInspector
-                socket={selectedSocket}
-                disabled={!raw}
-                onChange={changeSocket}
-              />
-            ) : (
-              <OwnedMapInspector
-                session={session}
-                world={mapSnap.world}
-                selectedActorIds={mapSnap.selectedActorIds}
-                showActorList={false}
-              />
-            )}
+              <Collapsible title="Socket" storageKey="prefabEditor.socket" defaultOpen>
+                <PrefabSocketInspector
+                  socket={selectedSocket}
+                  disabled={!raw}
+                  onChange={changeSocket}
+                />
+              </Collapsible>
+            ) : selectedActor ? (
+              <Collapsible title="Transform" storageKey="prefabEditor.transform" defaultOpen>
+                <OwnedMapInspector
+                  session={session}
+                  world={mapSnap.world}
+                  selectedActorIds={mapSnap.selectedActorIds}
+                  showActorList={false}
+                />
+              </Collapsible>
+            ) : null}
+            </CollapsibleGroup>
+            </InspectorSearchBody>
           </div>
         </div>
         {parentMenuAnchor ? (

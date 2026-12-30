@@ -1,6 +1,12 @@
-import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
+import { AxisInputs } from '../details/scrubFields.jsx';
 
-const AXES = ['x', 'y', 'z'];
+function axisValues(source, fallback) {
+  return {
+    x: source?.x ?? fallback,
+    y: source?.y ?? fallback,
+    z: source?.z ?? fallback,
+  };
+}
 
 /** Compact actor list and transform fields for an isolated owned map. */
 export function OwnedMapInspector({ session, world, selectedActorIds, showActorList = true }) {
@@ -8,11 +14,16 @@ export function OwnedMapInspector({ session, world, selectedActorIds, showActorL
   const actors = world.actors || [];
   const selected = selectedActorIds?.[0] ? world.getActor(selectedActorIds[0]) : null;
 
-  const patchAxis = (field, axis, value) => {
+  const patchField = (field, partial) => {
     if (!selected) return;
     const before = selected.transform.toJSON();
     const after = structuredClone(before);
-    after[field] = { ...after[field], [axis]: Number(value) || 0 };
+    const fallback = field === 'scale' ? 1 : 0;
+    const next = { ...after[field] };
+    for (const [axis, value] of Object.entries(partial)) {
+      next[axis] = Number(value) || fallback;
+    }
+    after[field] = next;
     session.commitTransforms([{ actorId: selected.id, before, after }]);
   };
 
@@ -40,23 +51,24 @@ export function OwnedMapInspector({ session, world, selectedActorIds, showActorL
       {selected ? (
         <div>
           <p className="bb-muted">{selected.name}</p>
-          {['position', 'rotation', 'scale'].map((field) => (
-            <div key={field} className="bb-skybox-editor__row-actions">
-              {AXES.map((axis) => (
-                <label key={`${field}-${axis}`} className="bb-field">
-                  <span className="bb-field__label">{field[0].toUpperCase()}{axis.toUpperCase()}</span>
-                  <ScrubNumberInput
-                    value={selected.transform[field]?.[axis] ?? (field === 'scale' ? 1 : 0)}
-                    step={field === 'rotation' ? 1 : 1}
-                    onChange={(v) => patchAxis(field, axis, v)}
-                  />
-                </label>
-              ))}
-            </div>
-          ))}
-          <button type="button" className="bb-btn" onClick={() => session.deleteSelected()}>
-            Delete selected
-          </button>
+          <div className="bb-field-caption">Location</div>
+          <AxisInputs
+            values={axisValues(selected.transform.position, 0)}
+            step={1}
+            onChange={(partial) => patchField('position', partial)}
+          />
+          <div className="bb-field-caption">Rotation</div>
+          <AxisInputs
+            values={axisValues(selected.transform.rotation, 0)}
+            step={1}
+            onChange={(partial) => patchField('rotation', partial)}
+          />
+          <div className="bb-field-caption">Scale</div>
+          <AxisInputs
+            values={axisValues(selected.transform.scale, 1)}
+            step={0.1}
+            onChange={(partial) => patchField('scale', partial)}
+          />
         </div>
       ) : null}
     </div>

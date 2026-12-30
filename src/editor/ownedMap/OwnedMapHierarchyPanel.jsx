@@ -9,7 +9,10 @@ import {
 } from '../dnd/listDropEdge.js';
 import { useEditorContextMenu } from '../../ui/contextMenu/EditorContextMenu.jsx';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
+import { HierarchyToolbar } from '../../ui/HierarchyToolbar.jsx';
 import { PanelSearch } from '../../ui/PanelSearch.jsx';
+import { buildCreationCategories } from '../creation/creationTools.js';
+import { loadCreationToolbarPrefs } from '../creation/creationToolbarPrefs.js';
 import {
   nestedOwnedMapActorsWithChildren,
   ownedMapActorKind,
@@ -18,6 +21,15 @@ import {
   ownedMapHierarchyRoots,
   visibleOwnedMapActorIds,
 } from './ownedMapHierarchy.js';
+
+/** Primitive tools currently listed on the Level Editor creation toolbar. */
+function ownedMapPrimitiveTools() {
+  const prefs = loadCreationToolbarPrefs();
+  const geometry = buildCreationCategories([], {
+    showAllShapes: prefs.showAllShapes === true,
+  }).find((category) => category.id === 'geometry');
+  return (geometry?.tools || []).filter((tool) => tool.placeKind === 'primitive');
+}
 
 const HIERARCHY_DRAG = 'application/x-bb-owned-map-hierarchy';
 
@@ -89,12 +101,14 @@ function SocketRow({
   disabled,
   onSelectSocket,
   onRenameSocket,
+  onContextMenu,
 }) {
   return (
     <div
       key={socket.id}
       className={`bb-owned-map-hierarchy__row bb-list-drop-line${selectedSocketId === socket.id ? ' is-selected' : ''}`}
       style={{ paddingLeft: 4 + depth * 12 }}
+      onContextMenu={(e) => onContextMenu?.(e, socket)}
     >
       <span className="bb-outliner-twist bb-content-category-twist">·</span>
       <button
@@ -102,6 +116,7 @@ function SocketRow({
         className="bb-owned-map-hierarchy__node"
         disabled={disabled}
         onClick={() => onSelectSocket?.(socket.id)}
+        onContextMenu={(e) => onContextMenu?.(e, socket)}
         onDoubleClick={() => {
           if (disabled || !onRenameSocket) return;
           onRenameSocket(socket.id);
@@ -159,6 +174,7 @@ function renderTree(world, parentId, depth, props, out) {
             disabled={props.disabled}
             onSelectSocket={props.onSelectSocket}
             onRenameSocket={props.onRenameSocket}
+            onContextMenu={props.onSocketContextMenu}
           />,
         );
       }
@@ -178,6 +194,7 @@ function renderTree(world, parentId, depth, props, out) {
           disabled={props.disabled}
           onSelectSocket={props.onSelectSocket}
           onRenameSocket={props.onRenameSocket}
+          onContextMenu={props.onSocketContextMenu}
         />,
       );
     }
@@ -186,8 +203,8 @@ function renderTree(world, parentId, depth, props, out) {
 }
 
 /**
- * Left actor hierarchy for an owned-map editor (Prefab Editor, Sky Works). Same toolbar / search /
- * tree format as the Avatars pawn hierarchy: Folder, Collapse All, Add, Remove.
+ * Left actor hierarchy for an owned-map editor (Prefab Editor, Sky Works). Add lists the
+ * element types that editor supports; Collapse All matches the other left-panel toolbars.
  */
 export function OwnedMapHierarchyPanel({
   session,
@@ -204,7 +221,7 @@ export function OwnedMapHierarchyPanel({
   onRenameSocket = null,
 }) {
   const { prompt, confirm } = useEditorDialogs();
-  const { openFromEvent } = useEditorContextMenu();
+  const { openFromEvent, openContextMenu } = useEditorContextMenu();
   const selectedId = selectedActorIds?.[0] || null;
   const selected = selectedId ? world?.getActor(selectedId) : null;
   const {
@@ -222,19 +239,14 @@ export function OwnedMapHierarchyPanel({
     onSelectSocket?.(null);
   }, [session, onSelectSocket]);
 
-  const addFolder = useCallback((parentId = null) => {
-    if (!session || disabled) return null;
-    const folder = session.addFolder({ name: 'Folder', parentId });
-    if (folder && parentId) {
-      setCollapsed((prev) => {
-        const next = new Set(prev);
-        next.delete(parentId);
-        return next;
-      });
-    }
-    setQuery('');
-    return folder;
-  }, [disabled, session, setCollapsed]);
+  const revealParent = useCallback((parentId) => {
+    if (!parentId) return;
+    setCollapsed((prev) => {
+      const next = new Set(prev);
+      next.delete(parentId);
+      return next;
+    });
+  }, [setCollapsed]);
 
   const promptFolder = useCallback(async (parentId = null) => {
     const name = await prompt('Folder name', {
@@ -246,15 +258,9 @@ export function OwnedMapHierarchyPanel({
       name: String(name).trim() || 'Folder',
       parentId,
     });
-    if (folder && parentId) {
-      setCollapsed((prev) => {
-        const next = new Set(prev);
-        next.delete(parentId);
-        return next;
-      });
-    }
+    if (folder) revealParent(parentId);
     setQuery('');
-  }, [prompt, session, setCollapsed]);
+  }, [prompt, revealParent, session]);
 
   const collapseAll = useCallback(() => {
     setCollapsed(ownedMapActorsWithChildren(world));
@@ -405,6 +411,71 @@ export function OwnedMapHierarchyPanel({
     world,
   ]);
 
+  const openSocketMenu = useCallback((event, socket) => {
+    if (disabled || !socket) return;
+    event.preventDefault();
+    event.stopPropagation();
+    onSelectSocket?.(socket.id);
+    openFromEvent(event, [
+      { id: 'select', label: 'Select', onSelect: () => onSelectSocket?.(socket.id) },
+      ...(onRenameSocket ? [{
+        id: 'rename',
+        label: 'Rename…',
+        onSelect: () => { onRenameSocket(socket.id); },
+      }] : []),
+      { id: 'sep-delete', separator: true },
+      {
+        id: 'delete',
+        label: 'Delete',
+        onSelect: () => onRemoveSocket?.(socket.id),
+      },
+    ]);
+  }, [disabled, onRemoveSocket, onRenameSocket, onSelectSocket, openFromEvent]);
+
+  const openAddMenu = useCallback((event) => {
+    if (disabled) return;
+    const parentId = selected?.id || null;
+    const rect = event.currentTarget.getBoundingClientRect();
+    const items = [
+      {
+        id: 'add-shape',
+        label: 'Shape',
+        submenu: ownedMapPrimitiveTools().map((tool) => ({
+          id: tool.id,
+          label: tool.label,
+          onSelect: () => {
+            const actor = session?.placePrimitive(tool.primitive, { parentId });
+            if (actor) revealParent(parentId);
+            setQuery('');
+          },
+        })),
+      },
+    ];
+    if (onAddSocket) {
+      items.push({
+        id: 'add-socket',
+        label: 'Socket',
+        onSelect: () => {
+          onAddSocket(parentId);
+          revealParent(parentId);
+          setQuery('');
+        },
+      });
+    }
+    openContextMenu({
+      clientX: rect.left,
+      clientY: rect.bottom,
+      items,
+    });
+  }, [
+    disabled,
+    onAddSocket,
+    openContextMenu,
+    revealParent,
+    selected?.id,
+    session,
+  ]);
+
   const openPaneMenu = useCallback((event) => {
     if (disabled) return;
     if (event.target.closest('.bb-owned-map-hierarchy__row, button, a, input, textarea, select, label')) {
@@ -442,6 +513,7 @@ export function OwnedMapHierarchyPanel({
       selectedSocketId,
       onSelectSocket,
       onRenameSocket,
+      onSocketContextMenu: openSocketMenu,
       query,
     }, rows);
   }
@@ -449,58 +521,16 @@ export function OwnedMapHierarchyPanel({
   return (
     <div className="bb-owned-map-hierarchy" onContextMenu={openPaneMenu}>
       <div className="bb-owned-map-hierarchy__head">
-        <div className="bb-owned-map-hierarchy__head-actions">
-          <button
-            type="button"
-            className="bb-btn bb-btn--ghost"
-            disabled={disabled}
-            title={`Add a folder at the ${rootLabel} root`}
-            onClick={() => { void promptFolder(null); }}
-          >
-            Folder
-          </button>
-          <button
-            type="button"
-            className="bb-btn bb-btn--ghost"
-            disabled={disabled}
-            title={allCollapsed ? 'Expand root only' : 'Collapse all sections'}
-            onClick={allCollapsed ? expandAll : collapseAll}
-          >
-            {allCollapsed ? 'Expand All' : 'Collapse All'}
-          </button>
-          <button
-            type="button"
-            className="bb-btn bb-btn--ghost"
-            disabled={disabled}
-            title="Add a folder under the selected actor"
-            onClick={() => addFolder(selected?.id || null)}
-          >
-            Add
-          </button>
-          {onAddSocket ? (
-            <button
-              type="button"
-              className="bb-btn bb-btn--ghost"
-              disabled={disabled}
-              title="Add a socket under the selected actor"
-              onClick={() => onAddSocket(selected?.id || null)}
-            >
-              Socket
-            </button>
-          ) : null}
-          <button
-            type="button"
-            className="bb-btn bb-btn--ghost"
-            disabled={disabled || (!selected && !selectedSocketId)}
-            title={selectedSocketId ? 'Remove the selected socket' : 'Remove the selected actor'}
-            onClick={() => {
-              if (selectedSocketId) onRemoveSocket?.(selectedSocketId);
-              else session.deleteSelected();
-            }}
-          >
-            Remove
-          </button>
-        </div>
+        <HierarchyToolbar
+          disabled={disabled}
+          addTitle={`Add a shape${onAddSocket ? ' or socket' : ''} under the selection or at the ${rootLabel} root`}
+          onAdd={openAddMenu}
+          groupLabel="Folder"
+          groupTitle="Add a folder under the selection or at the root"
+          onGroup={() => { void promptFolder(selected?.id || null); }}
+          allCollapsed={allCollapsed}
+          onToggleCollapse={allCollapsed ? expandAll : collapseAll}
+        />
       </div>
       <div className="bb-panel-search-bar">
         <PanelSearch
@@ -513,7 +543,7 @@ export function OwnedMapHierarchyPanel({
         />
       </div>
       <div className="bb-owned-map-hierarchy__tree">
-        {rows.length ? rows : <p className="bb-muted bb-owned-map-hierarchy__empty">No actors yet. Drop a mesh, prefab, or FX, or add a folder.</p>}
+        {rows.length ? rows : <p className="bb-muted bb-owned-map-hierarchy__empty">No actors yet. Drop a mesh, prefab, or FX, or use Add.</p>}
       </div>
     </div>
   );

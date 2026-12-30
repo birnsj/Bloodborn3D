@@ -1,0 +1,18 @@
+---
+description: Explain significant work in plain language and wait for approval
+alwaysApply: true
+---
+
+# Explain, then wait for approval
+
+Before implementation, explain in plain language:
+
+- What currently exists.
+- What you intend to change and why.
+- What the designer-facing workflow will be.
+- What existing functionality will be reused.
+- Any architectural risks or unnecessary complexity.
+
+Wait for approval before implementing significant changes.
+
+After implementation, summarize what changed, how to use it, verification results, and remaining limitations.

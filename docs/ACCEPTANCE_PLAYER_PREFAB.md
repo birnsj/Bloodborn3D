@@ -24,7 +24,7 @@ Engine Content Player references only Engine Content assets.
 
 Standalone prefabs can add or remove Player. Children of a Player parent inherit Player and Health and cannot add or remove those blocks.
 
-The sidebar uses the existing asset pickers for Controller, Character, and Starting Weapon. Attachment position, rotation, and scale are individual number fields.
+The sidebar uses the existing asset pickers for Controller, Character, and Starting Weapon. Weapon attachment uses Location / Rotation / Scale, matching the other Prefab Editor transforms.
 
 Player prefabs whose resolved Controller is first person can switch the preview to **First Person**. That view uses the Play camera (Controller FOV, near 0.05, far 5000) and draws the resolved starting Weapon on the same hold node Play uses. Aspect can be Fit, 16:9, or 16:10. The existing Prefab owned-map preview stays available.
 

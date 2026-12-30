@@ -11,7 +11,20 @@ export function ownedMapActorKind(actor) {
   if (actor.getComponent?.('StaticMesh')) return 'mesh';
   if (actor.getComponent?.('ParticleEmitter')) return 'fx';
   if (actor.getComponent?.('NpcCharacter')) return 'npc';
+  if (actor.getComponent?.('PrimitiveMesh')) return 'shape';
   return actor.components?.[0]?.type?.toLowerCase() || 'actor';
+}
+
+/** First unused map name: `Box`, then `Box 1`, `Box 2`, … */
+export function nextOwnedMapActorName(world, baseName) {
+  const base = String(baseName || '').trim() || 'Actor';
+  const used = new Set((world?.actors || []).map((actor) => actor.name));
+  if (!used.has(base)) return base;
+  for (let n = 1; n < 10000; n += 1) {
+    const candidate = `${base} ${n}`;
+    if (!used.has(candidate)) return candidate;
+  }
+  return `${base} ${Date.now()}`;
 }
 
 export function visibleOwnedMapActorIds(world, query) {

@@ -1,0 +1,175 @@
+// @vitest-environment jsdom
+/**
+ * Prefab Editor and owned-map inspectors use shared pickers, scrub numbers,
+ * and Location / Rotation / Scale transforms. Hierarchy Delete stays the
+ * actor-removal control.
+ */
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { act, createElement as h, useState } from 'react';
+import {
+  axisInputs,
+  buttonByText,
+  cleanupMounted,
+  fieldControl,
+  fieldRow,
+  mount,
+  setValue,
+} from './helpers/reactTestUtils.js';
+import { createOwnedMapSession } from '../editor/ownedMap/ownedMapSession.js';
+import { OwnedMapInspector } from '../editor/ownedMap/OwnedMapInspector.jsx';
+import { PrefabSocketInspector } from '../editor/prefabs/PrefabSocketInspector.jsx';
+import { PrefabHealthPanel } from '../editor/prefabs/PrefabHealthPanel.jsx';
+import { PrefabPlayerPanel } from '../editor/prefabs/PrefabPlayerPanel.jsx';
+import { createDefaultWeaponBlock, PISTOL_FIRE_SOUND_ID } from '../prefabs/weaponPrefab.js';
+import { createDefaultHealthBlock } from '../prefabs/healthPrefab.js';
+import { createDefaultPlayerBlock } from '../prefabs/playerPrefab.js';
+
+vi.mock('../editor/assets/AssetBrowserContext.jsx', () => ({
+  useAssetBrowser: () => ({
+    registry: {
+      assets: [
+        { id: PISTOL_FIRE_SOUND_ID, kind: 'audio', name: 'Pistol Shot' },
+        { id: 'aud_reload', kind: 'audio', name: 'Reload Click' },
+        { id: 'mat_hitdecal_bullet_01', kind: 'material', name: 'Bullet hole' },
+      ],
+    },
+  }),
+}));
+
+vi.mock('../io/animationsClient.js', () => ({
+  listAnimations: async () => ({ index: { animations: [{ id: 'anim_fire', name: 'Fire Clip' }] } }),
+}));
+
+vi.mock('../io/charactersClient.js', () => ({
+  listCharacters: async () => ({ index: { characters: [{ id: 'char_a', name: 'Hero' }] } }),
+}));
+
+const { PrefabWeaponPanel } = await import('../editor/prefabs/PrefabWeaponPanel.jsx');
+
+afterEach(async () => {
+  await cleanupMounted();
+});
+
+function actorSelectValue(container, label) {
+  return fieldControl(container, label, 'select')?.value
+    ?? fieldRow(container, label)?.querySelector('select')?.value
+    ?? '';
+}
+
+describe('prefab and owned-map inspector chrome', () => {
+  it('shows Location / Rotation / Scale on a selected owned-map actor and has no Delete selected', async () => {
+    const session = createOwnedMapSession();
+    session.loadEmpty('Map');
+    const actor = session.placePrimitive('box');
+    const { container } = await mount(h(OwnedMapInspector, {
+      session,
+      world: session.world,
+      selectedActorIds: session.selectedActorIds,
+      showActorList: false,
+    }));
+    expect(buttonByText(container, 'Delete selected')).toBeNull();
+    expect(container.textContent).toContain('Location');
+    expect(container.textContent).toContain('Rotation');
+    expect(container.textContent).toContain('Scale');
+    const location = axisInputs(container, 'Location');
+    expect(location).toHaveLength(3);
+    await setValue(location[0], 40);
+    expect(session.world.getActor(actor.id).transform.position.x).toBe(40);
+    session.undo();
+    expect(session.world.getActor(actor.id).transform.position.x).toBe(0);
+  });
+
+  it('edits a socket with Location / Rotation / Scale', async () => {
+    let latest = {
+      id: 'sock_grip',
+      name: 'Grip',
+      position: { x: 1, y: 2, z: 3 },
+      rotation: { x: 0, y: 0, z: 0 },
+      scale: { x: 1, y: 1, z: 1 },
+    };
+    function Harness() {
+      const [socket, setSocket] = useState(latest);
+      return h(PrefabSocketInspector, {
+        socket,
+        onChange: (next) => {
+          latest = next;
+          setSocket(next);
+        },
+      });
+    }
+    const { container } = await mount(h(Harness));
+    expect(container.textContent).toContain('Grip socket');
+    await setValue(axisInputs(container, 'Location')[1], 8);
+    expect(latest.position.y).toBe(8);
+    expect(latest.position.x).toBe(1);
+  });
+
+  it('assigns weapon sounds, animations, and hit decals through asset pickers', async () => {
+    let weapon = createDefaultWeaponBlock();
+    function Harness() {
+      const [draft, setDraft] = useState(weapon);
+      return h(PrefabWeaponPanel, {
+        weapon: draft,
+        onChange: (next) => {
+          weapon = next;
+          setDraft(next);
+        },
+      });
+    }
+    const { container } = await mount(h(Harness));
+    await act(async () => { await Promise.resolve(); });
+    expect(actorSelectValue(container, 'Fire sound')).toBe(PISTOL_FIRE_SOUND_ID);
+    expect(fieldControl(container, 'Fire rate', 'input')?.className).toContain('bb-input--scrub');
+    await setValue(fieldControl(container, 'Fire sound', 'select'), 'aud_reload');
+    expect(weapon.fireSoundId).toBe('aud_reload');
+    await setValue(fieldControl(container, 'Fire animation', 'select'), 'anim_fire');
+    expect(weapon.fireAnimationId).toBe('anim_fire');
+    await setValue(fieldControl(container, 'Hit decal', 'select'), 'none');
+    expect(weapon.hitDecalMaterialId).toBe('none');
+    await setValue(fieldControl(container, 'Damage', 'input'), 25);
+    expect(weapon.damage).toBe(25);
+  });
+
+  it('keeps Health fields and Remove Health, using scrub numbers', async () => {
+    const health = createDefaultHealthBlock();
+    let latest = health;
+    const onRemove = vi.fn();
+    const { container } = await mount(h(PrefabHealthPanel, {
+      health,
+      onChange: (next) => { latest = next; },
+      onRemove,
+    }));
+    expect(fieldControl(container, 'Maximum Health', 'input')?.className).toContain('bb-input--scrub');
+    await setValue(fieldControl(container, 'Maximum Health', 'input'), 80);
+    expect(latest.maximumHealth).toBe(80);
+    expect(buttonByText(container, 'Remove Health')).toBeTruthy();
+    buttonByText(container, 'Remove Health').click();
+    expect(onRemove).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps Player asset pickers and edits weapon attachment with Location / Rotation / Scale', async () => {
+    let player = createDefaultPlayerBlock();
+    function Harness() {
+      const [draft, setDraft] = useState(player);
+      return h(PrefabPlayerPanel, {
+        player: draft,
+        controllers: [{ id: 'controller_firstPerson', name: 'First Person', kind: 'controller' }],
+        weapons: [{ id: 'prefab_weapon_pistol', name: 'Pistol', kind: 'prefab' }],
+        onChange: (next) => {
+          player = next;
+          setDraft(next);
+        },
+        onRemove: () => {},
+      });
+    }
+    const { container } = await mount(h(Harness));
+    await act(async () => { await Promise.resolve(); });
+    expect(fieldRow(container, 'Controller')).toBeTruthy();
+    expect(fieldRow(container, 'Character')).toBeTruthy();
+    expect(fieldRow(container, 'Starting Weapon')).toBeTruthy();
+    expect(container.textContent).not.toContain('Position X');
+    await setValue(axisInputs(container, 'Location')[0], 14);
+    expect(player.weaponAttach.position.x).toBe(14);
+    expect(buttonByText(container, 'Remove Player')).toBeTruthy();
+  });
+});

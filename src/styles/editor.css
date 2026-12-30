@@ -12681,9 +12681,9 @@ body.bb-dock-drag-through .dv-resize-container {
   flex: 0 0 auto;
 }
 
-.bb-characters__pawn-head-actions {
+.bb-hierarchy-toolbar {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 6px;
   align-items: center;
 }
@@ -13929,13 +13929,6 @@ body.bb-dock-drag-through .dv-resize-container {
   flex: 0 0 auto;
 }
 
-.bb-owned-map-hierarchy__head-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  align-items: center;
-}
-
 .bb-owned-map-hierarchy__tree {
   display: flex;
   flex-direction: column;
@@ -14108,6 +14101,14 @@ body.bb-dock-drag-through .dv-resize-container {
 .bb-prefab-editor__sidebar > *,
 .bb-prefab-editor__sidebar .bb-collapse {
   flex-shrink: 0;
+}
+
+.bb-prefab-editor__sidebar-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
 }
 
 .bb-prefab-editor__section-title {

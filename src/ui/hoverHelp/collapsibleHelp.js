@@ -190,6 +190,38 @@ export const COLLAPSIBLE_HELP = {
     title: 'Crop to 2:1',
     body: 'Crop the sky image to a 2:1 panorama before using it as a sky.',
   },
+  'skyboxEditor.transform': {
+    title: 'Transform',
+    body: 'Location, rotation, and scale of the selected sky-scene actor.',
+  },
+  'prefabEditor.prefab': {
+    title: 'Prefab',
+    body: 'Name and parent of the open prefab.',
+  },
+  'prefabEditor.overrides': {
+    title: 'Overrides',
+    body: 'Fields this instance changes from its parent. Reset restores the parent value.',
+  },
+  'prefabEditor.weapon': {
+    title: 'Weapon',
+    body: 'Fire, ammo, sounds, animations, and hit-decal fields for this weapon prefab.',
+  },
+  'prefabEditor.health': {
+    title: 'Health',
+    body: 'Maximum and starting Health, invulnerability, and regeneration for this prefab.',
+  },
+  'prefabEditor.player': {
+    title: 'Player',
+    body: 'Controller, character, starting weapon, and weapon attachment for this player prefab.',
+  },
+  'prefabEditor.socket': {
+    title: 'Socket',
+    body: 'Location, rotation, and scale of the selected prefab socket.',
+  },
+  'prefabEditor.transform': {
+    title: 'Transform',
+    body: 'Location, rotation, and scale of the selected prefab actor.',
+  },
   'particle.identity': {
     title: 'Identity',
     body: 'Name, category, description, and seed for the open particle system.',

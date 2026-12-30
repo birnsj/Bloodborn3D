@@ -1,16 +1,16 @@
+import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
+
 function NumberField({ label, value, onChange, disabled, step = 1 }) {
   return (
     <label className="bb-field">
       <span className="bb-field__label">{label}</span>
-      <input
-        className="bb-input"
-        type="number"
+      <ScrubNumberInput
         step={step}
         min={0}
         disabled={disabled}
         value={value}
         aria-label={label}
-        onChange={(e) => onChange(Number(e.target.value))}
+        onChange={onChange}
       />
     </label>
   );
@@ -42,7 +42,6 @@ export function PrefabHealthPanel({ health, disabled, onChange, onRemove }) {
   };
   return (
     <div className="bb-prefab-editor__health">
-      <div className="bb-prefab-editor__section-title">Health</div>
       <NumberField
         label="Maximum Health"
         value={health.maximumHealth}

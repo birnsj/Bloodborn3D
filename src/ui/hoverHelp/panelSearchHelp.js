@@ -52,6 +52,14 @@ export const PANEL_SEARCH_HELP = {
     title: 'Search inspector',
     body: 'Shows Motion Shop inspector sections whose title or fields match the search.',
   },
+  'prefabEditor.inspectorSearch': {
+    title: 'Search inspector',
+    body: 'Shows Prefab Editor inspector sections whose title or fields match the search.',
+  },
+  'skyboxEditor.inspectorSearch': {
+    title: 'Search inspector',
+    body: 'Shows Sky Works inspector sections whose title or fields match the search.',
+  },
   'projectArt.folderSearch': {
     title: 'Search folders',
     body: 'Filters the Project Art folder tree by folder name. Matching folders stay open so you can reach them.',

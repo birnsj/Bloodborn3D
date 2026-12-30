@@ -19,6 +19,7 @@ import {
 } from '../../skybox/SkyboxDefinition.js';
 import { SAVE_AS_LABEL, promptSaveAsName, saveAsPayload } from '../saveAs.js';
 import { Collapsible, CollapsibleGroup, CollapsibleGroupToolbar } from '../../ui/Collapsible.jsx';
+import { InspectorSearchBody } from '../../ui/InspectorSearchBody.jsx';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { EditorIdentityBar } from '../layout/EditorIdentityBar.jsx';
 import { EditorActionBar } from '../layout/EditorActionBar.jsx';
@@ -144,6 +145,8 @@ export function SkyboxWorkspace({ api = null } = {}) {
   });
   const skyViewportApiRef = useRef(null);
   const mapEditing = skyMap.editing;
+  const mapVisible = skyMap.mapVisible;
+  const mapEditingRef = useRef(mapEditing);
   const mapDirty = skyMap.dirty;
   const closeOwnedMap = skyMap.closeOwnedMap;
   const mapDirtyRef = useRef(mapDirty);
@@ -151,18 +154,21 @@ export function SkyboxWorkspace({ api = null } = {}) {
     mapDirtyRef.current = mapDirty;
   }, [mapDirty]);
   useEffect(() => {
-    closeMapRef.current = mapEditing ? closeOwnedMap : null;
+    mapEditingRef.current = mapEditing;
+  }, [mapEditing]);
+  useEffect(() => {
+    closeMapRef.current = mapVisible ? closeOwnedMap : null;
     openDraftIdRef.current = draft?.id || null;
-  }, [mapEditing, closeOwnedMap, draft?.id]);
+  }, [mapVisible, closeOwnedMap, draft?.id]);
 
   useEffect(() => {
-    if (!mapEditing) return undefined;
+    if (!mapVisible) return undefined;
     setWorkspaceLeaveGuard?.(async () => {
       closeOwnedMap();
       return true;
     });
     return () => setWorkspaceLeaveGuard?.(null);
-  }, [mapEditing, setWorkspaceLeaveGuard, closeOwnedMap]);
+  }, [mapVisible, setWorkspaceLeaveGuard, closeOwnedMap]);
 
   const library = useMemo(
     () => listByKind(registry, ASSET_KINDS.skybox),
@@ -489,11 +495,6 @@ export function SkyboxWorkspace({ api = null } = {}) {
     closeOwnedMap();
   }, [confirm, closeOwnedMap]);
 
-  const onSaveSkyScene = useCallback(async () => {
-    await skyMap.saveOwnedMap();
-    setStatus?.(`Saved sky scene ${skyMap.sceneName}.`);
-  }, [setStatus, skyMap]);
-
   useDraftUndoHotkey({ rootRef, undo: onUndo, redo: onRedo });
 
   useOwnedMapHotkeys({ rootRef, session: skyMap.session, enabled: mapEditing });
@@ -529,11 +530,20 @@ export function SkyboxWorkspace({ api = null } = {}) {
       setStatus('Select or create a Skybox before placing into its sky scene.');
       return { ok: false };
     }
+    if (mapVisible) {
+      const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+      for (let i = 0; i < 60 && !mapEditingRef.current; i += 1) await nextFrame();
+      if (!mapEditingRef.current) {
+        setStatus('The sky scene is still loading.');
+        return { ok: false };
+      }
+      return { ok: true, world: skyMap.session.world };
+    }
     await linkOwnedSkyScene();
     const skyWorld = await skyMap.openOwnedMap({ createIfMissing: true });
     if (!skyWorld) return { ok: false };
     return { ok: true, world: skyWorld };
-  }, [draft?.id, linkOwnedSkyScene, mapEditing, mode, setStatus, skyMap]);
+  }, [draft?.id, linkOwnedSkyScene, mapEditing, mapVisible, mode, setStatus, skyMap]);
 
   const onPreviewDrop = (e) => {
     if (!draft) return;
@@ -590,7 +600,7 @@ export function SkyboxWorkspace({ api = null } = {}) {
     <div className="bb-skybox-editor-root" ref={rootRef} tabIndex={-1}>
       <SkyboxToolBar />
       <div className="bb-skybox-editor">
-        {mapEditing ? (
+        {mapVisible ? (
           <aside className="bb-owned-map-hierarchy-pane" aria-label="Sky scene hierarchy">
             <OwnedMapHierarchyPanel
               collapseKey="skyWorks.hierarchy"
@@ -598,6 +608,7 @@ export function SkyboxWorkspace({ api = null } = {}) {
               session={skyMap.session}
               world={skyMap.world}
               selectedActorIds={skyMap.selectedActorIds}
+              disabled={!mapEditing}
             />
           </aside>
         ) : null}
@@ -608,7 +619,7 @@ export function SkyboxWorkspace({ api = null } = {}) {
             onDragLeave={onPreviewDragLeave}
             onDrop={onPreviewDrop}
           >
-            {mapEditing ? (
+            {mapVisible ? (
               <SkySceneWorkspacePreview
                 definition={draft}
                 session={skyMap.session}
@@ -627,6 +638,11 @@ export function SkyboxWorkspace({ api = null } = {}) {
 
         <aside className="bb-skybox-editor__sidebar" aria-label="Skybox details">
           <EditorIdentityBar editorId="skyboxEditor" />
+          <InspectorSearchBody
+            helpId="skyboxEditor.inspectorSearch"
+            placeholder="Search inspector"
+            ariaLabel="Search inspector"
+          >
           <CollapsibleGroup showControls={false} storagePrefixes={['skyboxEditor.']}>
             <div className="bb-skybox-editor__sidebar-toolbar">
               <EditorActionBar
@@ -699,14 +715,6 @@ export function SkyboxWorkspace({ api = null } = {}) {
                   {
                     label: 'Sky scene',
                     actions: mapEditing ? [
-                      {
-                        label: 'Save sky scene',
-                        primary: true,
-                        large: true,
-                        disabled: !mapDirty || saving,
-                        onClick: () => { void onSaveSkyScene(); },
-                        icon: <IconSave width={20} height={20} />,
-                      },
                       {
                         label: 'Done editing',
                         onClick: () => onDoneSkyScene(),
@@ -832,17 +840,9 @@ export function SkyboxWorkspace({ api = null } = {}) {
                     <p className="bb-muted">Owned sky map: {ownedSkySceneLevel(draft.id) || draft.skySceneLevel}</p>
                   ) : null}
                   {mapEditing ? (
-                    <>
-                      <p className="bb-muted" style={{ marginTop: 6 }}>
-                        Editing this Skybox map here. The Level editor stays on the open game map.
-                      </p>
-                      <OwnedMapInspector
-                        session={skyMap.session}
-                        world={skyMap.world}
-                        selectedActorIds={skyMap.selectedActorIds}
-                        showActorList={false}
-                      />
-                    </>
+                    <p className="bb-muted" style={{ marginTop: 6 }}>
+                      Editing this Skybox map here. The Level editor stays on the open game map.
+                    </p>
                   ) : null}
                   <DraftSliderField
                     label="Sky parallax"
@@ -863,6 +863,17 @@ export function SkyboxWorkspace({ api = null } = {}) {
                     <span>Use Skybox lighting for the sky scene</span>
                   </label>
                 </Collapsible>
+
+                {mapEditing && skyMap.selectedActorIds?.[0] ? (
+                  <Collapsible title="Transform" storageKey="skyboxEditor.transform" defaultOpen>
+                    <OwnedMapInspector
+                      session={skyMap.session}
+                      world={skyMap.world}
+                      selectedActorIds={skyMap.selectedActorIds}
+                      showActorList={false}
+                    />
+                  </Collapsible>
+                ) : null}
 
                 <SkyCropSection onCropped={(asset) => patchDraft({ imageAssetId: asset.id })} />
                 <ConvertSkyHdrSection onConverted={(asset) => patchDraft({ imageAssetId: asset.id })} />
@@ -973,6 +984,7 @@ export function SkyboxWorkspace({ api = null } = {}) {
               </>
             ) : null}
           </CollapsibleGroup>
+          </InspectorSearchBody>
         </aside>
       </div>
     </div>

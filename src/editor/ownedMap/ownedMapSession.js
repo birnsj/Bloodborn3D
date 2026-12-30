@@ -19,8 +19,9 @@ import { createStaticMeshActor } from '../meshFactory.js';
 import { createParticleEmitterActor } from '../particleEmitterFactory.js';
 import { createNpcCharacterActor } from '../npcCharacterFactory.js';
 import { createCellActor } from '../cellFactory.js';
+import { createPrimitiveMeshActor, defaultPrimitiveMeshName } from '../primitiveMeshFactory.js';
 import { reparentActor } from '../../core/hierarchy.js';
-import { planOwnedMapActorPlace } from './ownedMapHierarchy.js';
+import { nextOwnedMapActorName, planOwnedMapActorPlace } from './ownedMapHierarchy.js';
 import { instantiatePrefab } from '../../prefabs/prefabOps.js';
 import { deserializeLevel } from '../../serialization/LevelDeserializer.js';
 import { serializeLevel } from '../../serialization/LevelSerializer.js';
@@ -298,6 +299,26 @@ export function createOwnedMapSession({ allowSkyboxActor = false } = {}) {
         before: actor.name,
         after: next,
       }));
+    },
+    placePrimitive(primitive = 'box', { parentId = null } = {}) {
+      let actor;
+      try {
+        actor = createPrimitiveMeshActor({
+          primitive,
+          name: nextOwnedMapActorName(world, defaultPrimitiveMeshName(primitive)),
+          position: { x: 0, y: 0, z: 0 },
+          snapY: false,
+        });
+      } catch {
+        return null;
+      }
+      if (parentId && world.getActor(parentId)) actor.parentId = parentId;
+      execute(new AddActorsCommand({
+        world,
+        actorsJson: [actor.toJSON()],
+        label: `Add ${defaultPrimitiveMeshName(primitive)}`,
+      }), [actor.id]);
+      return actor;
     },
     addFolder({ name = 'Folder', parentId = null } = {}) {
       const folder = createCellActor({

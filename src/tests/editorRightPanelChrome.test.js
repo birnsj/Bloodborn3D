@@ -70,6 +70,11 @@ describe('Works titles sit above the right panel', () => {
     expect(sidebar.firstElementChild.getAttribute('data-bb-editor-identity')).toBe('skyboxEditor');
     expect(identityTitle(sidebar)).toBe('Sky Works');
     expect(container.querySelector('.bb-skybox-editor-root > .bb-editor-identity')).toBeNull();
+    expect(sidebar.querySelector('[aria-label="Search inspector"]')).toBeTruthy();
+    const toolbar = sidebar.querySelector('.bb-skybox-editor__sidebar-toolbar');
+    const collapse = buttonByText(toolbar, 'Collapse All');
+    expect(toolbar.lastElementChild.contains(collapse)).toBe(true);
+    expect([...toolbar.querySelectorAll('button')].some((b) => b.getAttribute('aria-label') === 'Save sky scene')).toBe(false);
     const library = [...sidebar.querySelectorAll('.bb-collapse__head')]
       .find((head) => head.textContent.trim() === 'Library');
     expect(library.parentElement.querySelector('.bb-collapse__body')).toBeTruthy();

@@ -2,39 +2,14 @@ import { useEffect, useState } from 'react';
 import { AssetSelect } from '../assets/AssetSelect.jsx';
 import { listCharacters } from '../../io/charactersClient.js';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import { AxisInputs } from '../details/scrubFields.jsx';
 
-function NumberField({ label, value, onChange, disabled, step = 1 }) {
-  return (
-    <label className="bb-field">
-      <span className="bb-field__label">{label}</span>
-      <input
-        className="bb-input"
-        type="number"
-        step={step}
-        disabled={disabled}
-        value={value}
-        aria-label={label}
-        onChange={(e) => onChange(Number(e.target.value))}
-      />
-    </label>
-  );
-}
-
-function TransformRow({ prefix, values, disabled, onChange, step = 1 }) {
-  return (
-    <>
-      {['x', 'y', 'z'].map((axis) => (
-        <NumberField
-          key={`${prefix} ${axis}`}
-          label={`${prefix} ${axis.toUpperCase()}`}
-          value={values?.[axis] ?? 0}
-          disabled={disabled}
-          step={step}
-          onChange={(next) => onChange(axis, next)}
-        />
-      ))}
-    </>
-  );
+function axisValues(source, fallback) {
+  return {
+    x: source?.x ?? fallback,
+    y: source?.y ?? fallback,
+    z: source?.z ?? fallback,
+  };
 }
 
 export function PrefabPlayerPanel({
@@ -62,19 +37,24 @@ export function PrefabPlayerPanel({
   if (!player) return null;
 
   const patch = (partial) => onChange?.({ ...player, ...partial });
-  const patchAttach = (group, axis, value) => {
+  const patchAttach = (group, partial) => {
     const attach = player.weaponAttach || {};
+    const fallback = group === 'scale' ? 1 : 0;
+    const next = { ...(attach[group] || {}) };
+    for (const [axis, value] of Object.entries(partial)) {
+      next[axis] = Number(value);
+      if (!Number.isFinite(next[axis])) next[axis] = fallback;
+    }
     patch({
       weaponAttach: {
         ...attach,
-        [group]: { ...(attach[group] || {}), [axis]: value },
+        [group]: next,
       },
     });
   };
 
   return (
     <div className="bb-prefab-editor__player">
-      <div className="bb-prefab-editor__section-title">Player</div>
       <label className="bb-field" {...helpProps('world.play.controller')}>
         <span className="bb-field__label">Controller</span>
         <AssetSelect
@@ -106,24 +86,26 @@ export function PrefabPlayerPanel({
         />
       </label>
       <div className="bb-prefab-editor__section-title">Weapon attachment</div>
-      <TransformRow
-        prefix="Position"
-        values={player.weaponAttach?.position}
+      <div className="bb-field-caption">Location</div>
+      <AxisInputs
+        values={axisValues(player.weaponAttach?.position, 0)}
+        step={1}
         disabled={disabled}
-        onChange={(axis, value) => patchAttach('position', axis, value)}
+        onChange={(partial) => patchAttach('position', partial)}
       />
-      <TransformRow
-        prefix="Rotation"
-        values={player.weaponAttach?.rotation}
+      <div className="bb-field-caption">Rotation</div>
+      <AxisInputs
+        values={axisValues(player.weaponAttach?.rotation, 0)}
+        step={1}
         disabled={disabled}
-        onChange={(axis, value) => patchAttach('rotation', axis, value)}
+        onChange={(partial) => patchAttach('rotation', partial)}
       />
-      <TransformRow
-        prefix="Scale"
-        values={player.weaponAttach?.scale}
-        disabled={disabled}
+      <div className="bb-field-caption">Scale</div>
+      <AxisInputs
+        values={axisValues(player.weaponAttach?.scale, 1)}
         step={0.1}
-        onChange={(axis, value) => patchAttach('scale', axis, value)}
+        disabled={disabled}
+        onChange={(partial) => patchAttach('scale', partial)}
       />
       {onRemove ? (
         <button type="button" className="bb-btn" disabled={disabled} onClick={onRemove}>

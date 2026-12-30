@@ -1,0 +1,16 @@
+---
+description: Reuse existing editor tools and keep designer-facing work simple
+alwaysApply: true
+---
+
+# Reuse existing tools and keep the designer-facing surface simple
+
+1. Reuse existing editor UI, controls, workflows and architecture. Maintain consistency across editors.
+
+2. Keep implementation and verification focused. Minimize token expenditure without compromising correctness.
+
+3. If an existing tool already provides most of a proposed tool's functionality, identify that overlap before implementing anything new.
+
+4. Prefer simple designer-facing properties over component assembly and unnecessary asset dependencies. Keep internal engineering complexity hidden from the designer.
+
+Challenge unnecessary complexity before implementation.

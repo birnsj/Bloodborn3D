@@ -23,6 +23,7 @@ import {
 } from '../dnd/listDropEdge.js';
 import { useEditorContextMenu } from '../../ui/contextMenu/EditorContextMenu.jsx';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
+import { HierarchyToolbar } from '../../ui/HierarchyToolbar.jsx';
 import { PanelSearch } from '../../ui/PanelSearch.jsx';
 import { visiblePawnNodeIds } from './pawnHierarchySearch.js';
 
@@ -151,7 +152,7 @@ export function PawnHierarchyPanel({
   onSelectNode = null,
 }) {
   const { prompt, confirm } = useEditorDialogs();
-  const { openFromEvent } = useEditorContextMenu();
+  const { openFromEvent, openContextMenu } = useEditorContextMenu();
   const hierarchy = useMemo(() => normalizePlayerPawnHierarchy(pawn), [pawn]);
   const [internalSelectedId, setInternalSelectedId] = useState('mesh');
   const controlled = typeof onSelectNode === 'function';
@@ -243,6 +244,59 @@ export function PawnHierarchyPanel({
     if (name == null) return;
     addUnder(String(name).trim() || 'New Category', parentId);
   }, [addUnder, prompt]);
+
+  const canRemoveSelected = Boolean(
+    selected
+    && !selected.locked
+    && !BUILTIN_PAWN_NODE_IDS.includes(selected.id),
+  );
+
+  const removeSelectedNode = useCallback(() => {
+    if (disabled || !canRemoveSelected) return false;
+    const parentId = selected.parentId || 'attachments';
+    commit(removePawnNode(hierarchy, selected.id));
+    setSelectedId(parentId);
+    return true;
+  }, [canRemoveSelected, commit, disabled, hierarchy, selected, setSelectedId]);
+
+  const onPanelKeyDown = useCallback((event) => {
+    if (disabled) return;
+    if (event.key !== 'Delete' && event.key !== 'Backspace') return;
+    const target = event.target;
+    if (
+      target instanceof HTMLInputElement
+      || target instanceof HTMLTextAreaElement
+      || target instanceof HTMLSelectElement
+      || target?.isContentEditable
+    ) return;
+    // Keep Level Delete from reaching a selected actor while this hierarchy has focus.
+    event.stopPropagation();
+    if (!removeSelectedNode()) return;
+    event.preventDefault();
+  }, [disabled, removeSelectedNode]);
+
+  const openAddMenu = useCallback((event) => {
+    if (disabled) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    const socketDisabled = !selected || selected.kind === 'camera';
+    openContextMenu({
+      clientX: rect.left,
+      clientY: rect.bottom,
+      items: [
+        {
+          id: 'add-socket',
+          label: 'Socket',
+          disabled: socketDisabled,
+          onSelect: () => addUnder('Socket', selected?.id),
+        },
+        ...COLLISION_SHAPE_IDS.map((shape) => ({
+          id: `add-${shape}`,
+          label: shape.charAt(0).toUpperCase() + shape.slice(1),
+          onSelect: () => addCollisionUnder(shape, 'collision'),
+        })),
+      ],
+    });
+  }, [addCollisionUnder, addUnder, disabled, openContextMenu, selected]);
 
   const onDragStart = useCallback((e, node) => {
     if (disabled || node.locked || BUILTIN_PAWN_NODE_IDS.includes(node.id)) {
@@ -514,59 +568,27 @@ export function PawnHierarchyPanel({
   }, rows);
 
   return (
-    <div className="bb-characters__pawn" onContextMenu={openPaneMenu}>
+    <div
+      className="bb-characters__pawn"
+      tabIndex={-1}
+      onPointerDown={(event) => {
+        if (event.target.closest('input, textarea, select')) return;
+        event.currentTarget.focus();
+      }}
+      onKeyDown={onPanelKeyDown}
+      onContextMenu={openPaneMenu}
+    >
       <div className="bb-characters__pawn-head">
-        <div className="bb-characters__pawn-head-actions">
-          <button
-            type="button"
-            className="bb-btn bb-btn--ghost"
-            disabled={disabled}
-            title="Add a category group under Attachments"
-            onClick={() => { void promptCategory('attachments'); }}
-          >
-            Category
-          </button>
-          <button
-            type="button"
-            className="bb-btn bb-btn--ghost"
-            disabled={disabled}
-            title={allCollapsed ? 'Expand root only' : 'Collapse all sections'}
-            onClick={allCollapsed ? expandAll : collapseAll}
-          >
-            {allCollapsed ? 'Expand All' : 'Collapse All'}
-          </button>
-          <button
-            type="button"
-            className="bb-btn bb-btn--ghost"
-            disabled={disabled}
-            title="Add a collision capsule under Collision"
-            onClick={() => addCollisionUnder('capsule', 'collision')}
-          >
-            Capsule
-          </button>
-          <button
-            type="button"
-            className="bb-btn bb-btn--ghost"
-            disabled={disabled || !selected || selected.kind === 'camera'}
-            title="Add a socket under the selected node"
-            onClick={() => addUnder('Socket', selected?.id)}
-          >
-            Add
-          </button>
-          <button
-            type="button"
-            className="bb-btn bb-btn--ghost"
-            disabled={disabled || !selected || selected.locked || BUILTIN_PAWN_NODE_IDS.includes(selected.id)}
-            title="Remove the selected socket or collision"
-            onClick={() => {
-              const parentId = selected.parentId || 'attachments';
-              commit(removePawnNode(hierarchy, selected.id));
-              setSelectedId(parentId);
-            }}
-          >
-            Remove
-          </button>
-        </div>
+        <HierarchyToolbar
+          disabled={disabled}
+          addTitle="Add a socket under the selection, or a collision shape under Collision"
+          onAdd={openAddMenu}
+          groupLabel="Category"
+          groupTitle="Add a category group under Attachments"
+          onGroup={() => { void promptCategory('attachments'); }}
+          allCollapsed={allCollapsed}
+          onToggleCollapse={allCollapsed ? expandAll : collapseAll}
+        />
       </div>
       <div className="bb-panel-search-bar">
         <PanelSearch

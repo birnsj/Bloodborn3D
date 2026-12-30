@@ -33,6 +33,13 @@ const TYPE_DEFAULTS = {
   parametric: { name: 'Parametric', parametricFn: 'klein', radius: 20 },
 };
 
+/** Default actor name for a Level Editor primitive type (`box` → `Box`). */
+export function defaultPrimitiveMeshName(primitive = 'box') {
+  const type = normalizePrimitiveType(primitive);
+  const preset = TYPE_DEFAULTS[type] || TYPE_DEFAULTS.box;
+  return preset.name || type;
+}
+
 /**
  * Place a native/procedural geometry prop (Batch 5).
  * Not a brush — excluded from subtractive CSG.

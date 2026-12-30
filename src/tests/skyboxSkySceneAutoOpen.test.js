@@ -99,7 +99,7 @@ vi.mock('../editor/skybox/SkyboxToolBar.jsx', () => ({
 
 const { SkyboxWorkspace } = await import('../editor/skybox/SkyboxWorkspace.jsx');
 const { setSkyboxEditorAssetId } = await import('../editor/skybox/skyboxEditorSession.js');
-const { loadSkySceneFile } = await import('../io/skySceneFileApi.js');
+const { loadSkySceneFile, skySceneExists } = await import('../io/skySceneFileApi.js');
 const { installAssetClosePrompt, resetAssetCloseGuardsForTests } = await import('../editor/persistence/assetCloseGuard.js');
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
@@ -143,6 +143,10 @@ beforeEach(() => {
   state.pose = null;
   state.confirm = async () => true;
   loadSkySceneFile.mockClear();
+  skySceneExists.mockReset();
+  skySceneExists.mockResolvedValue(true);
+  loadSkySceneFile.mockReset();
+  loadSkySceneFile.mockImplementation(async (name) => ({ schemaVersion: 2, name, actors: [] }));
   setSkyboxEditorAssetId('sky_linked');
 });
 
@@ -245,6 +249,38 @@ describe('Sky Works owned sky map auto open', () => {
     expect(loadSkySceneFile).toHaveBeenCalledTimes(1);
   });
 
+  it('shows the hierarchy and sky scene before the scene file finishes loading', async () => {
+    let release;
+    loadSkySceneFile.mockImplementationOnce(() => new Promise((resolve) => {
+      release = () => resolve({ schemaVersion: 2, name: 'sky_linked-scene', actors: [] });
+    }));
+    state.registry = registryWith(linkedSky());
+    await mount();
+    const pane = container.querySelector('[aria-label="Sky scene hierarchy"]');
+    expect(pane).toBeTruthy();
+    expect(isSkyMapOpen()).toBe(true);
+    expect(doneButton()).toBeFalsy();
+    const add = [...pane.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Add');
+    expect(add?.disabled).toBe(true);
+    await act(async () => {
+      release();
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    expect(doneButton()).toBeTruthy();
+    expect([...container.querySelector('[aria-label="Sky scene hierarchy"]').querySelectorAll('button')]
+      .find((b) => b.textContent.trim() === 'Add')?.disabled).toBe(false);
+  });
+
+  it('returns to the look preview when the linked sky scene file is missing', async () => {
+    skySceneExists.mockResolvedValueOnce(false);
+    state.registry = registryWith(linkedSky());
+    await mount();
+    expect(loadSkySceneFile).not.toHaveBeenCalled();
+    expect(isSkyMapOpen()).toBe(false);
+    expect(container.querySelector('[aria-label="Sky scene hierarchy"]')).toBeNull();
+  });
+
   it('shows the shared hierarchy beside the sky scene while editing', async () => {
     state.registry = registryWith(linkedSky());
     await mount();
@@ -253,6 +289,10 @@ describe('Sky Works owned sky map auto open', () => {
     await act(async () => { state.session.placeMeshAsset({ id: 'mesh_a', name: 'Tower' }, { x: 0, y: 0, z: 0 }); });
     expect(pane.textContent).toContain('Tower');
     expect(container.textContent).not.toContain('Prefab actors');
+    expect(container.querySelector('[aria-label="Search inspector"]')).toBeTruthy();
+    expect([...container.querySelectorAll('button')].some((b) => b.getAttribute('aria-label') === 'Save sky scene')).toBe(false);
+    expect(container.textContent).not.toContain('Delete selected');
+    expect(container.textContent).toContain('Location');
     expect(state.world.name).toBe('Test Room');
     state.mapDirty = false;
     await act(async () => { doneButton().click(); });
