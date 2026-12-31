@@ -46,6 +46,8 @@ describe('equipped weapon Grip attach', () => {
     attached.hold.getWorldPosition(holdWorld);
     attached.hold.getObjectByName('sock_blockout_grip').getWorldPosition(gripWorld);
     expect(gripWorld.distanceTo(holdWorld)).toBeLessThan(1e-5);
+    // The Grip socket cancels the grip actor's tilt so the gun sits level.
+    expect(animRoot.getWorldQuaternion(new THREE.Quaternion()).angleTo(new THREE.Quaternion())).toBeLessThan(1e-4);
     attached.dispose();
   });
 

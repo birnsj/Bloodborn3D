@@ -20,7 +20,7 @@
         "name": "Grip",
         "parentId": "tpl_blockout_grip",
         "position": { "x": 0, "y": 0, "z": 0 },
-        "rotation": { "x": 0, "y": 0, "z": 0 },
+        "rotation": { "x": -12, "y": 0, "z": 0 },
         "scale": { "x": 1, "y": 1, "z": 1 }
       },
       {
