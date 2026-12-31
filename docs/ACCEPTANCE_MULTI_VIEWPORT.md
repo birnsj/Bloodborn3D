@@ -66,3 +66,5 @@ Harness records average frame ms / FPS for **single** vs **quad** on the convex 
 | quad | 912 | 1.1 |
 
 Relative cost: quad slower than single as expected (multi scissor passes). Re-run interactively in a focused tab for local FPS budgets.
+
+**LMB+RMB elevate in floating previews (2026-12-30):** Open the Prefab Editor, Sky Works, or Visual FX over the Level editor and drag with both mouse buttons in its preview. Only that preview's camera moves. The same drag started in the Level viewport still moves the Level camera. Browser check with dispatched pointer events, either button first: each preview moved 0.56 m and the Level camera stayed put. Covered by `dualButtonElevateOwnership`.

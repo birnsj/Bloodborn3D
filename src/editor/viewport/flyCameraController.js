@@ -230,7 +230,12 @@ export function createFlyCameraController({
     flyKeysRef.current.delete(e.code);
     if (!isFlyMoving(flyKeysRef.current)) exitFlyMode();
   };
+  // pointermove is heard on window. Browsers report the second button of an LMB+RMB
+  // chord as a move, so only a press that began on this canvas may start the drag.
+  let pressStartedOnCanvas = false;
+
   const clearFlyInputState = () => {
+    pressStartedOnCanvas = false;
     flyKeysRef.current.clear();
     ctrlOrbitHeldRef.current = false;
     ctrlOrbitTrack.primed = false;
@@ -265,7 +270,9 @@ export function createFlyCameraController({
 
   const applyDualElevateMove = (e) => {
     const elev = dualElevateRef.current;
-    if (!elev.active && bothPrimaryButtonsHeld(e.buttons)) startDualElevate(e);
+    if (!elev.active && pressStartedOnCanvas && bothPrimaryButtonsHeld(e.buttons)) {
+      startDualElevate(e);
+    }
     if (!elev.active) return false;
     if (!bothPrimaryButtonsHeld(e.buttons)) {
       if (endDualElevate(elev) && rmbGestureRef.current) rmbGestureRef.current.moved = true;
@@ -331,6 +338,7 @@ export function createFlyCameraController({
     const ae = document.activeElement;
     if (ae?.tagName === 'INPUT' && ae.type === 'number') ae.blur();
     if (runtime.mode !== 'edit') return;
+    pressStartedOnCanvas = true;
 
     // LMB while RMB is held → dual-button move (same as RMB while LMB held).
     if (
@@ -399,6 +407,7 @@ export function createFlyCameraController({
     }
   };
   const onLookPointerMove = (e) => {
+    if (!e.buttons) pressStartedOnCanvas = false;
     if (runtime.mode !== 'edit') return;
 
     // LMB+RMB: strafe / up-down without turning (before freelook / Ctrl-orbit).
@@ -478,6 +487,7 @@ export function createFlyCameraController({
     if (flyModeRef.current) integrateFlyMove();
   };
   const onLookPointerUp = (e) => {
+    if (!e.buttons) pressStartedOnCanvas = false;
     if (dualElevateRef.current.active && !bothPrimaryButtonsHeld(e.buttons)) {
       if (endDualElevate(dualElevateRef.current) && rmbGestureRef.current) {
         rmbGestureRef.current.moved = true;
