@@ -62,17 +62,17 @@ describe('prefab sockets', () => {
     expect(prefabInstanceForDisk(edited).sockets).toEqual([]);
   });
 
-  it('ships Blockout Pistol Grip, Muzzle, and Mag sockets', () => {
+  it('ships Blockout Pistol Grip, Muzzle, Mag, and Aim sockets', () => {
     const weapon = readPrefab('Engine Content/Prefabs/Weapons/prefab_weapon.json');
     const blockout = readPrefab('Project Content/Prefabs/prefab_weapon_pistol_blockout.json');
     expect(weapon.sockets).toEqual([]);
     const resolved = resolvePrefabInstance(blockout, weapon).definition;
-    expect(resolved.sockets.map((s) => s.name)).toEqual(['Grip', 'Muzzle', 'Mag']);
+    expect(resolved.sockets.map((s) => s.name)).toEqual(['Grip', 'Muzzle', 'Mag', 'Aim']);
     expect(findGripSocket(resolved.sockets)?.id).toBe('sock_blockout_grip');
     expect(findWeaponDefinitionForClip('anim_blockout_pistol_fire', [weapon, resolved])?.id)
       .toBe('prefab_weapon_pistol_blockout');
     const dup = prefabDefinitionForDuplicate(resolved);
-    expect(dup.sockets).toHaveLength(3);
+    expect(dup.sockets).toHaveLength(4);
   });
 
   it('saves editor sockets onto a standalone prefab and a child override', () => {

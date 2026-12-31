@@ -1,7 +1,7 @@
 /**
- * First-person procedural Gun Lag, Gun Sway, and Head Bob.
+ * First-person procedural Gun Lag and Head Bob. Walk motion is a weapon clip, not part of this.
  * Offsets are rewritten from rest each frame. weaponAttach and clip nodes stay untouched.
- * adsWeight is reserved for later ADS; this slice always uses 1.
+ * adsWeight scales lag while aiming down sights.
  */
 import * as THREE from 'three';
 import { toMeters } from '../../core/units.js';
@@ -10,6 +10,11 @@ import { WEAPON_MOTION_NAME } from './equippedWeaponVisuals.js';
 
 const LOOK_DT_MIN = 1 / 240;
 const MOVE_SPEED_FLOOR = 0.15;
+/** Share of the authored lag amount reached per rad/s of turning. */
+const LAG_SHIFT_GAIN = 0.5;
+const LAG_TURN_GAIN = 0.4;
+/** Evens out uneven mouse events between frames before they drive the spring. */
+const LOOK_SMOOTHING = 30;
 
 export function motionFollowAlpha(rate, dt) {
   const r = Math.max(0, Number(rate) || 0);
@@ -19,6 +24,33 @@ export function motionFollowAlpha(rate, dt) {
 
 function follow(current, target, rate, dt) {
   return current + (target - current) * motionFollowAlpha(rate, dt);
+}
+
+/** Damping ratio whose first swing past the target is `overshoot` times the starting offset. */
+export function overshootDamping(overshoot) {
+  if (!(overshoot > 0)) return 1;
+  const l = Math.log(Math.min(overshoot, 0.99));
+  return -l / Math.hypot(Math.PI, l);
+}
+
+/** Exact underdamped spring step, so the swing matches at any frame rate. */
+function stepLag(axis, target, lag, dt) {
+  if (!(lag.overshoot > 0)) {
+    axis.x = follow(axis.x, target, lag.recovery, dt);
+    axis.v = 0;
+    return;
+  }
+  const zeta = overshootDamping(lag.overshoot);
+  const omega = lag.recovery * 1.4;
+  const decay = zeta * omega;
+  const wd = omega * Math.sqrt(1 - zeta * zeta);
+  const e = Math.exp(-decay * dt);
+  const c = Math.cos(wd * dt);
+  const s = Math.sin(wd * dt) / wd;
+  const x0 = axis.x - target;
+  const v0 = axis.v;
+  axis.x = target + e * (x0 * c + (v0 + decay * x0) * s);
+  axis.v = e * (v0 * c - (decay * v0 + omega * omega * x0) * s);
 }
 
 function clampAbs(value, max) {
@@ -50,16 +82,14 @@ export function createFirstPersonMotion({
   moveSpeedEditorUnits = 450,
   adsWeight = 1,
 } = {}) {
-  let lagX = 0;
-  let lagY = 0;
-  let lagPitch = 0;
-  let lagYaw = 0;
-  let swayX = 0;
-  let swayY = 0;
-  let swayRoll = 0;
+  const lagX = { x: 0, v: 0 };
+  const lagY = { x: 0, v: 0 };
+  const lagPitch = { x: 0, v: 0 };
+  const lagYaw = { x: 0, v: 0 };
+  let smoothYaw = 0;
+  let smoothPitch = 0;
   let bobX = 0;
   let bobY = 0;
-  let swayPhase = 0;
   let bobPhase = 0;
   let disposed = false;
   const walkMps = Math.max(MOVE_SPEED_FLOOR, toMeters(moveSpeedEditorUnits) || 4.5);
@@ -70,16 +100,14 @@ export function createFirstPersonMotion({
   }
 
   function resetOffsets() {
-    lagX = 0;
-    lagY = 0;
-    lagPitch = 0;
-    lagYaw = 0;
-    swayX = 0;
-    swayY = 0;
-    swayRoll = 0;
+    for (const axis of [lagX, lagY, lagPitch, lagYaw]) {
+      axis.x = 0;
+      axis.v = 0;
+    }
+    smoothYaw = 0;
+    smoothPitch = 0;
     bobX = 0;
     bobY = 0;
-    swayPhase = 0;
     bobPhase = 0;
   }
 
@@ -101,8 +129,8 @@ export function createFirstPersonMotion({
       const settings = readSettings();
       const weight = Math.max(0, Math.min(1, Number(this.adsWeight) || 0));
       const look = typeof getLookDelta === 'function' ? getLookDelta() : null;
-      const yawRate = lookRate(look?.yaw, step);
-      const pitchRate = lookRate(look?.pitch, step);
+      let yawRate = lookRate(look?.yaw, step);
+      let pitchRate = lookRate(look?.pitch, step);
       const body = physics?.playerBody;
       const velocity = body?.linvel?.();
       const speed = velocity ? Math.hypot(velocity.x, velocity.z) : 0;
@@ -111,43 +139,33 @@ export function createFirstPersonMotion({
 
       const lag = settings.gunLag;
       if (lag.enabled && weight > 0) {
+        if (lag.overshoot > 0) {
+          smoothYaw = follow(smoothYaw, yawRate, LOOK_SMOOTHING, step);
+          smoothPitch = follow(smoothPitch, pitchRate, LOOK_SMOOTHING, step);
+          yawRate = smoothYaw;
+          pitchRate = smoothPitch;
+        }
         const maxDisp = toMeters(lag.maxDisplacement);
         const maxRot = THREE.MathUtils.degToRad(lag.maxRotation);
-        const targetX = clampAbs(-yawRate * toMeters(lag.horizontal) * 0.08, maxDisp) * weight;
-        const targetY = clampAbs(-pitchRate * toMeters(lag.vertical) * 0.08, maxDisp) * weight;
-        const targetYaw = clampAbs(-yawRate * THREE.MathUtils.degToRad(lag.rotation) * 0.04, maxRot) * weight;
-        const targetPitch = clampAbs(-pitchRate * THREE.MathUtils.degToRad(lag.rotation) * 0.04, maxRot) * weight;
-        lagX = follow(lagX, targetX, lag.recovery, step);
-        lagY = follow(lagY, targetY, lag.recovery, step);
-        lagYaw = follow(lagYaw, targetYaw, lag.recovery, step);
-        lagPitch = follow(lagPitch, targetPitch, lag.recovery, step);
+        const turn = THREE.MathUtils.degToRad(lag.rotation) * LAG_TURN_GAIN;
+        stepLag(lagX, clampAbs(-yawRate * toMeters(lag.horizontal) * LAG_SHIFT_GAIN, maxDisp) * weight, lag, step);
+        stepLag(lagY, clampAbs(-pitchRate * toMeters(lag.vertical) * LAG_SHIFT_GAIN, maxDisp) * weight, lag, step);
+        stepLag(lagYaw, clampAbs(-yawRate * turn, maxRot) * weight, lag, step);
+        stepLag(lagPitch, clampAbs(-pitchRate * turn, maxRot) * weight, lag, step);
       } else {
-        lagX = follow(lagX, 0, lag.recovery, step);
-        lagY = follow(lagY, 0, lag.recovery, step);
-        lagYaw = follow(lagYaw, 0, lag.recovery, step);
-        lagPitch = follow(lagPitch, 0, lag.recovery, step);
-      }
-
-      const sway = settings.gunSway;
-      if (sway.enabled && weight > 0 && groundedMove > 0) {
-        swayPhase += step * sway.frequency * groundedMove * Math.PI * 2;
-        const targetX = Math.sin(swayPhase) * toMeters(sway.horizontal) * groundedMove * weight;
-        const targetY = Math.sin(swayPhase * 2) * toMeters(sway.vertical) * groundedMove * weight;
-        const targetRoll = Math.sin(swayPhase) * THREE.MathUtils.degToRad(sway.rotation) * groundedMove * weight;
-        swayX = follow(swayX, targetX, sway.smoothing, step);
-        swayY = follow(swayY, targetY, sway.smoothing, step);
-        swayRoll = follow(swayRoll, targetRoll, sway.smoothing, step);
-      } else {
-        swayX = follow(swayX, 0, sway.smoothing, step);
-        swayY = follow(swayY, 0, sway.smoothing, step);
-        swayRoll = follow(swayRoll, 0, sway.smoothing, step);
+        smoothYaw = 0;
+        smoothPitch = 0;
+        stepLag(lagX, 0, lag, step);
+        stepLag(lagY, 0, lag, step);
+        stepLag(lagYaw, 0, lag, step);
+        stepLag(lagPitch, 0, lag, step);
       }
 
       const bob = settings.headBob;
-      if (bob.enabled && weight > 0 && groundedMove > 0) {
+      if (bob.enabled && groundedMove > 0) {
         bobPhase += step * bob.frequency * groundedMove * Math.PI * 2;
-        const targetX = Math.sin(bobPhase) * toMeters(bob.horizontal) * groundedMove * weight;
-        const targetY = Math.sin(bobPhase * 2) * toMeters(bob.vertical) * groundedMove * weight;
+        const targetX = Math.sin(bobPhase) * toMeters(bob.horizontal) * groundedMove;
+        const targetY = Math.sin(bobPhase * 2) * toMeters(bob.vertical) * groundedMove;
         bobX = follow(bobX, targetX, bob.smoothing, step);
         bobY = follow(bobY, targetY, bob.smoothing, step);
       } else {
@@ -160,16 +178,15 @@ export function createFirstPersonMotion({
 
       const motionNode = camera.getObjectByName(WEAPON_MOTION_NAME);
       if (motionNode) {
-        motionNode.position.set(lagX + swayX, lagY + swayY, 0);
-        motionNode.rotation.set(lagPitch, lagYaw, swayRoll);
+        motionNode.position.set(lagX.x, lagY.x, 0);
+        motionNode.rotation.set(lagPitch.x, lagYaw.x, 0);
       }
     },
     getDebug() {
       return {
-        lagX, lagY, lagPitch, lagYaw,
-        swayX, swayY, swayRoll,
+        lagX: lagX.x, lagY: lagY.x, lagPitch: lagPitch.x, lagYaw: lagYaw.x,
         bobX, bobY,
-        swayPhase, bobPhase,
+        bobPhase,
       };
     },
     dispose() {

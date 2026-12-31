@@ -13,7 +13,26 @@
     "invertY": false,
     "firstPerson": {
       "eyeHeight": 160,
-      "fov": 60
+      "fov": 60,
+      "motion": {
+        "gunLag": {
+          "enabled": true,
+          "horizontal": 1.2,
+          "vertical": 0.8,
+          "rotation": 3,
+          "maxDisplacement": 3,
+          "maxRotation": 6,
+          "recovery": 12,
+          "overshoot": 0.35
+        },
+        "headBob": {
+          "enabled": true,
+          "horizontal": 2,
+          "vertical": 3.5,
+          "frequency": 1.5,
+          "smoothing": 20
+        }
+      }
     },
     "thirdPerson": {
       "boomLength": 350,

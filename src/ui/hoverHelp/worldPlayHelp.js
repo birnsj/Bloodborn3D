@@ -77,11 +77,11 @@ export const WORLD_PLAY_HELP = {
   },
   'world.play.firstPerson.motion.gunLag': {
     title: 'Gun Lag',
-    body: 'Weapon lag while looking. The camera and hitscan stay on the look direction. Off by default.',
+    body: 'The weapon trails behind while you turn, then swings past rest and settles when you stop. The camera and hitscan stay on the look direction. The built-in First Person controller ships with it on; elsewhere it is off by default.',
   },
   'world.play.firstPerson.motion.gunLag.enabled': {
     title: 'Enable Gun Lag',
-    body: 'Turns weapon look-lag on. Independent of Gun Sway and Head Bob.',
+    body: 'Turns weapon look-lag on. Independent of Head Bob.',
   },
   'world.play.firstPerson.motion.gunLag.horizontal': {
     title: 'Horizontal lag',
@@ -107,41 +107,17 @@ export const WORLD_PLAY_HELP = {
     title: 'Recovery speed',
     body: 'How quickly Gun Lag returns to rest after looking stops. Higher is faster.',
   },
-  'world.play.firstPerson.motion.gunSway': {
-    title: 'Gun Sway',
-    body: 'Weapon movement while walking on the ground. Off by default. Jumping recovers to rest.',
-  },
-  'world.play.firstPerson.motion.gunSway.enabled': {
-    title: 'Enable Gun Sway',
-    body: 'Turns walk sway on. Independent of Gun Lag and Head Bob.',
-  },
-  'world.play.firstPerson.motion.gunSway.horizontal': {
-    title: 'Horizontal displacement',
-    body: 'Side-to-side Gun Sway amplitude at walk speed, in editor units.',
-  },
-  'world.play.firstPerson.motion.gunSway.vertical': {
-    title: 'Vertical displacement',
-    body: 'Up-and-down Gun Sway amplitude at walk speed, in editor units.',
-  },
-  'world.play.firstPerson.motion.gunSway.rotation': {
-    title: 'Rotation amount',
-    body: 'Gun Sway roll amplitude at walk speed, in degrees.',
-  },
-  'world.play.firstPerson.motion.gunSway.frequency': {
-    title: 'Frequency',
-    body: 'Gun Sway cycles per second at walk speed.',
-  },
-  'world.play.firstPerson.motion.gunSway.smoothing': {
-    title: 'Smoothing',
-    body: 'How quickly Gun Sway follows the walk cycle and returns to rest. Higher is faster.',
+  'world.play.firstPerson.motion.gunLag.overshoot': {
+    title: 'Overshoot',
+    body: 'How far the weapon swings past its resting spot when you stop turning, as a share of the lag. 0.4 swings 40% past rest before settling. 0 returns straight to rest.',
   },
   'world.play.firstPerson.motion.headBob': {
     title: 'Head Bob',
-    body: 'Camera bob while walking on the ground. Hitscan follows the bobbed camera. Off by default.',
+    body: 'Camera bob while walking on the ground. Hitscan follows the bobbed camera. The built-in First Person controller ships with it on; elsewhere it is off by default.',
   },
   'world.play.firstPerson.motion.headBob.enabled': {
     title: 'Enable Head Bob',
-    body: 'Turns walk camera bob on. Independent of Gun Lag and Gun Sway.',
+    body: 'Turns walk camera bob on. Independent of Gun Lag.',
   },
   'world.play.firstPerson.motion.headBob.horizontal': {
     title: 'Horizontal amplitude',

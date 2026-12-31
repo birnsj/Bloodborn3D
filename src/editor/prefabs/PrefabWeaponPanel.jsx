@@ -65,6 +65,7 @@ export function PrefabWeaponPanel({ weapon, disabled, onChange }) {
 
   const sounds = useMemo(() => catalogAssets(registry, ASSET_KINDS.audio), [registry]);
   const materials = useMemo(() => catalogAssets(registry, ASSET_KINDS.material), [registry]);
+  const particles = useMemo(() => catalogAssets(registry, ASSET_KINDS.particle), [registry]);
   const animationAssets = useMemo(
     () => (animations || []).map((entry) => ({ ...entry, kind: 'animation' })),
     [animations],
@@ -105,6 +106,23 @@ export function PrefabWeaponPanel({ weapon, disabled, onChange }) {
       <AssetField label="Reload animation" value={weapon.reloadAnimationId} assets={animationAssets} disabled={disabled} leading={noneLead} onChange={(reloadAnimationId) => patch({ reloadAnimationId })} />
       <AssetField label="Holster animation" value={weapon.holsterAnimationId} assets={animationAssets} disabled={disabled} leading={noneLead} onChange={(holsterAnimationId) => patch({ holsterAnimationId })} />
       <AssetField label="Idle animation" value={weapon.idleAnimationId} assets={animationAssets} disabled={disabled} leading={noneLead} onChange={(idleAnimationId) => patch({ idleAnimationId })} />
+      <AssetField label="Walk animation" value={weapon.walkAnimationId} assets={animationAssets} disabled={disabled} leading={noneLead} onChange={(walkAnimationId) => patch({ walkAnimationId })} />
+      <NumberField label="Aim zoom" value={weapon.aimZoom ?? 1.25} disabled={disabled} step={0.05} onChange={(aimZoom) => patch({ aimZoom })} />
+      <NumberField label="Aim time" value={weapon.aimSeconds ?? 0.18} disabled={disabled} step={0.01} onChange={(aimSeconds) => patch({ aimSeconds })} />
+      <AssetField label="Muzzle flash" value={weapon.muzzleFlashParticleAssetId} assets={particles} disabled={disabled} leading={noneLead} onChange={(muzzleFlashParticleAssetId) => patch({ muzzleFlashParticleAssetId })} />
+      <label className="bb-field">
+        <span className="bb-field__label">Flash light color</span>
+        <input
+          className="bb-input"
+          type="color"
+          aria-label="Flash light color"
+          disabled={disabled}
+          value={weapon.muzzleLightColor || '#ffb45a'}
+          onChange={(e) => patch({ muzzleLightColor: e.target.value })}
+        />
+      </label>
+      <NumberField label="Flash light brightness" value={weapon.muzzleLightIntensity ?? 0} disabled={disabled} step={0.5} onChange={(muzzleLightIntensity) => patch({ muzzleLightIntensity })} />
+      <NumberField label="Flash light range" value={weapon.muzzleLightRange ?? 600} disabled={disabled} step={10} onChange={(muzzleLightRange) => patch({ muzzleLightRange })} />
       <AssetField label="Reload sound" value={weapon.reloadSoundId} assets={sounds} disabled={disabled} leading={noneLead} onChange={(reloadSoundId) => patch({ reloadSoundId })} />
       <AssetField label="Empty sound" value={weapon.emptySoundId} assets={sounds} disabled={disabled} leading={noneLead} onChange={(emptySoundId) => patch({ emptySoundId })} />
       <label className="bb-field">

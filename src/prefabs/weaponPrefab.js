@@ -29,6 +29,13 @@ export const WEAPON_FIELD_KEYS = Object.freeze([
   'reloadAnimationId',
   'holsterAnimationId',
   'idleAnimationId',
+  'walkAnimationId',
+  'aimZoom',
+  'aimSeconds',
+  'muzzleFlashParticleAssetId',
+  'muzzleLightColor',
+  'muzzleLightIntensity',
+  'muzzleLightRange',
   'reloadSoundId',
   'emptySoundId',
   'hitDecalMaterialId',
@@ -80,6 +87,17 @@ export function normalizeWeaponBlock(raw) {
     reloadAnimationId: optionalId(raw.reloadAnimationId),
     holsterAnimationId: optionalId(raw.holsterAnimationId),
     idleAnimationId: optionalId(raw.idleAnimationId),
+    walkAnimationId: optionalId(raw.walkAnimationId),
+    /** Magnification while aiming down sights; 1 keeps the normal view. */
+    aimZoom: Math.min(8, Math.max(1, finiteNumber(raw.aimZoom, 1.25))),
+    aimSeconds: Math.min(3, Math.max(0, finiteNumber(raw.aimSeconds, 0.18))),
+    muzzleFlashParticleAssetId: optionalId(raw.muzzleFlashParticleAssetId),
+    muzzleLightColor: /^#[0-9a-f]{6}$/i.test(String(raw.muzzleLightColor || ''))
+      ? String(raw.muzzleLightColor).toLowerCase()
+      : '#ffb45a',
+    /** 0 turns the flash light off. */
+    muzzleLightIntensity: Math.min(100, nonNegative(raw.muzzleLightIntensity, 0)),
+    muzzleLightRange: Math.min(5000, Math.max(10, finiteNumber(raw.muzzleLightRange, 600))),
     reloadSoundId: optionalId(raw.reloadSoundId),
     emptySoundId: optionalId(raw.emptySoundId),
     hitDecalMaterialId: hole || DEFAULT_HIT_DECAL_MATERIAL_IDS[0],

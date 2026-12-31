@@ -173,6 +173,7 @@ export function createParticleSim(def, opts = {}) {
   const baseSizes = new Float32Array(max);
 
   let rng = createRng(effect.seed || 1);
+  let resets = 0;
   let emitAcc = [];
   let burstNext = [];
   let elapsed = 0;
@@ -285,7 +286,8 @@ export function createParticleSim(def, opts = {}) {
     emitAcc = effect.emitters.map(() => 0);
     burstNext = effect.emitters.map(() => 0);
     activeCount = 0;
-    rng = createRng(effect.seed || 1);
+    resets += 1;
+    rng = createRng((effect.seed || 1) + (opts.varyOnReset ? resets * 7919 : 0));
     for (let i = 0; i < max; i += 1) kill(i);
   }
 

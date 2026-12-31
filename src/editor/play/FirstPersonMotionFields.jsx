@@ -17,7 +17,7 @@ function MotionToggle({ id, label, checked, disabled, onChange }) {
 }
 
 /**
- * First-person Gun Lag, Gun Sway, and Head Bob fields.
+ * First-person Gun Lag and Head Bob fields.
  * Shared by World Settings, Controllers, and Characters Play / Camera.
  */
 export function FirstPersonMotionFields({
@@ -30,10 +30,8 @@ export function FirstPersonMotionFields({
 }) {
   const value = motion || DEFAULT_WORLD_PLAY.firstPerson.motion;
   const lag = value.gunLag || DEFAULT_WORLD_PLAY.firstPerson.motion.gunLag;
-  const sway = value.gunSway || DEFAULT_WORLD_PLAY.firstPerson.motion.gunSway;
   const bob = value.headBob || DEFAULT_WORLD_PLAY.firstPerson.motion.headBob;
   const patchLag = (partial) => onPatch?.({ gunLag: partial });
-  const patchSway = (partial) => onPatch?.({ gunSway: partial });
   const patchBob = (partial) => onPatch?.({ headBob: partial });
 
   const field = (props) => (
@@ -116,60 +114,13 @@ export function FirstPersonMotionFields({
           onLive: (v) => ({ firstPerson: { motion: { gunLag: { recovery: v } } } }),
           onChange: (v) => patchLag({ recovery: v }),
         })}
-      </Collapsible>
-
-      <Collapsible
-        title="Gun Sway"
-        storageKey="world.play.firstPerson.motion.gunSway"
-        helpId="world.play.firstPerson.motion.gunSway"
-        defaultOpen={false}
-      >
-        <MotionToggle
-          id="world.play.firstPerson.motion.gunSway.enabled"
-          label="Enable Gun Sway"
-          checked={sway.enabled}
-          disabled={disabled}
-          onChange={(enabled) => patchSway({ enabled })}
-        />
         {field({
-          helpId: 'world.play.firstPerson.motion.gunSway.horizontal',
-          fieldKey: 'play.fp.sway.horizontal',
-          label: 'Horizontal displacement',
-          min: 0, max: 12, step: 0.1, value: sway.horizontal,
-          onLive: (v) => ({ firstPerson: { motion: { gunSway: { horizontal: v } } } }),
-          onChange: (v) => patchSway({ horizontal: v }),
-        })}
-        {field({
-          helpId: 'world.play.firstPerson.motion.gunSway.vertical',
-          fieldKey: 'play.fp.sway.vertical',
-          label: 'Vertical displacement',
-          min: 0, max: 12, step: 0.1, value: sway.vertical,
-          onLive: (v) => ({ firstPerson: { motion: { gunSway: { vertical: v } } } }),
-          onChange: (v) => patchSway({ vertical: v }),
-        })}
-        {field({
-          helpId: 'world.play.firstPerson.motion.gunSway.rotation',
-          fieldKey: 'play.fp.sway.rotation',
-          label: 'Rotation amount',
-          min: 0, max: 12, step: 0.1, value: sway.rotation,
-          onLive: (v) => ({ firstPerson: { motion: { gunSway: { rotation: v } } } }),
-          onChange: (v) => patchSway({ rotation: v }),
-        })}
-        {field({
-          helpId: 'world.play.firstPerson.motion.gunSway.frequency',
-          fieldKey: 'play.fp.sway.frequency',
-          label: 'Frequency',
-          min: 0.2, max: 6, step: 0.1, value: sway.frequency,
-          onLive: (v) => ({ firstPerson: { motion: { gunSway: { frequency: v } } } }),
-          onChange: (v) => patchSway({ frequency: v }),
-        })}
-        {field({
-          helpId: 'world.play.firstPerson.motion.gunSway.smoothing',
-          fieldKey: 'play.fp.sway.smoothing',
-          label: 'Smoothing',
-          min: 0.5, max: 40, step: 0.5, value: sway.smoothing,
-          onLive: (v) => ({ firstPerson: { motion: { gunSway: { smoothing: v } } } }),
-          onChange: (v) => patchSway({ smoothing: v }),
+          helpId: 'world.play.firstPerson.motion.gunLag.overshoot',
+          fieldKey: 'play.fp.lag.overshoot',
+          label: 'Overshoot',
+          min: 0, max: 0.8, step: 0.05, value: lag.overshoot,
+          onLive: (v) => ({ firstPerson: { motion: { gunLag: { overshoot: v } } } }),
+          onChange: (v) => patchLag({ overshoot: v }),
         })}
       </Collapsible>
 

@@ -8,25 +8,61 @@
       "path": "equipped-weapon-anim.position",
       "valueType": "vector3",
       "times": [0, 0.04, 0.15],
-      "values": [0, 0, 0, 0, 0.005, 0.007, 0, 0, 0]
+      "values": [
+        0, 0, 0,
+        0, 0.005, 0.007,
+        0, 0, 0
+      ]
     },
     {
       "path": "equipped-weapon-anim.quaternion",
       "valueType": "quaternion",
       "times": [0, 0.04, 0.15],
-      "values": [0, 0, 0, 1, 0.030538, 0, 0, 0.999534, 0, 0, 0, 1]
+      "values": [
+        0, 0, 0, 1,
+        0.030538, 0, 0, 0.999534,
+        0, 0, 0, 1
+      ]
     },
     {
       "path": "tpl_blockout_slide.position",
       "valueType": "vector3",
       "times": [0, 0.04, 0.15],
-      "values": [0, 0.032, -0.07, 0, 0.032, -0.052, 0, 0.032, -0.07]
+      "values": [
+        0, 0.032, -0.07,
+        0, 0.032, -0.052,
+        0, 0.032, -0.07
+      ]
     },
     {
       "path": "tpl_blockout_sight.position",
       "valueType": "vector3",
       "times": [0, 0.04, 0.15],
-      "values": [0, 0.064, -0.136, 0, 0.064, -0.118, 0, 0.064, -0.136]
+      "values": [
+        0, 0.064, -0.136,
+        0, 0.064, -0.118,
+        0, 0.064, -0.136
+      ]
+    },
+    {
+      "path": "tpl_blockout_rear_sight_left.position",
+      "valueType": "vector3",
+      "times": [0, 0.04, 0.15],
+      "values": [
+        -0.013, 0.064, 0,
+        -0.013, 0.064, 0.018,
+        -0.013, 0.064, 0
+      ]
+    },
+    {
+      "path": "tpl_blockout_rear_sight_right.position",
+      "valueType": "vector3",
+      "times": [0, 0.04, 0.15],
+      "values": [
+        0.013, 0.064, 0,
+        0.013, 0.064, 0.018,
+        0.013, 0.064, 0
+      ]
     }
   ],
   "characterId": null,
@@ -39,5 +75,5 @@
     "sourceClipName": null
   },
   "createdAt": 1798593600000,
-  "updatedAt": 1798593600000
+  "updatedAt": 1798693000000
 }

@@ -9,6 +9,7 @@ export const WEAPON_CLIP_FIELDS = Object.freeze([
   'reloadAnimationId',
   'holsterAnimationId',
   'idleAnimationId',
+  'walkAnimationId',
 ]);
 
 export function weaponOwnsClip(definition, clipId) {

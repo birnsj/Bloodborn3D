@@ -33,6 +33,11 @@ export function createEquippedWeaponPlay() {
       const slot = playingSlot(anim);
       return slot !== 'reload' && slot !== 'holster';
     },
+    canAim(anim) {
+      if (!drawn || holstering || anim?.isHolstered?.()) return false;
+      const slot = playingSlot(anim);
+      return slot !== 'reload' && slot !== 'holster' && slot !== 'equip';
+    },
     reload(anim) {
       if (!drawn || holstering || isBusy(anim)) return false;
       if (typeof anim?.playReload !== 'function') return false;

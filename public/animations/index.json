@@ -89,12 +89,12 @@
         "meshyAnimateTaskId": null,
         "sourceClipName": null
       },
-      "updatedAt": 1798593600000
+      "updatedAt": 1798693000000
     },
     {
       "id": "anim_blockout_pistol_equip",
       "name": "Blockout Pistol Equip",
-      "duration": 0.28,
+      "duration": 0.4,
       "characterId": null,
       "meshAssetId": null,
       "source": {
@@ -104,7 +104,7 @@
         "meshyAnimateTaskId": null,
         "sourceClipName": null
       },
-      "updatedAt": 1798597200000
+      "updatedAt": 1798693000000
     },
     {
       "id": "anim_blockout_pistol_reload",
@@ -119,12 +119,12 @@
         "meshyAnimateTaskId": null,
         "sourceClipName": null
       },
-      "updatedAt": 1798597200000
+      "updatedAt": 1798693000000
     },
     {
       "id": "anim_blockout_pistol_holster",
       "name": "Blockout Pistol Holster",
-      "duration": 0.28,
+      "duration": 0.35,
       "characterId": null,
       "meshAssetId": null,
       "source": {
@@ -134,7 +134,7 @@
         "meshyAnimateTaskId": null,
         "sourceClipName": null
       },
-      "updatedAt": 1798597200000
+      "updatedAt": 1798693000000
     },
     {
       "id": "anim_blockout_pistol_idle",
@@ -150,6 +150,21 @@
         "sourceClipName": null
       },
       "updatedAt": 1798600800000
+    },
+    {
+      "id": "anim_blockout_pistol_walk",
+      "name": "Blockout Pistol Walk",
+      "duration": 0.6667,
+      "characterId": null,
+      "meshAssetId": null,
+      "source": {
+        "kind": "authored",
+        "prompt": null,
+        "meshyMotionTaskId": null,
+        "meshyAnimateTaskId": null,
+        "sourceClipName": null
+      },
+      "updatedAt": 1798690000000
     }
   ],
   "library": {

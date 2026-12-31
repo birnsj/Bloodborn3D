@@ -33,20 +33,13 @@ export const DEFAULT_WORLD_PLAY = Object.freeze({
     motion: Object.freeze({
       gunLag: Object.freeze({
         enabled: false,
-        horizontal: 0.9,
-        vertical: 0.7,
-        rotation: 1.4,
+        horizontal: 1.2,
+        vertical: 0.8,
+        rotation: 3,
         maxDisplacement: 3,
-        maxRotation: 3,
+        maxRotation: 6,
         recovery: 12,
-      }),
-      gunSway: Object.freeze({
-        enabled: false,
-        horizontal: 1.1,
-        vertical: 0.7,
-        rotation: 1.1,
-        frequency: 1.5,
-        smoothing: 10,
+        overshoot: 0.35,
       }),
       headBob: Object.freeze({
         enabled: false,
@@ -98,19 +91,7 @@ function normalizeGunLag(value) {
     maxDisplacement: clampNum(src.maxDisplacement, d.maxDisplacement, { min: 0, max: 20 }),
     maxRotation: clampNum(src.maxRotation, d.maxRotation, { min: 0, max: 20 }),
     recovery: clampNum(src.recovery, d.recovery, { min: 0.5, max: 40 }),
-  };
-}
-
-function normalizeGunSway(value) {
-  const d = DEFAULT_WORLD_PLAY.firstPerson.motion.gunSway;
-  const src = asObject(value);
-  return {
-    enabled: src.enabled === true,
-    horizontal: clampNum(src.horizontal, d.horizontal, { min: 0, max: 12 }),
-    vertical: clampNum(src.vertical, d.vertical, { min: 0, max: 12 }),
-    rotation: clampNum(src.rotation, d.rotation, { min: 0, max: 12 }),
-    frequency: clampNum(src.frequency, d.frequency, { min: 0.2, max: 6 }),
-    smoothing: clampNum(src.smoothing, d.smoothing, { min: 0.5, max: 40 }),
+    overshoot: clampNum(src.overshoot, d.overshoot, { min: 0, max: 0.8 }),
   };
 }
 
@@ -126,12 +107,11 @@ function normalizeHeadBob(value) {
   };
 }
 
-/** Engine-neutral first-person procedural motion. Missing blocks stay off. */
+/** Engine-neutral first-person procedural motion. Missing blocks stay off; retired `gunSway` is dropped. */
 export function normalizeFirstPersonMotion(value) {
   const src = asObject(value);
   return {
     gunLag: normalizeGunLag(src.gunLag),
-    gunSway: normalizeGunSway(src.gunSway),
     headBob: normalizeHeadBob(src.headBob),
   };
 }
@@ -147,7 +127,6 @@ function mergeFirstPersonMotion(base, partial) {
   const b = normalizeFirstPersonMotion(base);
   return normalizeFirstPersonMotion({
     gunLag: mergeMotionBlock(b.gunLag, partial.gunLag),
-    gunSway: mergeMotionBlock(b.gunSway, partial.gunSway),
     headBob: mergeMotionBlock(b.headBob, partial.headBob),
   });
 }

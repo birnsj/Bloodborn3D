@@ -11,6 +11,9 @@
     "weapon.reloadAnimationId": "anim_blockout_pistol_reload",
     "weapon.holsterAnimationId": "anim_blockout_pistol_holster",
     "weapon.idleAnimationId": "anim_blockout_pistol_idle",
+    "weapon.walkAnimationId": "anim_blockout_pistol_walk",
+    "weapon.muzzleFlashParticleAssetId": "fx_pistol_muzzle_flash",
+    "weapon.muzzleLightIntensity": 15,
     "sockets": [
       {
         "id": "sock_blockout_grip",
@@ -35,6 +38,14 @@
         "position": { "x": 0, "y": 2.2, "z": -1.4 },
         "rotation": { "x": 0, "y": 0, "z": 0 },
         "scale": { "x": 1, "y": 1, "z": 1 }
+      },
+      {
+        "id": "sock_blockout_aim",
+        "name": "Aim",
+        "parentId": null,
+        "position": { "x": 0, "y": 7.3, "z": 0 },
+        "rotation": { "x": 0, "y": 0, "z": 0 },
+        "scale": { "x": 1, "y": 1, "z": 1 }
       }
     ],
     "rootTemplateIds": [
@@ -42,7 +53,9 @@
       "tpl_blockout_barrel",
       "tpl_blockout_grip",
       "tpl_blockout_guard",
-      "tpl_blockout_sight"
+      "tpl_blockout_sight",
+      "tpl_blockout_rear_sight_left",
+      "tpl_blockout_rear_sight_right"
     ],
     "actors": [
       {
@@ -176,6 +189,64 @@
         "components": [
           {
             "id": "comp_blockout_sight",
+            "type": "PrimitiveMesh",
+            "enabled": true,
+            "primitive": "box",
+            "width": 1.2,
+            "height": 1.8,
+            "depth": 1.6,
+            "materialId": "mat_starter_dark_iron",
+            "collidable": false,
+            "collisionType": "none",
+            "castShadow": false,
+            "receiveShadow": true
+          }
+        ]
+      },
+      {
+        "id": "tpl_blockout_rear_sight_left",
+        "name": "Rear Sight Left",
+        "transform": {
+          "position": { "x": -1.3, "y": 6.4, "z": 0 },
+          "rotation": { "x": 0, "y": 0, "z": 0 },
+          "scale": { "x": 1, "y": 1, "z": 1 }
+        },
+        "tags": ["weapon", "blockout"],
+        "parentId": null,
+        "visible": true,
+        "locked": false,
+        "components": [
+          {
+            "id": "comp_blockout_rear_sight_left",
+            "type": "PrimitiveMesh",
+            "enabled": true,
+            "primitive": "box",
+            "width": 1.2,
+            "height": 1.8,
+            "depth": 1.6,
+            "materialId": "mat_starter_dark_iron",
+            "collidable": false,
+            "collisionType": "none",
+            "castShadow": false,
+            "receiveShadow": true
+          }
+        ]
+      },
+      {
+        "id": "tpl_blockout_rear_sight_right",
+        "name": "Rear Sight Right",
+        "transform": {
+          "position": { "x": 1.3, "y": 6.4, "z": 0 },
+          "rotation": { "x": 0, "y": 0, "z": 0 },
+          "scale": { "x": 1, "y": 1, "z": 1 }
+        },
+        "tags": ["weapon", "blockout"],
+        "parentId": null,
+        "visible": true,
+        "locked": false,
+        "components": [
+          {
+            "id": "comp_blockout_rear_sight_right",
             "type": "PrimitiveMesh",
             "enabled": true,
             "primitive": "box",

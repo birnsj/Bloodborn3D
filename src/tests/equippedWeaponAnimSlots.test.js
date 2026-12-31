@@ -110,9 +110,7 @@ describe('equipped weapon Equip Reload Holster slots', () => {
     expect(animRoot.position.y).toBeLessThan(-0.02);
     expect(readWeaponAttachPose(attached.hold)).toEqual(holdBefore);
 
-    animator.update(0.1);
-    animator.update(0.1);
-    animator.update(0.1);
+    for (let i = 0; i < 5; i += 1) animator.update(0.1);
     expect(animator.getPlayingSlot()).toBe('idle');
     expect(Math.abs(animRoot.position.y)).toBeLessThan(0.002);
     expect(Math.abs(animRoot.position.z)).toBeLessThan(0.002);
@@ -155,11 +153,14 @@ describe('equipped weapon Equip Reload Holster slots', () => {
     const holdBefore = readWeaponAttachPose(attached.hold);
 
     animator.playHolster();
-    animator.update(0.14);
+    animator.update(0.1);
+    animator.update(0.1);
     expect(animRoot.position.y).toBeLessThan(-0.02);
     expect(readWeaponAttachPose(attached.hold)).toEqual(holdBefore);
 
     animator.update(0.1);
+    // Holster ends below the view instead of returning to rest.
+    expect(animRoot.position.y).toBeLessThan(-0.2);
     animator.update(0.1);
     expect(animator.getPlayingSlot()).toBeNull();
     expect(animRoot.position.y).toBeCloseTo(0, 6);

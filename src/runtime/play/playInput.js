@@ -30,6 +30,8 @@ export class PlayInput {
     this.jumpQueued = false;
     this.reloadQueued = false;
     this.holsterQueued = false;
+    this.aimHeld = false;
+    this.lookScale = 1;
     this._gamepadJumpHeld = false;
     this._lookDeltaX = 0;
     this._lookDeltaY = 0;
@@ -39,6 +41,9 @@ export class PlayInput {
     this._onMouseMove = this._onMouseMove.bind(this);
     this._onPointerLockChange = this._onPointerLockChange.bind(this);
     this._onClick = this._onClick.bind(this);
+    this._onAimDown = this._onAimDown.bind(this);
+    this._onAimUp = this._onAimUp.bind(this);
+    this._onContextMenu = this._onContextMenu.bind(this);
   }
 
   start() {
@@ -46,6 +51,8 @@ export class PlayInput {
     this.jumpQueued = false;
     this.reloadQueued = false;
     this.holsterQueued = false;
+    this.aimHeld = false;
+    this.lookScale = 1;
     this._gamepadJumpHeld = false;
     this._lookDeltaX = 0;
     this._lookDeltaY = 0;
@@ -55,6 +62,10 @@ export class PlayInput {
     }
     if (typeof document !== 'undefined') {
       document.addEventListener('pointerlockchange', this._onPointerLockChange);
+      // Mouse events, unlike pointer events, report a second button pressed while another is held.
+      document.addEventListener('mousedown', this._onAimDown, true);
+      document.addEventListener('mouseup', this._onAimUp, true);
+      document.addEventListener('contextmenu', this._onContextMenu, true);
     }
     this.canvas?.addEventListener?.('click', this._onClick);
   }
@@ -64,6 +75,7 @@ export class PlayInput {
     this.jumpQueued = false;
     this.reloadQueued = false;
     this.holsterQueued = false;
+    this.aimHeld = false;
     this._gamepadJumpHeld = false;
     if (typeof window !== 'undefined') {
       window.removeEventListener('keydown', this._onKeyDown);
@@ -71,6 +83,9 @@ export class PlayInput {
     }
     if (typeof document !== 'undefined') {
       document.removeEventListener('pointerlockchange', this._onPointerLockChange);
+      document.removeEventListener('mousedown', this._onAimDown, true);
+      document.removeEventListener('mouseup', this._onAimUp, true);
+      document.removeEventListener('contextmenu', this._onContextMenu, true);
       document.removeEventListener('mousemove', this._onMouseMove);
       if (document.pointerLockElement === this.canvas) {
         document.exitPointerLock?.();
@@ -123,14 +138,32 @@ export class PlayInput {
     if (document.pointerLockElement === this.canvas) {
       document.addEventListener('mousemove', this._onMouseMove);
     } else {
+      this.aimHeld = false;
       document.removeEventListener('mousemove', this._onMouseMove);
     }
   }
 
+  isAimHeld() {
+    return this.aimHeld;
+  }
+
+  _onAimDown(e) {
+    if (e.button === 2 && document.pointerLockElement === this.canvas) this.aimHeld = true;
+  }
+
+  _onAimUp(e) {
+    if (e.button === 2) this.aimHeld = false;
+  }
+
+  _onContextMenu(e) {
+    if (document.pointerLockElement === this.canvas) e.preventDefault();
+  }
+
   _onMouseMove(e) {
     const ySign = this.invertY ? -1 : 1;
-    this._lookDeltaX -= e.movementX * this.mouseSensitivity;
-    this._lookDeltaY -= e.movementY * this.mouseSensitivity * ySign;
+    const scale = this.mouseSensitivity * this.lookScale;
+    this._lookDeltaX -= e.movementX * scale;
+    this._lookDeltaY -= e.movementY * scale * ySign;
   }
 
   _onKeyDown(e) {

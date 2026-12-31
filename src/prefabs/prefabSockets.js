@@ -83,9 +83,22 @@ export function createPrefabSocket({
 }
 
 /** First socket whose name is Grip, ignoring case. */
-export function findGripSocket(sockets) {
+function findNamedSocket(sockets, name) {
   const list = Array.isArray(sockets) ? sockets : [];
-  return list.find((socket) => String(socket?.name || '').trim().toLowerCase() === 'grip') || null;
+  return list.find((socket) => String(socket?.name || '').trim().toLowerCase() === name) || null;
+}
+
+export function findGripSocket(sockets) {
+  return findNamedSocket(sockets, 'grip');
+}
+
+export function findMuzzleSocket(sockets) {
+  return findNamedSocket(sockets, 'muzzle');
+}
+
+/** The point on the sight line that sits at the center of the view while aiming. */
+export function findAimSocket(sockets) {
+  return findNamedSocket(sockets, 'aim');
 }
 
 export function clonePrefabSockets(sockets) {

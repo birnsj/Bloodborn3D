@@ -65,14 +65,16 @@ describe('equipped weapon visuals', () => {
     expect(resolved.weapon.reloadAnimationId).toBe('anim_blockout_pistol_reload');
     expect(resolved.weapon.holsterAnimationId).toBe('anim_blockout_pistol_holster');
     expect(resolved.weapon.idleAnimationId).toBe('anim_blockout_pistol_idle');
-    expect(resolved.sockets.map((socket) => socket.name)).toEqual(['Grip', 'Muzzle', 'Mag']);
-    expect(resolved.actors).toHaveLength(5);
+    expect(resolved.sockets.map((socket) => socket.name)).toEqual(['Grip', 'Muzzle', 'Mag', 'Aim']);
+    expect(resolved.actors).toHaveLength(7);
     expect(resolved.actors.map((actor) => actor.name)).toEqual([
       'Slide',
       'Barrel',
       'Grip',
       'Trigger Guard',
       'Front Sight',
+      'Rear Sight Left',
+      'Rear Sight Right',
     ]);
     const equipped = await loadEquippedPlayWeapon({
       getPrefabDefinition: async (id) => {

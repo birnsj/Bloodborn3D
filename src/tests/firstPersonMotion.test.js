@@ -25,6 +25,8 @@ import { createEquippedWeaponAnimator } from '../runtime/play/equippedWeaponAnim
 import { createFirstPersonMotion } from '../runtime/play/firstPersonMotion.js';
 import { drawFirstPersonWeaponOverlay } from '../runtime/play/firstPersonWeaponOverlay.js';
 import { cameraShotRay } from '../runtime/play/playShot.js';
+import { resolvePlaySettings } from '../runtime/play/createPlayController.js';
+import { normalizePlayControllerDefinition } from '../assets/playControllerAssets.js';
 
 const PUBLIC = path.join(projectRootDir, 'public');
 
@@ -37,7 +39,6 @@ function enabledMotion(partial = {}) {
     firstPerson: {
       motion: {
         gunLag: { enabled: true, ...(partial.gunLag || {}) },
-        gunSway: { enabled: true, ...(partial.gunSway || {}) },
         headBob: { enabled: true, ...(partial.headBob || {}) },
       },
     },
@@ -89,26 +90,42 @@ describe('first-person motion settings', () => {
     const motion = normalizeWorldPlay({ firstPerson: { eyeHeight: 160 } }).firstPerson.motion;
     expect(motion).toEqual(DEFAULT_WORLD_PLAY.firstPerson.motion);
     expect(motion.gunLag.enabled).toBe(false);
-    expect(motion.gunSway.enabled).toBe(false);
     expect(motion.headBob.enabled).toBe(false);
+  });
+
+  it('ships the built-in First Person controller with Gun Lag and Head Bob on', () => {
+    const file = path.join(assetsFixtureDir, 'Engine Content/Controllers/controller_firstPerson.json');
+    const controllerDoc = normalizePlayControllerDefinition(JSON.parse(readFileSync(file, 'utf8')));
+    const settings = resolvePlaySettings(
+      { play: DEFAULT_WORLD_PLAY },
+      null,
+      null,
+      { preferController: true, controllerDoc },
+    );
+    const shipped = settings.firstPerson.motion;
+    expect(shipped.gunLag).toEqual({ ...DEFAULT_WORLD_PLAY.firstPerson.motion.gunLag, enabled: true });
+    expect(shipped.gunLag.overshoot).toBeGreaterThan(0);
+    expect(shipped.headBob.enabled).toBe(true);
+    expect(shipped.headBob.vertical).toBeGreaterThan(DEFAULT_WORLD_PLAY.firstPerson.motion.headBob.vertical);
   });
 
   it('clamps motion values and keeps independent toggles', () => {
     const next = normalizeWorldPlay({
       firstPerson: {
         motion: {
-          gunLag: { enabled: true, horizontal: 99, recovery: 0 },
+          gunLag: { enabled: true, horizontal: 99, recovery: 0, overshoot: 5 },
           gunSway: { enabled: false, frequency: 20 },
-          headBob: { enabled: true, vertical: -4 },
+          headBob: { enabled: true, vertical: -4, frequency: 20 },
         },
       },
     }).firstPerson.motion;
     expect(next.gunLag.enabled).toBe(true);
-    expect(next.gunSway.enabled).toBe(false);
+    expect(next.gunSway).toBeUndefined();
     expect(next.headBob.enabled).toBe(true);
     expect(next.gunLag.horizontal).toBe(8);
     expect(next.gunLag.recovery).toBe(0.5);
-    expect(next.gunSway.frequency).toBe(6);
+    expect(next.gunLag.overshoot).toBe(0.8);
+    expect(next.headBob.frequency).toBe(6);
     expect(next.headBob.vertical).toBe(0);
   });
 
@@ -117,7 +134,7 @@ describe('first-person motion settings', () => {
       firstPerson: { motion: { gunLag: { enabled: true } } },
     });
     expect(merged.firstPerson.motion.gunLag.enabled).toBe(true);
-    expect(merged.firstPerson.motion.gunSway.enabled).toBe(false);
+    expect(merged.firstPerson.motion.headBob.enabled).toBe(false);
     expect(merged.firstPerson.fov).toBe(DEFAULT_WORLD_PLAY.firstPerson.fov);
     const again = mergeWorldPlay(merged, { firstPerson: { eyeHeight: 150 } });
     expect(again.firstPerson.eyeHeight).toBe(150);
@@ -157,12 +174,11 @@ describe('first-person motion runtime', () => {
     attached.dispose();
   });
 
-  it('applies lag, sway, and bob independently and preserves weaponAttach', async () => {
+  it('applies lag and bob independently and preserves weaponAttach', async () => {
     const camera = makeCamera();
     const attached = await attachBlockout(camera);
     const look = { yaw: 0.08, pitch: 0.04 };
     const settings = enabledMotion({
-      gunSway: { enabled: false },
       headBob: { enabled: false },
     });
     const motion = createFirstPersonMotion({
@@ -176,11 +192,9 @@ describe('first-person motion runtime', () => {
     expect(camera.position.y).toBeCloseTo(0.8, 6);
 
     settings.gunLag.enabled = false;
-    settings.gunSway.enabled = true;
     motion.update(1 / 60);
     expect(readWeaponAttachPose(attached.hold).rotation.y).toBeCloseTo(8, 5);
 
-    settings.gunSway.enabled = false;
     settings.headBob.enabled = true;
     camera.position.set(0, 0.8, 0);
     const physics = fakePhysics({ speed: 4.5, grounded: true });
@@ -211,7 +225,6 @@ describe('first-person motion runtime', () => {
         physics: fakePhysics({ speed: 0 }),
         getLookDelta: () => look,
         getMotionSettings: () => enabledMotion({
-          gunSway: { enabled: false },
           headBob: { enabled: false },
         }),
       });
@@ -221,6 +234,38 @@ describe('first-person motion runtime', () => {
     expect(magnitudes[0]).toBeGreaterThan(0.001);
     expect(magnitudes[1]).toBeCloseTo(magnitudes[0], 3);
     expect(magnitudes[2]).toBeCloseTo(magnitudes[0], 3);
+  });
+
+  it('swings past rest after a turn stops, then settles; zero overshoot does not', () => {
+    const swing = (overshoot, fps = 60) => {
+      const camera = makeCamera();
+      const node = new THREE.Group();
+      node.name = WEAPON_MOTION_NAME;
+      camera.add(node);
+      const look = { yaw: 0, pitch: 0 };
+      const motion = createFirstPersonMotion({
+        camera,
+        physics: fakePhysics({ speed: 0 }),
+        getLookDelta: () => look,
+        getMotionSettings: enabledMotion({ gunLag: { overshoot }, headBob: { enabled: false } }),
+      });
+      runLook(motion, look, { fps, seconds: 2, yawRate: 2 });
+      const held = -node.position.x;
+      let past = 0;
+      look.yaw = 0;
+      for (let i = 0; i < fps * 3; i += 1) {
+        motion.update(1 / fps);
+        past = Math.max(past, node.position.x);
+      }
+      return { held, ratio: past / held, end: Math.abs(node.position.x) };
+    };
+    const springy = swing(0.4);
+    expect(springy.held).toBeGreaterThan(toMeters(0.8));
+    expect(springy.ratio).toBeGreaterThan(0.25);
+    expect(springy.ratio).toBeLessThan(0.45);
+    expect(springy.end).toBeLessThan(1e-5);
+    expect(swing(0.4, 30).ratio).toBeCloseTo(springy.ratio, 1);
+    expect(swing(0).ratio).toBe(0);
   });
 
   it('recovers to rest after look, walk, jump, and stop, and resets on restart', async () => {
@@ -246,7 +291,7 @@ describe('first-person motion runtime', () => {
     look.yaw = 0;
     grounded = false;
     speed = 0;
-    for (let i = 0; i < 90; i += 1) {
+    for (let i = 0; i < 150; i += 1) {
       camera.position.set(0, 0.8, 0);
       motion.update(1 / 60);
     }
@@ -319,7 +364,6 @@ describe('first-person motion runtime', () => {
       getLookDelta: () => ({ yaw: 0, pitch: 0 }),
       getMotionSettings: () => enabledMotion({
         gunLag: { enabled: false },
-        gunSway: { enabled: false },
       }),
     });
     let peak = 0;

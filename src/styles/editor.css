@@ -14083,8 +14083,16 @@ body.bb-dock-drag-through .dv-resize-container {
   right: 8px;
   bottom: 8px;
   z-index: 3;
+  left: 8px;
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  pointer-events: none;
   gap: 6px;
+}
+
+.bb-prefab-fp-preview__actions > * {
+  pointer-events: auto;
 }
 
 .bb-prefab-editor__sidebar {

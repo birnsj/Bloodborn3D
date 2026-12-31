@@ -9,6 +9,8 @@ import {
   attachEquippedWeaponVisuals,
 } from '../../runtime/play/equippedWeaponVisuals.js';
 import { createEquippedWeaponAnimator } from '../../runtime/play/equippedWeaponAnimator.js';
+import { createEquippedWeaponAim } from '../../runtime/play/equippedWeaponAim.js';
+import { createEquippedWeaponMuzzleFlash } from '../../runtime/play/equippedWeaponMuzzleFlash.js';
 import { loadResolvedPlayWeaponPrefab } from '../../runtime/play/playWeapon.js';
 import { getAnimation } from '../../io/animationsClient.js';
 import { useEditor } from '../EditorContext.jsx';
@@ -78,10 +80,17 @@ export function PrefabFirstPersonPreview({
   const holdRef = useRef(null);
   const visualsRef = useRef(null);
   const animRef = useRef(null);
+  const aimRef = useRef(null);
+  const flashRef = useRef(null);
+  const aimingRef = useRef(false);
   const dragRef = useRef(null);
   const latestRef = useRef({});
   const [status, setStatus] = useState('');
   const [canFire, setCanFire] = useState(false);
+  const [canWalk, setCanWalk] = useState(false);
+  const [walking, setWalking] = useState(false);
+  const [canAim, setCanAim] = useState(false);
+  const [aiming, setAiming] = useState(false);
 
   useEffect(() => {
     latestRef.current = {
@@ -224,7 +233,13 @@ export function PrefabFirstPersonPreview({
         const now = performance.now();
         const dt = Math.min((now - lastTick) / 1000, 0.05);
         lastTick = now;
+        const aim = aimRef.current;
+        if (aim) {
+          aim.update(dt, aimingRef.current && !animRef.current?.isHolstered?.());
+          animRef.current?.setMotionScale?.(aim.getMotionScale());
+        }
         animRef.current?.update?.(dt);
+        flashRef.current?.update(dt);
         const current = latestRef.current;
         const livePawn = pawnRef.current;
         if (!livePawn?.camera) {
@@ -255,6 +270,9 @@ export function PrefabFirstPersonPreview({
       }
       animRef.current?.dispose?.();
       animRef.current = null;
+      aimRef.current = null;
+      flashRef.current?.dispose();
+      flashRef.current = null;
       visualsRef.current?.dispose?.();
       visualsRef.current = null;
       holdRef.current = null;
@@ -290,6 +308,14 @@ export function PrefabFirstPersonPreview({
       animRef.current?.dispose?.();
       animRef.current = null;
       setCanFire(false);
+      setCanWalk(false);
+      setWalking(false);
+      aimRef.current = null;
+      flashRef.current?.dispose();
+      flashRef.current = null;
+      aimingRef.current = false;
+      setCanAim(false);
+      setAiming(false);
       visualsRef.current?.dispose?.();
       visualsRef.current = null;
       holdRef.current = null;
@@ -336,6 +362,21 @@ export function PrefabFirstPersonPreview({
       visualsRef.current = attached;
       holdRef.current = attached?.hold || null;
       if (attached?.hold) {
+        aimRef.current = createEquippedWeaponAim({ camera: pawn.camera, visuals: attached, definition });
+        setCanAim(Boolean(aimRef.current));
+        void createEquippedWeaponMuzzleFlash({
+          camera: pawn.camera,
+          visuals: attached,
+          definition,
+          assetResolver,
+        }).then((flash) => {
+          if (cancelled || visualsRef.current !== attached) {
+            flash?.dispose();
+            return;
+          }
+          flashRef.current = flash;
+          if (flash) setCanFire(true);
+        }).catch(() => {});
         const animator = await createEquippedWeaponAnimator({
           hold: attached.hold,
           fireAnimationId: definition?.weapon?.fireAnimationId,
@@ -343,6 +384,7 @@ export function PrefabFirstPersonPreview({
           reloadAnimationId: definition?.weapon?.reloadAnimationId,
           holsterAnimationId: definition?.weapon?.holsterAnimationId,
           idleAnimationId: definition?.weapon?.idleAnimationId,
+          walkAnimationId: definition?.weapon?.walkAnimationId,
           resolveAnimation: async (id) => {
             const result = await getAnimation(id);
             return result?.animation || null;
@@ -356,6 +398,7 @@ export function PrefabFirstPersonPreview({
         }
         animRef.current = animator;
         setCanFire(Boolean(animator));
+        setCanWalk(Boolean(animator?.hasWalk?.()));
         animator?.playEquip?.();
       }
       setStatus(attached ? '' : 'Could not draw the starting Weapon.');
@@ -417,7 +460,10 @@ export function PrefabFirstPersonPreview({
           type="button"
           className="bb-btn"
           disabled={disabled || !canFire}
-          onClick={() => animRef.current?.playFire?.()}
+          onClick={() => {
+            animRef.current?.playFire?.();
+            flashRef.current?.fire();
+          }}
         >
           Fire
         </button>
@@ -436,6 +482,30 @@ export function PrefabFirstPersonPreview({
           onClick={() => animRef.current?.playHolster?.()}
         >
           Holster
+        </button>
+        <button
+          type="button"
+          className={`bb-btn${walking ? ' is-active' : ''}`}
+          aria-pressed={walking}
+          disabled={disabled || !canWalk}
+          onClick={() => {
+            animRef.current?.setWalking?.(!walking);
+            setWalking(!walking);
+          }}
+        >
+          Walk
+        </button>
+        <button
+          type="button"
+          className={`bb-btn${aiming ? ' is-active' : ''}`}
+          aria-pressed={aiming}
+          disabled={disabled || !canAim}
+          onClick={() => {
+            aimingRef.current = !aiming;
+            setAiming(!aiming);
+          }}
+        >
+          Aim
         </button>
       </div>
     </div>

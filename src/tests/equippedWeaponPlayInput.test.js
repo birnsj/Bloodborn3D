@@ -90,7 +90,7 @@ describe('Play Reload and Holster keys', () => {
     expect(play.canFire(animator)).toBe(false);
     expect(play.reload(animator)).toBe(false);
 
-    for (let i = 0; i < 8; i += 1) animator.update(0.05);
+    for (let i = 0; i < 10; i += 1) animator.update(0.05);
     expect(play.canFire(animator)).toBe(true);
     expect(animator.getPlayingSlot()).toBe('idle');
     expect(slide.position.z).toBeCloseTo(slideRestZ, 6);
@@ -114,7 +114,8 @@ describe('Play Reload and Holster keys', () => {
 
     expect(play.toggleHolster({ anim: animator, hold: attached.hold })).toBe(true);
     expect(animator.getPlayingSlot()).toBe('holster');
-    animator.update(0.14);
+    animator.update(0.1);
+    animator.update(0.1);
     play.update({ anim: animator, hold: attached.hold });
     expect(animRoot.position.y).toBeLessThan(-0.02);
     expect(attached.hold.visible).toBe(true);
@@ -136,7 +137,7 @@ describe('Play Reload and Holster keys', () => {
     expect(animator.getPlayingSlot()).toBe('equip');
     animator.update(0.01);
     expect(animRoot.position.y).toBeLessThan(-0.02);
-    for (let i = 0; i < 8; i += 1) animator.update(0.05);
+    for (let i = 0; i < 10; i += 1) animator.update(0.05);
     expect(play.isDrawn()).toBe(true);
     expect(play.canFire(animator)).toBe(true);
     expect(animator.getPlayingSlot()).toBe('idle');

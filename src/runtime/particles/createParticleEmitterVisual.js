@@ -61,6 +61,7 @@ uniform float uBottomGap;
 uniform float uViewportHeight;
 uniform float uPointSizeMax;
 uniform float uCellAspect;
+uniform float uWorldSize;
 void main() {
   vColor = particleColor;
   vUvRect = uvRect;
@@ -71,6 +72,8 @@ void main() {
     ? (uSizeScale / max(0.35, viewDist))
     : uSizeScale;
   float px = size * atten * uPixelRatio;
+  // Held effects sit close to the eye, so size is a true width in meters.
+  if (uWorldSize > 0.5) px = size * projectionMatrix[1][1] * 0.5 * uViewportHeight / viewDist;
   float pointMax = max(uPointSizeMax, 1.5);
   // The GPU clamps point size. Lift with the drawn size, or a close camera
   // keeps raising the sprite after the sprite itself has stopped growing.
@@ -160,7 +163,7 @@ async function loadMapTexture(texId, resolveTextureUrl, softTex) {
   }
 }
 
-function buildEmitterPoints(em, effectSeed, quality, resolveTextureUrl, softTex, getWorldMatrix, editMode) {
+function buildEmitterPoints(em, effectSeed, quality, resolveTextureUrl, softTex, getWorldMatrix, editMode, held) {
   const single = normalizeParticleSystemDefinition({
     seed: effectSeed,
     emitters: [em],
@@ -173,8 +176,8 @@ function buildEmitterPoints(em, effectSeed, quality, resolveTextureUrl, softTex,
       ...e,
       // World-space in a parentless preview group is identity — prefer local so Points
       // stay attached if the inverse-parent path races the first frames.
-      simulationSpace: editMode ? 'local' : e.simulationSpace,
-      burstCount: Math.max(
+      simulationSpace: editMode || held ? 'local' : e.simulationSpace,
+      burstCount: held ? e.burstCount : Math.max(
         e.burstCount,
         Math.min(24, Math.round(e.emissionRate * 0.35) || 12),
       ),
@@ -186,6 +189,7 @@ function buildEmitterPoints(em, effectSeed, quality, resolveTextureUrl, softTex,
     emitterMax: 1,
     getWorldMatrix: previewEm?.simulationSpace === 'world' ? getWorldMatrix : null,
     restartOneShots: editMode === true,
+    varyOnReset: held,
   });
 
   const geometry = new THREE.BufferGeometry();
@@ -216,6 +220,7 @@ function buildEmitterPoints(em, effectSeed, quality, resolveTextureUrl, softTex,
         uBottomGap: { value: 0 },
         uViewportHeight: { value: 1 },
         uPointSizeMax: { value: 1024 },
+        uWorldSize: { value: held && em.sizeAttenuation !== false ? 1 : 0 },
       },
     ]),
     vertexShader: VERT,
@@ -230,6 +235,13 @@ function buildEmitterPoints(em, effectSeed, quality, resolveTextureUrl, softTex,
   });
 
   const points = new THREE.Points(geometry, material);
+  if (held) {
+    material.fog = false;
+    const viewport = new THREE.Vector4();
+    points.onBeforeRender = (renderer) => {
+      material.uniforms.uViewportHeight.value = renderer.getCurrentViewport(viewport).w;
+    };
+  }
   points.frustumCulled = false;
   points.userData.pickable = false;
   // World-space emitters: detach from actor transform by inverse-parent each frame.
@@ -248,6 +260,7 @@ function buildEmitterPoints(em, effectSeed, quality, resolveTextureUrl, softTex,
  *   resolveTextureUrl?: (id: string) => string|null,
  *   qualityId?: string,
  *   editMode?: boolean,
+ *   held?: boolean, first-person effect: authored bursts, local space, meter sizes, manual `advance`
  * }} [opts]
  * @returns {Promise<{ root: THREE.Object3D, kind: string, dispose: () => void }>}
  */
@@ -272,6 +285,7 @@ export async function createParticleEmitterVisual(def, opts = {}) {
       softTex,
       getWorldMatrix,
       opts.editMode === true,
+      opts.held === true,
     ));
   }
 
@@ -309,7 +323,7 @@ export async function createParticleEmitterVisual(def, opts = {}) {
   // World-space: keep points in world by countering parent each tick.
   const _inv = new THREE.Matrix4();
   let lastT = performance.now();
-  root.userData.bbEnvTick = (_dt, ctx = {}) => {
+  if (!opts.held) root.userData.bbEnvTick = (_dt, ctx = {}) => {
     const now = performance.now();
     const dt = Math.min(0.05, Math.max(0, (now - lastT) * 0.001));
     lastT = now;
@@ -374,6 +388,14 @@ export async function createParticleEmitterVisual(def, opts = {}) {
     restart: () => {
       if (disposed) return;
       seedBurst();
+    },
+    /** Step a `held` effect. Returns the live particle count. */
+    advance: (dt) => {
+      if (disposed) return 0;
+      let alive = 0;
+      for (const layer of layers) alive += layer.sim.update(dt).activeCount;
+      writeLayerBuffers();
+      return alive;
     },
     dispose: () => {
       if (disposed) return;

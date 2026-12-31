@@ -36,7 +36,8 @@ describe('equipped weapon Grip attach', () => {
     expect(gripRoot.parent).toBe(attached.hold);
     expect(animRoot.parent).toBe(gripRoot);
     expect(animRoot.position.length()).toBeCloseTo(0, 6);
-    expect(attached.hold.getObjectByName('sock_blockout_muzzle')).toBeTruthy();
+    expect(attached.hold.getObjectByName('sock_blockout_muzzle').parent.name).toBe('tpl_blockout_barrel');
+    expect(attached.hold.getObjectByName('sock_blockout_grip').parent.name).toBe('tpl_blockout_grip');
     expect(attached.hold.getObjectByName('sock_blockout_mag')).toBeTruthy();
 
     attached.hold.updateMatrixWorld(true);

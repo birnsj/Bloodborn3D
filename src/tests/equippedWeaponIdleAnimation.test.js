@@ -108,8 +108,8 @@ describe('equipped weapon Idle animation', () => {
     expect(rotation.values.slice(0, 4)).toEqual(rotation.values.slice(-4));
     const ys = [];
     for (let i = 1; i < position.values.length; i += 3) ys.push(Math.abs(position.values[i]));
-    expect(Math.max(...ys)).toBeGreaterThan(0.0008);
-    expect(Math.max(...ys)).toBeLessThan(0.003);
+    expect(Math.max(...ys)).toBeGreaterThan(0.004);
+    expect(Math.max(...ys)).toBeLessThan(0.008);
   });
 
   it('starts Idle after Equip, Fire and Reload without moving weaponAttach', async () => {
@@ -119,17 +119,21 @@ describe('equipped weapon Idle animation', () => {
     const holdBefore = readWeaponAttachPose(attached.hold);
 
     animator.playEquip();
-    for (let i = 0; i < 8; i += 1) animator.update(0.05);
+    for (let i = 0; i < 10; i += 1) animator.update(0.05);
     expect(animator.getPlayingSlot()).toBe('idle');
     expect(animator.isPlaying()).toBe(false);
     for (let i = 0; i < 6; i += 1) animator.update(0.1);
-    expect(animRoot.position.y).toBeGreaterThan(0.0006);
-    expect(animRoot.position.y).toBeLessThan(0.002);
+    expect(animRoot.position.y).toBeGreaterThan(0.0024);
+    expect(animRoot.position.y).toBeLessThan(0.008);
     expect(readWeaponAttachPose(attached.hold)).toEqual(holdBefore);
 
+    const slide = attached.hold.getObjectByName('tpl_blockout_slide');
+    const slideZ = slide.position.z;
     animator.playFire();
     expect(animator.getPlayingSlot()).toBe('fire');
     expect(animator.isPlaying()).toBe(true);
+    animator.update(0.06);
+    expect(slide.position.z).toBeGreaterThan(slideZ + 0.005);
     for (let i = 0; i < 6; i += 1) animator.update(0.05);
     expect(animator.getPlayingSlot()).toBe('idle');
     expect(readWeaponAttachPose(attached.hold)).toEqual(holdBefore);
@@ -152,7 +156,7 @@ describe('equipped weapon Idle animation', () => {
     const holdBefore = readWeaponAttachPose(attached.hold);
 
     animator.playEquip();
-    for (let i = 0; i < 8; i += 1) animator.update(0.05);
+    for (let i = 0; i < 10; i += 1) animator.update(0.05);
     expect(animator.getPlayingSlot()).toBe('idle');
     expect(play.reload(animator)).toBe(true);
     for (let i = 0; i < 12; i += 1) animator.update(0.05);
@@ -174,7 +178,7 @@ describe('equipped weapon Idle animation', () => {
     expect(play.toggleHolster({ anim: animator, hold: attached.hold })).toBe(true);
     expect(attached.hold.visible).toBe(true);
     expect(animator.getPlayingSlot()).toBe('equip');
-    for (let i = 0; i < 8; i += 1) animator.update(0.05);
+    for (let i = 0; i < 10; i += 1) animator.update(0.05);
     expect(animator.getPlayingSlot()).toBe('idle');
     expect(play.canFire(animator)).toBe(true);
     expect(readWeaponAttachPose(attached.hold)).toEqual(holdBefore);

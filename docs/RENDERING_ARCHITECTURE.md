@@ -141,6 +141,8 @@ A Skybox may name a cloud texture. The runtime draws one transparent sphere afte
 7. First-person weapon visuals stay on camera layer 3. After the world or composer draw, `SceneView`
    clears depth and draws that layer with the Play camera. Weapon materials keep depth testing. Cost
    note: `docs/perf/first-person-weapon-overlay.md`.
+   The muzzle flash draws on the same layer. Its one shadowless point light stays on the camera at zero
+   intensity between shots, so firing does not recompile lit materials. See `docs/perf/muzzle-flash.md`.
 
 ## Known gaps
 

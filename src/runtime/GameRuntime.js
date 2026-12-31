@@ -25,6 +25,8 @@ import {
 import { attachEquippedWeaponVisuals } from './play/equippedWeaponVisuals.js';
 import { createEquippedWeaponAnimator } from './play/equippedWeaponAnimator.js';
 import { createEquippedWeaponPlay } from './play/equippedWeaponPlay.js';
+import { createEquippedWeaponAim } from './play/equippedWeaponAim.js';
+import { createEquippedWeaponMuzzleFlash } from './play/equippedWeaponMuzzleFlash.js';
 import { createFirstPersonMotion } from './play/firstPersonMotion.js';
 import { createPlayHealth, resolvePlayHealthConfig } from './play/playHealth.js';
 import {
@@ -179,6 +181,8 @@ export class GameRuntime {
     this._playerAnim = null;
     /** @type {ReturnType<typeof createPlayCombatHud>|null} */
     this._combatHud = null;
+    this._equippedWeaponAim = null;
+    this._equippedWeaponFlash = null;
     this._onPlayFirePointerDown = (e) => this._handlePlayFirePointerDown(e);
 
     this._frameCb = (now) => this._onFrame(now);
@@ -658,6 +662,17 @@ export class GameRuntime {
             return;
           }
           this._equippedWeaponVisuals = attached;
+          this._equippedWeaponAim = createEquippedWeaponAim({ camera: pawn.camera, visuals: attached, definition });
+          void createEquippedWeaponMuzzleFlash({
+            camera: pawn.camera,
+            visuals: attached,
+            definition,
+            assetResolver: this.sceneView?.assetResolver,
+            qualityId: this.sceneView?.getRenderQualityId?.() || undefined,
+          }).then((flash) => {
+            if (this._equippedWeaponVisuals === attached) this._equippedWeaponFlash = flash;
+            else flash?.dispose();
+          }).catch(() => {});
           const animator = await createEquippedWeaponAnimator({
             hold: attached.hold,
             fireAnimationId: definition?.weapon?.fireAnimationId,
@@ -665,6 +680,7 @@ export class GameRuntime {
             reloadAnimationId: definition?.weapon?.reloadAnimationId,
             holsterAnimationId: definition?.weapon?.holsterAnimationId,
             idleAnimationId: definition?.weapon?.idleAnimationId,
+            walkAnimationId: definition?.weapon?.walkAnimationId,
             resolveAnimation: this.resolveAnimation,
             isCurrent,
           });
@@ -923,6 +939,8 @@ export class GameRuntime {
     });
     if (typeof document !== 'undefined') {
       document.addEventListener('pointerdown', this._onPlayFirePointerDown, true);
+      // A left press while the right (aim) button is held arrives as a pointermove.
+      document.addEventListener('pointermove', this._onPlayFirePointerDown, true);
     }
     void createNpcPlaySystem({
       scene: this.sceneView.scene,
@@ -949,6 +967,7 @@ export class GameRuntime {
   _handlePlayFirePointerDown(e) {
     if (this.mode !== 'play') return;
     if (e.button !== 0) return;
+    if (e.type === 'pointermove' && (e.buttons & 3) !== 3) return;
     if (typeof document !== 'undefined' && document.pointerLockElement !== this.canvas) {
       return;
     }
@@ -997,6 +1016,7 @@ export class GameRuntime {
   }
 
   _playEquippedWeaponFire() {
+    this._equippedWeaponFlash?.fire();
     if (this._equippedWeaponAnim) {
       this._equippedWeaponAnim.playFire();
       this._pendingWeaponFire = false;
@@ -1017,7 +1037,32 @@ export class GameRuntime {
     if (holster) play.toggleHolster({ anim: this._equippedWeaponAnim, hold });
   }
 
+  _updateEquippedWeaponAim(dt) {
+    const aim = this._equippedWeaponAim;
+    if (!aim) return;
+    const input = this.player?.input;
+    const anim = this._equippedWeaponAnim;
+    const wanted = input?.isAimHeld?.() === true
+      && !this.isPlayConsoleOpen()
+      && this._equippedWeaponPlay?.canAim(anim) === true;
+    aim.update(dt, wanted);
+    const scale = aim.getMotionScale();
+    anim?.setMotionScale?.(scale);
+    if (this._firstPersonMotion) this._firstPersonMotion.adsWeight = scale;
+    if (input) input.lookScale = aim.getLookScale();
+    this._combatHud?.setCrosshairVisible?.(!aim.isAimed());
+  }
+
   _disposeEquippedWeaponVisuals() {
+    this._equippedWeaponFlash?.dispose();
+    this._equippedWeaponFlash = null;
+    if (this._equippedWeaponAim) {
+      this._equippedWeaponAim.reset();
+      this._equippedWeaponAim = null;
+      if (this._firstPersonMotion) this._firstPersonMotion.adsWeight = 1;
+      if (this.player?.input) this.player.input.lookScale = 1;
+      this._combatHud?.setCrosshairVisible?.(true);
+    }
     try { this._equippedWeaponAnim?.dispose?.(); } catch { /* ignore */ }
     this._equippedWeaponAnim = null;
     this._pendingWeaponFire = false;
@@ -1030,6 +1075,7 @@ export class GameRuntime {
   _disposeNpcAndCombatHud() {
     if (typeof document !== 'undefined') {
       document.removeEventListener('pointerdown', this._onPlayFirePointerDown, true);
+      document.removeEventListener('pointermove', this._onPlayFirePointerDown, true);
     }
     try { this._npcPlay?.dispose?.(); } catch { /* ignore */ }
     this._npcPlay = null;
@@ -1270,13 +1316,15 @@ export class GameRuntime {
       this._materialSounds?.update?.(dt);
       if (this._playerAnim) this._playerAnim.update(dt, samplePlayerMotion(this.physics));
       this._consumeEquippedWeaponKeys();
-      this._equippedWeaponAnim?.update?.(dt);
+      this._updateEquippedWeaponAim(dt);
+      this._equippedWeaponAnim?.update?.(dt, samplePlayerMotion(this.physics));
       this._equippedWeaponPlay?.update?.({
         anim: this._equippedWeaponAnim,
         hold: this._equippedWeaponVisuals?.hold || null,
       });
       this.player?.syncCamera?.(dt);
       this._firstPersonMotion?.update?.(dt);
+      this._equippedWeaponFlash?.update(dt);
       this.sceneView.render(this.player.camera);
     } else if (this.viewportPanes?.length) {
       this.sceneView.renderViewports(this.viewportPanes);

@@ -1,0 +1,210 @@
+{
+  "schemaVersion": 2,
+  "type": "particleSystem",
+  "id": "fx_pistol_muzzle_flash",
+  "name": "Pistol Muzzle Flash",
+  "seed": 35,
+  "category": "Combat",
+  "description": "Small one-shot muzzle flash sized for a first-person weapon.",
+  "tags": [
+    "combat",
+    "muzzle",
+    "burst"
+  ],
+  "emitters": [
+    {
+      "id": "em_flash",
+      "name": "Flash",
+      "enabled": true,
+      "maxParticles": 4,
+      "emissionRate": 0,
+      "duration": 0.1,
+      "burstCount": 3,
+      "burstInterval": 0,
+      "emitStart": 0,
+      "emitEnd": 0,
+      "shape": "cone",
+      "shapeRadius": 0,
+      "shapeSize": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "shapeEmitFromVolume": false,
+      "direction": {
+        "x": 0,
+        "y": 1,
+        "z": 0
+      },
+      "spread": 25,
+      "speedMin": 0.3,
+      "speedMax": 0.8,
+      "gravity": 0,
+      "drag": 0.15,
+      "turbulence": 0,
+      "turbulenceFrequency": 1,
+      "startRotation": 0,
+      "startRotationRandom": 3.14,
+      "angularVelocityMin": 0,
+      "angularVelocityMax": 0,
+      "lifetimeMin": 0.08,
+      "lifetimeMax": 0.1,
+      "blending": "additive",
+      "textureAssetId": "tex_particle_muzzle_01",
+      "flipbook": {
+        "columns": 1,
+        "rows": 1,
+        "fps": 0,
+        "startFrame": 0,
+        "frameCount": 1,
+        "loop": true
+      },
+      "sizeMin": 0.17,
+      "sizeMax": 0.22,
+      "sizeOverLife": [
+        {
+          "t": 0,
+          "value": 1
+        },
+        {
+          "t": 1,
+          "value": 0.7
+        }
+      ],
+      "colorOverLife": [
+        {
+          "t": 0,
+          "value": "#fff0b0"
+        },
+        {
+          "t": 1,
+          "value": "#ff8a20"
+        }
+      ],
+      "opacityOverLife": [
+        {
+          "t": 0,
+          "value": 1
+        },
+        {
+          "t": 0.5,
+          "value": 0.8
+        },
+        {
+          "t": 1,
+          "value": 0
+        }
+      ],
+      "velocityOverLife": [
+        {
+          "t": 0,
+          "value": 1
+        },
+        {
+          "t": 1,
+          "value": 1
+        }
+      ],
+      "simulationSpace": "local",
+      "parameterLocks": [],
+      "sizeAttenuation": true,
+      "depthWrite": false
+    },
+    {
+      "id": "em_smoke",
+      "name": "Smoke",
+      "enabled": true,
+      "maxParticles": 4,
+      "emissionRate": 0,
+      "duration": 0.1,
+      "burstCount": 3,
+      "burstInterval": 0,
+      "emitStart": 0,
+      "emitEnd": 0,
+      "shape": "cone",
+      "shapeRadius": 0,
+      "shapeSize": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "shapeEmitFromVolume": false,
+      "direction": {
+        "x": 0,
+        "y": 1,
+        "z": 0
+      },
+      "spread": 30,
+      "speedMin": 0.1,
+      "speedMax": 0.3,
+      "gravity": 0,
+      "drag": 3,
+      "turbulence": 0,
+      "turbulenceFrequency": 1,
+      "startRotation": 0,
+      "startRotationRandom": 3.14,
+      "angularVelocityMin": 0,
+      "angularVelocityMax": 0,
+      "lifetimeMin": 0.3,
+      "lifetimeMax": 0.5,
+      "blending": "normal",
+      "textureAssetId": "tex_particle_smoke_01",
+      "flipbook": {
+        "columns": 1,
+        "rows": 1,
+        "fps": 0,
+        "startFrame": 0,
+        "frameCount": 1,
+        "loop": true
+      },
+      "sizeMin": 0.06,
+      "sizeMax": 0.09,
+      "sizeOverLife": [
+        {
+          "t": 0,
+          "value": 1
+        },
+        {
+          "t": 1,
+          "value": 2.5
+        }
+      ],
+      "colorOverLife": [
+        {
+          "t": 0,
+          "value": "#aaaaaa"
+        },
+        {
+          "t": 1,
+          "value": "#777777"
+        }
+      ],
+      "opacityOverLife": [
+        {
+          "t": 0,
+          "value": 0.18
+        },
+        {
+          "t": 1,
+          "value": 0
+        }
+      ],
+      "velocityOverLife": [
+        {
+          "t": 0,
+          "value": 1
+        },
+        {
+          "t": 1,
+          "value": 1
+        }
+      ],
+      "simulationSpace": "local",
+      "parameterLocks": [],
+      "sizeAttenuation": true,
+      "depthWrite": false
+    }
+  ],
+  "createdAt": 1798694000000,
+  "updatedAt": 1798694000000
+}

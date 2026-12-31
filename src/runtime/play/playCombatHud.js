@@ -56,6 +56,7 @@ function noopHud() {
     getForce() { return 0.68; },
     setForce() {},
     setVisible() {},
+    setCrosshairVisible() {},
     isVisible() { return false; },
     dispose() {},
   };
@@ -177,6 +178,9 @@ export function createPlayCombatHud({
     setVisible(on) {
       visible = Boolean(on);
       root.style.display = visible ? 'block' : 'none';
+    },
+    setCrosshairVisible(on) {
+      cross.style.visibility = on ? '' : 'hidden';
     },
     isVisible() { return visible; },
     dispose() {

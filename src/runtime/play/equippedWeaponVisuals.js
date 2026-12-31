@@ -23,7 +23,7 @@ const IDENTITY_ATTACH = Object.freeze({
 /** Camera layer for first-person weapon meshes. World, atmosphere, shadows, and planar passes stay on the default layers. */
 export const FIRST_PERSON_WEAPON_LAYER = 3;
 export const WEAPON_HOLD_NAME = 'PlayerPawn.weaponHold';
-/** Identity parent of the hold. Procedural lag and sway write this node; weaponAttach stays on the hold. */
+/** Identity parent of the hold. Procedural lag writes this node; weaponAttach stays on the hold. */
 export const WEAPON_MOTION_NAME = 'PlayerPawn.weaponMotion';
 /** Identity child of the hold. Fire clips move this node; weaponAttach stays on the hold. */
 export const WEAPON_ANIM_ROOT_NAME = 'equipped-weapon-anim';
@@ -284,6 +284,10 @@ export function createEquippedWeaponActorVisuals({ firstPersonLayer = true } = {
         }
         applyActorPose(node, actor);
         nodes.set(actor.id, node);
+      }
+      // Sockets find their parent actors through the root.
+      for (const node of nodes.values()) {
+        if (!node.parent) root.add(node);
       }
       syncWeaponSocketNodes(root, definition.sockets);
       for (const actor of actors) {

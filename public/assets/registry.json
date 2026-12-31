@@ -9606,6 +9606,41 @@
       "updatedAt": 1797225544417
     },
     {
+      "id": "fx_pistol_muzzle_flash",
+      "kind": "particle",
+      "name": "Pistol Muzzle Flash",
+      "folder": "Project Content/Particles/Combat",
+      "path": "Project Content/Particles/Combat/fx_pistol_muzzle_flash.json",
+      "originalName": "fx_pistol_muzzle_flash.json",
+      "tags": [
+        "particle",
+        "combat",
+        "muzzle",
+        "burst"
+      ],
+      "meta": {
+        "maxParticles": 8,
+        "emissionRate": 0,
+        "blending": "additive",
+        "previewColor": "#fff0b0",
+        "category": "Combat",
+        "description": "Small one-shot muzzle flash sized for a first-person weapon.",
+        "tags": [
+          "combat",
+          "muzzle",
+          "burst"
+        ],
+        "emitterCount": 2,
+        "textureAssetId": "tex_particle_muzzle_01",
+        "textureAssetIds": [
+          "tex_particle_muzzle_01",
+          "tex_particle_smoke_01"
+        ]
+      },
+      "createdAt": 1798694000000,
+      "updatedAt": 1798694000000
+    },
+    {
       "id": "fx_sample_explosion",
       "kind": "particle",
       "name": "Explosion",
