@@ -32,7 +32,7 @@ export const COLLAPSIBLE_HELP = {
   },
   'characters.prefabNode': {
     title: 'Prefab node',
-    body: 'Mesh picker and Location / Rotation / Scale for the selected Character Prefab actor or socket.',
+    body: 'Mesh picker and Location / Rotation / Scale for the selected Character Prefab actor or socket. A socket can also pick a body Bone.',
   },
   'characters.previewIk': {
     title: 'Preview IK',

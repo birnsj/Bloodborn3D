@@ -104,6 +104,38 @@ describe('prefab and owned-map inspector chrome', () => {
     expect(latest.position.x).toBe(1);
   });
 
+  it('picks a Character Prefab socket bone and warns when that bone is missing', async () => {
+    let latest = {
+      id: 'sock_hand',
+      name: 'Hand',
+      bone: 'GoneBone',
+      position: { x: 0, y: 0, z: 0 },
+      rotation: { x: 0, y: 0, z: 0 },
+      scale: { x: 1, y: 1, z: 1 },
+    };
+    function Harness() {
+      const [socket, setSocket] = useState(latest);
+      return h(PrefabSocketInspector, {
+        socket,
+        showBonePicker: true,
+        boneNames: ['RightHand', 'LeftHand'],
+        onChange: (next) => {
+          latest = next;
+          setSocket(next);
+        },
+      });
+    }
+    const { container } = await mount(h(Harness));
+    expect(container.textContent).toContain('Bone “GoneBone” is not on this character mesh');
+    const select = container.querySelector('select');
+    await act(async () => {
+      select.value = 'RightHand';
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    expect(latest.bone).toBe('RightHand');
+    expect(container.textContent).not.toContain('is not on this character mesh');
+  });
+
   it('assigns weapon sounds, animations, and hit decals through asset pickers', async () => {
     let weapon = createDefaultWeaponBlock();
     function Harness() {
@@ -130,21 +162,18 @@ describe('prefab and owned-map inspector chrome', () => {
     expect(weapon.damage).toBe(25);
   });
 
-  it('keeps Health fields and Remove Health, using scrub numbers', async () => {
-    const health = createDefaultHealthBlock();
+  it('keeps Enabled and Health, using a scrub number', async () => {
+    const health = createDefaultHealthBlock({ health: 100 });
     let latest = health;
-    const onRemove = vi.fn();
     const { container } = await mount(h(PrefabHealthPanel, {
       health,
       onChange: (next) => { latest = next; },
-      onRemove,
     }));
-    expect(fieldControl(container, 'Maximum Health', 'input')?.className).toContain('bb-input--scrub');
-    await setValue(fieldControl(container, 'Maximum Health', 'input'), 80);
-    expect(latest.maximumHealth).toBe(80);
-    expect(buttonByText(container, 'Remove Health')).toBeTruthy();
-    buttonByText(container, 'Remove Health').click();
-    expect(onRemove).toHaveBeenCalledTimes(1);
+    expect(fieldControl(container, 'Enabled', 'input')?.checked).toBe(true);
+    expect(fieldControl(container, 'Health', 'input')?.className).toContain('bb-input--scrub');
+    await setValue(fieldControl(container, 'Health', 'input'), 80);
+    expect(latest.health).toBe(80);
+    expect(buttonByText(container, 'Remove Health')).toBeFalsy();
   });
 
   it('keeps Player asset pickers and edits weapon attachment with Location / Rotation / Scale', async () => {

@@ -1,0 +1,28 @@
+# Acceptance — Prefab Health
+
+Date: 2026-12-31
+
+Health is a Prefab Editor section. It is not a new gameplay category.
+
+## Authoring
+
+1. Open any prefab. The **Health** section is present. **Add Health** and **Remove Health** are gone.
+2. **Enabled** sits inside the section, with one **Health** field. Invulnerable, Regeneration Enabled, Regeneration Rate, and Regeneration Delay stay.
+3. A prefab that never had Health shows Enabled off and Health 0. Turning Enabled off keeps the other values.
+4. A child can override Enabled even when the parent has no Health. Reset restores the parent value.
+
+## Migration
+
+Old `maximumHealth` / `startingHealth` loads as one Health value taken from Maximum Health. Shipped Player and Enemy are Enabled, Health 100.
+
+## Play
+
+1. Open `combat-test-room` and press Play. Both Enemy instances start standing at Health 100.
+2. Three Pistol shots leave the hit instance alive at 25. The fourth shot ragdolls that instance. The other instance stays at 100.
+3. **Reset NPCs** restores both.
+4. Disabled Health, and Enabled Health 0, ignore the shot. The NPC stays standing.
+5. `ragdoll-test-room` loose NPCs still ragdoll on the first hit.
+
+## Standalone player
+
+`player.html?level=combat-test-room` uses the same Health 100, damage 25, death, and Reset NPCs sequence.

@@ -1,6 +1,7 @@
 /**
  * Engine-neutral prefab sockets. A socket is a named attach point with local
- * position (editor units), rotation (degrees), and scale.
+ * position (editor units), rotation (degrees), and scale. Character Prefab
+ * sockets may also name a body bone; a missing bone is kept on load.
  */
 
 export const PREFAB_SOCKET_KIND = 'socket';
@@ -37,7 +38,8 @@ export function normalizePrefabSocket(raw) {
   const parentId = raw.parentId == null || raw.parentId === ''
     ? null
     : String(raw.parentId);
-  return {
+  const bone = String(raw.bone || '').trim();
+  const socket = {
     id,
     name: String(raw.name || 'Socket').trim() || 'Socket',
     parentId,
@@ -45,6 +47,8 @@ export function normalizePrefabSocket(raw) {
     rotation: vec3(raw.rotation, ZERO),
     scale: vec3(raw.scale, ONE),
   };
+  if (bone) socket.bone = bone;
+  return socket;
 }
 
 /**
@@ -68,6 +72,7 @@ export function createPrefabSocket({
   id,
   name = 'Socket',
   parentId = null,
+  bone,
   position,
   rotation,
   scale,
@@ -76,6 +81,7 @@ export function createPrefabSocket({
     id: id || createPrefabSocketId(),
     name,
     parentId,
+    bone,
     position,
     rotation,
     scale,

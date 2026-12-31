@@ -599,6 +599,7 @@ export class GameRuntime {
         isCurrent,
       }).then((attached) => {
         if (attached) this._startPlayerAnimation(pawn, characterDoc, isCurrent);
+        this._playerPrefabVisuals?.bindToCharacterMesh?.(pawn.getCharacterMesh?.() || null);
       });
     }
     if (characterDoc?.prefabId && typeof this.resolveCharacterPrefab === 'function') {
@@ -608,11 +609,13 @@ export class GameRuntime {
           parent: pawn.getSlot?.('attachments') || pawn.root,
           definition,
           assetResolver: this.sceneView.assetResolver,
+          characterMesh: pawn.getCharacterMesh?.() || null,
           isCurrent,
         });
         if (attached) {
           if (settings.controller === 'firstPerson') hideCharacterPrefabMeshes(attached.root);
           this._playerPrefabVisuals = attached;
+          attached.bindToCharacterMesh?.(pawn.getCharacterMesh?.() || null);
         }
       }).catch(() => {
         /* Prefab attach failures must not abort Play */
@@ -1315,6 +1318,7 @@ export class GameRuntime {
       this._playHealth?.update?.(dt);
       this._materialSounds?.update?.(dt);
       if (this._playerAnim) this._playerAnim.update(dt, samplePlayerMotion(this.physics));
+      this._playerPrefabVisuals?.updateBoneBinds?.(this.playerPawn?.getCharacterMesh?.() || null);
       this._consumeEquippedWeaponKeys();
       this._updateEquippedWeaponAim(dt);
       this._equippedWeaponAnim?.update?.(dt, samplePlayerMotion(this.physics));

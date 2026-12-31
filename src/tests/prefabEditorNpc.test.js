@@ -28,7 +28,7 @@ describe('prefab editor NPC', () => {
     const npc = captured.actors[0].components.find((c) => c.type === 'NpcCharacter');
     expect(npc.characterId).toBe('char_5168eabbe8e0');
     expect(npc.animationId).toBe('anim_15061e69f8f0');
-    expect(captured.health.startingHealth).toBe(100);
+    expect(captured.health.health).toBe(0);
 
     const placedWorld = new World({ name: 'Level', schemaVersion: 2 });
     const placed = instantiatePrefab(captured, placedWorld, { position: { x: 50, y: 0, z: 0 } });

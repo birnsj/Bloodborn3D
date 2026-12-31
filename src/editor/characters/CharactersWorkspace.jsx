@@ -118,6 +118,7 @@ export function CharactersWorkspace() {
     () => DEFAULT_CONTROLLER_ASSET_ID,
   );
   const [prefabSocketId, setPrefabSocketId] = useState(null);
+  const [prefabBoneNames, setPrefabBoneNames] = useState([]);
   const [controllerDoc, setControllerDoc] = useState(null);
   const [controllerOverride, setControllerOverride] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -980,6 +981,13 @@ export function CharactersWorkspace() {
               showGround
               focusNonce={focusNonce}
               onStats={setPreviewStats}
+              onBoneNames={setPrefabBoneNames}
+              characterPrefabWorld={characterMap.world}
+              characterPrefabSockets={characterMap.sockets}
+              characterPrefabRevision={characterMap.revision}
+              getMeshUrl={assetResolver?.getMeshUrl}
+              getParticleDefinition={getParticleDefinition}
+              resolveTextureUrl={assetResolver?.getTextureUrl}
             />
           ) : (
             <DefaultPawnCylinderPreview
@@ -1036,6 +1044,7 @@ export function CharactersWorkspace() {
               getMeshUrl={assetResolver?.getMeshUrl}
               getParticleDefinition={getParticleDefinition}
               resolveTextureUrl={assetResolver?.getTextureUrl}
+              onBoneNames={setPrefabBoneNames}
             />
           )}
         </div>
@@ -1075,6 +1084,7 @@ export function CharactersWorkspace() {
         prefabSockets={selected ? characterMap.sockets : []}
         prefabSelectedSocketId={selected ? prefabSocketId : null}
         prefabMeshes={allMeshes}
+        prefabBoneNames={prefabBoneNames}
         onChangePrefabSocket={(next) => {
           if (!next?.id) return;
           characterMap.commitSockets((characterMap.sockets || []).map((socket) => (

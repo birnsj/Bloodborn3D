@@ -114,6 +114,7 @@ export function CharactersInspectorPanel({
   prefabSockets = [],
   prefabSelectedSocketId = null,
   prefabMeshes = [],
+  prefabBoneNames = [],
   onChangePrefabSocket = null,
   onChangePlay,
   onChangeControllerPlay,
@@ -543,6 +544,7 @@ export function CharactersInspectorPanel({
               sockets={prefabSockets}
               selectedSocketId={prefabSelectedSocketId}
               meshes={prefabMeshes}
+              boneNames={prefabBoneNames}
               disabled={busy}
               onChangeSocket={onChangePrefabSocket}
             />

@@ -294,6 +294,7 @@ export async function createNpcPlaySystem({
             parent: root,
             definition,
             assetResolver,
+            characterMesh: mesh,
             isCurrent: () => isCurrent() && !disposed,
           });
         }
@@ -385,6 +386,7 @@ export async function createNpcPlaySystem({
         } else {
           npc.mixer?.update?.(step);
         }
+        npc.prefabVisuals?.updateBoneBinds?.(npc.mesh);
       }
     },
 

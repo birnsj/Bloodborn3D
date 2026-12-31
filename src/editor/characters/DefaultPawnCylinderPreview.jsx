@@ -51,6 +51,7 @@ import { setupCameraViewBlit } from './setupCameraViewBlit.js';
 import { usePawnPreviewRagdollEffects } from './usePawnPreviewRagdollEffects.js';
 import { suppressNativeImageMenu } from '../../ui/contextMenu/EditorContextMenu.jsx';
 import { createCharacterMapVisuals } from './characterMapVisuals.js';
+import { listCharacterBoneNames } from '../../runtime/play/characterPrefabBoneBind.js';
 
 /**
  * Full PlayerPawn hierarchy preview — every node (collision, mesh, boom,
@@ -120,6 +121,7 @@ export function DefaultPawnCylinderPreview({
   getMeshUrl = null,
   getParticleDefinition = null,
   resolveTextureUrl = null,
+  onBoneNames = null,
 }) {
   const multiVp = usePreviewMultiViewport(multiViewportStorageKey);
   const multiVpHost = multiVp.hostAccess;
@@ -146,6 +148,7 @@ export function DefaultPawnCylinderPreview({
   const onRagdollFailedRef = useRef(onRagdollFailed);
   const onRagdollSettledRef = useRef(onRagdollSettled);
   const onRagdollNavAimShootRef = useRef(onRagdollNavAimShoot);
+  const onBoneNamesRef = useRef(onBoneNames);
   const ragdollAutoResetRef = useRef(ragdollAutoReset !== false);
   /** Latest hit payload — delivered from the preview tick once the limp exists. */
   const pendingHitRef = useRef(null);
@@ -183,6 +186,9 @@ export function DefaultPawnCylinderPreview({
   useEffect(() => {
     onRagdollNavAimShootRef.current = onRagdollNavAimShoot;
   }, [onRagdollNavAimShoot]);
+  useEffect(() => {
+    onBoneNamesRef.current = onBoneNames;
+  }, [onBoneNames]);
   useEffect(() => {
     onSelectJointKeyRef.current = onSelectJointKey;
   }, [onSelectJointKey]);
@@ -631,6 +637,8 @@ export function DefaultPawnCylinderPreview({
       characterMesh.parent?.remove(characterMesh);
       disposeObjectTree(characterMesh);
       characterMesh = null;
+      apiRef.current?.mapVisuals?.bindToCharacterMesh?.(null);
+      onBoneNamesRef.current?.([]);
       attachedMeshUrl = null;
       setMeshMarkerVisible(true);
     };
@@ -675,6 +683,8 @@ export function DefaultPawnCylinderPreview({
       characterMesh = root;
       attachedMeshUrl = url || null;
       setMeshMarkerVisible(false);
+      apiRef.current?.mapVisuals?.bindToCharacterMesh?.(characterMesh);
+      onBoneNamesRef.current?.(listCharacterBoneNames(characterMesh));
       if (ragdollWantedRef.current) {
         void startRagdoll();
       } else {
@@ -693,6 +703,8 @@ export function DefaultPawnCylinderPreview({
       characterMesh = root;
       attachedMeshUrl = url || null;
       setMeshMarkerVisible(false);
+      apiRef.current?.mapVisuals?.bindToCharacterMesh?.(characterMesh);
+      onBoneNamesRef.current?.(listCharacterBoneNames(characterMesh));
       if (ragdollWantedRef.current) {
         void startRagdoll();
       } else {
@@ -1088,12 +1100,16 @@ export function DefaultPawnCylinderPreview({
       updateShotTrace();
       syncJointLimitOverlay();
       ragdollMainCollision.tick();
+      mapVisuals.updateBoneBinds(characterMesh);
       rig.render(scene);
       cameraViewBlit.render();
     });
 
     apiRef.current = {
       mapVisuals,
+      getCharacterMesh() {
+        return characterMesh;
+      },
       getRagdollNavAimDir() {
         return readNavAimDir();
       },
@@ -1334,6 +1350,7 @@ export function DefaultPawnCylinderPreview({
       getMeshUrl,
       getParticleDefinition,
       resolveTextureUrl,
+      characterMesh: apiRef.current?.getCharacterMesh?.() || null,
     });
   }, [mapWorld, mapSockets, mapRevision, getMeshUrl, getParticleDefinition, resolveTextureUrl]);
 

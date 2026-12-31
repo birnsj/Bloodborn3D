@@ -31,28 +31,24 @@ function FlagField({ label, checked, onChange, disabled }) {
   );
 }
 
-export function PrefabHealthPanel({ health, disabled, onChange, onRemove }) {
+export function PrefabHealthPanel({ health, disabled, onChange }) {
   if (!health) return null;
   const patch = (partial) => {
-    const next = { ...health, ...partial };
-    if (Number(next.startingHealth) > Number(next.maximumHealth)) {
-      next.startingHealth = next.maximumHealth;
-    }
-    onChange?.(next);
+    onChange?.({ ...health, ...partial });
   };
   return (
     <div className="bb-prefab-editor__health">
-      <NumberField
-        label="Maximum Health"
-        value={health.maximumHealth}
+      <FlagField
+        label="Enabled"
+        checked={health.enabled}
         disabled={disabled}
-        onChange={(maximumHealth) => patch({ maximumHealth })}
+        onChange={(enabled) => patch({ enabled })}
       />
       <NumberField
-        label="Starting Health"
-        value={health.startingHealth}
+        label="Health"
+        value={health.health}
         disabled={disabled}
-        onChange={(startingHealth) => patch({ startingHealth })}
+        onChange={(nextHealth) => patch({ health: nextHealth })}
       />
       <FlagField
         label="Invulnerable"
@@ -80,11 +76,6 @@ export function PrefabHealthPanel({ health, disabled, onChange, onRemove }) {
         step={0.1}
         onChange={(regenerationDelay) => patch({ regenerationDelay })}
       />
-      {onRemove ? (
-        <button type="button" className="bb-btn" disabled={disabled} onClick={onRemove}>
-          Remove Health
-        </button>
-      ) : null}
     </div>
   );
 }

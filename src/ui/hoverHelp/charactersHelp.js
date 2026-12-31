@@ -44,6 +44,10 @@ export const CHARACTERS_HELP = {
     title: 'Prefab mesh',
     body: 'Assigns the mesh on the selected Character Prefab node. Skeletal nodes list skinned meshes. Static nodes list unskinned meshes.',
   },
+  'characters.prefabSocketBone': {
+    title: 'Socket bone',
+    body: 'Parents this Character Prefab socket to a named bone on the body mesh. Leave None to keep the socket on the character root or its Prefab parent. A missing bone name is kept and shown as a warning.',
+  },
   'characters.meshRig': {
     title: 'Mesh rig',
     body: 'Detected from bone names on the loaded mesh: Mixamo matches Motion Shop library clips best; Tripo native uses different names (Motion Shop preview remaps + rescales, but Spec=Mixamo still binds cleanest). Also listed under Mesh info.',

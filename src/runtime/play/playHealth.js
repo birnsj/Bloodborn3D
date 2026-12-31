@@ -2,7 +2,7 @@
  * Play / player runtime Health.
  * Prefab Health is configuration. Current health lives only on this Play session.
  */
-import { normalizeHealthBlock } from '../../prefabs/healthPrefab.js';
+import { createDisabledHealthBlock, normalizeHealthBlock } from '../../prefabs/healthPrefab.js';
 import { resolvePrefabInstance } from '../../prefabs/prefabInstance.js';
 
 function clampHealth(value, maximumHealth) {
@@ -16,16 +16,20 @@ function positiveAmount(raw) {
   return Number.isFinite(n) && n > 0 ? n : 0;
 }
 
+function damageBlocked(config) {
+  return !config?.enabled || !(config.health > 0);
+}
+
 export function createHealthRuntimeState(config) {
   const health = normalizeHealthBlock(config);
   if (!health) return null;
-  const currentHealth = clampHealth(health.startingHealth, health.maximumHealth);
+  const currentHealth = clampHealth(health.health, health.health);
   return {
     config: health,
     currentHealth,
-    maximumHealth: health.maximumHealth,
-    dead: currentHealth <= 0,
-    deathNotified: currentHealth <= 0,
+    maximumHealth: health.health,
+    dead: false,
+    deathNotified: false,
     timeSinceDamage: health.regenerationDelay,
   };
 }
@@ -76,7 +80,7 @@ export function applyHealthDamage(state, amount, listeners = [], instanceId = nu
   if (!state || state.dead) return snapshot(state);
   const requested = positiveAmount(amount);
   if (!requested) return snapshot(state);
-  const applied = state.config.invulnerable ? 0 : requested;
+  const applied = (state.config.invulnerable || damageBlocked(state.config)) ? 0 : requested;
   emit(listeners, {
     type: 'damage',
     instanceId,
@@ -164,10 +168,10 @@ export async function resolvePlayHealthConfig(prefabId, getPrefabDefinition) {
   if (!prefabId || typeof getPrefabDefinition !== 'function') return null;
   const raw = await getPrefabDefinition(prefabId);
   if (!raw) return null;
-  if (!raw.parentId) return normalizeHealthBlock(raw.health);
+  if (!raw.parentId) return normalizeHealthBlock(raw.health) || createDisabledHealthBlock();
   const parent = await getPrefabDefinition(raw.parentId);
   const resolved = resolvePrefabInstance(raw, parent).definition;
-  return normalizeHealthBlock(resolved?.health);
+  return normalizeHealthBlock(resolved?.health) || createDisabledHealthBlock();
 }
 
 export function createPlayHealth() {

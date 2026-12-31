@@ -37,7 +37,7 @@ function place(world, def, getDefinition) {
 
 describe('Play runtime Health', () => {
   it('gives each placed instance its own health and leaves actors without Health unchanged', async () => {
-    const healthy = prefabWithHealth('prefab_health', createDefaultHealthBlock({ startingHealth: 80 }));
+    const healthy = prefabWithHealth('prefab_health', createDefaultHealthBlock({ health: 80 }));
     const plain = prefabWithHealth('prefab_plain', undefined);
     const world = new World({ name: 'Play', schemaVersion: 2 });
     world.addActor(new Actor({
@@ -55,12 +55,15 @@ describe('Play runtime Health', () => {
 
     expect(play.get(first.rootActorIds[0])).toMatchObject({
       currentHealth: 80,
-      maximumHealth: 100,
+      maximumHealth: 80,
       dead: false,
     });
     expect(play.get(second.instanceId).currentHealth).toBe(80);
     expect(play.get('loose')).toBeNull();
-    expect(play.get(world.actors.find((a) => a.prefab?.prefabId === plain.id)?.id)).toBeNull();
+    expect(play.get(world.actors.find((a) => a.prefab?.prefabId === plain.id)?.id)).toMatchObject({
+      currentHealth: 0,
+      dead: false,
+    });
 
     play.damage(first.instanceId, 30);
     expect(play.get(first.instanceId).currentHealth).toBe(50);
@@ -70,9 +73,9 @@ describe('Play runtime Health', () => {
   });
 
   it('initializes from inherited and overridden prefab Health', async () => {
-    const parent = prefabWithHealth('prefab_health_parent', createDefaultHealthBlock());
+    const parent = prefabWithHealth('prefab_health_parent', createDefaultHealthBlock({ health: 100 }));
     let child = createPrefabInstance(parent, { id: 'prefab_health_child', name: 'Child' });
-    child = setOverride(child, 'health.startingHealth', 25, parent);
+    child = setOverride(child, 'health.health', 25, parent);
     const defs = {
       [parent.id]: parent,
       [child.id]: child,
@@ -82,15 +85,15 @@ describe('Play runtime Health', () => {
       getDefinition: (id) => defs[id] || null,
     });
     expect(await resolvePlayHealthConfig(child.id, async (id) => defs[id] || null)).toMatchObject({
-      startingHealth: 25,
-      maximumHealth: 100,
+      enabled: true,
+      health: 25,
     });
 
     const play = createPlayHealth();
     await play.start(world, async (id) => defs[id] || null);
     expect(play.get(placed.instanceId)).toMatchObject({
       currentHealth: 25,
-      maximumHealth: 100,
+      maximumHealth: 25,
       dead: false,
     });
     play.dispose();
@@ -98,7 +101,7 @@ describe('Play runtime Health', () => {
 
   it('applies damage, healing, invulnerability, clamp, and death once', async () => {
     const def = prefabWithHealth('prefab_health', createDefaultHealthBlock({
-      startingHealth: 40,
+      health: 100,
       invulnerable: false,
     }));
     const world = new World({ name: 'Play', schemaVersion: 2 });
@@ -109,7 +112,7 @@ describe('Play runtime Health', () => {
     await play.start(world, async () => def);
 
     play.damage(placed.instanceId, 15);
-    expect(play.get(placed.instanceId).currentHealth).toBe(25);
+    expect(play.get(placed.instanceId).currentHealth).toBe(85);
     play.heal(placed.instanceId, 100);
     expect(play.get(placed.instanceId).currentHealth).toBe(100);
     play.damage(placed.instanceId, 150);
@@ -122,7 +125,7 @@ describe('Play runtime Health', () => {
     expect(events).toContain('healthChanged');
     play.dispose();
 
-    const immune = prefabWithHealth('prefab_immune', createDefaultHealthBlock({ invulnerable: true }));
+    const immune = prefabWithHealth('prefab_immune', createDefaultHealthBlock({ health: 100, invulnerable: true }));
     const immuneWorld = new World({ name: 'Play', schemaVersion: 2 });
     const immunePlaced = place(immuneWorld, immune);
     const immunePlay = createPlayHealth();
@@ -134,7 +137,7 @@ describe('Play runtime Health', () => {
 
   it('waits for regeneration delay, then regenerates at the authored rate', async () => {
     const def = prefabWithHealth('prefab_regen', createDefaultHealthBlock({
-      startingHealth: 50,
+      health: 100,
       regenerationEnabled: true,
       regenerationRate: 10,
       regenerationDelay: 2,
@@ -144,20 +147,20 @@ describe('Play runtime Health', () => {
     const play = createPlayHealth();
     await play.start(world, async () => def);
     play.damage(placed.instanceId, 20);
-    expect(play.get(placed.instanceId).currentHealth).toBe(30);
+    expect(play.get(placed.instanceId).currentHealth).toBe(80);
     play.update(1.5);
-    expect(play.get(placed.instanceId).currentHealth).toBe(30);
+    expect(play.get(placed.instanceId).currentHealth).toBe(80);
     play.update(0.5);
-    expect(play.get(placed.instanceId).currentHealth).toBe(30);
+    expect(play.get(placed.instanceId).currentHealth).toBe(80);
     play.update(1);
-    expect(play.get(placed.instanceId).currentHealth).toBe(40);
+    expect(play.get(placed.instanceId).currentHealth).toBe(90);
     play.update(10);
     expect(play.get(placed.instanceId).currentHealth).toBe(100);
     play.dispose();
   });
 
   it('resets runtime health without changing the prefab block', async () => {
-    const def = prefabWithHealth('prefab_health', createDefaultHealthBlock({ startingHealth: 70 }));
+    const def = prefabWithHealth('prefab_health', createDefaultHealthBlock({ health: 70 }));
     const world = new World({ name: 'Play', schemaVersion: 2 });
     const placed = place(world, def);
     const before = JSON.stringify(def);
@@ -168,12 +171,30 @@ describe('Play runtime Health', () => {
     play.reset();
     expect(play.get(placed.instanceId)).toMatchObject({
       currentHealth: 70,
-      maximumHealth: 100,
+      maximumHealth: 70,
       dead: false,
     });
     play.damage(placed.instanceId, 70);
     expect(play.get(placed.instanceId).dead).toBe(true);
     expect(JSON.stringify(def)).toBe(before);
+    play.dispose();
+  });
+
+  it('ignores damage when Health is disabled or zero', async () => {
+    const disabled = prefabWithHealth('prefab_health_off', createDefaultHealthBlock({
+      enabled: false,
+      health: 100,
+    }));
+    const zero = prefabWithHealth('prefab_health_zero', createDefaultHealthBlock({ health: 0 }));
+    const world = new World({ name: 'Play', schemaVersion: 2 });
+    const off = place(world, disabled);
+    const empty = place(world, zero);
+    const play = createPlayHealth();
+    await play.start(world, async (id) => (id === disabled.id ? disabled : id === zero.id ? zero : null));
+    play.damage(off.instanceId, 40);
+    play.damage(empty.instanceId, 40);
+    expect(play.get(off.instanceId)).toMatchObject({ currentHealth: 100, dead: false });
+    expect(play.get(empty.instanceId)).toMatchObject({ currentHealth: 0, dead: false });
     play.dispose();
   });
 });

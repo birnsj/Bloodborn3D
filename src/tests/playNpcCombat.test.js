@@ -42,7 +42,7 @@ function npcMesh(z = 2) {
 }
 
 async function setupCombat({
-  health = createDefaultHealthBlock(),
+  health = createDefaultHealthBlock({ health: 100 }),
   weaponDamage = 40,
   second = false,
   delayHealth = null,
@@ -153,7 +153,7 @@ describe('Play NPC weapon Health', () => {
 
   it('leaves an invulnerable NPC animated and regenerates after the delay', async () => {
     const immune = await setupCombat({
-      health: createDefaultHealthBlock({ invulnerable: true }),
+      health: createDefaultHealthBlock({ health: 100, invulnerable: true }),
       weaponDamage: 40,
     });
     await immune.start;
@@ -164,6 +164,7 @@ describe('Play NPC weapon Health', () => {
 
     const regen = await setupCombat({
       health: createDefaultHealthBlock({
+        health: 100,
         regenerationEnabled: true,
         regenerationRate: 10,
         regenerationDelay: 1,
@@ -212,7 +213,7 @@ describe('Play NPC weapon Health', () => {
     ctx.playHealth.dispose();
 
     const restarted = createPlayHealth();
-    await restarted.start(ctx.world, async () => prefabDef('prefab_npc_health', createDefaultHealthBlock()));
+    await restarted.start(ctx.world, async () => prefabDef('prefab_npc_health', createDefaultHealthBlock({ health: 100 })));
     expect(restarted.get(ctx.firstId)).toMatchObject({ currentHealth: 100, dead: false });
     restarted.dispose();
   });
@@ -237,16 +238,28 @@ describe('Play NPC weapon Health', () => {
     ctx.playHealth.dispose();
   });
 
-  it('ragdolls an NPC that starts at zero Health once both systems are ready', async () => {
-    const ctx = await setupCombat({
-      health: createDefaultHealthBlock({ startingHealth: 0 }),
+  it('does not damage or ragdoll an NPC whose Health is zero or disabled', async () => {
+    const zero = await setupCombat({
+      health: createDefaultHealthBlock({ health: 0 }),
     });
-    await ctx.start;
-    expect(ctx.playHealth.get(ctx.firstId)).toMatchObject({ currentHealth: 0, dead: true });
-    ctx.runtime._ragdollDeadHealthNpcs();
-    expect(ctx.fires).toEqual([{ actorId: ctx.firstId, force: 0.68 }]);
-    ctx.runtime._ragdollDeadHealthNpcs();
-    expect(ctx.fires).toHaveLength(1);
-    ctx.playHealth.dispose();
+    await zero.start;
+    expect(zero.playHealth.get(zero.firstId)).toMatchObject({ currentHealth: 0, dead: false });
+    zero.runtime._ragdollDeadHealthNpcs();
+    expect(zero.fires).toEqual([]);
+    await zero.runtime._firePlayShot(zero.camera, 0.68);
+    expect(zero.playHealth.get(zero.firstId)).toMatchObject({ currentHealth: 0, dead: false });
+    expect(zero.fires).toEqual([]);
+    expect(zero.npcs[0].ragdolled).toBe(false);
+    zero.playHealth.dispose();
+
+    const disabled = await setupCombat({
+      health: createDefaultHealthBlock({ enabled: false, health: 100 }),
+    });
+    await disabled.start;
+    await disabled.runtime._firePlayShot(disabled.camera, 0.68);
+    expect(disabled.playHealth.get(disabled.firstId)).toMatchObject({ currentHealth: 100, dead: false });
+    expect(disabled.fires).toEqual([]);
+    expect(disabled.npcs[0].ragdolled).toBe(false);
+    disabled.playHealth.dispose();
   });
 });

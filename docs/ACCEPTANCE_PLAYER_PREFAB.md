@@ -10,7 +10,7 @@ Engine Content → Prefabs → **Player** (`prefab_player`) is a standalone sche
 
 | Field | Default |
 | --- | --- |
-| Health | Maximum 100, Starting 100, regeneration off |
+| Health | Enabled, Health 100, regeneration off |
 | Controller | `controller_firstPerson` |
 | Character | none |
 | Starting Weapon | Engine Content Pistol (`prefab_weapon_pistol`) |
@@ -22,7 +22,7 @@ Engine Content Player references only Engine Content assets.
 
 ## Prefab Editor
 
-Standalone prefabs can add or remove Player. Children of a Player parent inherit Player and Health and cannot add or remove those blocks.
+Standalone prefabs can add or remove Player. Health is always shown, with Enabled inside the section. Children inherit Health and can override Enabled and the other Health fields.
 
 The sidebar uses the existing asset pickers for Controller, Character, and Starting Weapon. Weapon attachment uses Location / Rotation / Scale, matching the other Prefab Editor transforms.
 
@@ -38,7 +38,7 @@ Find References tracks `controllerAssetId`, `characterId`, `startingWeaponPrefab
 
 Automated: `prefabPlayer`.
 
-Manual 2026-12-29: created disposable Project Content child `Player Authoring Verify`, chose parent Player, assigned Third Person, Tripo Model, and Weapon, set Starting Health 80 and attachment Position X 12 / Rotation Y 45 / Scale Z 1.5, saved sparse overrides, reopened, overrode Position Y to 8, reset Position X, and deleted the disposable child. Engine Content Player stayed at Health 100 / 100, First Person, no Character, Pistol, identity attachment.
+Manual 2026-12-29: created disposable Project Content child `Player Authoring Verify`, chose parent Player, assigned Third Person, Tripo Model, and Weapon, set Health 80 and attachment Position X 12 / Rotation Y 45 / Scale Z 1.5, saved sparse overrides, reopened, overrode Position Y to 8, reset Position X, and deleted the disposable child. Engine Content Player stayed at Health 100, First Person, no Character, Pistol, identity attachment.
 
 ## Checks (first-person positioning)
 

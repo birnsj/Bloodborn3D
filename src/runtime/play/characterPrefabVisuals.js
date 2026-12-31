@@ -16,6 +16,10 @@ import {
   createUnassignedMeshHelper,
   nestLocalNodes,
 } from './characterPrefabHierarchy.js';
+import {
+  bindCharacterPrefabSocketsToBones,
+  updateCharacterPrefabBoneBinds,
+} from './characterPrefabBoneBind.js';
 
 function restoreAuthoredLocals(definition, world, idMap) {
   const map = idMap && typeof idMap === 'object' ? idMap : {};
@@ -81,15 +85,18 @@ export function createCharacterPrefabVisuals() {
   const root = new THREE.Group();
   root.name = 'character-prefab';
   let generation = 0;
+  let lastSockets = [];
+  let lastMesh = null;
 
   return {
     root,
-    async sync({ definition, assetResolver, isCurrent = () => true }) {
+    async sync({ definition, assetResolver, characterMesh = null, isCurrent = () => true }) {
       const token = ++generation;
       const actors = definition?.actors || [];
       const sockets = definition?.sockets || [];
       if (!actors.length && !sockets.length) {
         this.disposeChildren();
+        lastMesh = characterMesh || lastMesh;
         return root;
       }
       const world = new World({ name: definition.name || 'Character', schemaVersion: 2 });
@@ -136,9 +143,29 @@ export function createCharacterPrefabVisuals() {
       }
       nestLocalNodes(root, nodes, [...world.actors, ...playSockets]);
       prunePrefabNodes(root, keep);
+      lastSockets = playSockets;
+      lastMesh = characterMesh || lastMesh;
+      bindCharacterPrefabSocketsToBones({
+        prefabRoot: root,
+        characterMesh: lastMesh,
+        sockets: lastSockets,
+      });
       return root;
     },
+    bindToCharacterMesh(characterMesh) {
+      lastMesh = characterMesh || null;
+      bindCharacterPrefabSocketsToBones({
+        prefabRoot: root,
+        characterMesh: lastMesh,
+        sockets: lastSockets,
+      });
+    },
+    updateBoneBinds(characterMesh = lastMesh) {
+      if (characterMesh) lastMesh = characterMesh;
+      updateCharacterPrefabBoneBinds(root, lastMesh);
+    },
     disposeChildren() {
+      lastSockets = [];
       prunePrefabNodes(root, new Set());
     },
     dispose() {
@@ -166,6 +193,7 @@ export async function attachCharacterPrefabVisuals({
   parent,
   definition,
   assetResolver,
+  characterMesh = null,
   isCurrent = () => true,
 }) {
   const actors = definition?.actors || [];
@@ -173,7 +201,7 @@ export async function attachCharacterPrefabVisuals({
   if (!parent || (!actors.length && !sockets.length)) return null;
   const visuals = createCharacterPrefabVisuals();
   parent.add(visuals.root);
-  await visuals.sync({ definition, assetResolver, isCurrent });
+  await visuals.sync({ definition, assetResolver, characterMesh, isCurrent });
   if (!isCurrent()) {
     visuals.dispose();
     return null;

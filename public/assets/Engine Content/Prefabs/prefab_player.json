@@ -11,8 +11,8 @@
   "createdAt": 1766865600000,
   "updatedAt": 1766865600000,
   "health": {
-    "maximumHealth": 100,
-    "startingHealth": 100,
+    "enabled": true,
+    "health": 100,
     "invulnerable": false,
     "regenerationEnabled": false,
     "regenerationRate": 1,

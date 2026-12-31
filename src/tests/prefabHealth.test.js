@@ -19,7 +19,9 @@ import {
 } from '../prefabs/prefabInstance.js';
 import {
   createDefaultHealthBlock,
+  createDisabledHealthBlock,
   normalizeHealthBlock,
+  persistedHealthBlock,
 } from '../prefabs/healthPrefab.js';
 import { instantiatePrefab } from '../prefabs/prefabOps.js';
 import { World } from '../core/World.js';
@@ -37,6 +39,14 @@ const CELL_PREFAB_PATH = path.join(
   ROOT,
   'public/assets/Project Content/Prefabs/prefab_e16f8cfa-6020-4b4c-a36c-2976f113f56d.json',
 );
+const ENEMY_PREFAB_PATH = path.join(
+  ROOT,
+  'public/assets/Project Content/Prefabs/prefab_a26e649f-4535-4e41-af22-814527ae38f7.json',
+);
+const PLAYER_PREFAB_PATH = path.join(
+  ROOT,
+  'public/assets/Engine Content/Prefabs/prefab_player.json',
+);
 
 function standalone(partial = {}) {
   return normalizePrefabDefinition({
@@ -48,15 +58,17 @@ function standalone(partial = {}) {
 }
 
 describe('prefab Health block', () => {
-  it('uses the designer defaults and keeps Health off prefabs that never had it', () => {
+  it('defaults Health to 0 and keeps Health off prefabs that never had it', () => {
     expect(createDefaultHealthBlock()).toEqual({
-      maximumHealth: 100,
-      startingHealth: 100,
+      enabled: true,
+      health: 0,
       invulnerable: false,
       regenerationEnabled: false,
       regenerationRate: 1,
       regenerationDelay: 5,
     });
+    expect(createDisabledHealthBlock().enabled).toBe(false);
+    expect(persistedHealthBlock(createDisabledHealthBlock())).toBeNull();
     const plain = normalizePrefabDefinition({
       schemaVersion: 1,
       id: 'prefab_old',
@@ -68,25 +80,27 @@ describe('prefab Health block', () => {
     expect(plain).not.toHaveProperty('currentHealth');
   });
 
-  it('normalizes numbers and stops Starting Health from exceeding Maximum Health', () => {
+  it('migrates Maximum Health and keeps invulnerability and regeneration', () => {
     const health = normalizeHealthBlock({
       maximumHealth: 40,
       startingHealth: 90,
-      invulnerable: 1,
-      regenerationEnabled: 'yes',
+      invulnerable: true,
+      regenerationEnabled: true,
       regenerationRate: -2,
       regenerationDelay: 'nope',
       currentHealth: 12,
     });
     expect(health).toEqual({
-      maximumHealth: 40,
-      startingHealth: 40,
-      invulnerable: false,
-      regenerationEnabled: false,
+      enabled: true,
+      health: 40,
+      invulnerable: true,
+      regenerationEnabled: true,
       regenerationRate: 0,
       regenerationDelay: 5,
     });
     expect(health).not.toHaveProperty('currentHealth');
+    expect(health).not.toHaveProperty('maximumHealth');
+    expect(health).not.toHaveProperty('startingHealth');
     expect(normalizeHealthBlock(null)).toBeNull();
     expect(normalizeHealthBlock([])).toBeNull();
   });
@@ -109,31 +123,66 @@ describe('prefab Health block', () => {
     expect(normalizePrefabDefinition(cell).health).toBeUndefined();
   });
 
+  it('ships Player and Enemy with enabled Health 100', () => {
+    const player = normalizePrefabDefinition(JSON.parse(fs.readFileSync(PLAYER_PREFAB_PATH, 'utf8')));
+    const enemy = normalizePrefabDefinition(JSON.parse(fs.readFileSync(ENEMY_PREFAB_PATH, 'utf8')));
+    expect(player.health).toEqual(createDefaultHealthBlock({ health: 100 }));
+    expect(enemy.health).toEqual(createDefaultHealthBlock({ health: 100 }));
+  });
+
   it('inherits parent Health, stores sparse overrides, and resets to the parent value', () => {
-    const parent = standalone({ health: createDefaultHealthBlock() });
+    const parent = standalone({ health: createDefaultHealthBlock({ health: 100 }) });
     let child = createPrefabInstance(parent, { id: 'prefab_health_child', name: 'Child' });
     const inherited = resolvePrefabInstance(child, parent).definition;
-    expect(inherited.health).toEqual(createDefaultHealthBlock());
-    child = setOverride(child, 'health.startingHealth', 25, parent);
+    expect(inherited.health).toEqual(createDefaultHealthBlock({ health: 100 }));
+    child = setOverride(child, 'health.health', 25, parent);
     child = setOverride(child, 'health.invulnerable', true, parent);
     expect(child.overrides).toEqual({
-      'health.startingHealth': 25,
+      'health.health': 25,
       'health.invulnerable': true,
     });
     const disk = prefabInstanceForDisk(child);
     expect(disk.health).toBeUndefined();
-    expect(disk.overrides['health.startingHealth']).toBe(25);
+    expect(disk.overrides['health.health']).toBe(25);
     const resolved = resolvePrefabInstance(child, parent).definition;
-    expect(resolved.health.startingHealth).toBe(25);
-    expect(resolved.health.maximumHealth).toBe(100);
+    expect(resolved.health.health).toBe(25);
     expect(resolved.health.invulnerable).toBe(true);
-    child = resetOverride(child, 'health.startingHealth');
+    child = resetOverride(child, 'health.health');
     expect(child.overrides).toEqual({ 'health.invulnerable': true });
-    expect(resolvePrefabInstance(child, parent).definition.health.startingHealth).toBe(100);
+    expect(resolvePrefabInstance(child, parent).definition.health.health).toBe(100);
+  });
+
+  it('lets a child override Enabled when the parent has no Health', () => {
+    const parent = standalone();
+    let child = createPrefabInstance(parent, { id: 'prefab_health_child', name: 'Child' });
+    child = setOverride(child, 'health.enabled', true, parent);
+    child = setOverride(child, 'health.health', 40, parent);
+    const resolved = resolvePrefabInstance(child, parent).definition;
+    expect(resolved.health.enabled).toBe(true);
+    expect(resolved.health.health).toBe(40);
+    expect(parent.health).toBeUndefined();
+  });
+
+  it('migrates a Maximum Health override and drops a Starting Health override', () => {
+    const parent = standalone({
+      health: { maximumHealth: 100, startingHealth: 100 },
+    });
+    const child = normalizePrefabDefinition({
+      id: 'prefab_health_child',
+      name: 'Child',
+      parentId: parent.id,
+      overrides: {
+        'health.maximumHealth': 60,
+        'health.startingHealth': 25,
+      },
+      actors: [],
+    });
+    expect(child.overrides).toEqual({ 'health.health': 60 });
+    expect(resolvePrefabInstance(child, parent).definition.health.health).toBe(60);
   });
 
   it('turns an effective Health edit back into overrides', () => {
-    const parent = standalone({ health: createDefaultHealthBlock() });
+    const parent = standalone({ health: createDefaultHealthBlock({ health: 100 }) });
     const child = createPrefabInstance(parent, { id: 'prefab_health_child', name: 'Child' });
     const prev = resolvePrefabInstance(child, parent).definition;
     const next = {
@@ -145,13 +194,15 @@ describe('prefab Health block', () => {
   });
 
   it('duplicates a standalone Health block and does not copy current health onto actors', () => {
-    const def = standalone({ health: createDefaultHealthBlock({ maximumHealth: 80, startingHealth: 50 }) });
+    const def = standalone({
+      health: createDefaultHealthBlock({ health: 80, invulnerable: true }),
+    });
     const dup = prefabDefinitionForDuplicate(def);
-    expect(dup.health.maximumHealth).toBe(80);
-    expect(dup.health.startingHealth).toBe(50);
+    expect(dup.health.health).toBe(80);
+    expect(dup.health.invulnerable).toBe(true);
     const world = new World({ name: 'P', schemaVersion: 2 });
     instantiatePrefab(def, world, { getDefinition: () => def });
-    expect(JSON.stringify(world.actors || [])).not.toContain('maximumHealth');
+    expect(JSON.stringify(world.actors || [])).not.toContain('"health":80');
     expect(JSON.stringify(world.actors || [])).not.toContain('currentHealth');
   });
 });
@@ -183,7 +234,7 @@ describe('prefab Health save and load', () => {
     return JSON.parse(await fsp.readFile(path.join(dir, asset.path), 'utf8'));
   }
 
-  it('saves Health, reloads it, and removes it without adding Health to a plain prefab', async () => {
+  it('saves Health, reloads it, and keeps disabled values without adding Health to a plain prefab', async () => {
     await freshRoot();
     const created = await createPrefabAsset({
       id: 'prefab_health_plain',
@@ -196,20 +247,20 @@ describe('prefab Health save and load', () => {
 
     const saved = await updatePrefabAsset('prefab_health_plain', {
       ...created.definition,
-      health: createDefaultHealthBlock({ startingHealth: 70 }),
+      health: createDefaultHealthBlock({ health: 70 }),
     });
-    expect(saved.definition.health.startingHealth).toBe(70);
-    expect((await readDisk('prefab_health_plain')).health.startingHealth).toBe(70);
+    expect(saved.definition.health.health).toBe(70);
+    expect((await readDisk('prefab_health_plain')).health.health).toBe(70);
 
     const reloaded = normalizePrefabDefinition(await readDisk('prefab_health_plain'));
-    expect(reloaded.health).toEqual(createDefaultHealthBlock({ startingHealth: 70 }));
+    expect(reloaded.health).toEqual(createDefaultHealthBlock({ health: 70 }));
 
-    const removed = await updatePrefabAsset('prefab_health_plain', {
+    const disabled = await updatePrefabAsset('prefab_health_plain', {
       ...reloaded,
-      health: null,
+      health: { ...reloaded.health, enabled: false },
     });
-    expect(removed.definition.health).toBeUndefined();
-    expect((await readDisk('prefab_health_plain')).health).toBeUndefined();
+    expect(disabled.definition.health).toMatchObject({ enabled: false, health: 70 });
+    expect((await readDisk('prefab_health_plain')).health).toMatchObject({ enabled: false, health: 70 });
   });
 
   it('saves a child Health override and keeps the parent Health unchanged', async () => {
@@ -219,20 +270,20 @@ describe('prefab Health save and load', () => {
       name: 'Parent',
       folder: 'Project Content/Prefabs',
       actors: [],
-      health: createDefaultHealthBlock(),
+      health: createDefaultHealthBlock({ health: 100 }),
     });
     const child = createPrefabInstance(parent.definition, { id: 'prefab_health_child', name: 'Child' });
     const createdChild = await createPrefabAsset({
       ...child,
       folder: 'Project Content/Prefabs',
     });
-    const overridden = setOverride(createdChild.definition, 'health.maximumHealth', 60, parent.definition);
+    const overridden = setOverride(createdChild.definition, 'health.health', 60, parent.definition);
     const saved = await updatePrefabAsset(overridden.id, overridden);
     const disk = await readDisk('prefab_health_child');
     expect(disk.health).toBeUndefined();
-    expect(disk.overrides['health.maximumHealth']).toBe(60);
+    expect(disk.overrides['health.health']).toBe(60);
     const resolved = resolvePrefabInstance(saved.definition, parent.definition).definition;
-    expect(resolved.health.maximumHealth).toBe(60);
-    expect((await readDisk('prefab_health_parent')).health.maximumHealth).toBe(100);
+    expect(resolved.health.health).toBe(60);
+    expect((await readDisk('prefab_health_parent')).health.health).toBe(100);
   });
 });

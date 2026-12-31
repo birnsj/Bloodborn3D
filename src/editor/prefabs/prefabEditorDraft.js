@@ -7,6 +7,7 @@ import {
   applyInstanceEdit,
   isPrefabInstance,
 } from '../../prefabs/prefabInstance.js';
+import { persistedHealthBlock } from '../../prefabs/healthPrefab.js';
 import { prefabDefinitionFromOwnedWorld } from './prefabEditorCapture.js';
 
 export function buildPrefabEditorSaveDefinition({
@@ -27,7 +28,7 @@ export function buildPrefabEditorSaveDefinition({
     id: raw.id,
     name,
     weapon: weapon || undefined,
-    health: health || undefined,
+    health: persistedHealthBlock(health) || undefined,
     player: player || undefined,
     sockets: sockets || [],
   });
@@ -39,7 +40,7 @@ export function buildPrefabEditorSaveDefinition({
       parentId: null,
       overrides: {},
       weapon: weapon || undefined,
-      health: health || undefined,
+      health: persistedHealthBlock(health) || undefined,
       player: player || undefined,
       sockets: sockets || [],
     });
@@ -51,7 +52,7 @@ export function buildPrefabEditorSaveDefinition({
     name,
     parentId: parentId || raw.parentId,
     weapon: weapon || undefined,
-    health: health || undefined,
+    health: persistedHealthBlock(health) || undefined,
     player: player || undefined,
     sockets: sockets || [],
   };

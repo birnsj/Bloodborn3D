@@ -38,6 +38,12 @@ describe('prefab sockets', () => {
     expect(sockets).toHaveLength(1);
     expect(sockets[0].position).toEqual({ x: 1, y: 0, z: 0 });
     expect(sockets[0].scale).toEqual({ x: 1, y: 1, z: 1 });
+    const withBone = normalizePrefabSockets([
+      { id: 'sock_hand', name: 'Hand', bone: 'RightHand' },
+      { id: 'sock_missing', name: 'Missing', bone: 'GoneBone' },
+    ]);
+    expect(withBone[0].bone).toBe('RightHand');
+    expect(withBone[1].bone).toBe('GoneBone');
   });
 
   it('lets a child replace the parent socket list', () => {

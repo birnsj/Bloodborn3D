@@ -65,7 +65,7 @@ export function usePrefabAssets({
     let result;
     if (existing?.kind === 'prefab') {
       // Updates merge with the file on disk. An omitted Health or Player block would survive;
-      // null tells normalize to drop it so Remove Health / Remove Player can save.
+      // null tells normalize to drop it so a cleared Health or Remove Player can save.
       result = await updatePrefab(
         normalized.id,
         {

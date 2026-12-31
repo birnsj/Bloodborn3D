@@ -6,7 +6,7 @@ Minimal Characters-in-Play combat slice (designer-approved 1A/2A): placeable NPC
 
 Project Content: `ragdoll-test-room` (`player.html?level=ragdoll-test-room`).
 
-Combat Health room: `combat-test-room` (`player.html?level=combat-test-room`). Same room as `ragdoll-test-room`. Two placed Enemy prefab instances (`prefab_a26e649f-4535-4e41-af22-814527ae38f7`) with Health 100 / 100 and regeneration off. Pistol damage is 25. `ragdoll-test-room` still uses four loose NPCs with first-hit ragdoll.
+Combat Health room: `combat-test-room` (`player.html?level=combat-test-room`). Same room as `ragdoll-test-room`. Two placed Enemy prefab instances (`prefab_a26e649f-4535-4e41-af22-814527ae38f7`) with Enabled Health 100 and regeneration off. Pistol damage is 25. `ragdoll-test-room` still uses four loose NPCs with first-hit ragdoll.
 
 - Small brush room, Player Spawn facing −Z.
 - Directional Sun shadow bias and normal bias are both 0, so the floor stays dark where it meets the walls.

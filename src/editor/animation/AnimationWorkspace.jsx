@@ -18,7 +18,11 @@ import { useEditorContextMenu } from '../../ui/contextMenu/EditorContextMenu.jsx
 import { useAssetReferences } from '../assets/useAssetReferences.js';
 import { tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 import { ASSET_KINDS, listByKind } from '../../assets/AssetRegistry.js';
-import { listCharacters } from '../../io/charactersClient.js';
+import { listCharacters, loadCharacterPrefab } from '../../io/charactersClient.js';
+import { World } from '../../core/World.js';
+import { Actor } from '../../core/Actor.js';
+import { createComponentFromJSON } from '../../components/componentRegistry.js';
+import { characterPrefabEditState } from '../../characters/characterPrefab.js';
 import {
   createAnimation,
   deleteAnimation,
@@ -78,7 +82,7 @@ function loadEditorSplitPct() {
  * Target character supplies mesh + Meshy rig for preview and retarget.
  */
 export function AnimationWorkspace() {
-  const { registry, refreshRegistry, getPrefabDefinition, assetResolver } = useAssetBrowser();
+  const { registry, refreshRegistry, getPrefabDefinition, getParticleDefinition, assetResolver } = useAssetBrowser();
   const { prompt, confirm, alert } = useEditorDialogs();
   const { openFromEvent } = useEditorContextMenu();
   const { confirmDelete, referencesMenuItem } = useAssetReferences();
@@ -217,6 +221,44 @@ export function AnimationWorkspace() {
 
   const [libraryDocs, setLibraryDocs] = useState([]);
   const [weaponForClip, setWeaponForClip] = useState(null);
+  const [characterPrefabPreview, setCharacterPrefabPreview] = useState({
+    id: null,
+    world: null,
+    sockets: [],
+    revision: 0,
+  });
+  const visibleCharacterPrefabPreview = characterPrefabPreview.id === targetCharacterId
+    ? characterPrefabPreview
+    : { world: null, sockets: [], revision: 0 };
+
+  useEffect(() => {
+    let cancelled = false;
+    if (!targetCharacterId) return undefined;
+    void loadCharacterPrefab(targetCharacterId).then((result) => {
+      if (cancelled) return;
+      const loaded = characterPrefabEditState(result.prefab, result.character?.name || 'Character');
+      const world = new World({ name: loaded.level.name, schemaVersion: 2 });
+      for (const json of loaded.level.actors || []) {
+        world.addActor(Actor.fromJSON(json, createComponentFromJSON));
+      }
+      setCharacterPrefabPreview({
+        id: targetCharacterId,
+        world,
+        sockets: loaded.sockets || [],
+        revision: Date.now(),
+      });
+    }).catch(() => {
+      if (!cancelled) {
+        setCharacterPrefabPreview({
+          id: targetCharacterId,
+          world: null,
+          sockets: [],
+          revision: 0,
+        });
+      }
+    });
+    return () => { cancelled = true; };
+  }, [targetCharacterId]);
 
   useEffect(() => {
     let cancelled = false;
@@ -1012,6 +1054,12 @@ export function AnimationWorkspace() {
                 showGround
                 focusNonce={focusNonce}
                 onStats={setPreviewStats}
+                characterPrefabWorld={visibleCharacterPrefabPreview.world}
+                characterPrefabSockets={visibleCharacterPrefabPreview.sockets}
+                characterPrefabRevision={visibleCharacterPrefabPreview.revision}
+                getMeshUrl={assetResolver?.getMeshUrl}
+                getParticleDefinition={getParticleDefinition}
+                resolveTextureUrl={assetResolver?.getTextureUrl}
               />
             </div>
           ) : (

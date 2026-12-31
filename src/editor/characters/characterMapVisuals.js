@@ -13,6 +13,10 @@ import {
   createUnassignedMeshHelper,
   nestLocalNodes,
 } from '../../runtime/play/characterPrefabHierarchy.js';
+import {
+  bindCharacterPrefabSocketsToBones,
+  updateCharacterPrefabBoneBinds,
+} from '../../runtime/play/characterPrefabBoneBind.js';
 
 async function ensureActorContents(node, actor, { getMeshUrl, getParticleDefinition, resolveTextureUrl }, token, generation) {
   const meshId = actorMeshId(actor);
@@ -84,6 +88,8 @@ export function createCharacterMapVisuals() {
   const root = new THREE.Group();
   root.name = 'character-map';
   let generation = 0;
+  let lastSockets = [];
+  let lastMesh = null;
 
   return {
     root,
@@ -93,6 +99,7 @@ export function createCharacterMapVisuals() {
       getMeshUrl,
       getParticleDefinition,
       resolveTextureUrl,
+      characterMesh = null,
     }) {
       const token = ++generation;
       const keep = new Set();
@@ -133,9 +140,29 @@ export function createCharacterMapVisuals() {
       }
       nestLocalNodes(root, nodes, [...actors, ...(sockets || [])]);
       prunePrefabNodes(root, keep);
+      lastSockets = sockets || [];
+      lastMesh = characterMesh || lastMesh;
+      bindCharacterPrefabSocketsToBones({
+        prefabRoot: root,
+        characterMesh: lastMesh,
+        sockets: lastSockets,
+      });
+    },
+    bindToCharacterMesh(characterMesh) {
+      lastMesh = characterMesh || null;
+      bindCharacterPrefabSocketsToBones({
+        prefabRoot: root,
+        characterMesh: lastMesh,
+        sockets: lastSockets,
+      });
+    },
+    updateBoneBinds(characterMesh = lastMesh) {
+      if (characterMesh) lastMesh = characterMesh;
+      updateCharacterPrefabBoneBinds(root, lastMesh);
     },
     dispose() {
       generation += 1;
+      lastSockets = [];
       prunePrefabNodes(root, new Set());
     },
   };

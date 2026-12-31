@@ -21,7 +21,7 @@ function playerParent(overrides = {}) {
   return normalizePrefabDefinition({
     id: PLAYER_PREFAB_ID,
     name: 'Player',
-    health: createDefaultHealthBlock({ startingHealth: 100 }),
+    health: createDefaultHealthBlock({ health: 100 }),
     player: createDefaultPlayerBlock(),
     actors: [],
     ...overrides,
@@ -56,7 +56,7 @@ describe('Play Player prefab possession', () => {
     let child = createPrefabInstance(parent, { id: 'prefab_player_child', name: 'Hero' });
     child = setOverride(child, 'player.controllerAssetId', 'controller_thirdPerson', parent);
     child = setOverride(child, 'player.startingWeaponPrefabId', WEAPON_PREFAB_ID, parent);
-    child = setOverride(child, 'health.startingHealth', 70, parent);
+    child = setOverride(child, 'health.health', 70, parent);
     const defs = {
       [parent.id]: parent,
       [child.id]: child,
@@ -82,7 +82,7 @@ describe('Play Player prefab possession', () => {
     expect(result.controllerOwnsPlay).toBe(true);
     expect(result.playerDef.player.controllerAssetId).toBe('controller_thirdPerson');
     expect(result.playerDef.player.startingWeaponPrefabId).toBe(WEAPON_PREFAB_ID);
-    expect(result.playerDef.health.startingHealth).toBe(70);
+    expect(result.playerDef.health.health).toBe(70);
     expect(result.controllerDoc.controllerId).toBe('thirdPerson');
     expect(result.startingWeaponPrefabId).toBe(WEAPON_PREFAB_ID);
     expect(result.healthPrefabId).toBe(child.id);
@@ -141,12 +141,12 @@ describe('Play Player prefab possession', () => {
     const parent = playerParent();
     const child = setOverride(
       createPrefabInstance(parent, { id: 'prefab_player_child', name: 'Hero' }),
-      'health.startingHealth',
+      'health.health',
       55,
       parent,
     );
     const getDef = async (id) => (id === child.id ? child : id === parent.id ? parent : null);
-    expect(await resolvePlayHealthConfig(child.id, getDef)).toMatchObject({ startingHealth: 55 });
+    expect(await resolvePlayHealthConfig(child.id, getDef)).toMatchObject({ health: 55 });
 
     const health = createPlayHealth();
     await health.start({
@@ -155,7 +155,7 @@ describe('Play Player prefab possession', () => {
         prefab: { instanceId: 'player', prefabId: child.id, isRoot: true },
       }],
     }, getDef);
-    expect(health.get('player')).toMatchObject({ currentHealth: 55, maximumHealth: 100 });
+    expect(health.get('player')).toMatchObject({ currentHealth: 55, maximumHealth: 55 });
     health.dispose();
   });
 });

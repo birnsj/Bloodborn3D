@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import * as THREE from 'three';
 import { createPreviewHost } from '../preview/previewHost.js';
+import { createCharacterPrefabPreviewOverlay } from '../characters/characterPrefabPreviewOverlay.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { cloneLoadedMesh, loadGltfScene } from '../../runtime/meshLoader.js';
 import { disposeObjectTree } from '../../runtime/gpuResources.js';
@@ -78,6 +79,13 @@ export function MeshyModelPreview({
   lightIntensity = 1,
   onStats = null,
   onHasSkeleton = null,
+  onBoneNames = null,
+  characterPrefabWorld = null,
+  characterPrefabSockets = null,
+  characterPrefabRevision = 0,
+  getMeshUrl = null,
+  getParticleDefinition = null,
+  resolveTextureUrl = null,
   enableRigOverlay = false,
   enableScaleMarks = true,
   /** Clip name to play (GLB, Test/*, or Library/*). Null = bind pose. */
@@ -296,6 +304,15 @@ export function MeshyModelPreview({
   const onPlaybackTimeRef = useRef(onPlaybackTime);
   const onPlaybackPlayingChangeRef = useRef(onPlaybackPlayingChange);
   const onHasSkeletonRef = useRef(onHasSkeleton);
+  const onBoneNamesRef = useRef(onBoneNames);
+  const characterPrefabRef = useRef({
+    world: characterPrefabWorld,
+    sockets: characterPrefabSockets,
+    getMeshUrl,
+    getParticleDefinition,
+    resolveTextureUrl,
+  });
+  const prefabOverlayRef = useRef(null);
   const onMaterialMapsRef = useRef(onMaterialMaps);
   const onRagdollFailedRef = useRef(onRagdollFailed);
   const ragdollWantedRef = useRef(Boolean(ragdollActive));
@@ -318,6 +335,24 @@ export function MeshyModelPreview({
   useEffect(() => { skyRef.current = sky; }, [sky]);
   useEffect(() => { skyRotationRef.current = skyRotation; }, [skyRotation]);
   useEffect(() => { onHasSkeletonRef.current = onHasSkeleton; }, [onHasSkeleton]);
+  useEffect(() => { onBoneNamesRef.current = onBoneNames; }, [onBoneNames]);
+  useEffect(() => {
+    characterPrefabRef.current = {
+      world: characterPrefabWorld,
+      sockets: characterPrefabSockets,
+      getMeshUrl,
+      getParticleDefinition,
+      resolveTextureUrl,
+    };
+    void prefabOverlayRef.current?.sync(characterPrefabRef.current);
+  }, [
+    characterPrefabWorld,
+    characterPrefabSockets,
+    characterPrefabRevision,
+    getMeshUrl,
+    getParticleDefinition,
+    resolveTextureUrl,
+  ]);
   useEffect(() => { onMaterialMapsRef.current = onMaterialMaps; }, [onMaterialMaps]);
   useEffect(() => { onRagdollFailedRef.current = onRagdollFailed; }, [onRagdollFailed]);
   useEffect(() => {
@@ -432,6 +467,9 @@ export function MeshyModelPreview({
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x141820);
+    const prefabOverlay = createCharacterPrefabPreviewOverlay(scene);
+    prefabOverlayRef.current = prefabOverlay;
+    void prefabOverlay.sync(characterPrefabRef.current);
 
     // Far plane must clear character framing; skinned Meshy AABBs used to inflate to ~90 m.
     let camera = new THREE.PerspectiveCamera(45, 1, 0.01, 5000);
@@ -1005,6 +1043,7 @@ export function MeshyModelPreview({
       }
       rig.update(dt);
       camera = rig.camera;
+      prefabOverlay.update();
       rig.render(scene);
     });
 
@@ -1021,6 +1060,9 @@ export function MeshyModelPreview({
         }
         characterBaseScale = root.scale.clone();
         scene.add(root);
+        prefabOverlay.setCharacterMesh(root);
+        onBoneNamesRef.current?.(prefabOverlay.boneNames());
+        void prefabOverlay.sync(characterPrefabRef.current);
         syncShadows();
         const dims = fit(root);
         canvas._bbRefitCharacterHeight = () => {
@@ -1194,6 +1236,9 @@ export function MeshyModelPreview({
         mixer.uncacheRoot(root);
         mixer = null;
       }
+      prefabOverlay.dispose();
+      if (prefabOverlayRef.current === prefabOverlay) prefabOverlayRef.current = null;
+      onBoneNamesRef.current?.([]);
       if (root) {
         scene.remove(root);
         disposeObjectTree(root);

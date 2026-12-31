@@ -12,7 +12,11 @@
 
 import { normalizePrefabDefinition } from './PrefabDefinition.js';
 import { normalizeWeaponBlock, WEAPON_FIELD_KEYS } from './weaponPrefab.js';
-import { HEALTH_FIELD_KEYS, normalizeHealthBlock } from './healthPrefab.js';
+import {
+  HEALTH_FIELD_KEYS,
+  createDisabledHealthBlock,
+  normalizeHealthBlock,
+} from './healthPrefab.js';
 import {
   PLAYER_FIELD_KEYS,
   normalizePlayerBlock,
@@ -40,10 +44,7 @@ export function overridablePrefabKeys(parentDef = null) {
   if (weapon) {
     for (const field of WEAPON_FIELD_KEYS) keys.push(`weapon.${field}`);
   }
-  const health = parentDef ? parentDef.health : true;
-  if (health) {
-    for (const field of HEALTH_FIELD_KEYS) keys.push(`health.${field}`);
-  }
+  for (const field of HEALTH_FIELD_KEYS) keys.push(`health.${field}`);
   const player = parentDef ? parentDef.player : true;
   if (player) {
     for (const field of PLAYER_FIELD_KEYS) keys.push(`player.${field}`);
@@ -98,7 +99,8 @@ function writeWeaponField(weapon, field, value) {
 }
 
 function readHealthField(def, field) {
-  return def?.health ? def.health[field] : undefined;
+  const health = def?.health || createDisabledHealthBlock();
+  return health[field];
 }
 
 function writeHealthField(health, field, value) {
@@ -166,6 +168,10 @@ export function resolvePrefabInstance(instanceDef, parentDef) {
   if (weapon) weapon = normalizeWeaponBlock(weapon);
 
   let health = base.health ? structuredClone(base.health) : (instance.health ? structuredClone(instance.health) : null);
+  const healthTouched = HEALTH_FIELD_KEYS.some((field) => (
+    Object.prototype.hasOwnProperty.call(applied, `health.${field}`)
+  ));
+  if (!health && healthTouched) health = createDisabledHealthBlock();
   for (const field of HEALTH_FIELD_KEYS) {
     const key = `health.${field}`;
     if (Object.prototype.hasOwnProperty.call(applied, key)) {

@@ -25,6 +25,7 @@ export function CharacterPrefabNodeInspector({
   sockets = [],
   selectedSocketId = null,
   meshes = [],
+  boneNames = [],
   disabled = false,
   onChangeSocket = null,
 }) {
@@ -36,6 +37,8 @@ export function CharacterPrefabNodeInspector({
       <PrefabSocketInspector
         socket={socket}
         disabled={disabled}
+        boneNames={boneNames}
+        showBonePicker
         onChange={(next) => onChangeSocket?.(next)}
       />
     );

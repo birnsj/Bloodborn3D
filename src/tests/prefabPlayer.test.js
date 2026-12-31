@@ -114,7 +114,7 @@ describe('prefab Player block', () => {
       'utf8',
     )));
     expect(player.parentId).toBeNull();
-    expect(player.health).toEqual(createDefaultHealthBlock());
+    expect(player.health).toEqual(createDefaultHealthBlock({ health: 100 }));
     expect(player.player).toEqual(createDefaultPlayerBlock());
     expect(player.weapon).toBeUndefined();
 
@@ -145,21 +145,21 @@ describe('prefab Player block', () => {
 
   it('inherits parent Player, stores sparse overrides, and resets one attachment axis', () => {
     const parent = standalone({
-      health: createDefaultHealthBlock(),
+      health: createDefaultHealthBlock({ health: 100 }),
       player: createDefaultPlayerBlock(),
     });
     let child = createPrefabInstance(parent, { id: 'prefab_player_child', name: 'Child' });
     const inherited = resolvePrefabInstance(child, parent).definition;
     expect(inherited.player).toEqual(createDefaultPlayerBlock());
-    expect(inherited.health).toEqual(createDefaultHealthBlock());
+    expect(inherited.health).toEqual(createDefaultHealthBlock({ health: 100 }));
 
     child = setOverride(child, 'player.characterId', 'char_hero', parent);
     child = setOverride(child, 'player.weaponAttach.position.x', 12, parent);
-    child = setOverride(child, 'health.startingHealth', 40, parent);
+    child = setOverride(child, 'health.health', 40, parent);
     expect(child.overrides).toEqual({
       'player.characterId': 'char_hero',
       'player.weaponAttach.position.x': 12,
-      'health.startingHealth': 40,
+      'health.health': 40,
     });
     const disk = prefabInstanceForDisk(child);
     expect(disk.player).toBeUndefined();
@@ -170,12 +170,12 @@ describe('prefab Player block', () => {
     expect(resolved.player.characterId).toBe('char_hero');
     expect(resolved.player.weaponAttach.position).toEqual({ x: 12, y: 0, z: 0 });
     expect(resolved.player.controllerAssetId).toBe(DEFAULT_PLAYER_CONTROLLER_ASSET_ID);
-    expect(resolved.health.startingHealth).toBe(40);
+    expect(resolved.health.health).toBe(40);
 
     child = resetOverride(child, 'player.weaponAttach.position.x');
     expect(child.overrides).toEqual({
       'player.characterId': 'char_hero',
-      'health.startingHealth': 40,
+      'health.health': 40,
     });
     expect(resolvePrefabInstance(child, parent).definition.player.weaponAttach.position.x).toBe(0);
   });
@@ -213,11 +213,11 @@ describe('prefab Player block', () => {
 
   it('duplicates a standalone Player block', () => {
     const def = standalone({
-      health: createDefaultHealthBlock({ startingHealth: 80 }),
+      health: createDefaultHealthBlock({ health: 80 }),
       player: createDefaultPlayerBlock({ characterId: 'char_hero' }),
     });
     const dup = prefabDefinitionForDuplicate(def);
-    expect(dup.health.startingHealth).toBe(80);
+    expect(dup.health.health).toBe(80);
     expect(dup.player.characterId).toBe('char_hero');
     expect(dup.player.startingWeaponPrefabId).toBe(PISTOL_PREFAB_ID);
   });
@@ -263,7 +263,7 @@ describe('prefab Player save and load', () => {
 
     const saved = await updatePrefabAsset('prefab_player_plain', {
       ...created.definition,
-      health: createDefaultHealthBlock(),
+      health: createDefaultHealthBlock({ health: 100 }),
       player: createDefaultPlayerBlock({
         characterId: 'char_hero',
         weaponAttach: {
@@ -278,7 +278,7 @@ describe('prefab Player save and load', () => {
 
     const reloaded = normalizePrefabDefinition(await readDisk('prefab_player_plain'));
     expect(reloaded.player.characterId).toBe('char_hero');
-    expect(reloaded.health.startingHealth).toBe(100);
+    expect(reloaded.health.health).toBe(100);
 
     const removed = await updatePrefabAsset('prefab_player_plain', {
       ...reloaded,
@@ -286,7 +286,7 @@ describe('prefab Player save and load', () => {
     });
     expect(removed.definition.player).toBeUndefined();
     expect((await readDisk('prefab_player_plain')).player).toBeUndefined();
-    expect((await readDisk('prefab_player_plain')).health.startingHealth).toBe(100);
+    expect((await readDisk('prefab_player_plain')).health.health).toBe(100);
   });
 
   it('saves a Project Content child override and keeps the Engine-style parent unchanged', async () => {

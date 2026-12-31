@@ -123,6 +123,27 @@ describe('character Prefab visuals', () => {
     visuals.dispose();
   });
 
+  it('keeps a mesh under a bone-bound socket', async () => {
+    const definition = parentedPrefab();
+    definition.sockets[0].bone = 'RightHand';
+    const pad = definition.actors.find((actor) => actor.name === 'Pad');
+    pad.parentId = definition.sockets[0].id;
+    pad.transform = { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0 }, scale: { x: 1, y: 1, z: 1 } };
+    const visuals = createCharacterPrefabVisuals();
+    const mesh = new THREE.Group();
+    const bone = new THREE.Bone();
+    bone.name = 'RightHand';
+    mesh.add(bone);
+    await visuals.sync({ definition, assetResolver: {}, characterMesh: mesh });
+    const socketNode = visuals.root.children.find((node) => node.userData?.bbCharacterPrefabSocket)
+      || [...visuals.root.children].flatMap((node) => node.children)
+        .find((node) => node.userData?.bbCharacterPrefabSocket);
+    const padNode = socketNode?.children.find((node) => node.userData?.bbCharacterPrefabMesh);
+    expect(socketNode?.userData.bbBoneBound).toBe(true);
+    expect(padNode).toBeTruthy();
+    visuals.dispose();
+  });
+
   it('tracks Character Prefab mesh asset ids', () => {
     const definition = parentedPrefab();
     definition.actors[0].components[0].assetId = 'mesh_pack';

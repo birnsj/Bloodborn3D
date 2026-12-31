@@ -50,7 +50,7 @@ import {
 import { createPrefab } from '../../io/assetFileApi.js';
 import { prefabInstanceFolder } from '../../assets/prefabInstanceFolder.js';
 import { createDefaultWeaponBlock } from '../../prefabs/weaponPrefab.js';
-import { createDefaultHealthBlock, normalizeHealthBlock } from '../../prefabs/healthPrefab.js';
+import { editorHealthDraft, normalizeHealthBlock } from '../../prefabs/healthPrefab.js';
 import { createDefaultPlayerBlock, normalizePlayerBlock } from '../../prefabs/playerPrefab.js';
 import { NpcCharacterDetailsSection } from '../details/NpcCharacterDetailsSection.jsx';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
@@ -269,7 +269,7 @@ export function PrefabEditorDockPanel({ api }) {
       setEffective(resolved);
       setName(resolved.name || nextRaw.name || id);
       setWeapon(resolved.weapon ? { ...resolved.weapon } : null);
-      setHealth(resolved.health ? { ...resolved.health } : null);
+      setHealth(editorHealthDraft(resolved.health));
       setPlayer(resolved.player ? structuredClone(resolved.player) : null);
       setSockets(clonePrefabSockets(resolved.sockets));
       setSelectedSocketId(null);
@@ -278,7 +278,7 @@ export function PrefabEditorDockPanel({ api }) {
       setBaselineKey(snapshotDraft({
         name: resolved.name || nextRaw.name || id,
         weapon: resolved.weapon || null,
-        health: resolved.health || null,
+        health: editorHealthDraft(resolved.health),
         player: resolved.player || null,
         parentId: nextRaw.parentId || null,
         sockets: clonePrefabSockets(resolved.sockets),
@@ -491,7 +491,7 @@ export function PrefabEditorDockPanel({ api }) {
     const resolved = resolvePrefabInstance(candidate, parent).definition;
     setEffective(resolved);
     setWeapon(resolved.weapon ? { ...resolved.weapon } : weapon);
-    setHealth(resolved.health ? { ...resolved.health } : null);
+    setHealth(editorHealthDraft(resolved.health));
     setPlayer(resolved.player ? structuredClone(resolved.player) : null);
     setSockets(clonePrefabSockets(resolved.sockets));
     setSelectedSocketId(null);
@@ -666,7 +666,7 @@ export function PrefabEditorDockPanel({ api }) {
                         setRaw({ ...raw, overrides: next.overrides });
                         setEffective(resolved);
                         setWeapon(resolved.weapon ? { ...resolved.weapon } : null);
-                        setHealth(resolved.health ? { ...resolved.health } : null);
+                        setHealth(editorHealthDraft(resolved.health));
                         commitPlayer(resolved.player ? structuredClone(resolved.player) : null);
                         setSockets(clonePrefabSockets(resolved.sockets));
                         setSelectedSocketId(null);
@@ -694,25 +694,13 @@ export function PrefabEditorDockPanel({ api }) {
                 Add weapon block
               </button>
             )}
-            {health ? (
-              <Collapsible title="Health" storageKey="prefabEditor.health" defaultOpen>
-                <PrefabHealthPanel
-                  health={health}
-                  disabled={!raw}
-                  onChange={(next) => setHealth(normalizeHealthBlock(next))}
-                  onRemove={parentId ? undefined : () => setHealth(null)}
-                />
-              </Collapsible>
-            ) : (
-              <button
-                type="button"
-                className="bb-btn"
-                disabled={!raw || Boolean(parentId)}
-                onClick={() => setHealth(createDefaultHealthBlock())}
-              >
-                Add Health
-              </button>
-            )}
+            <Collapsible title="Health" storageKey="prefabEditor.health" defaultOpen>
+              <PrefabHealthPanel
+                health={health || editorHealthDraft(null)}
+                disabled={!raw}
+                onChange={(next) => setHealth(normalizeHealthBlock(next))}
+              />
+            </Collapsible>
             {player ? (
               <Collapsible title="Player" storageKey="prefabEditor.player" defaultOpen>
                 <PrefabPlayerPanel
