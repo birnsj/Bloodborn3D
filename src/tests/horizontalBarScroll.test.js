@@ -61,6 +61,24 @@ describe('horizontal bar scroll', () => {
     expect(event.preventDefault).toHaveBeenCalled();
   });
 
+  it('leaves the wheel on an open menu that sits over the bar', () => {
+    const bar = makePort();
+    const menu = document.createElement('div');
+    menu.setAttribute('role', 'listbox');
+    const option = document.createElement('button');
+    menu.appendChild(option);
+    bar.appendChild(menu);
+    const event = {
+      target: option,
+      deltaX: 0,
+      deltaY: 50,
+      defaultPrevented: false,
+      preventDefault: vi.fn(),
+    };
+    expect(onHorizontalBarWheel(event)).toBe(false);
+    expect(bar.scrollLeft).toBe(0);
+  });
+
   it('does not steal the wheel from a form control on the bar', () => {
     const bar = makePort();
     const field = document.createElement('input');

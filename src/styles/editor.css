@@ -161,11 +161,16 @@ select {
   color: var(--bb-text-bright);
 }
 
-.bb-menu-list {
+.bb-menu-popup {
   position: absolute;
   top: 100%;
   left: 0;
   z-index: 1;
+  overflow: visible;
+}
+
+.bb-menu-list {
+  position: relative;
   min-width: 200px;
   margin: 0;
   padding: 3px 0;
@@ -223,6 +228,11 @@ select {
   border: 1px solid var(--bb-border);
   border-radius: 4px;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  overflow: visible;
+}
+
+.bb-ctx-menu__scroll {
+  max-height: inherit;
 }
 
 .bb-ctx-menu__item {
@@ -295,7 +305,7 @@ select {
   position: absolute;
   top: -4px;
   min-width: 180px;
-  z-index: 1;
+  z-index: 2;
   /* Overlap the parent row so the mouse path into the flyout doesn't drop the submenu. */
   padding-left: 4px;
   margin-left: -4px;
@@ -325,10 +335,12 @@ select {
 }
 
 .bb-menu-list--flyout {
+  position: absolute;
   top: -3px;
   left: 100%;
   margin-left: 2px;
   min-width: 210px;
+  z-index: 2;
 }
 
 /* —— Workspace tabs —— */
@@ -525,6 +537,23 @@ select {
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
 }
 
+/* Open menus scroll inside the window. The wheel stays on the menu. */
+.bb-menu-list,
+.bb-menu-list--flyout,
+.bb-ctx-menu__scroll,
+.bb-ctx-menu--flyout,
+.bb-asset-select__menu,
+.bb-type-filter__menu,
+.bb-viewport-pane-menu__list,
+.bb-play-window__menu,
+.bb-modpiece__menu,
+.bb-lensflare-tex-dd__menu,
+.bb-workspace-nav__more-menu {
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
 .bb-workspace-nav__more-item {
   display: block;
   width: 100%;
@@ -711,6 +740,7 @@ select {
   min-width: 220px;
   max-height: min(70vh, 420px);
   overflow: auto;
+  overscroll-behavior: contain;
   padding: 6px;
   background: var(--bb-bg-panel, #161b22);
   border: 1px solid var(--bb-border);
@@ -5167,6 +5197,7 @@ body.bb-dock-drag-through .dv-resize-container {
   top: calc(100% + 2px);
   max-height: 240px;
   overflow: auto;
+  overscroll-behavior: contain;
   border: 1px solid var(--bb-border-strong);
   border-radius: 4px;
   background: #0e1218;

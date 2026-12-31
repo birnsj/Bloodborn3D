@@ -9,6 +9,8 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import { installSuppressNativeContextMenu } from '../../core/suppressNativeContextMenu.js';
+import { placeOpenMenuFlyout } from '../openMenuScroll.js';
+import { useOpenMenuScroll } from '../useOpenMenuScroll.js';
 import { EditorContextMenuContext } from './editorContextMenuContext.js';
 
 /**
@@ -22,8 +24,10 @@ import { EditorContextMenuContext } from './editorContextMenuContext.js';
 export function EditorContextMenuProvider({ children }) {
   const [menu, setMenu] = useState(null);
   const menuRef = useRef(null);
+  const scrollRef = useRef(null);
   const [pos, setPos] = useState({ left: 0, top: 0 });
   const [openSubmenuId, setOpenSubmenuId] = useState(null);
+  useOpenMenuScroll(Boolean(menu), scrollRef);
 
   // Block the native Windows/browser menu app-wide; custom openFromEvent menus still work.
   useEffect(() => installSuppressNativeContextMenu(), []);
@@ -90,6 +94,7 @@ export function EditorContextMenuProvider({ children }) {
     };
     const onPointerDown = (e) => {
       if (menuRef.current?.contains(e.target)) return;
+      if (e.target?.closest?.('.bb-ctx-menu')) return;
       closeContextMenu();
     };
     const onBlur = () => closeContextMenu();
@@ -136,16 +141,20 @@ export function EditorContextMenuProvider({ children }) {
       style={{ left: pos.left, top: pos.top }}
       onContextMenu={(e) => e.preventDefault()}
     >
-      {menu.items.map((item, index) => (
-        <ContextMenuRow
-          key={item.id || `item-${index}`}
-          item={item}
-          index={index}
-          openSubmenuId={openSubmenuId}
-          setOpenSubmenuId={setOpenSubmenuId}
-          onSelect={runSelect}
-        />
-      ))}
+      <div className="bb-ctx-menu__scroll" ref={scrollRef}>
+        {menu.items.map((item, index) => (
+          <ContextMenuRow
+            key={item.id || `item-${index}`}
+            item={item}
+            index={index}
+            menuRef={menuRef}
+            scrollRef={scrollRef}
+            openSubmenuId={openSubmenuId}
+            setOpenSubmenuId={setOpenSubmenuId}
+            onSelect={runSelect}
+          />
+        ))}
+      </div>
     </div>
   ) : null;
 
@@ -159,20 +168,39 @@ export function EditorContextMenuProvider({ children }) {
   );
 }
 
-function ContextMenuRow({ item, index, openSubmenuId, setOpenSubmenuId, onSelect }) {
+function ContextMenuRow({ item, index, menuRef, scrollRef, openSubmenuId, setOpenSubmenuId, onSelect }) {
   const rowRef = useRef(null);
+  const flyoutRef = useRef(null);
   const closeTimerRef = useRef(0);
   const [flyoutSide, setFlyoutSide] = useState('right');
   const hasSubmenu = Array.isArray(item.submenu) && item.submenu.length > 0;
   const open = hasSubmenu && openSubmenuId === (item.id || `sub-${index}`);
+  useOpenMenuScroll(open, flyoutRef);
 
   useLayoutEffect(() => {
-    if (!open || !rowRef.current) return;
+    if (!open || !rowRef.current) return undefined;
     const rect = rowRef.current.getBoundingClientRect();
     const flyoutWidth = 200;
     const spaceRight = window.innerWidth - rect.right;
-    setFlyoutSide(spaceRight < flyoutWidth + 8 ? 'left' : 'right');
-  }, [open]);
+    const side = spaceRight < flyoutWidth + 8 ? 'left' : 'right';
+    setFlyoutSide(side);
+    const place = () => placeOpenMenuFlyout(
+      flyoutRef.current,
+      rowRef.current,
+      document.body,
+      side,
+    );
+    place();
+    const frame = requestAnimationFrame(place);
+    const scroller = scrollRef?.current;
+    scroller?.addEventListener('scroll', place);
+    window.addEventListener('resize', place);
+    return () => {
+      cancelAnimationFrame(frame);
+      scroller?.removeEventListener('scroll', place);
+      window.removeEventListener('resize', place);
+    };
+  }, [open, menuRef, scrollRef]);
 
   useEffect(() => () => {
     if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
@@ -221,11 +249,13 @@ function ContextMenuRow({ item, index, openSubmenuId, setOpenSubmenuId, onSelect
           <span className="bb-ctx-menu__label">{item.label}</span>
           <span className="bb-ctx-menu__caret" aria-hidden>▸</span>
         </button>
-        {open ? (
+        {open && typeof document !== 'undefined' ? createPortal(
           <div
+            ref={flyoutRef}
             className={`bb-ctx-menu bb-ctx-menu--flyout bb-ctx-menu--flyout-${flyoutSide}`}
             role="menu"
             onMouseEnter={openNow}
+            onMouseLeave={scheduleClose}
             onContextMenu={(e) => e.preventDefault()}
           >
             {item.submenu.filter(Boolean).map((sub, subIndex) => {
@@ -254,7 +284,8 @@ function ContextMenuRow({ item, index, openSubmenuId, setOpenSubmenuId, onSelect
                 </button>
               );
             })}
-          </div>
+          </div>,
+          document.body,
         ) : null}
       </div>
     );

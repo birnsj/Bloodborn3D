@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AssetThumbnail } from '../assets/AssetThumbnail.jsx';
+import { useOpenMenuScroll } from '../../ui/useOpenMenuScroll.js';
 
 const MENU_THUMB = 28;
 
@@ -31,6 +32,7 @@ function placeMenu(anchor) {
 export function MaterialParentMenu({ anchor, assets = [], onPick, onClose }) {
   const menuRef = useRef(null);
   const [menuStyle, setMenuStyle] = useState(() => placeMenu(anchor?.getBoundingClientRect?.() || anchor));
+  useOpenMenuScroll(Boolean(anchor), menuRef);
 
   useLayoutEffect(() => {
     const update = () => setMenuStyle(placeMenu(anchor?.getBoundingClientRect?.() || anchor));

@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import { readUiScale } from '../../ui/uiScale.js';
 import {
   getMeasuringRigState,
   setClassicOrbitVisible,
@@ -162,7 +163,10 @@ export function ViewportShowMenu({
       const hostRect = host.getBoundingClientRect();
       const listTop = list.getBoundingClientRect().top;
       const available = Math.floor(hostRect.bottom - listTop - 8);
-      if (available > 0) list.style.maxHeight = `${available}px`;
+      if (available > 0) {
+        const scale = readUiScale(list) || 1;
+        list.style.maxHeight = `${Math.floor(available / scale)}px`;
+      }
     };
     fit();
     window.addEventListener('resize', fit);

@@ -16,6 +16,7 @@ import {
 import { requestPanelOpen } from './panelOpenRequest.js';
 import { dockablePanelForWorkspace, isDockableWorkspace, isToolDockWorkspace } from './workspaceToolDock.js';
 import { useOpenDockableEditor } from './useOpenDockableEditor.js';
+import { useOpenMenuScroll } from '../../ui/useOpenMenuScroll.js';
 import { useOpenMaterialEditor } from '../materials/useOpenMaterialEditor.js';
 import { useOpenPrefabEditor } from '../prefabs/useOpenPrefabEditor.js';
 import { useOpenParticleEditor } from '../particles/useOpenParticleEditor.js';
@@ -265,6 +266,8 @@ export function WorkspaceNav() {
 
   const overflowKey = fit.overflowIds.join(',');
   const moreOpen = Boolean(overflowKey) && moreFor === overflowKey;
+  const moreMenuRef = useRef(null);
+  useOpenMenuScroll(moreOpen, moreMenuRef);
 
   useEffect(() => {
     if (!moreOpen) return undefined;
@@ -456,7 +459,7 @@ export function WorkspaceNav() {
           »
         </button>
         {moreOpen && moreItems.length ? (
-          <ul className="bb-workspace-nav__more-menu" role="menu">
+          <ul className="bb-workspace-nav__more-menu" role="menu" ref={moreMenuRef}>
             {moreItems.map((entry) => (
               <li key={entry.id} role="none">
                 <button

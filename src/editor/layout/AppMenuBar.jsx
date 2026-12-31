@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { createPortal } from 'react-dom';
 import { useEditor } from '../EditorContext.jsx';
 import { EditorSettingsDialog } from '../EditorSettingsDialog.jsx';
 import { GameSettingsDialog } from '../GameSettingsDialog.jsx';
@@ -65,15 +66,24 @@ import {
 import { useLegacyPlanarAutoConvert } from '../useLegacyPlanarAutoConvert.js';
 import { setModularPieceEditorOpen } from '../modularPieces/windowStore.js';
 import { setLineProducerOpen } from '../lineProducer/windowStore.js';
+import { placeOpenMenuFlyout } from '../../ui/openMenuScroll.js';
+import { useOpenMenuScroll } from '../../ui/useOpenMenuScroll.js';
+
+const MenuPopupContext = createContext(null);
 
 function Menu({ label, children }) {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
+  const popupRef = useRef(null);
+  const listRef = useRef(null);
+  useOpenMenuScroll(open, listRef);
 
   useEffect(() => {
     if (!open) return undefined;
     const onDoc = (e) => {
-      if (!ref.current?.contains(e.target)) setOpen(false);
+      if (ref.current?.contains(e.target)) return;
+      if (e.target?.closest?.('.bb-menu-list--flyout')) return;
+      setOpen(false);
     };
     document.addEventListener('mousedown', onDoc);
     return () => document.removeEventListener('mousedown', onDoc);
@@ -89,9 +99,13 @@ function Menu({ label, children }) {
         {label}
       </button>
       {open && (
-        <ul className="bb-menu-list">
-          {typeof children === 'function' ? children(() => setOpen(false)) : children}
-        </ul>
+        <MenuPopupContext.Provider value={popupRef}>
+          <div className="bb-menu-popup" ref={popupRef}>
+            <ul className="bb-menu-list" ref={listRef} role="menu">
+              {typeof children === 'function' ? children(() => setOpen(false)) : children}
+            </ul>
+          </div>
+        </MenuPopupContext.Provider>
       )}
     </div>
   );
@@ -100,15 +114,45 @@ function Menu({ label, children }) {
 function SubMenu({ label, children }) {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
+  const flyoutRef = useRef(null);
+  const popupRef = useContext(MenuPopupContext);
+  useOpenMenuScroll(open, flyoutRef);
 
   useEffect(() => {
     if (!open) return undefined;
     const onDoc = (e) => {
-      if (!ref.current?.contains(e.target)) setOpen(false);
+      if (ref.current?.contains(e.target) || flyoutRef.current?.contains(e.target)) return;
+      setOpen(false);
     };
     document.addEventListener('mousedown', onDoc);
     return () => document.removeEventListener('mousedown', onDoc);
   }, [open]);
+
+  useLayoutEffect(() => {
+    if (!open) return undefined;
+    const place = () => placeOpenMenuFlyout(flyoutRef.current, ref.current, document.body, 'right');
+    place();
+    const frame = requestAnimationFrame(place);
+    const list = popupRef?.current?.querySelector('.bb-menu-list');
+    list?.addEventListener('scroll', place);
+    window.addEventListener('resize', place);
+    return () => {
+      cancelAnimationFrame(frame);
+      list?.removeEventListener('scroll', place);
+      window.removeEventListener('resize', place);
+    };
+  }, [open, popupRef]);
+
+  const flyout = open && typeof document !== 'undefined' ? createPortal(
+    <ul
+      className="bb-menu-list bb-menu-list--flyout"
+      ref={flyoutRef}
+      role="menu"
+    >
+      {typeof children === 'function' ? children(() => setOpen(false)) : children}
+    </ul>,
+    document.body,
+  ) : null;
 
   return (
     <li className="bb-menu-submenu" ref={ref}>
@@ -122,11 +166,7 @@ function SubMenu({ label, children }) {
         <span>{label}</span>
         <span className="bb-menu-shortcut">▸</span>
       </button>
-      {open && (
-        <ul className="bb-menu-list bb-menu-list--flyout">
-          {typeof children === 'function' ? children(() => setOpen(false)) : children}
-        </ul>
-      )}
+      {flyout}
     </li>
   );
 }

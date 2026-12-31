@@ -3,6 +3,8 @@ import { createPortal } from 'react-dom';
 import { toCatalogAsset } from '../../assets/assetCatalog.js';
 import { IconExpand } from '../../ui/icons.jsx';
 import { AssetThumbnail } from './AssetThumbnail.jsx';
+import { scrollOpenMenuSelection } from '../../ui/openMenuScroll.js';
+import { useOpenMenuScroll } from '../../ui/useOpenMenuScroll.js';
 
 const THUMB = 22;
 const MENU_THUMB = 28;
@@ -49,6 +51,7 @@ export function AssetSelect({
   const triggerRef = useRef(null);
   const menuRef = useRef(null);
   const listId = useId();
+  useOpenMenuScroll(open, menuRef, { revealSelection: true });
 
   const flatAssets = useMemo(() => {
     if (groups?.length) return groups.flatMap((group) => group.assets || []);
@@ -85,10 +88,15 @@ export function AssetSelect({
   useLayoutEffect(() => {
     if (!open) return undefined;
     placeMenu();
+    const frame = requestAnimationFrame(() => {
+      placeMenu();
+      scrollOpenMenuSelection(menuRef.current);
+    });
     const onReposition = () => placeMenu();
     window.addEventListener('resize', onReposition);
     window.addEventListener('scroll', onReposition, true);
     return () => {
+      cancelAnimationFrame(frame);
       window.removeEventListener('resize', onReposition);
       window.removeEventListener('scroll', onReposition, true);
     };

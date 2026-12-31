@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { helpProps } from './hoverHelp/helpProps.js';
+import { useOpenMenuScroll } from './useOpenMenuScroll.js';
 
 const MENU_MIN_WIDTH = 168;
 const MENU_GAP = 4;
@@ -49,6 +50,7 @@ export function TypeFilterMenu({
   const rootRef = useRef(null);
   const buttonRef = useRef(null);
   const menuRef = useRef(null);
+  useOpenMenuScroll(open, menuRef);
   const allOn = options.every((row) => enabledIds.has(row.id));
   const noneOn = options.every((row) => !enabledIds.has(row.id));
   const active = !allOn;

@@ -355,6 +355,7 @@
   flex-direction: column;
   max-height: 240px;
   overflow: auto;
+  overscroll-behavior: contain;
   padding: 4px;
   border: 1px solid var(--bb-border-strong);
   border-radius: var(--bb-radius);

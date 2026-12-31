@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { IconPlay } from '../../ui/icons.jsx';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import { useOpenMenuScroll } from '../../ui/useOpenMenuScroll.js';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
 import {
   PLAY_WINDOW_CUSTOM_ID,
@@ -25,6 +26,8 @@ export function PlayWindowMenu({
   const { prompt } = useEditorDialogs();
   const [open, setOpen] = useState(false);
   const rootRef = useRef(null);
+  const menuRef = useRef(null);
+  useOpenMenuScroll(open, menuRef);
   const presetId = normalizePlayWindowPresetId(settings?.playWindowPresetId);
   const sizeLabel = playWindowToolbarLabel(settings);
 
@@ -102,7 +105,7 @@ export function PlayWindowMenu({
         <span className="bb-play-window__caret" aria-hidden>▾</span>
       </button>
       {open && (
-        <div className="bb-play-window__menu" role="menu">
+        <div className="bb-play-window__menu" role="menu" ref={menuRef}>
           <p className="bb-play-window__menu-hint">
             Fixed sizes keep that resolution. This monitor uses the native panel size
             (not DPI-scaled CSS). In Editor · Full fills the viewport.

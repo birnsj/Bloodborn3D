@@ -82,6 +82,35 @@ describe('AssetSelect thumbnails', () => {
     expect(document.body.querySelector('.bb-asset-select__menu')).toBeNull();
   });
 
+  it('scrolls the current choice into view when the list opens', async () => {
+    const assets = Array.from({ length: 24 }, (_, index) => ({
+      id: `mat_${index}`,
+      name: `Material ${index}`,
+      kind: 'material',
+    }));
+    let revealed = '';
+    const proto = HTMLElement.prototype;
+    const original = proto.scrollIntoView;
+    proto.scrollIntoView = function scrollIntoView() {
+      revealed = this.textContent || '';
+    };
+    try {
+      const { container } = await mount(h(AssetSelect, {
+        value: 'mat_23',
+        assets,
+        onChange: vi.fn(),
+      }));
+      await click(container.querySelector('.bb-asset-select__trigger'));
+      await vi.waitFor(() => {
+        expect(revealed).toContain('Material 23');
+      });
+      const menu = document.body.querySelector('.bb-asset-select__menu');
+      expect(menu.style.maxHeight).toMatch(/px$/);
+    } finally {
+      proto.scrollIntoView = original;
+    }
+  });
+
   it('keeps a native select so Details edits still go through the Material field', async () => {
     const updateSelectedBrush = vi.fn();
     const selectAsset = vi.fn();

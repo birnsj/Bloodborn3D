@@ -54,6 +54,8 @@ export function isWheelFormControl(target) {
 export function onHorizontalBarWheel(event) {
   if (!event || event.defaultPrevented) return false;
   if (isWheelFormControl(event.target)) return false;
+  const target = event.target?.nodeType === 1 ? event.target : event.target?.parentElement;
+  if (target?.closest?.('[role="menu"], [role="listbox"]')) return false;
   const port = findHorizontalScrollPort(event.target);
   if (!port) return false;
   if (!applyHorizontalWheel(port, event)) return false;

@@ -1,6 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import { useOpenMenuScroll } from '../../ui/useOpenMenuScroll.js';
 
 const MENU_GAP = 2;
 const VIEW_PAD = 8;
@@ -48,6 +49,7 @@ export function PieceMenuSelect({
   const buttonRef = useRef(null);
   const menuRef = useRef(null);
   const listId = useId();
+  useOpenMenuScroll(open, menuRef, { revealSelection: true });
   const selected = options.find((option) => String(option.value) === String(value));
   const label = selected?.label || placeholder;
 

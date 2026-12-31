@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useOpenMenuScroll } from '../../ui/useOpenMenuScroll.js';
 import { ResetViewIcon } from '../../ui/ResetViewIcon.jsx';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { ViewportShowMenu } from './ViewportShowMenu.jsx';
@@ -82,7 +83,9 @@ function PaneChromeMenu({
 }) {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
+  const listRef = useRef(null);
   const current = options.find((o) => o.id === value) || options[0];
+  useOpenMenuScroll(open, listRef);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -114,7 +117,7 @@ function PaneChromeMenu({
         <span className="bb-viewport-pane-chip__caret" aria-hidden="true">▾</span>
       </button>
       {open && (
-        <ul className="bb-viewport-pane-menu__list" role="menu">
+        <ul className="bb-viewport-pane-menu__list" role="menu" ref={listRef}>
           {options.map((opt) => {
             const checked = value === opt.id;
             return (

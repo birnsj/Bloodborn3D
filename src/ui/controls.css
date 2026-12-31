@@ -448,6 +448,7 @@ body.bb-is-scrubbing * {
   min-width: 168px;
   max-height: min(360px, 60vh);
   overflow: auto;
+  overscroll-behavior: contain;
   padding: 6px;
   border: 1px solid var(--bb-border);
   border-radius: var(--bb-radius);

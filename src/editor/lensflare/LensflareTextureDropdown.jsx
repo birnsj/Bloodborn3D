@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { AssetThumbnail } from '../assets/AssetThumbnail.jsx';
 import { IconExpand } from '../../ui/icons.jsx';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import { useOpenMenuScroll } from '../../ui/useOpenMenuScroll.js';
 
 /**
  * Sprite / texture picker: closed control shows the current thumbnail;
@@ -17,7 +18,9 @@ export function LensflareTextureDropdown({
 }) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef(null);
+  const menuRef = useRef(null);
   const listId = useId();
+  useOpenMenuScroll(open, menuRef, { revealSelection: true });
   const selected = byId?.get?.(value) || shapes.find((t) => t.id === value) || null;
   const selectedName = selected?.name || value || 'Texture';
   // If current assignment isn't a lensflare shape, still show it as a one-off row so the value stays visible.
@@ -95,6 +98,7 @@ export function LensflareTextureDropdown({
       </button>
       {open ? (
         <div
+          ref={menuRef}
           id={listId}
           className="bb-lensflare-tex-dd__menu"
           role="listbox"

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import { useOpenMenuScroll } from '../../ui/useOpenMenuScroll.js';
 import {
   DEFAULT_EDIT_QUALITY,
   DEFAULT_PLAY_QUALITY,
@@ -21,6 +22,8 @@ export function RenderQualityMenu({ runtimeRef }) {
   const [open, setOpen] = useState(false);
   const [quality, setQuality] = useState(() => loadPreviewQuality());
   const rootRef = useRef(null);
+  const menuRef = useRef(null);
+  useOpenMenuScroll(open, menuRef);
 
   useEffect(() => {
     const onChanged = (event) => setQuality(event.detail ?? null);
@@ -73,7 +76,7 @@ export function RenderQualityMenu({ runtimeRef }) {
         <span className="bb-play-window__caret" aria-hidden>▾</span>
       </button>
       {open && (
-        <div className="bb-play-window__menu" role="menu">
+        <div className="bb-play-window__menu" role="menu" ref={menuRef}>
           <p className="bb-play-window__menu-hint">
             Preview quality for the viewport and Play. It caps cost only; the level is unchanged.
             Presets are listed under Level → Rendering Settings.
