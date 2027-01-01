@@ -7,6 +7,8 @@ import {
   getAnimationUiState,
   resetAnimationUiStoreForTests,
   setAnimationTargetCharacter,
+  setAnimationTargetKind,
+  setAnimationTargetWeapon,
 } from '../editor/animation/animationUiStore.js';
 
 const SRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -41,5 +43,18 @@ describe('animationUiStore target character', () => {
     const selectFn = src.match(/const onSelectClip = \(id\) => \{[\s\S]*?\n  \};/);
     expect(selectFn?.[0] || '').not.toContain('setAnimationTargetCharacter');
     expect(src).toMatch(/const resetTransport = useCallback\([\s\S]*?setPlaybackPlaying\(true\)/);
+    expect(selectFn?.[0] || '').not.toContain('setAnimationTargetCharacter');
+  });
+
+  it('remembers Target kind and weapon like Sky Box', () => {
+    setAnimationTargetKind('weapon');
+    setAnimationTargetWeapon('prefab_weapon_pistol_blockout');
+    expect(getAnimationUiState().targetKind).toBe('weapon');
+    expect(getAnimationUiState().targetWeaponId).toBe('prefab_weapon_pistol_blockout');
+    expect(localStorage.getItem('bloodbound.editor.animationTargetKind.v1')).toBe('weapon');
+    expect(localStorage.getItem('bloodbound.editor.animationTargetWeapon.v1'))
+      .toBe('prefab_weapon_pistol_blockout');
+    setAnimationTargetKind('character');
+    expect(getAnimationUiState().targetKind).toBe('character');
   });
 });

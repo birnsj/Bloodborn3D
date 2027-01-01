@@ -20,6 +20,10 @@ import {
   bindCharacterPrefabSocketsToBones,
   updateCharacterPrefabBoneBinds,
 } from './characterPrefabBoneBind.js';
+import {
+  bindCharacterPrefabSkeletalFollow,
+  updateCharacterPrefabSkeletalFollow,
+} from './characterPrefabSkeletonFollow.js';
 
 function restoreAuthoredLocals(definition, world, idMap) {
   const map = idMap && typeof idMap === 'object' ? idMap : {};
@@ -150,6 +154,8 @@ export function createCharacterPrefabVisuals() {
         characterMesh: lastMesh,
         sockets: lastSockets,
       });
+      bindCharacterPrefabSkeletalFollow(root, lastMesh);
+      updateCharacterPrefabSkeletalFollow(root, lastMesh);
       return root;
     },
     bindToCharacterMesh(characterMesh) {
@@ -159,10 +165,13 @@ export function createCharacterPrefabVisuals() {
         characterMesh: lastMesh,
         sockets: lastSockets,
       });
+      bindCharacterPrefabSkeletalFollow(root, lastMesh);
+      updateCharacterPrefabSkeletalFollow(root, lastMesh);
     },
     updateBoneBinds(characterMesh = lastMesh) {
       if (characterMesh) lastMesh = characterMesh;
       updateCharacterPrefabBoneBinds(root, lastMesh);
+      updateCharacterPrefabSkeletalFollow(root, lastMesh);
     },
     disposeChildren() {
       lastSockets = [];

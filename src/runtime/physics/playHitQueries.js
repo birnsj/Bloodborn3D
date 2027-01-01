@@ -103,6 +103,7 @@ export class PlayHitQueryMethods {
       undefined,
       this.playerCollider || undefined,
       this.playerBody || undefined,
+      (collider) => !this.isPawnCollider?.(collider),
     );
     if (!hit?.collider) return null;
     const point = hitPointOnRay({ x: ox, y: oy, z: oz }, nd, hit.timeOfImpact);

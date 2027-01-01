@@ -3,12 +3,12 @@
 export const ANIMATION_HELP = {
   'workspace.animation': {
     title: 'Motion Shop',
-    body: 'Motion library: left clip list, center preview + Animation Editor, right inspector (side panels full height). Opens as a floating window over Level Editor, Project Art, AI Assets, or Whiteboard, and can dock into that shell. Resizable editor under the preview (play / scrub / Trim / Recommend / Match ends / Speed / Reverse / Strip root). Duplicate, Save As and Rename are on the inspector action bar. Avatars owns the body/rig; this window owns prompting and saved clips.',
-    tips: 'Keyframe / track timeline editing comes later. Clips store under public/animations/. Drag the split above the editor to resize.',
+    body: 'Motion library: left clip list, center preview + Animation Editor, right inspector (side panels full height). Opens as a floating window over Level Editor, Project Art, AI Assets, or Whiteboard, and can dock into that shell. Target is Character or Weapon. Weapon staging selects parts, poses them with the gizmo, and records keys at the playhead. Duplicate, Save, Save As and Rename are on the inspector action bar. Avatars owns the body/rig; this window owns prompting and saved clips.',
+    tips: 'Weapon keys stay on the clip. Prefab rest poses and Player attachment stay unchanged. Clips store under public/animations/. Drag the split above the editor to resize.',
   },
   'animation.editorPane': {
     title: 'Animation Editor',
-    body: 'Center column under the preview (between Library and Inspector). Transport for the selected library clip and grouped tools: Set In / Out + Recommend; Blend + Match ends; Speed / Reverse / Strip root; then Stop (clear marks) and Okay (bake In–Out). The scrubber shows loop-end ticks when Loop is on, In/Out marks, and a Loop seam Good/Fair/Poor readout. Edits overwrite the saved clip after confirm. Duplicate, Save As and Rename are on the action bar in the Inspector on the right. Drag the bar above it to resize. No keyframe timeline yet.',
+    body: 'Center column under the preview (between Library and Inspector). Transport for the selected library clip and grouped tools: Record / Replace / Delete key for a selected Weapon part; Set In / Out + Recommend; Blend + Match ends; Speed / Reverse / Strip root; then Stop (clear marks) and Okay (bake In–Out). The scrubber shows key ticks for the selected part, loop-end ticks when Loop is on, In/Out marks, and a Loop seam Good/Fair/Poor readout. Weapon key edits stay on the draft until Save. Duplicate, Save As and Rename are on the action bar in the Inspector on the right. Drag the bar above it to resize.',
   },
   'animation.trimIn': {
     title: 'Set In',
@@ -101,15 +101,51 @@ export const ANIMATION_HELP = {
   },
   'animation.inspector': {
     title: 'Animation inspector',
-    body: 'Collapsible Target character, Preview (Light + Disable root motion), Mesh info, Text to Motion, and Selected clip. The action bar has Duplicate, Save As and Rename; the bottom Animation Editor has play/scrub and clip edits. Show lists Rig, Weights, Grid, Orbit, Sky, and Measuring. View chip sets Wireframe.',
+    body: 'Collapsible Target (Character or Weapon), Preview (Light + Disable root motion), Mesh info, Text to Motion, and Selected clip. The action bar has Save, Undo, Redo, New, Duplicate, Save As and Rename; the bottom Animation Editor has play/scrub and clip edits. Show lists Rig, Weights, Grid, Orbit, Sky, and Measuring. View chip sets Wireframe.',
   },
   'animation.collapseSections': {
     title: 'Collapse All / Expand All',
     body: 'Folds every Motion Shop inspector section, or Expand All opens root sections only (nested stay collapsed).',
   },
+  'animation.targetKind': {
+    title: 'Target',
+    body: 'Character stages a skeletal mesh for Text-to-Motion and library preview. Weapon stages a Weapon prefab for part animation. The last pick is remembered like Sky Box.',
+  },
   'animation.targetCharacter': {
     title: 'Target character',
     body: 'Character whose mesh and Meshy rig task are used for Text-to-Motion retarget and library preview. Defaults to the first character; swap anytime. The last pick is remembered like Sky Box. Selecting a library clip does not change this. Create characters in Avatars.',
+  },
+  'animation.targetWeapon': {
+    title: 'Target weapon',
+    body: 'Weapon prefab staged in Motion Shop. The preview uses the resolved prefab actors at their authored rest poses. Assign saved clips on the Weapon in Prefabs.',
+  },
+  'animation.saveClip': {
+    title: 'Save',
+    body: 'Writes the current Weapon clip draft, including recorded keys, to the library file.',
+  },
+  'animation.undoClip': {
+    title: 'Undo',
+    body: 'Undoes the last Weapon clip draft edit, including record, replace, delete, and duration.',
+  },
+  'animation.redoClip': {
+    title: 'Redo',
+    body: 'Redoes the last undone Weapon clip draft edit.',
+  },
+  'animation.newWeaponClip': {
+    title: 'New',
+    body: 'Creates a library clip from the staged Weapon rest pose. Record keys on selected parts, then Save. Assign the clip on the Weapon in Prefabs.',
+  },
+  'animation.recordKey': {
+    title: 'Record key',
+    body: 'Writes the selected part pose at the playhead. If a key already sits there, this replaces it. Pause playback, pose with the gizmo, then record.',
+  },
+  'animation.deleteKey': {
+    title: 'Delete key',
+    body: 'Removes the selected part keys at the playhead. The clip keeps its other tracks.',
+  },
+  'animation.clipDuration': {
+    title: 'Duration',
+    body: 'Clip length in seconds. Recording a key past the end extends duration. Save writes the draft.',
   },
   'animation.targetRig': {
     title: 'Target rig',

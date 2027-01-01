@@ -9,9 +9,18 @@ import { attachPlayerMesh } from './play/attachPlayerMesh.js';
 import { attachCharacterPrefabVisuals } from './play/characterPrefabVisuals.js';
 import { hideCharacterPrefabMeshes } from './play/characterPrefabHierarchy.js';
 import { createNpcPlaySystem, pickNpcAlongCameraRay } from './play/npcPlaySystem.js';
-import { cameraShotRay, PLAY_SHOT_RANGE, resolvePlayShot } from './play/playShot.js';
+import { createEnemyPlaySystem } from './play/enemyPlaySystem.js';
+import { cameraShotRay, resolvePlayShot, weaponRangeMeters } from './play/playShot.js';
 import { createPlayerCharacterAnimator, samplePlayerMotion } from './play/playerCharacterAnimator.js';
 import { createPlayCombatHud } from './play/playCombatHud.js';
+import {
+  disposePlayDeathOverlay,
+  enterPlayerDeath,
+  handleDeathRestartKey,
+  isPlayGameplayFrozen,
+  restartPlayEncounter,
+  updateFrozenPlayFrame,
+} from './play/playEncounterRestart.js';
 import { createPlayAudio, playWorldSong } from './play/playAudio.js';
 import { createMaterialGameplaySounds } from './play/materialGameplaySounds.js';
 import { createPlayHitDecals } from './play/playHitDecals.js';
@@ -112,6 +121,11 @@ export class GameRuntime {
     /** play() is async (Rapier init); these keep overlapping/cancelled calls safe. */
     this._playPending = false;
     this._playToken = 0;
+    this._playerDead = false;
+    this._restartPending = false;
+    /** @type {ReturnType<typeof import('./play/playDeathOverlay.js').createPlayDeathOverlay>|null} */
+    this._deathOverlay = null;
+    this._onDeathRestartKey = (e) => handleDeathRestartKey(this, e);
     /** Editor camera pose captured on Play and restored on Stop. */
     this._editorCamera = null;
 
@@ -151,6 +165,8 @@ export class GameRuntime {
 
     /** @type {Awaited<ReturnType<typeof createNpcPlaySystem>>|null} */
     this._npcPlay = null;
+    /** @type {Awaited<ReturnType<typeof createEnemyPlaySystem>>|null} */
+    this._enemyPlay = null;
     /** @type {ReturnType<typeof createPlayAudio>|null} */
     this._playAudio = null;
     /** @type {ReturnType<typeof createMaterialGameplaySounds>|null} */
@@ -286,7 +302,7 @@ export class GameRuntime {
 
   setWorld(world) {
     // A Play that is still initializing must not start against the old world.
-    if (this._playPending) this._playToken += 1;
+    if (this._playPending || this._restartPending) this._playToken += 1;
     // Keep SceneView character lookup current for NpcCharacter edit previews.
     this.sceneView.resolveCharacter = this.resolveCharacter;
     this.world = world;
@@ -477,7 +493,7 @@ export class GameRuntime {
 
   /** True while Play is starting or running (blocks a second session). */
   get isPlayActive() {
-    return this.mode === 'play' || this._playPending;
+    return this.mode === 'play' || this._playPending || this._restartPending;
   }
 
   async play() {
@@ -534,6 +550,8 @@ export class GameRuntime {
   }
 
   _beginPlaySession(characterDoc = null, controllerDoc = null, possession = null) {
+    this._playerDead = false;
+    this._deathOverlay?.hide?.();
     this._playerPossession = possession;
     this.physics.resetAccumulator();
     this.physics.buildFromWorld(this.world);
@@ -751,7 +769,17 @@ export class GameRuntime {
           id: PLAYER_HEALTH_INSTANCE_ID,
           prefab: { instanceId: PLAYER_HEALTH_INSTANCE_ID, prefabId, isRoot: true },
         }],
-      }, (id) => resolver?.getPrefabDefinition?.(id) || null);
+      }, (id) => resolver?.getPrefabDefinition?.(id) || null).then(() => {
+        if (this._playerPlayHealth !== health || playToken !== this._playToken || this.mode !== 'play') {
+          health.dispose();
+          return;
+        }
+        health.subscribe((event) => {
+          if (event?.type !== 'death' || event.instanceId !== PLAYER_HEALTH_INSTANCE_ID) return;
+          if (this._playerPlayHealth !== health || playToken !== this._playToken || this.mode !== 'play') return;
+          enterPlayerDeath(this);
+        });
+      });
     }).catch(() => {
       /* A missing Player Health block must not abort Play. */
     });
@@ -814,14 +842,21 @@ export class GameRuntime {
   }
 
   _ragdollDeadHealthNpcs() {
-    if (this.mode !== 'play' || !this._npcPlay || this._playHealth?.isReady?.() !== true) return;
+    if (this.mode !== 'play' || this._playHealth?.isReady?.() !== true) return;
+    if (!this._npcPlay && !this._enemyPlay) return;
     const camera = this.player?.camera || this.playerPawn?.camera;
     if (!camera) return;
     const force = this._playNpcForce();
-    for (const npc of this._npcPlay.list?.() || []) {
+    for (const npc of this._npcPlay?.list?.() || []) {
       const health = this._playHealth.get?.(npc.actorId);
       if (health?.dead && !npc.ragdolled) {
         void this._npcPlay.fire?.(camera, { force, actorId: npc.actorId });
+      }
+    }
+    for (const enemy of this._enemyPlay?.list?.() || []) {
+      const health = this._playHealth.get?.(enemy.actorId);
+      if (health?.dead && !enemy.ragdolled) {
+        void this._enemyPlay.fire?.(camera, { force, actorId: enemy.actorId });
       }
     }
   }
@@ -840,6 +875,10 @@ export class GameRuntime {
     });
     if (!result.ragdoll) return;
     if (this.mode !== 'play' || playToken !== this._playToken) return;
+    if (this._enemyPlay?.has?.(actorId)) {
+      void this._enemyPlay.fire?.(camera, { force, actorId });
+      return;
+    }
     void this._npcPlay?.fire?.(camera, { force, actorId });
   }
 
@@ -933,8 +972,12 @@ export class GameRuntime {
       force: this._equippedWeapon?.npcForce ?? 0.68,
       onReset: () => {
         if (this.mode !== 'play' || token !== this._playToken) return;
+        if (isPlayGameplayFrozen(this)) return;
         this._playHealth?.reset?.();
-        void this._npcPlay?.resetAll?.().then(() => {
+        void Promise.all([
+          this._npcPlay?.resetAll?.(),
+          this._enemyPlay?.resetAll?.(),
+        ]).then(() => {
           if (this.mode !== 'play' || token !== this._playToken) return;
           this._ragdollDeadHealthNpcs();
         });
@@ -945,6 +988,41 @@ export class GameRuntime {
       // A left press while the right (aim) button is held arrives as a pointermove.
       document.addEventListener('pointermove', this._onPlayFirePointerDown, true);
     }
+    const enemyAspect = (this.sceneView._size?.width || 1) / Math.max(this.sceneView._size?.height || 1, 1);
+    void createEnemyPlaySystem({
+      scene: this.sceneView.scene,
+      world: this.world,
+      physics: this.physics,
+      canvas: this.canvas,
+      assetResolver: this.sceneView.assetResolver,
+      resolveCharacter: this.resolveCharacter,
+      resolveCharacterPrefab: this.resolveCharacterPrefab,
+      resolveController: this.resolveController,
+      resolveAnimation: this.resolveAnimation,
+      isCurrent: () => token === this._playToken && this.mode === 'play',
+      aspect: enemyAspect,
+      getPlayerPositionMeters: () => this.physics?.getPlayerPositionMeters?.() || null,
+      combat: {
+        isEnemyDead: (actorId) => this._playHealth?.get?.(actorId)?.dead === true,
+        damagePlayer: (amount) => this.damagePlayHealth(PLAYER_HEALTH_INSTANCE_ID, amount),
+        playFireSound: (id) => { if (id) this._playAudio?.play?.(id); },
+        castPlayRay: (origin, dir, range) => this.physics?.castPlayRay?.(origin, dir, range) || null,
+        onWorldHit: (hit, weapon) => {
+          this._materialSounds?.playBulletHit?.(hit);
+          void this._hitDecals?.spawn?.(hit, weapon);
+          void this._hitParticles?.spawn?.(hit);
+        },
+      },
+    }).then((sys) => {
+      if (this.mode !== 'play' || token !== this._playToken) {
+        sys?.dispose?.();
+        return;
+      }
+      this._enemyPlay = sys;
+      this._ragdollDeadHealthNpcs();
+    }).catch(() => {
+      /* Enemy spawn failures must not abort Play */
+    });
     void createNpcPlaySystem({
       scene: this.sceneView.scene,
       world: this.world,
@@ -968,7 +1046,7 @@ export class GameRuntime {
   }
 
   _handlePlayFirePointerDown(e) {
-    if (this.mode !== 'play') return;
+    if (this.mode !== 'play' || isPlayGameplayFrozen(this)) return;
     if (e.button !== 0) return;
     if (e.type === 'pointermove' && (e.buttons & 3) !== 3) return;
     if (typeof document !== 'undefined' && document.pointerLockElement !== this.canvas) {
@@ -984,16 +1062,21 @@ export class GameRuntime {
 
   /** Hitscan from the camera: fire sound, then nearer NPC Health hit or world hit. */
   _firePlayShot(camera, force) {
-    if (!camera) return;
+    if (!camera || isPlayGameplayFrozen(this)) return;
     if (this._equippedWeaponPlay && !this._equippedWeaponPlay.canFire(this._equippedWeaponAnim)) {
       return;
     }
+    this._equippedWeaponPlay?.noteFired?.(this._equippedWeapon?.fireRate);
     this._playEquippedWeaponFire();
     const ray = cameraShotRay(camera);
-    const range = Number(this._equippedWeapon?.range) > 0 ? Number(this._equippedWeapon.range) : PLAY_SHOT_RANGE;
+    const range = weaponRangeMeters(this._equippedWeapon?.range);
     const worldHit = this.physics?.castPlayRay?.(ray.origin, ray.dir, range) || null;
-    const npcPick = this._npcPlay
-      ? pickNpcAlongCameraRay(this._npcPlay.list?.() || [], camera)
+    const combatTargets = [
+      ...(this._npcPlay?.list?.() || []),
+      ...(this._enemyPlay?.list?.() || []),
+    ];
+    const npcPick = combatTargets.length
+      ? pickNpcAlongCameraRay(combatTargets, camera, range)
       : null;
     const shot = resolvePlayShot({ npcPick, worldHit });
     const fireSoundId = this._equippedWeapon?.fireSoundId;
@@ -1029,6 +1112,7 @@ export class GameRuntime {
   }
 
   _consumeEquippedWeaponKeys() {
+    if (isPlayGameplayFrozen(this)) return;
     const input = this.player?.input;
     const reload = input?.consumeReload?.() === true;
     const holster = input?.consumeHolsterToggle?.() === true;
@@ -1082,6 +1166,8 @@ export class GameRuntime {
     }
     try { this._npcPlay?.dispose?.(); } catch { /* ignore */ }
     this._npcPlay = null;
+    try { this._enemyPlay?.dispose?.(); } catch { /* ignore */ }
+    this._enemyPlay = null;
     try { this._combatHud?.dispose?.(); } catch { /* ignore */ }
     this._combatHud = null;
   }
@@ -1094,6 +1180,7 @@ export class GameRuntime {
     this._disposePlayHealth();
     this._disposeMaterialSounds();
     this._disposeNpcAndCombatHud();
+    disposePlayDeathOverlay(this);
     try { this._playerAnim?.dispose(); } catch { /* ignore */ }
     this._playerAnim = null;
     try { this._playerPrefabVisuals?.dispose?.(); } catch { /* ignore */ }
@@ -1124,11 +1211,13 @@ export class GameRuntime {
 
   stop() {
     if (this.mode !== 'play') {
-      // Cancel a Play that is still waiting on Rapier.
-      if (this._playPending) this._playToken += 1;
+      // Cancel a Play that is still waiting on Rapier, or a restart still initializing.
+      if (this._playPending || this._restartPending) this._playToken += 1;
       return;
     }
 
+    this._playToken += 1;
+    this._playerDead = false;
     this._playConsole?.close();
     this._stopLoop();
     // Every teardown step must run even if an earlier one throws, otherwise the
@@ -1311,10 +1400,14 @@ export class GameRuntime {
         console.error(err);
       }
     }
-    if (this.mode === 'play') {
+    if (this.mode === 'play' && (this._restartPending || this._playerDead)) {
+      updateFrozenPlayFrame(this, dt);
+    } else if (this.mode === 'play') {
       this.player?.update(dt);
+      this._enemyPlay?.update?.(dt);
       this.physics.step(dt);
       this._npcPlay?.update?.(dt);
+      this._enemyPlay?.afterStep?.(dt);
       this._playHealth?.update?.(dt);
       this._materialSounds?.update?.(dt);
       if (this._playerAnim) this._playerAnim.update(dt, samplePlayerMotion(this.physics));
@@ -1325,6 +1418,7 @@ export class GameRuntime {
       this._equippedWeaponPlay?.update?.({
         anim: this._equippedWeaponAnim,
         hold: this._equippedWeaponVisuals?.hold || null,
+        dt,
       });
       this.player?.syncCamera?.(dt);
       this._firstPersonMotion?.update?.(dt);
@@ -1339,6 +1433,15 @@ export class GameRuntime {
 
   startEditLoop() {
     this._startLoop();
+  }
+
+  /** True while Player death or a restart freeze blocks gameplay input. */
+  isPlayerDead() {
+    return this._playerDead === true;
+  }
+
+  async restartPlay() {
+    return restartPlayEncounter(this);
   }
 
   dispose() {

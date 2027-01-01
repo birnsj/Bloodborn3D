@@ -22,6 +22,7 @@ export class IsometricController {
     getGamepads = null,
     isometric = {},
     aspect = 1,
+    input = null,
   }) {
     this.pawn = pawn;
     this.physics = physics;
@@ -36,7 +37,7 @@ export class IsometricController {
       yawOrbit: true,
       ...isometric,
     };
-    this.input = new PlayInput({ canvas, mouseSensitivity, invertY, getGamepads });
+    this.input = input || new PlayInput({ canvas, mouseSensitivity, invertY, getGamepads });
     this.yaw = THREE.MathUtils.degToRad(this.iso.yawDegrees);
     this.pitch = THREE.MathUtils.degToRad(this.iso.pitchDegrees);
     this.enabled = false;

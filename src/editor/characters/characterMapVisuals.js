@@ -17,6 +17,10 @@ import {
   bindCharacterPrefabSocketsToBones,
   updateCharacterPrefabBoneBinds,
 } from '../../runtime/play/characterPrefabBoneBind.js';
+import {
+  bindCharacterPrefabSkeletalFollow,
+  updateCharacterPrefabSkeletalFollow,
+} from '../../runtime/play/characterPrefabSkeletonFollow.js';
 
 async function ensureActorContents(node, actor, { getMeshUrl, getParticleDefinition, resolveTextureUrl }, token, generation) {
   const meshId = actorMeshId(actor);
@@ -147,6 +151,8 @@ export function createCharacterMapVisuals() {
         characterMesh: lastMesh,
         sockets: lastSockets,
       });
+      bindCharacterPrefabSkeletalFollow(root, lastMesh);
+      updateCharacterPrefabSkeletalFollow(root, lastMesh);
     },
     bindToCharacterMesh(characterMesh) {
       lastMesh = characterMesh || null;
@@ -155,10 +161,13 @@ export function createCharacterMapVisuals() {
         characterMesh: lastMesh,
         sockets: lastSockets,
       });
+      bindCharacterPrefabSkeletalFollow(root, lastMesh);
+      updateCharacterPrefabSkeletalFollow(root, lastMesh);
     },
     updateBoneBinds(characterMesh = lastMesh) {
       if (characterMesh) lastMesh = characterMesh;
       updateCharacterPrefabBoneBinds(root, lastMesh);
+      updateCharacterPrefabSkeletalFollow(root, lastMesh);
     },
     dispose() {
       generation += 1;

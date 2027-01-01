@@ -46,7 +46,8 @@ export class PlayInput {
     this._onContextMenu = this._onContextMenu.bind(this);
   }
 
-  start() {
+  /** Drop held keys and queued actions without removing listeners. */
+  clearHeld() {
     this.keys.clear();
     this.jumpQueued = false;
     this.reloadQueued = false;
@@ -56,6 +57,10 @@ export class PlayInput {
     this._gamepadJumpHeld = false;
     this._lookDeltaX = 0;
     this._lookDeltaY = 0;
+  }
+
+  start() {
+    this.clearHeld();
     if (typeof window !== 'undefined') {
       window.addEventListener('keydown', this._onKeyDown);
       window.addEventListener('keyup', this._onKeyUp);

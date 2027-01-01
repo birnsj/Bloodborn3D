@@ -49,7 +49,15 @@ import { recommendLoopPoints } from '../../animation/recommendLoopPoints.js';
 import { MeshyModelPreview } from '../meshy/MeshyModelPreview.jsx';
 import { WeaponClipPreview } from './WeaponClipPreview.jsx';
 import { WeaponPreviewHierarchy } from './WeaponPreviewHierarchy.jsx';
-import { findWeaponForClip } from './weaponClipPreviewLookup.js';
+import {
+  findWeaponForClip,
+  loadResolvedWeaponDefinition,
+  loadResolvedWeaponDefinitions,
+} from './weaponClipPreviewLookup.js';
+import { useMotionShopClipAuthoring } from './useMotionShopClipAuthoring.js';
+import { useDraftUndoHotkey } from '../useDraftUndoHotkey.js';
+import { useDraftSaveHotkey } from '../useDraftSaveHotkey.js';
+import { WEAPON_CLIP_ANIM_ROOT } from '../../animation/weaponClipKeys.js';
 import { PREVIEW_VIEWPORT_STORAGE } from '../preview/previewMultiViewport.js';
 import { animationDocToThreeClip } from './clipThreeBridge.js';
 import { extractClipFromGltf } from './extractClipFromGltf.js';
@@ -61,6 +69,8 @@ import {
   getAnimationUiState,
   setAnimationSelection,
   setAnimationTargetCharacter,
+  setAnimationTargetKind,
+  setAnimationTargetWeapon,
   subscribeAnimationUi,
 } from './animationUiStore.js';
 
@@ -100,6 +110,8 @@ export function AnimationWorkspace() {
   );
   const selectedId = ui.selectedId;
   const targetCharacterId = ui.targetCharacterId;
+  const targetKind = ui.targetKind === 'weapon' ? 'weapon' : 'character';
+  const targetWeaponId = ui.targetWeaponId;
 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
@@ -143,6 +155,12 @@ export function AnimationWorkspace() {
   const [playbackSeek, setPlaybackSeek] = useState(null);
   const [trimMarks, setTrimMarks] = useState({ id: null, in: null, out: null });
   const seekNonceRef = useRef(0);
+  const poseApiRef = useRef(null);
+  const onPoseApi = useCallback((api) => {
+    poseApiRef.current = api;
+  }, []);
+  const [selectedPartId, setSelectedPartId] = useState(WEAPON_CLIP_ANIM_ROOT);
+  const [weaponDefs, setWeaponDefs] = useState([]);
 
   const refreshAnims = useCallback(async () => {
     try {
@@ -220,7 +238,38 @@ export function AnimationWorkspace() {
     : null;
 
   const [libraryDocs, setLibraryDocs] = useState([]);
-  const [weaponForClip, setWeaponForClip] = useState(null);
+  const [loadedStagedWeapon, setLoadedStagedWeapon] = useState(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    void loadResolvedWeaponDefinitions(registry, getPrefabDefinition).then((defs) => {
+      if (!cancelled) setWeaponDefs(defs);
+    }).catch(() => {
+      if (!cancelled) setWeaponDefs([]);
+    });
+    return () => { cancelled = true; };
+  }, [registry, getPrefabDefinition]);
+
+  useEffect(() => {
+    if (!weaponDefs.length) return;
+    if (targetWeaponId && weaponDefs.some((w) => w.id === targetWeaponId)) return;
+    setAnimationTargetWeapon(weaponDefs[0].id);
+  }, [weaponDefs, targetWeaponId]);
+
+  useEffect(() => {
+    let cancelled = false;
+    if (!targetWeaponId) {
+      return undefined;
+    }
+    void loadResolvedWeaponDefinition(targetWeaponId, registry, getPrefabDefinition).then((def) => {
+      if (!cancelled) setLoadedStagedWeapon(def);
+    }).catch(() => {
+      if (!cancelled) setLoadedStagedWeapon(null);
+    });
+    return () => { cancelled = true; };
+  }, [targetWeaponId, registry, getPrefabDefinition]);
+
+  const stagedWeapon = targetKind === 'weapon' ? loadedStagedWeapon : null;
   const [characterPrefabPreview, setCharacterPrefabPreview] = useState({
     id: null,
     world: null,
@@ -290,18 +339,72 @@ export function AnimationWorkspace() {
     return libraryDocs.find((d) => d.id === selectedId) || null;
   }, [selectedId, docState, libraryDocs]);
 
+  const resetTransport = useCallback((durationHint = 0) => {
+    setPlayhead(0);
+    if (Number.isFinite(durationHint) && durationHint > 0) {
+      setPlaybackDuration(durationHint);
+    }
+    seekNonceRef.current += 1;
+    setPlaybackSeek({ time: 0, nonce: seekNonceRef.current });
+    setPlaybackPlaying(true);
+  }, []);
+
+  const seekTo = useCallback((time) => {
+    const t = Math.max(0, Number(time) || 0);
+    setPlayhead(t);
+    seekNonceRef.current += 1;
+    setPlaybackSeek({ time: t, nonce: seekNonceRef.current });
+  }, []);
+
+  const clipAuthoring = useMotionShopClipAuthoring({
+    loadedDoc: selectedDoc,
+    selectedPartId,
+    poseApiRef,
+    playhead,
+    stagedWeapon,
+    setPlaybackPlaying,
+    setPlaybackDuration,
+    seekTo,
+    createAnimation,
+    updateAnimation,
+    setBusy,
+    setError,
+    alert,
+    prompt,
+    confirm,
+    setAnimIndex,
+    setDocState,
+    setAnimationSelection,
+    setPlayLibrary,
+    resetTransport,
+  });
+  const clipDoc = clipAuthoring.clipDoc || selectedDoc;
+
+  useDraftUndoHotkey({
+    rootRef,
+    undo: clipAuthoring.undo,
+    redo: clipAuthoring.redo,
+  });
+  useDraftSaveHotkey({
+    rootRef,
+    dirty: clipAuthoring.dirty,
+    saving: busy,
+    save: clipAuthoring.saveClipDraft,
+  });
+
   useEffect(() => {
     let cancelled = false;
     void (async () => {
-      if (!selectedId) {
-        if (!cancelled) setWeaponForClip(null);
-        return;
-      }
+      if (!selectedId) return;
       try {
         const weapon = await findWeaponForClip(selectedId, registry, getPrefabDefinition);
-        if (!cancelled) setWeaponForClip(weapon);
+        if (!cancelled && weapon?.id) {
+          setAnimationTargetKind('weapon');
+          setAnimationTargetWeapon(weapon.id);
+          setSelectedPartId(WEAPON_CLIP_ANIM_ROOT);
+        }
       } catch {
-        if (!cancelled) setWeaponForClip(null);
+        /* keep the current Target */
       }
     })();
     return () => {
@@ -560,18 +663,8 @@ export function AnimationWorkspace() {
     }
   };
 
-  const resetTransport = useCallback((durationHint = 0) => {
-    setPlayhead(0);
-    if (Number.isFinite(durationHint) && durationHint > 0) {
-      setPlaybackDuration(durationHint);
-    }
-    seekNonceRef.current += 1;
-    setPlaybackSeek({ time: 0, nonce: seekNonceRef.current });
-    setPlaybackPlaying(true);
-  }, []);
-
   const cloneSelectedClip = async (name, { useTrimMarks = false } = {}) => {
-    const source = selectedDoc;
+    const source = clipDoc;
     if (!source?.id || !Array.isArray(source.tracks) || !source.tracks.length) {
       await alert('Select a library clip with tracks to copy.');
       return null;
@@ -604,8 +697,7 @@ export function AnimationWorkspace() {
         name: trimmed,
         duration,
         tracks,
-        characterId: source.characterId || targetCharacter?.id || null,
-        meshAssetId: source.meshAssetId || targetCharacter?.meshAssetId || null,
+        ...clipAuthoring.clipCopyAssetIds(source),
         source: {
           ...(source.source && typeof source.source === 'object' ? source.source : {}),
           kind: bakedRange ? 'loopRegion' : (source.source?.kind || 'duplicate'),
@@ -685,6 +777,10 @@ export function AnimationWorkspace() {
     params = {},
     { confirmMessage = null, keepTrimMarks = false } = {},
   ) => {
+    if (clipAuthoring.dirty) {
+      await alert('Save the clip draft before applying a clip-level edit.');
+      return null;
+    }
     const source = selectedDoc;
     if (!source?.id || !Array.isArray(source.tracks) || !source.tracks.length) {
       await alert('Select a library clip with tracks to edit.');
@@ -827,6 +923,9 @@ export function AnimationWorkspace() {
   const onDelete = async (item = null) => {
     const target = item || selectedDoc;
     if (!target?.id) return;
+    if (target.id === selectedId && !(await clipAuthoring.confirmDiscardClipDraft('Delete this clip'))) {
+      return;
+    }
     const ok = await confirmDelete([target.id], {
       message: `Delete animation “${target.name}”?`,
       title: 'Delete Animation',
@@ -912,26 +1011,24 @@ export function AnimationWorkspace() {
   };
 
   const onSelectClip = (id) => {
-    setAnimationSelection(id);
-    setPlayLibrary(true);
-    const summary = (animIndex.animations || []).find((a) => a.id === id);
-    resetTransport(Number(summary?.duration) || 0);
-    if (motionPreviewUrl) {
-      setMotionPreviewState({ key: targetCharacterId, url: null });
-    }
-    // Keep Target Character as the user picked it — do not follow the clip's characterId.
+    void (async () => {
+      if (id !== selectedId && !(await clipAuthoring.confirmDiscardClipDraft('Select another clip'))) {
+        return;
+      }
+      setAnimationSelection(id);
+      setPlayLibrary(true);
+      const summary = (animIndex.animations || []).find((a) => a.id === id);
+      resetTransport(Number(summary?.duration) || 0);
+      if (motionPreviewUrl) {
+        setMotionPreviewState({ key: targetCharacterId, url: null });
+      }
+      // Keep Target Character as the user picked it — do not follow the clip's characterId.
+    })();
   };
 
   const onPlaybackTime = useCallback((time, duration) => {
     setPlayhead(time);
     if (Number.isFinite(duration) && duration > 0) setPlaybackDuration(duration);
-  }, []);
-
-  const seekTo = useCallback((time) => {
-    const t = Math.max(0, Number(time) || 0);
-    setPlayhead(t);
-    seekNonceRef.current += 1;
-    setPlaybackSeek({ time: t, nonce: seekNonceRef.current });
   }, []);
 
   const startSplit = (e) => {
@@ -966,7 +1063,7 @@ export function AnimationWorkspace() {
         library={animIndex.library}
         onLibraryChange={onLibraryChange}
         categoryPrefix="acat"
-        emptyMessage="No clips yet. Pick a character, generate Text-to-Motion, then Add to library."
+        emptyMessage="No clips yet. Pick a character for Text-to-Motion, or pick a Weapon and create a New clip."
         helpLibrary="animation.library"
         helpCategory="animation.category"
         helpCollapseAll="animation.collapseAll"
@@ -999,18 +1096,30 @@ export function AnimationWorkspace() {
           style={{ flexBasis: `${topPct}%` }}
           onContextMenu={openDetailMenu}
         >
-          {weaponForClip ? (
+          {targetKind === 'weapon' && stagedWeapon ? (
             <div className="bb-animation__preview">
-              <WeaponPreviewHierarchy definition={weaponForClip} />
+              <WeaponPreviewHierarchy
+                definition={stagedWeapon}
+                selectedPartId={selectedPartId}
+                onSelectPart={setSelectedPartId}
+              />
               <WeaponClipPreview
-                definition={weaponForClip}
-                clipDoc={selectedDoc}
+                definition={stagedWeapon}
+                clipDoc={clipDoc}
                 assetResolver={assetResolver}
                 playing={libraryControlled ? playbackPlaying : true}
                 loop={libraryControlled ? playbackLoop : true}
                 seek={libraryControlled ? playbackSeek : null}
                 onPlaybackTime={libraryControlled ? onPlaybackTime : null}
+                selectedPartId={selectedPartId}
+                onSelectPart={setSelectedPartId}
+                onPausePlayback={() => setPlaybackPlaying(false)}
+                onPoseApi={onPoseApi}
               />
+            </div>
+          ) : targetKind === 'weapon' ? (
+            <div className="bb-muted bb-animation__empty">
+              Pick a Target weapon to preview and key its parts.
             </div>
           ) : previewUrl ? (
             <div className="bb-animation__preview">
@@ -1079,12 +1188,18 @@ export function AnimationWorkspace() {
 
         <div className="bb-animation__bottom">
           <AnimationEditorPanel
-            clip={selectedDoc}
+            clip={clipDoc}
             busy={busy || motionBusy}
             playing={playbackPlaying}
             loop={playbackLoop}
             playhead={playhead}
-            duration={playbackDuration || selectedDoc?.duration || 0}
+            duration={playbackDuration || clipDoc?.duration || 0}
+            keyTimes={clipAuthoring.keyTimes}
+            canEditKeys={targetKind === 'weapon' && Boolean(clipDoc?.id) && Boolean(selectedPartId)}
+            hasKeyAtPlayhead={clipAuthoring.hasKeyAtPlayhead}
+            onRecordKey={() => { void clipAuthoring.recordKey(); }}
+            onDeleteKey={() => { void clipAuthoring.deleteKey(); }}
+            onDurationChange={clipAuthoring.changeDuration}
             trimIn={trimIn}
             trimOut={trimOut}
             onPlay={() => {
@@ -1138,12 +1253,12 @@ export function AnimationWorkspace() {
               setTrimMarks({ id: null, in: null, out: null });
             }}
             onRecommendLoop={() => {
-              if (!selectedId || !selectedDoc?.tracks?.length) return;
+              if (!selectedId || !clipDoc?.tracks?.length) return;
               setPlaybackPlaying(false);
-              const dur = playbackDuration || selectedDoc.duration || 0;
+              const dur = playbackDuration || clipDoc.duration || 0;
               const seedIn = trimIn;
               const seedOut = trimOut;
-              const rec = recommendLoopPoints(selectedDoc.tracks, dur, {
+              const rec = recommendLoopPoints(clipDoc.tracks, dur, {
                 seedIn,
                 seedOut,
               });
@@ -1182,7 +1297,31 @@ export function AnimationWorkspace() {
           setMotionStatus(null);
           setPreviewStats(null);
         }}
-        selectedClip={selectedDoc}
+        targetKind={targetKind}
+        onTargetKindChange={(kind) => {
+          void (async () => {
+            if (!(await clipAuthoring.confirmDiscardClipDraft('Change target'))) return;
+            setAnimationTargetKind(kind);
+          })();
+        }}
+        weapons={weaponDefs}
+        targetWeaponId={targetWeaponId}
+        onTargetWeaponChange={(id) => {
+          void (async () => {
+            if (!(await clipAuthoring.confirmDiscardClipDraft('Change target weapon'))) return;
+            setAnimationTargetWeapon(id);
+            setSelectedPartId(WEAPON_CLIP_ANIM_ROOT);
+          })();
+        }}
+        onSaveClip={() => { void clipAuthoring.saveClipDraft(); }}
+        onUndoClip={clipAuthoring.undo}
+        onRedoClip={clipAuthoring.redo}
+        canUndoClip={clipAuthoring.canUndo}
+        canRedoClip={clipAuthoring.canRedo}
+        clipDirty={clipAuthoring.dirty}
+        onNewClip={() => { void clipAuthoring.createWeaponClip(); }}
+        canNewClip={targetKind === 'weapon' && Boolean(stagedWeapon)}
+        selectedClip={clipDoc}
         busy={busy}
         motionPrompt={motionPrompt}
         motionMode={motionMode}
@@ -1212,16 +1351,16 @@ export function AnimationWorkspace() {
         onDuplicateClip={() => { void onDuplicate(); }}
         onSaveAsClip={() => { void onSaveAs(); }}
         onApplyAiAuthoring={async (meta) => {
-          if (!selectedDoc?.id || !meta) return;
-          if (meta.name && meta.name !== selectedDoc.name) {
+          if (!clipDoc?.id || !meta) return;
+          if (meta.name && meta.name !== clipDoc.name) {
             setBusy(true);
             try {
               const result = await updateAnimation({
-                id: selectedDoc.id,
+                id: clipDoc.id,
                 name: meta.name,
               });
               setAnimIndex(result.index || { animations: [] });
-              setDocState({ key: selectedDoc.id, doc: result.animation || null });
+              setDocState({ key: clipDoc.id, doc: result.animation || null });
             } catch (err) {
               await alert(err.message || String(err));
             } finally {

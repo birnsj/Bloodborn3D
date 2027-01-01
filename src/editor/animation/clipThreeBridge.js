@@ -38,6 +38,23 @@ export function animationDocToThreeClip(doc) {
 }
 
 /**
+ * Seek a clip action, including while paused or at clip end.
+ * mixer.setTime zeros actions and a paused action does not advance, so the
+ * preview would snap back to 0. LoopRepeat setTime(duration) also wraps to 0.
+ */
+export function seekClipAction(mixer, action, time) {
+  if (!mixer || !action || !Number.isFinite(time)) return;
+  const paused = action.paused;
+  const enabled = action.enabled;
+  action.enabled = true;
+  action.paused = false;
+  action.time = Math.max(0, time);
+  mixer.update(0);
+  action.paused = paused;
+  action.enabled = enabled;
+}
+
+/**
  * @param {THREE.AnimationClip} clip
  * @returns {{ name: string, duration: number, tracks: object[] }|null}
  */

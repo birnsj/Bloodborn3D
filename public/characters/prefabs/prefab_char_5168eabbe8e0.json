@@ -1,11 +1,22 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 4,
   "id": "prefab_char_5168eabbe8e0",
   "name": "LIGHTHOUSE KEEPER.jpg",
   "type": "prefab",
   "rootTemplateIds": [],
   "actors": [],
+  "sockets": [
+    {
+      "id": "sock_keeper_righthand",
+      "name": "RightHand",
+      "parentId": null,
+      "bone": "RightHand",
+      "position": { "x": 0, "y": 0, "z": 0 },
+      "rotation": { "x": 0, "y": 0, "z": 0 },
+      "scale": { "x": 1, "y": 1, "z": 1 }
+    }
+  ],
   "nestedPrefabIds": [],
   "createdAt": 1797868592760,
-  "updatedAt": 1797868592760
+  "updatedAt": 1798732800000
 }

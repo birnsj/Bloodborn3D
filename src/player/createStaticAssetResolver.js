@@ -12,7 +12,8 @@ import { normalizePrefabDefinition } from '../prefabs/PrefabDefinition.js';
 import { isPrefabInstance, resolvePrefabInstance } from '../prefabs/prefabInstance.js';
 import { normalizeParticleSystemDefinition } from '../particles/ParticleSystemDefinition.js';
 import { versionedTextureUrl } from '../assets/assetCatalog.js';
-import { publicAssetUrl } from '../io/assetFileApi.js';
+import { publicAssetUrl } from '../assets/publicAssetUrl.js';
+
 import { skyboxFromRegistryEntry } from '../skybox/SkyboxDefinition.js';
 import { normalizeLensflareDefinition } from '../lensflare/LensflareDefinition.js';
 

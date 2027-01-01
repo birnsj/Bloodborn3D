@@ -28,7 +28,7 @@ The sidebar uses the existing asset pickers for Controller, Character, and Start
 
 Player prefabs whose resolved Controller is first person can switch the preview to **First Person**. That view uses the Play camera (Controller FOV, near 0.05, far 5000) and draws the resolved starting Weapon on the same hold node Play uses. Aspect can be Fit, 16:9, or 16:10. The existing Prefab owned-map preview stays available.
 
-The first-person gizmo translates, rotates, and scales `Player.weaponAttach` only. Numeric fields stay in sync. Undo, redo, and inherited override Reset use the Prefab Editor draft. Save writes Player attachment data. The assigned Weapon's actor poses are not edited.
+The first-person gizmo translates, rotates, and scales `Player.weaponAttach` only. Numeric fields stay in sync. A typed or scrubbed attachment number records one undo on commit. Undo, redo, and inherited override Reset use the Prefab Editor draft. Save writes Player attachment data. The assigned Weapon's actor poses are not edited.
 
 Children store sparse overrides such as `player.characterId` and `player.weaponAttach.position.x`. Reset restores the inherited parent value for that key only.
 

@@ -8,7 +8,7 @@ import path from 'node:path';
 import { createDependencyIndex } from '../../src/assets/assetDependencies.js';
 import { normalizeRegistry } from '../../src/assets/AssetRegistry.js';
 import { byCodeUnit, filterRegistryForPackage, planGamePackage } from '../../src/assets/gamePackagePlan.js';
-import { normalizeGameSettings } from '../../src/core/gameSettings.js';
+import { normalizeGameSettings, normalizeStartingMapRef } from '../../src/core/gameSettings.js';
 import { scanAssetReferences } from '../../vite-plugins/assetReferenceScan.js';
 
 export const MANIFEST_NAME = 'package-manifest.json';
@@ -150,7 +150,31 @@ export async function preparePackage({ root, entries = [], includes = [], includ
     const editorChunk = buildFiles.find((f) => /\/main-[^/]+\.js$/.test(f));
     if (editorChunk) errors.push(`Player build closure reaches the editor entry chunk (${editorChunk}).`);
   }
-  return { project, plan: { ...plan, errors, ok: errors.length === 0 }, buildFiles, dist, publicDir: project.publicDir };
+  const firstEntryReason = entries.length ? `entry level (--entry ${entries[0]})` : null;
+  const firstEntryRoot = firstEntryReason
+    ? plan.roots.find((r) => r.reason === firstEntryReason)
+    : null;
+  return {
+    project,
+    plan: { ...plan, errors, ok: errors.length === 0 },
+    buildFiles,
+    dist,
+    publicDir: project.publicDir,
+    packagedStartingMap: firstEntryRoot
+      ? normalizeStartingMapRef(project.index.node(firstEntryRoot.id)?.file || firstEntryRoot.name)
+      : null,
+  };
+}
+
+/**
+ * Packaged Game Settings for a player started at "/". Default packaging keeps the project file.
+ * Explicit --entry retargets Starting Map to that first entry; other fields stay as written.
+ */
+export function packagedGameSettingsJson(sourceText, packagedStartingMap) {
+  if (!packagedStartingMap) return sourceText;
+  const raw = JSON.parse(sourceText);
+  const next = { ...raw, startingMap: packagedStartingMap };
+  return `${JSON.stringify(next, null, 2)}\n`;
 }
 
 const sha256 = (file) => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
@@ -173,6 +197,21 @@ export function writePackage({ prepared, out }) {
   copy(path.join(dist, 'player.html'), 'index.html', { kind: 'build', reason: 'site root: the same player page, so the game starts at /' });
 
   for (const f of plan.files) {
+    if (f.path === 'assets/game-settings.json' && prepared.packagedStartingMap) {
+      const src = path.join(publicDir, ...f.path.split('/'));
+      const dst = path.join(out, ...f.path.split('/'));
+      fs.mkdirSync(path.dirname(dst), { recursive: true });
+      fs.writeFileSync(dst, packagedGameSettingsJson(fs.readFileSync(src, 'utf8'), prepared.packagedStartingMap));
+      manifestFiles.push({
+        path: f.path,
+        bytes: fs.statSync(dst).size,
+        sha256: sha256(dst),
+        kind: f.kind,
+        reason: `runtime config: Game Settings (Starting Map set to packaged entry ${prepared.packagedStartingMap})`,
+        assetIds: f.assetIds,
+      });
+      continue;
+    }
     copy(path.join(publicDir, ...f.path.split('/')), f.path, { kind: f.kind, reason: f.reason, assetIds: f.assetIds });
   }
 

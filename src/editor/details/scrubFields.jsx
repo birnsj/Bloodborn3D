@@ -166,7 +166,16 @@ export function LightScrubNumber({
   );
 }
 
-export function AxisInputs({ values, onChange, disabled, step, helpId }) {
+export function AxisInputs({
+  values,
+  onChange,
+  onCommit,
+  onGestureStart,
+  onCancel,
+  disabled,
+  step,
+  helpId,
+}) {
   return (
     <div className="bb-axis-row" {...(helpId ? helpProps(helpId) : {})}>
       {['x', 'y', 'z'].map((axis) => (
@@ -177,13 +186,25 @@ export function AxisInputs({ values, onChange, disabled, step, helpId }) {
           disabled={disabled}
           step={step}
           onChange={(v) => onChange({ [axis]: v })}
+          onCommit={onCommit}
+          onGestureStart={onGestureStart}
+          onCancel={onCancel}
         />
       ))}
     </div>
   );
 }
 
-export function FragmentAxis({ axis, value, onChange, disabled, step }) {
+export function FragmentAxis({
+  axis,
+  value,
+  onChange,
+  onCommit,
+  onGestureStart,
+  onCancel,
+  disabled,
+  step,
+}) {
   return (
     <>
       <ScrubAxisLabel
@@ -192,12 +213,17 @@ export function FragmentAxis({ axis, value, onChange, disabled, step }) {
         disabled={disabled}
         step={step}
         onChange={onChange}
+        onCommit={onCommit}
+        onGestureStart={onGestureStart}
       />
       <ScrubNumberInput
         value={value}
         disabled={disabled}
         step={step}
         onChange={onChange}
+        onCommit={onCommit}
+        onGestureStart={onGestureStart}
+        onCancel={onCancel}
       />
     </>
   );

@@ -2,6 +2,9 @@
  * Client for the development-only project asset API (/api/assets).
  */
 
+export { publicAssetUrl } from '../assets/publicAssetUrl.js';
+
+
 export async function fetchAssetRegistry() {
   const res = await fetch('/api/assets?action=registry');
   if (!res.ok) {
@@ -500,11 +503,3 @@ export async function saveTextureLibrary(textureLibrary) {
   return res.json();
 }
 
-/** Public URL for a registry-relative asset path. */
-export function publicAssetUrl(relPath) {
-  if (!relPath) return null;
-  if (relPath.startsWith('http') || relPath.startsWith('/') || relPath.startsWith('blob:')) {
-    return relPath;
-  }
-  return `/assets/${relPath.replace(/^assets\//, '')}`;
-}

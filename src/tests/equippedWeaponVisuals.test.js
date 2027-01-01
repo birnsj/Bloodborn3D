@@ -59,7 +59,8 @@ describe('equipped weapon visuals', () => {
       },
     }, BLOCKOUT_ID);
     expect(resolved.weapon.damage).toBe(25);
-    expect(resolved.weapon.range).toBe(200);
+    expect(resolved.weapon.range).toBe(2000);
+    expect(resolved.weapon.fireRate).toBe(2);
     expect(resolved.weapon.fireAnimationId).toBe('anim_blockout_pistol_fire');
     expect(resolved.weapon.equipAnimationId).toBe('anim_blockout_pistol_equip');
     expect(resolved.weapon.reloadAnimationId).toBe('anim_blockout_pistol_reload');

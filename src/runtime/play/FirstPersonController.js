@@ -17,6 +17,7 @@ export class FirstPersonController {
     mouseSensitivity = 0.002,
     invertY = false,
     getGamepads = null,
+    input = null,
   }) {
     this.pawn = pawn;
     this.physics = physics;
@@ -25,7 +26,7 @@ export class FirstPersonController {
     this.capsuleHeight = capsuleHeight != null && Number(capsuleHeight) > 0 ? Number(capsuleHeight) : eyeHeight;
     this.moveSpeed = moveSpeed;
     this.fov = fov;
-    this.input = new PlayInput({ canvas, mouseSensitivity, invertY, getGamepads });
+    this.input = input || new PlayInput({ canvas, mouseSensitivity, invertY, getGamepads });
     this.yaw = 0;
     this.pitch = 0;
     this.lookYawDelta = 0;

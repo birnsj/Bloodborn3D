@@ -18,7 +18,11 @@ export function PrefabPlayerPanel({
   controllers = [],
   weapons = [],
   onChange,
+  onCommit,
+  onGestureStart,
+  onCancel,
   onRemove,
+  removeLabel = 'Remove Player',
 }) {
   const [characters, setCharacters] = useState([]);
 
@@ -37,6 +41,16 @@ export function PrefabPlayerPanel({
   if (!player) return null;
 
   const patch = (partial) => onChange?.({ ...player, ...partial });
+  const commitPatch = (partial) => {
+    const next = { ...player, ...partial };
+    if (onCommit) onCommit(next);
+    else onChange?.(next);
+  };
+  const attachGesture = {
+    onGestureStart,
+    onCommit: onCommit ? () => onCommit() : undefined,
+    onCancel,
+  };
   const patchAttach = (group, partial) => {
     const attach = player.weaponAttach || {};
     const fallback = group === 'scale' ? 1 : 0;
@@ -62,7 +76,7 @@ export function PrefabPlayerPanel({
           value={player.controllerAssetId || ''}
           assets={controllers}
           leading={[{ value: '', label: 'None' }]}
-          onChange={(controllerAssetId) => patch({ controllerAssetId: controllerAssetId || '' })}
+          onChange={(controllerAssetId) => commitPatch({ controllerAssetId: controllerAssetId || '' })}
         />
       </label>
       <label className="bb-field" {...helpProps('details.playerSpawn.character')}>
@@ -72,7 +86,7 @@ export function PrefabPlayerPanel({
           value={player.characterId || ''}
           assets={characters.map((c) => ({ ...c, kind: 'character' }))}
           leading={[{ value: '', label: 'None' }]}
-          onChange={(characterId) => patch({ characterId: characterId || '' })}
+          onChange={(characterId) => commitPatch({ characterId: characterId || '' })}
         />
       </label>
       <label className="bb-field">
@@ -82,7 +96,7 @@ export function PrefabPlayerPanel({
           value={player.startingWeaponPrefabId || ''}
           assets={weapons}
           leading={[{ value: '', label: 'None' }]}
-          onChange={(startingWeaponPrefabId) => patch({ startingWeaponPrefabId: startingWeaponPrefabId || '' })}
+          onChange={(startingWeaponPrefabId) => commitPatch({ startingWeaponPrefabId: startingWeaponPrefabId || '' })}
         />
       </label>
       <div className="bb-prefab-editor__section-title">Weapon attachment</div>
@@ -92,6 +106,7 @@ export function PrefabPlayerPanel({
         step={1}
         disabled={disabled}
         onChange={(partial) => patchAttach('position', partial)}
+        {...attachGesture}
       />
       <div className="bb-field-caption">Rotation</div>
       <AxisInputs
@@ -99,6 +114,7 @@ export function PrefabPlayerPanel({
         step={1}
         disabled={disabled}
         onChange={(partial) => patchAttach('rotation', partial)}
+        {...attachGesture}
       />
       <div className="bb-field-caption">Scale</div>
       <AxisInputs
@@ -106,10 +122,11 @@ export function PrefabPlayerPanel({
         step={0.1}
         disabled={disabled}
         onChange={(partial) => patchAttach('scale', partial)}
+        {...attachGesture}
       />
       {onRemove ? (
         <button type="button" className="bb-btn" disabled={disabled} onClick={onRemove}>
-          Remove Player
+          {removeLabel}
         </button>
       ) : null}
     </div>

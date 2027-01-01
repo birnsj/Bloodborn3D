@@ -1,16 +1,18 @@
 /**
  * Selection for Animation workspace.
- * Target character id is remembered like Sky Box (localStorage + in-memory),
+ * Target character and weapon ids are remembered like Sky Box (localStorage + in-memory),
  * so leaving Animation and coming back (or reloading) keeps the last pick.
  * Clip selection stays session-only in memory.
  */
 
 const TARGET_STORAGE_KEY = 'bloodbound.editor.animationTargetCharacter.v1';
+const TARGET_KIND_STORAGE_KEY = 'bloodbound.editor.animationTargetKind.v1';
+const TARGET_WEAPON_STORAGE_KEY = 'bloodbound.editor.animationTargetWeapon.v1';
 const LISTENERS = new Set();
 
-function readStoredTargetId() {
+function readStoredId(key) {
   try {
-    const raw = localStorage.getItem(TARGET_STORAGE_KEY);
+    const raw = localStorage.getItem(key);
     const id = typeof raw === 'string' ? raw.trim() : '';
     return id || null;
   } catch {
@@ -18,18 +20,25 @@ function readStoredTargetId() {
   }
 }
 
-function writeStoredTargetId(id) {
+function writeStoredId(key, id) {
   try {
-    if (id) localStorage.setItem(TARGET_STORAGE_KEY, id);
-    else localStorage.removeItem(TARGET_STORAGE_KEY);
+    if (id) localStorage.setItem(key, id);
+    else localStorage.removeItem(key);
   } catch {
     /* ignore */
   }
 }
 
+function readStoredKind() {
+  const kind = readStoredId(TARGET_KIND_STORAGE_KEY);
+  return kind === 'weapon' ? 'weapon' : 'character';
+}
+
 let state = {
   selectedId: null,
-  targetCharacterId: readStoredTargetId(),
+  targetKind: readStoredKind(),
+  targetCharacterId: readStoredId(TARGET_STORAGE_KEY),
+  targetWeaponId: readStoredId(TARGET_WEAPON_STORAGE_KEY),
 };
 
 function emit() {
@@ -51,11 +60,29 @@ export function setAnimationSelection(id) {
   return state;
 }
 
+export function setAnimationTargetKind(kind) {
+  const next = kind === 'weapon' ? 'weapon' : 'character';
+  if (state.targetKind === next) return state;
+  state = { ...state, targetKind: next };
+  writeStoredId(TARGET_KIND_STORAGE_KEY, next);
+  emit();
+  return state;
+}
+
 export function setAnimationTargetCharacter(id) {
   const next = id || null;
   if (state.targetCharacterId === next) return state;
   state = { ...state, targetCharacterId: next };
-  writeStoredTargetId(next);
+  writeStoredId(TARGET_STORAGE_KEY, next);
+  emit();
+  return state;
+}
+
+export function setAnimationTargetWeapon(id) {
+  const next = id || null;
+  if (state.targetWeaponId === next) return state;
+  state = { ...state, targetWeaponId: next };
+  writeStoredId(TARGET_WEAPON_STORAGE_KEY, next);
   emit();
   return state;
 }
@@ -68,6 +95,13 @@ export function subscribeAnimationUi(listener) {
 /** Test helper: clear memory + storage without importing localStorage mocks everywhere. */
 export function resetAnimationUiStoreForTests() {
   try { localStorage.removeItem(TARGET_STORAGE_KEY); } catch { /* ignore */ }
-  state = { selectedId: null, targetCharacterId: null };
+  try { localStorage.removeItem(TARGET_KIND_STORAGE_KEY); } catch { /* ignore */ }
+  try { localStorage.removeItem(TARGET_WEAPON_STORAGE_KEY); } catch { /* ignore */ }
+  state = {
+    selectedId: null,
+    targetKind: 'character',
+    targetCharacterId: null,
+    targetWeaponId: null,
+  };
   emit();
 }

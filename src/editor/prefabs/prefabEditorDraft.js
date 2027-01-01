@@ -18,6 +18,7 @@ export function buildPrefabEditorSaveDefinition({
   weapon,
   health,
   player,
+  enemy,
   sockets,
   parentId,
   parentDef,
@@ -30,6 +31,7 @@ export function buildPrefabEditorSaveDefinition({
     weapon: weapon || undefined,
     health: persistedHealthBlock(health) || undefined,
     player: player || undefined,
+    enemy: enemy || undefined,
     sockets: sockets || [],
   });
   if (!isPrefabInstance(raw) && !parentId) {
@@ -42,6 +44,7 @@ export function buildPrefabEditorSaveDefinition({
       weapon: weapon || undefined,
       health: persistedHealthBlock(health) || undefined,
       player: player || undefined,
+      enemy: enemy || undefined,
       sockets: sockets || [],
     });
   }
@@ -54,6 +57,7 @@ export function buildPrefabEditorSaveDefinition({
     weapon: weapon || undefined,
     health: persistedHealthBlock(health) || undefined,
     player: player || undefined,
+    enemy: enemy || undefined,
     sockets: sockets || [],
   };
   const instanceBase = normalizePrefabDefinition({

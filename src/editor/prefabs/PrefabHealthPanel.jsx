@@ -1,6 +1,15 @@
 import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 
-function NumberField({ label, value, onChange, disabled, step = 1 }) {
+function NumberField({
+  label,
+  value,
+  onChange,
+  onCommit,
+  onGestureStart,
+  onCancel,
+  disabled,
+  step = 1,
+}) {
   return (
     <label className="bb-field">
       <span className="bb-field__label">{label}</span>
@@ -11,6 +20,9 @@ function NumberField({ label, value, onChange, disabled, step = 1 }) {
         value={value}
         aria-label={label}
         onChange={onChange}
+        onCommit={onCommit}
+        onGestureStart={onGestureStart}
+        onCancel={onCancel}
       />
     </label>
   );
@@ -31,10 +43,28 @@ function FlagField({ label, checked, onChange, disabled }) {
   );
 }
 
-export function PrefabHealthPanel({ health, disabled, onChange }) {
+export function PrefabHealthPanel({
+  health,
+  disabled,
+  onChange,
+  onCommit,
+  onGestureStart,
+  onCancel,
+}) {
   if (!health) return null;
   const patch = (partial) => {
     onChange?.({ ...health, ...partial });
+  };
+  const commitPatch = (partial) => {
+    const next = { ...health, ...partial };
+    if (onCommit) onCommit(next);
+    else onChange?.(next);
+  };
+  const numberProps = {
+    disabled,
+    onCommit: onCommit ? () => onCommit() : undefined,
+    onGestureStart,
+    onCancel,
   };
   return (
     <div className="bb-prefab-editor__health">
@@ -42,39 +72,39 @@ export function PrefabHealthPanel({ health, disabled, onChange }) {
         label="Enabled"
         checked={health.enabled}
         disabled={disabled}
-        onChange={(enabled) => patch({ enabled })}
+        onChange={(enabled) => commitPatch({ enabled })}
       />
       <NumberField
         label="Health"
         value={health.health}
-        disabled={disabled}
         onChange={(nextHealth) => patch({ health: nextHealth })}
+        {...numberProps}
       />
       <FlagField
         label="Invulnerable"
         checked={health.invulnerable}
         disabled={disabled}
-        onChange={(invulnerable) => patch({ invulnerable })}
+        onChange={(invulnerable) => commitPatch({ invulnerable })}
       />
       <FlagField
         label="Regeneration Enabled"
         checked={health.regenerationEnabled}
         disabled={disabled}
-        onChange={(regenerationEnabled) => patch({ regenerationEnabled })}
+        onChange={(regenerationEnabled) => commitPatch({ regenerationEnabled })}
       />
       <NumberField
         label="Regeneration Rate"
         value={health.regenerationRate}
-        disabled={disabled}
         step={0.1}
         onChange={(regenerationRate) => patch({ regenerationRate })}
+        {...numberProps}
       />
       <NumberField
         label="Regeneration Delay"
         value={health.regenerationDelay}
-        disabled={disabled}
         step={0.1}
         onChange={(regenerationDelay) => patch({ regenerationDelay })}
+        {...numberProps}
       />
     </div>
   );

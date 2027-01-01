@@ -43,6 +43,10 @@ const ENEMY_PREFAB_PATH = path.join(
   ROOT,
   'public/assets/Project Content/Prefabs/prefab_a26e649f-4535-4e41-af22-814527ae38f7.json',
 );
+const ENGINE_ENEMY_PREFAB_PATH = path.join(
+  ROOT,
+  'public/assets/Engine Content/Prefabs/prefab_enemy.json',
+);
 const PLAYER_PREFAB_PATH = path.join(
   ROOT,
   'public/assets/Engine Content/Prefabs/prefab_player.json',
@@ -125,8 +129,13 @@ describe('prefab Health block', () => {
 
   it('ships Player and Enemy with enabled Health 100', () => {
     const player = normalizePrefabDefinition(JSON.parse(fs.readFileSync(PLAYER_PREFAB_PATH, 'utf8')));
-    const enemy = normalizePrefabDefinition(JSON.parse(fs.readFileSync(ENEMY_PREFAB_PATH, 'utf8')));
+    const engineEnemy = normalizePrefabDefinition(JSON.parse(fs.readFileSync(ENGINE_ENEMY_PREFAB_PATH, 'utf8')));
+    const enemy = resolvePrefabInstance(
+      JSON.parse(fs.readFileSync(ENEMY_PREFAB_PATH, 'utf8')),
+      engineEnemy,
+    ).definition;
     expect(player.health).toEqual(createDefaultHealthBlock({ health: 100 }));
+    expect(engineEnemy.health).toEqual(createDefaultHealthBlock({ health: 100 }));
     expect(enemy.health).toEqual(createDefaultHealthBlock({ health: 100 }));
   });
 

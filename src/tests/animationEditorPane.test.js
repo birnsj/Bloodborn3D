@@ -45,6 +45,14 @@ describe('animation editor pane', () => {
     expect(ws).toContain('smoothLoopBlendWindowSec');
     expect(ws).toContain('windowSec');
     expect(ws).toContain('onStripRoot');
+    expect(ws).toContain('setAnimationTargetKind');
+    expect(ws).toContain('targetKind === \'weapon\'');
+    expect(ws).toContain('stagedWeapon');
+    expect(ws).toContain('onRecordKey');
+    expect(ws).toContain('clipCopyAssetIds');
+    expect(ws).toContain('useDraftUndoHotkey');
+    expect(ws).toContain('useDraftSaveHotkey');
+    expect(ws).not.toContain('characterId: source.characterId || targetCharacter');
   });
 
   it('exposes controlled playback hooks on MeshyModelPreview', () => {
@@ -81,6 +89,13 @@ describe('animation editor pane', () => {
     expect(inspector).toContain('animation.duplicate');
     expect(inspector).toContain('animation.saveAs');
     expect(inspector).toContain('animation.rename');
+    expect(inspector).toContain('animation.targetKind');
+    expect(inspector).toContain('animation.targetWeapon');
+    expect(inspector).toContain('label: \'Save\'');
+    expect(inspector).toContain('label: \'New\'');
+    expect(panel).toContain('Record key');
+    expect(panel).toContain('Delete key');
+    expect(panel).toContain('animation.recordKey');
     expect(panel).toContain('Set In');
     expect(panel).toContain('Set Out');
     expect(panel).toContain('Okay');
@@ -162,6 +177,9 @@ describe('animation editor pane', () => {
     expect(getHelpEntry('animation.lookAtBlend')?.title).toBe('Look-at strength');
     expect(getHelpEntry('animation.plantFloorOffset')?.body).toMatch(/slider|Floor|plant/i);
     expect(getHelpEntry('workspace.animation')?.body).toMatch(/Animation Editor/);
+    expect(getHelpEntry('animation.targetKind')?.title).toBe('Target');
+    expect(getHelpEntry('animation.recordKey')?.body).toMatch(/playhead/i);
+    expect(getHelpEntry('animation.newWeaponClip')?.title).toBe('New');
   });
 });
 

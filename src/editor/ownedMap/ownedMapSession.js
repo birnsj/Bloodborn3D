@@ -13,6 +13,7 @@ import {
   ReparentActorsCommand,
   SetActorOrderCommand,
   SetNpcCharacterPropertiesCommand,
+  ReplaceActorsCommand,
   SetStaticMeshPropertiesCommand,
   SetTransformsCommand,
   SetWorldSocketsCommand,
@@ -91,6 +92,7 @@ export function createOwnedMapSession({ allowSkyboxActor = false } = {}) {
         dirty: fingerprint(world) !== savedFingerprint,
         canUndo: history.canUndo,
         canRedo: history.canRedo,
+        undoCount: history.undoStack.length,
       };
     },
     load(levelData) {
@@ -417,6 +419,40 @@ export function createOwnedMapSession({ allowSkyboxActor = false } = {}) {
       const after = cloneLevelSockets(next);
       if (JSON.stringify(before) === JSON.stringify(after)) return false;
       execute(new SetWorldSocketsCommand({ world, before, after, label }));
+      return true;
+    },
+    /**
+     * Swap actor and socket lists without wiping HistoryStack or the saved
+     * fingerprint. Used when an override Reset must stay undoable.
+     */
+    replaceActorsAndSockets(actorsJson, sockets, label = 'Reset override') {
+      const beforeJson = world.actors.map((actor) => actor.toJSON());
+      const afterJson = (Array.isArray(actorsJson) ? actorsJson : []).map((actor) => structuredClone(actor));
+      const beforeSockets = cloneLevelSockets(world.sockets);
+      const afterSockets = cloneLevelSockets(sockets);
+      const commands = [];
+      if (JSON.stringify(beforeJson) !== JSON.stringify(afterJson)) {
+        commands.push(new ReplaceActorsCommand({
+          world,
+          beforeJson,
+          afterJson,
+          label,
+        }));
+      }
+      if (JSON.stringify(beforeSockets) !== JSON.stringify(afterSockets)) {
+        commands.push(new SetWorldSocketsCommand({
+          world,
+          before: beforeSockets,
+          after: afterSockets,
+          label,
+        }));
+      }
+      if (!commands.length) return false;
+      execute(
+        commands.length === 1
+          ? commands[0]
+          : new CompositeCommand({ commands, label }),
+      );
       return true;
     },
     removeSocket(socketId) {

@@ -11,7 +11,8 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { buildDependencyGraph, createDependencyIndex } from '../assets/assetDependencies.js';
 import { checkPackagePath, filterRegistryForPackage, planGamePackage } from '../assets/gamePackagePlan.js';
-import { assertSafeOutDir, collectBuildClosure, loadProject, prepareOutDir } from '../../scripts/lib/gamePackage.mjs';
+import { normalizeStartingMapRef } from '../core/gameSettings.js';
+import { assertSafeOutDir, collectBuildClosure, loadProject, packagedGameSettingsJson, prepareOutDir, writePackage } from '../../scripts/lib/gamePackage.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -156,12 +157,23 @@ describe('planGamePackage on a synthetic project', () => {
     expect(plan.files.find((f) => f.path.endsWith('fx_late.json')).reason).toMatch(/explicit include/);
   });
 
-  it('defaults to the Game Settings Starting Map and warns when an explicit entry leaves it out', () => {
+  it('defaults to the Game Settings Starting Map and does not require that map when --entry is explicit', () => {
     const p = projectFixture();
     const d = planGamePackage({ ...p, startingMap: 'one.json' });
     expect(d.roots.some((r) => r.id === 'level_one')).toBe(true);
     const w = planGamePackage({ ...p, entryLevels: ['two'], startingMap: 'one.json', allowMissing: true });
-    expect(w.warnings.join(' ')).toMatch(/Starting Map "one.json" is not packaged/);
+    expect(w.roots.some((r) => r.id === 'level_two')).toBe(true);
+    expect(w.warnings.join(' ')).not.toMatch(/Starting Map "one.json" is not packaged/);
+  });
+
+  it('retargets packaged Starting Map for an explicit entry and leaves default packaging unchanged', () => {
+    const source = `${JSON.stringify({ schemaVersion: 1, startingMap: 'test-room.json', defaultQuality: 'high' }, null, 2)}\n`;
+    expect(packagedGameSettingsJson(source, null)).toBe(source);
+    expect(JSON.parse(packagedGameSettingsJson(source, 'combat-test-room.json'))).toEqual({
+      schemaVersion: 1,
+      startingMap: 'combat-test-room.json',
+      defaultQuality: 'high',
+    });
   });
 
   it('reports unresolved references as errors instead of dropping them', () => {
@@ -249,6 +261,36 @@ describe('output directory safety', () => {
       fs.rmSync(tmp, { recursive: true, force: true });
     }
   });
+
+  it('writes the retargeted Starting Map only into the package', () => {
+    const tmp = fs.mkdtempSync(path.join(ROOT, 'node_modules', '.pkgtest-'));
+    const publicDir = path.join(tmp, 'public');
+    const dist = path.join(tmp, 'dist');
+    const out = path.join(tmp, 'out');
+    try {
+      fs.mkdirSync(path.join(publicDir, 'assets'), { recursive: true });
+      fs.mkdirSync(path.join(dist, 'assets'), { recursive: true });
+      fs.writeFileSync(path.join(publicDir, 'assets', 'game-settings.json'), `${JSON.stringify({ schemaVersion: 1, startingMap: 'test-room.json', defaultQuality: null }, null, 2)}\n`);
+      fs.writeFileSync(path.join(dist, 'player.html'), '<html></html>');
+      fs.writeFileSync(path.join(dist, 'assets', 'player.js'), 'export {};');
+      const projectSettings = fs.readFileSync(path.join(publicDir, 'assets', 'game-settings.json'), 'utf8');
+      writePackage({
+        prepared: {
+          plan: { files: [{ path: 'assets/game-settings.json', kind: 'settings', reason: 'runtime config', assetIds: [] }], registryIds: [], roots: [], counts: {}, warnings: [] },
+          project: { registryRaw: { assets: [] } },
+          buildFiles: ['assets/player.js'],
+          dist,
+          publicDir,
+          packagedStartingMap: 'combat-test-room.json',
+        },
+        out,
+      });
+      expect(JSON.parse(fs.readFileSync(path.join(out, 'assets', 'game-settings.json'), 'utf8')).startingMap).toBe('combat-test-room.json');
+      expect(fs.readFileSync(path.join(publicDir, 'assets', 'game-settings.json'), 'utf8')).toBe(projectSettings);
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
 });
 
 describe('planGamePackage on the real project', () => {
@@ -289,5 +331,10 @@ describe('planGamePackage on the real project', () => {
     ]));
     // Nothing editor-only: previews, soft provenance links and the editor's own data stay out.
     expect(plan.files.some((f) => /previews?\//i.test(f.path))).toBe(false);
+    const before = fs.readFileSync(path.join(publicDir, 'assets', 'game-settings.json'), 'utf8');
+    const entryPlan = planGamePackage({ index: project.index, registry: project.registry, fileInfo, listFiles: () => [], entryLevels: ['combat-test-room'], startingMap: project.settings.startingMap });
+    const entryRoot = entryPlan.roots.find((r) => r.reason === 'entry level (--entry combat-test-room)');
+    expect(normalizeStartingMapRef(project.index.node(entryRoot.id)?.file || entryRoot.name)).toBe('combat-test-room.json');
+    expect(fs.readFileSync(path.join(publicDir, 'assets', 'game-settings.json'), 'utf8')).toBe(before);
   });
 });

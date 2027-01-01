@@ -30,6 +30,7 @@ export function AnimationScrubber({
   onSeek = null,
   onTrimInChange = null,
   onTrimOutChange = null,
+  keyTimes = null,
 }) {
   const dur = Math.max(0, Number(duration) || 0);
   const time = Math.max(0, Math.min(Number(playhead) || 0, dur || Number.POSITIVE_INFINITY));
@@ -191,6 +192,14 @@ export function AnimationScrubber({
                 onPointerDown={canDragOut ? (e) => startMarkDrag('out', e) : undefined}
               />
             )}
+            {(Array.isArray(keyTimes) ? keyTimes : []).map((keyTime) => (
+              <span
+                key={`key-${keyTime}`}
+                className="bb-animation-editor__scrub-tick is-key"
+                style={{ left: `${pct(keyTime, dur)}%` }}
+                title={`Key · ${formatAnimTime(keyTime)}`}
+              />
+            ))}
             <input
               type="range"
               min={0}

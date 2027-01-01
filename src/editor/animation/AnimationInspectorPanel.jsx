@@ -21,8 +21,12 @@ import { SAVE_AS_LABEL } from '../saveAs.js';
 import {
   IconCopy,
   IconDelete,
+  IconPlus,
   IconRename,
+  IconRedo,
+  IconSave,
   IconSaveAs,
+  IconUndo,
 } from '../../ui/icons.jsx';
 /**
  * Right-hand Animation inspector: target, preview chrome, stats, TTM, clip —
@@ -33,6 +37,19 @@ export function AnimationInspectorPanel({
   targetCharacter = null,
   targetCharacterId = null,
   onTargetCharacterChange,
+  targetKind = 'character',
+  onTargetKindChange = null,
+  weapons = [],
+  targetWeaponId = null,
+  onTargetWeaponChange = null,
+  onSaveClip = null,
+  onUndoClip = null,
+  onRedoClip = null,
+  canUndoClip = false,
+  canRedoClip = false,
+  clipDirty = false,
+  onNewClip = null,
+  canNewClip = false,
   selectedClip = null,
   busy = false,
   motionPrompt = '',
@@ -174,6 +191,14 @@ export function AnimationInspectorPanel({
                 label: 'Clip draft',
                 actions: [
                   {
+                    label: 'Save',
+                    large: true,
+                    disabled: busy || !selectedClip || !clipDirty,
+                    onClick: () => { void onSaveClip?.(); },
+                    icon: <IconSave width={20} height={20} />,
+                    help: helpProps('animation.saveClip'),
+                  },
+                  {
                     label: SAVE_AS_LABEL,
                     large: true,
                     disabled: busy || !selectedClip,
@@ -181,11 +206,32 @@ export function AnimationInspectorPanel({
                     icon: <IconSaveAs width={20} height={20} />,
                     help: helpProps('animation.saveAs'),
                   },
+                  {
+                    label: 'Undo',
+                    disabled: busy || !canUndoClip,
+                    onClick: () => { onUndoClip?.(); },
+                    icon: <IconUndo />,
+                    help: helpProps('animation.undoClip'),
+                  },
+                  {
+                    label: 'Redo',
+                    disabled: busy || !canRedoClip,
+                    onClick: () => { onRedoClip?.(); },
+                    icon: <IconRedo />,
+                    help: helpProps('animation.redoClip'),
+                  },
                 ],
               },
               {
                 label: 'Create clip',
                 actions: [
+                  {
+                    label: 'New',
+                    disabled: busy || !canNewClip,
+                    onClick: () => { void onNewClip?.(); },
+                    icon: <IconPlus />,
+                    help: helpProps('animation.newWeaponClip'),
+                  },
                   {
                     label: 'Duplicate',
                     disabled: busy || !selectedClip,
@@ -225,28 +271,63 @@ export function AnimationInspectorPanel({
           parseAndValidate={parseAndValidateAnimationAi}
           onApply={(meta) => { void onApplyAiAuthoring?.(meta); }}
         />
-        <Collapsible title="Target character" storageKey="animation.target" defaultOpen>
-          <label className="bb-field" {...helpProps('animation.targetCharacter')}>
-            <span className="bb-field-caption">Character</span>
-            <AssetSelect
-              disabled={busy || motionBusy || characters.length === 0}
-              value={targetCharacterId || ''}
-              assets={characters.map((c) => ({ ...c, kind: 'character' }))}
-              leading={characters.length === 0 ? [{ value: '', label: '— No characters —' }] : []}
-              onChange={(id) => onTargetCharacterChange?.(id || null)}
-            />
+        <Collapsible title="Target" storageKey="animation.target" defaultOpen>
+          <label className="bb-field" {...helpProps('animation.targetKind')}>
+            <span className="bb-field-caption">Target</span>
+            <select
+              className="bb-select"
+              disabled={busy || motionBusy}
+              value={targetKind === 'weapon' ? 'weapon' : 'character'}
+              aria-label="Target"
+              onChange={(e) => onTargetKindChange?.(e.target.value === 'weapon' ? 'weapon' : 'character')}
+            >
+              <option value="character">Character</option>
+              <option value="weapon">Weapon</option>
+            </select>
           </label>
-          {characters.length === 0 && (
-            <p className="bb-muted is-bad">
-              No characters yet. Create one in Characters (or Meshy Auto-rig → Create Character).
-            </p>
-          )}
-          {rigLabel && (
-            <p className="bb-muted" {...helpProps('animation.targetRig')}>
-              Rig:
-              {' '}
-              {rigLabel}
-            </p>
+          {targetKind === 'weapon' ? (
+            <>
+              <label className="bb-field" {...helpProps('animation.targetWeapon')}>
+                <span className="bb-field-caption">Weapon</span>
+                <AssetSelect
+                  disabled={busy || motionBusy || weapons.length === 0}
+                  value={targetWeaponId || ''}
+                  assets={weapons.map((w) => ({ ...w, kind: 'prefab' }))}
+                  leading={weapons.length === 0 ? [{ value: '', label: '— No weapons —' }] : []}
+                  onChange={(id) => onTargetWeaponChange?.(id || null)}
+                />
+              </label>
+              {weapons.length === 0 && (
+                <p className="bb-muted is-bad">
+                  No Weapon prefabs yet. Create one in Prefabs.
+                </p>
+              )}
+            </>
+          ) : (
+            <>
+              <label className="bb-field" {...helpProps('animation.targetCharacter')}>
+                <span className="bb-field-caption">Character</span>
+                <AssetSelect
+                  disabled={busy || motionBusy || characters.length === 0}
+                  value={targetCharacterId || ''}
+                  assets={characters.map((c) => ({ ...c, kind: 'character' }))}
+                  leading={characters.length === 0 ? [{ value: '', label: '— No characters —' }] : []}
+                  onChange={(id) => onTargetCharacterChange?.(id || null)}
+                />
+              </label>
+              {characters.length === 0 && (
+                <p className="bb-muted is-bad">
+                  No characters yet. Create one in Characters (or Meshy Auto-rig → Create Character).
+                </p>
+              )}
+              {rigLabel && (
+                <p className="bb-muted" {...helpProps('animation.targetRig')}>
+                  Rig:
+                  {' '}
+                  {rigLabel}
+                </p>
+              )}
+            </>
           )}
         </Collapsible>
 

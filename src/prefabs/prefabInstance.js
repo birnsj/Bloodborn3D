@@ -23,6 +23,12 @@ import {
   readPlayerField,
   writePlayerField,
 } from './playerPrefab.js';
+import {
+  ENEMY_FIELD_KEYS,
+  normalizeEnemyBlock,
+  readEnemyField,
+  writeEnemyField,
+} from './enemyPrefab.js';
 import { clonePrefabSockets } from './prefabSockets.js';
 
 export const PREFAB_INSTANCE_DIAGNOSTICS = Object.freeze({
@@ -48,6 +54,10 @@ export function overridablePrefabKeys(parentDef = null) {
   const player = parentDef ? parentDef.player : true;
   if (player) {
     for (const field of PLAYER_FIELD_KEYS) keys.push(`player.${field}`);
+  }
+  const enemy = parentDef ? parentDef.enemy : true;
+  if (enemy) {
+    for (const field of ENEMY_FIELD_KEYS) keys.push(`enemy.${field}`);
   }
   return keys;
 }
@@ -111,6 +121,10 @@ function writeHealthField(health, field, value) {
 
 function readPlayerOverride(def, field) {
   return def?.player ? readPlayerField(def.player, field) : undefined;
+}
+
+function readEnemyOverride(def, field) {
+  return def?.enemy ? readEnemyField(def.enemy, field) : undefined;
 }
 
 /**
@@ -189,6 +203,15 @@ export function resolvePrefabInstance(instanceDef, parentDef) {
   }
   if (player) player = normalizePlayerBlock(player);
 
+  let enemy = base.enemy ? structuredClone(base.enemy) : (instance.enemy ? structuredClone(instance.enemy) : null);
+  for (const field of ENEMY_FIELD_KEYS) {
+    const key = `enemy.${field}`;
+    if (Object.prototype.hasOwnProperty.call(applied, key)) {
+      enemy = writeEnemyField(enemy, field, applied[key]);
+    }
+  }
+  if (enemy) enemy = normalizeEnemyBlock(enemy);
+
   const definition = normalizePrefabDefinition({
     ...base,
     id: instance.id,
@@ -202,6 +225,7 @@ export function resolvePrefabInstance(instanceDef, parentDef) {
     weapon: weapon || undefined,
     health: health || undefined,
     player: player || undefined,
+    enemy: enemy || undefined,
     createdAt: instance.createdAt,
     updatedAt: Math.max(Number(instance.updatedAt) || 0, Number(base.updatedAt) || 0) || undefined,
   });
@@ -264,6 +288,7 @@ function parentValueForKey(parentDef, key) {
   if (key.startsWith('weapon.')) return readWeaponField(parentDef, key.slice(7));
   if (key.startsWith('health.')) return readHealthField(parentDef, key.slice(7));
   if (key.startsWith('player.')) return readPlayerOverride(parentDef, key.slice(7));
+  if (key.startsWith('enemy.')) return readEnemyOverride(parentDef, key.slice(6));
   return parentDef ? parentDef[key] : undefined;
 }
 
@@ -271,6 +296,7 @@ function effectiveValueForKey(effective, key) {
   if (key.startsWith('weapon.')) return readWeaponField(effective, key.slice(7));
   if (key.startsWith('health.')) return readHealthField(effective, key.slice(7));
   if (key.startsWith('player.')) return readPlayerOverride(effective, key.slice(7));
+  if (key.startsWith('enemy.')) return readEnemyOverride(effective, key.slice(6));
   return effective ? effective[key] : undefined;
 }
 

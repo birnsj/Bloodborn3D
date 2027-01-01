@@ -10,6 +10,7 @@
 import { normalizeWeaponBlock } from './weaponPrefab.js';
 import { migrateHealthOverrides, normalizeHealthBlock } from './healthPrefab.js';
 import { normalizePlayerBlock } from './playerPrefab.js';
+import { normalizeEnemyBlock } from './enemyPrefab.js';
 import { clonePrefabSockets, normalizePrefabSockets } from './prefabSockets.js';
 import { validPrefabParentIds } from './prefabSocketParenting.js';
 
@@ -122,6 +123,7 @@ export function normalizePrefabDefinition(raw) {
   const weapon = normalizeWeaponBlock(raw.weapon);
   const health = normalizeHealthBlock(raw.health);
   const player = normalizePlayerBlock(raw.player);
+  const enemy = normalizeEnemyBlock(raw.enemy);
   const next = {
     schemaVersion: PREFAB_SCHEMA_VERSION,
     id,
@@ -139,6 +141,7 @@ export function normalizePrefabDefinition(raw) {
   if (weapon) next.weapon = weapon;
   if (health) next.health = health;
   if (player) next.player = player;
+  if (enemy) next.enemy = enemy;
   // Schema 1 had no parent/overrides/weapon/health/player; migrate leaves them at defaults unless authored.
   void fromVersion;
   return next;
@@ -160,5 +163,6 @@ export function prefabDefinitionForDuplicate(source, nameSuffix = ' Copy') {
   if (def.weapon) payload.weapon = structuredClone(def.weapon);
   if (def.health) payload.health = structuredClone(def.health);
   if (def.player) payload.player = structuredClone(def.player);
+  if (def.enemy) payload.enemy = structuredClone(def.enemy);
   return payload;
 }

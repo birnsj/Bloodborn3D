@@ -41,7 +41,9 @@ function effectSeconds(def) {
  * @returns {Promise<ReturnType<typeof buildFlash>|null>}
  */
 export async function createEquippedWeaponMuzzleFlash({
-  camera,
+  camera = null,
+  lightParent = null,
+  firstPersonLayer = true,
   visuals,
   definition,
   assetResolver = null,
@@ -53,7 +55,8 @@ export async function createEquippedWeaponMuzzleFlash({
   const node = socket && visuals?.animRoot?.getObjectByName(socket.id);
   const intensity = Number(weapon?.muzzleLightIntensity) || 0;
   const fxId = weapon?.muzzleFlashParticleAssetId;
-  if (!camera || !node || (!fxId && intensity <= 0)) return null;
+  const host = lightParent || camera;
+  if (!host || !node || (!fxId && intensity <= 0)) return null;
 
   let def = null;
   let visual = null;
@@ -64,7 +67,7 @@ export async function createEquippedWeaponMuzzleFlash({
         visual = await createVisual(def, {
           resolveTextureUrl: (id) => assetResolver.getTextureUrl?.(id) || null,
           qualityId,
-          held: true,
+          held: firstPersonLayer,
         });
       }
     } catch {
@@ -72,10 +75,30 @@ export async function createEquippedWeaponMuzzleFlash({
     }
   }
   if (!visual && intensity <= 0) return null;
-  return buildFlash({ camera, visuals, node, weapon, def: visual ? def : null, visual, intensity });
+  return buildFlash({
+    camera,
+    lightParent: host,
+    firstPersonLayer,
+    visuals,
+    node,
+    weapon,
+    def: visual ? def : null,
+    visual,
+    intensity,
+  });
 }
 
-function buildFlash({ camera, visuals, node, weapon, def, visual, intensity }) {
+function buildFlash({
+  camera,
+  lightParent,
+  firstPersonLayer,
+  visuals,
+  node,
+  weapon,
+  def,
+  visual,
+  intensity,
+}) {
   const { animRoot, hold } = visuals;
   const lightSeconds = muzzleLightSeconds(def);
   const totalSeconds = Math.max(lightSeconds, def ? effectSeconds(def) : 0);
@@ -93,19 +116,26 @@ function buildFlash({ camera, visuals, node, weapon, def, visual, intensity }) {
     anchor.add(visual.root);
     anchor.visible = false;
   }
-  anchor.traverse((obj) => {
-    obj.layers.set(FIRST_PERSON_WEAPON_LAYER);
-    obj.userData.pickable = false;
-    obj.raycast = () => {};
-  });
+  if (firstPersonLayer) {
+    anchor.traverse((obj) => {
+      obj.layers.set(FIRST_PERSON_WEAPON_LAYER);
+      obj.userData.pickable = false;
+      obj.raycast = () => {};
+    });
+  } else {
+    anchor.traverse((obj) => {
+      obj.userData.pickable = false;
+      obj.raycast = () => {};
+    });
+  }
 
-  // Kept on the camera at zero intensity: adding or hiding a light recompiles every lit material.
+  // Kept at zero intensity: adding or hiding a light recompiles every lit material.
   let light = null;
   if (intensity > 0) {
     light = new THREE.PointLight(weapon.muzzleLightColor, 0, toMeters(weapon.muzzleLightRange), 2);
     light.name = MUZZLE_LIGHT_NAME;
     light.castShadow = false;
-    camera.add(light);
+    lightParent.add(light);
   }
 
   let age = Infinity;
@@ -119,7 +149,7 @@ function buildFlash({ camera, visuals, node, weapon, def, visual, intensity }) {
     light.intensity = intensity * left * left;
     if (left > 0) {
       anchor.getWorldPosition(light.position);
-      camera.worldToLocal(light.position);
+      if (firstPersonLayer && camera) camera.worldToLocal(light.position);
     }
   }
 

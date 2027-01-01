@@ -3952,7 +3952,7 @@
         "previewColor": "#5cb8ff"
       },
       "createdAt": 1796095307978,
-      "updatedAt": 1796763467751
+      "updatedAt": 1798753641205
     },
     {
       "id": "controller_thirdPerson",
@@ -16922,14 +16922,32 @@
       "originalName": "prefab_a26e649f-4535-4e41-af22-814527ae38f7.json",
       "tags": [],
       "meta": {
-        "actorCount": 1,
+        "actorCount": 0,
         "nestedCount": 0,
-        "rootCount": 1,
+        "rootCount": 0,
         "previewPath": "previews/prefab_a26e649f-4535-4e41-af22-814527ae38f7_prefab.png",
         "previewBytes": 6287
       },
       "createdAt": 1798582728420,
       "updatedAt": 1798582994787
+    },
+    {
+      "id": "prefab_enemy",
+      "kind": "prefab",
+      "name": "Enemy",
+      "folder": "Engine Content/Prefabs",
+      "path": "Engine Content/Prefabs/prefab_enemy.json",
+      "originalName": "prefab_enemy.json",
+      "tags": [],
+      "meta": {
+        "actorCount": 1,
+        "nestedCount": 0,
+        "rootCount": 1,
+        "previewPath": "previews/prefab_enemy_prefab.png",
+        "previewBytes": 6287
+      },
+      "createdAt": 1766865600000,
+      "updatedAt": 1798761671639
     },
     {
       "id": "prefab_player",

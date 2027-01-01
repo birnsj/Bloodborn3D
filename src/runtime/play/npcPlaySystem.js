@@ -88,9 +88,11 @@ export function seatNpcMeshFeetOnOrigin(root, targetHeightM = 1.7) {
  * @param {THREE.Camera} camera
  * @returns {{ actorId: string, distance: number, point: { x: number, y: number, z: number }, normal: { x: number, y: number, z: number } }|null}
  */
-export function pickNpcAlongCameraRay(npcs, camera) {
+export function pickNpcAlongCameraRay(npcs, camera, maxDistance) {
   if (!camera || !npcs?.length) return null;
   _ray.setFromCamera(_ndc, camera);
+  const cap = Number(maxDistance);
+  const hasCap = Number.isFinite(cap) && cap > 0;
   let best = null;
   for (const npc of npcs) {
     if (!npc?.root || npc.ragdolled) continue;
@@ -99,6 +101,7 @@ export function pickNpcAlongCameraRay(npcs, camera) {
     const hit = _ray.ray.intersectBox(_box, _hitPoint);
     if (!hit) continue;
     const distance = _ray.ray.origin.distanceTo(_hitPoint);
+    if (hasCap && distance > cap) continue;
     if (!best || distance < best.distance) {
       best = {
         actorId: npc.actorId,
@@ -148,7 +151,9 @@ export async function createNpcPlaySystem({
   isCurrent = () => true,
   physics = null,
   onBodyHit = null,
+  skipEnemyPrefabs = true,
 } = {}) {
+  const { resolveEnemyPrefab } = await import('./enemyPrefabPlay.js');
   /** @type {Map<string, {
    *   actorId: string,
    *   root: THREE.Object3D,
@@ -169,10 +174,17 @@ export async function createNpcPlaySystem({
   let disposed = false;
   let resetToken = 0;
 
-  const actors = (world?.actors || []).filter((a) => {
-    const c = a.getComponent?.('NpcCharacter');
-    return c && c.enabled !== false && c.characterId;
-  });
+  const getPrefab = (id) => assetResolver?.getPrefabDefinition?.(id) || null;
+  const actors = [];
+  for (const actor of world?.actors || []) {
+    const c = actor.getComponent?.('NpcCharacter');
+    if (!c || c.enabled === false || !c.characterId) continue;
+    if (skipEnemyPrefabs && actor.prefab?.prefabId) {
+      const enemyDef = await resolveEnemyPrefab(actor.prefab.prefabId, getPrefab);
+      if (enemyDef) continue;
+    }
+    actors.push(actor);
+  }
 
   /**
    * Tear down limp + replace skinned mesh with a fresh clone (bind pose) and restart clip.

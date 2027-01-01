@@ -64,6 +64,8 @@ export function createPlayController({
   controllerOwnsPlay = false,
   aspect = 1,
   getGamepads = null,
+  input = null,
+  showBody = null,
 }) {
   const settings = resolvePlaySettings(world, spawnComp, characterDoc, {
     preferController: controllerOwnsPlay,
@@ -94,9 +96,10 @@ export function createPlayController({
   const collisionShapes = listCollisionShapes(hierarchy);
   const primary = primaryCollisionCapsule(hierarchy);
 
-  const showBody = settings.controller === 'thirdPerson'
-    || settings.controller === 'isometric';
-  if (showBody) {
+  const bodyVisible = showBody == null
+    ? (settings.controller === 'thirdPerson' || settings.controller === 'isometric')
+    : Boolean(showBody);
+  if (bodyVisible) {
     // Wireframe series matches authored Play collision (default: capsule).
     pawn.setBodyCollisionWireframes(hierarchy, true);
   }
@@ -116,6 +119,7 @@ export function createPlayController({
     mouseSensitivity: lookSens,
     invertY: settings.invertY,
     getGamepads,
+    input,
   };
 
   let player;

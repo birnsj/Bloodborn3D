@@ -11,7 +11,7 @@ import { AnimationScrubber } from './AnimationScrubber.jsx';
  * (marks / Match ends / Speed / Reverse / Strip root),
  * Okay / Stop commit for In–Out, scrubber marks, and loop-seam score.
  * Duplicate / Save As / Rename sit on the Motion Shop inspector action bar.
- * No keyframe / track timeline yet.
+ * Weapon clips can record, replace, and delete keys at the playhead.
  */
 export function AnimationEditorPanel({
   clip = null,
@@ -37,6 +37,12 @@ export function AnimationEditorPanel({
   onSpeed = null,
   onReverse = null,
   onStripRoot = null,
+  keyTimes = null,
+  canEditKeys = false,
+  hasKeyAtPlayhead = false,
+  onRecordKey = null,
+  onDeleteKey = null,
+  onDurationChange = null,
 }) {
   const hasClip = Boolean(clip?.id);
   const dur = Math.max(0, Number(duration) || Number(clip?.duration) || 0);
@@ -173,11 +179,53 @@ export function AnimationEditorPanel({
               onSeek={onSeek}
               onTrimInChange={onSetTrimIn}
               onTrimOutChange={onSetTrimOut}
+              keyTimes={keyTimes}
             />
           </div>
 
           <div className="bb-animation-editor__tools" aria-label="Clip edit tools">
             <div className="bb-animation-editor__tools-main">
+              {canEditKeys && (
+                <div
+                  className="bb-animation-editor__tools-group"
+                  role="toolbar"
+                  aria-label="Weapon keys"
+                >
+                  <button
+                    type="button"
+                    className="bb-btn bb-btn--small"
+                    disabled={busy}
+                    onClick={() => onRecordKey?.()}
+                    {...helpProps('animation.recordKey')}
+                  >
+                    {hasKeyAtPlayhead ? 'Replace key' : 'Record key'}
+                  </button>
+                  <button
+                    type="button"
+                    className="bb-btn bb-btn--small"
+                    disabled={busy || !hasKeyAtPlayhead}
+                    onClick={() => onDeleteKey?.()}
+                    {...helpProps('animation.deleteKey')}
+                  >
+                    Delete key
+                  </button>
+                  <label
+                    className="bb-animation-editor__blend"
+                    {...helpProps('animation.clipDuration')}
+                  >
+                    <span className="bb-muted">Duration (s)</span>
+                    <ScrubNumberInput
+                      className="bb-input bb-animation-editor__blend-input"
+                      min={0}
+                      step={0.01}
+                      value={dur}
+                      disabled={busy || !hasClip}
+                      aria-label="Clip duration"
+                      onChange={(v) => onDurationChange?.(Number(v) || 0)}
+                    />
+                  </label>
+                </div>
+              )}
               <div
                 className="bb-animation-editor__tools-group"
                 role="toolbar"

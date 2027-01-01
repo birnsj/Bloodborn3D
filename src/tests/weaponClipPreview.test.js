@@ -6,7 +6,8 @@ import { assetsFixtureDir, projectRootDir } from './helpers/fixturePaths.js';
 import { normalizePrefabDefinition } from '../prefabs/PrefabDefinition.js';
 import { resolvePrefabInstance } from '../prefabs/prefabInstance.js';
 import { findWeaponDefinitionForClip } from '../prefabs/weaponClipLookup.js';
-import { animationDocToThreeClip } from '../runtime/animation/clipThreeBridge.js';
+import { createWeaponRestClipTracks } from '../animation/weaponClipKeys.js';
+import { animationDocToThreeClip, seekClipAction } from '../editor/animation/clipThreeBridge.js';
 import {
   createEquippedWeaponActorVisuals,
   WEAPON_ANIM_ROOT_NAME,
@@ -61,5 +62,45 @@ describe('Motion Shop weapon clip preview', () => {
     expect(slide.position.z).not.toBeCloseTo(restZ, 5);
     expect(animRoot.position.y).toBeGreaterThan(0);
     visuals.dispose();
+  });
+
+  it('seeks a paused looping weapon clip to the playhead, including clip end', async () => {
+    const weapon = readPrefab('Engine Content/Prefabs/Weapons/prefab_weapon.json');
+    const blockout = readPrefab('Project Content/Prefabs/prefab_weapon_pistol_blockout.json');
+    const definition = resolvePrefabInstance(blockout, weapon).definition;
+    const root = new THREE.Group();
+    const animRoot = new THREE.Group();
+    animRoot.name = WEAPON_ANIM_ROOT_NAME;
+    root.add(animRoot);
+    const visuals = createEquippedWeaponActorVisuals({ firstPersonLayer: false });
+    animRoot.add(visuals.root);
+    await visuals.sync({ definition });
+
+    const doc = JSON.parse(readFileSync(path.join(PUBLIC, 'animations', 'anim_blockout_pistol_fire.json'), 'utf8'));
+    const clip = animationDocToThreeClip(doc);
+    const mixer = new THREE.AnimationMixer(root);
+    const action = mixer.clipAction(clip);
+    action.setLoop(THREE.LoopRepeat, Infinity);
+    action.play();
+    action.paused = true;
+    const slide = root.getObjectByName('tpl_blockout_slide');
+    seekClipAction(mixer, action, 0);
+    const restZ = slide.position.z;
+    seekClipAction(mixer, action, 0.04);
+    expect(action.paused).toBe(true);
+    expect(action.time).toBeCloseTo(0.04);
+    expect(slide.position.z).not.toBeCloseTo(restZ, 5);
+    seekClipAction(mixer, action, doc.duration);
+    expect(action.time).toBeCloseTo(doc.duration);
+    visuals.dispose();
+  });
+
+  it('builds rest tracks whose slide Z matches the Blockout prefab rest pose', () => {
+    const weapon = readPrefab('Engine Content/Prefabs/Weapons/prefab_weapon.json');
+    const blockout = readPrefab('Project Content/Prefabs/prefab_weapon_pistol_blockout.json');
+    const definition = resolvePrefabInstance(blockout, weapon).definition;
+    const tracks = createWeaponRestClipTracks(definition);
+    const slide = tracks.find((t) => t.path === 'tpl_blockout_slide.position');
+    expect(slide.values[2]).toBeCloseTo(-0.07);
   });
 });

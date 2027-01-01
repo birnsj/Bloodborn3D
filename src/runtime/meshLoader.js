@@ -11,6 +11,7 @@ import {
   markSharedSubtree,
 } from './gpuResources.js';
 import { configureGltfLoaderCompression } from './gltfCompression.js';
+import { captureSkeletonRest } from './play/characterPrefabSkeletonFollow.js';
 
 const gltfLoader = new GLTFLoader();
 const meshCache = createRetryableCache();
@@ -112,6 +113,8 @@ function cloneCachedMeshRoot(scene) {
       }
     }
   });
+  // Rest poses must be captured before Play or preview animation moves the bones.
+  if (hasSkinned) captureSkeletonRest(clone);
   return clone;
 }
 

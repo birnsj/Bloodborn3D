@@ -87,7 +87,17 @@ export async function allowCloseAssetEditor(id) {
  * @returns {Promise<boolean>} true when the editor may change asset
  */
 export async function allowAssetChange(id) {
-  const guard = guards.get(id);
+  return allowGuardedAssetChange(guards.get(id));
+}
+
+/**
+ * Same prompt as `allowAssetChange`, for a draft that is not the editor's close guard.
+ * Avatars uses this so Character switching asks only about the Prefab, and Controller
+ * switching asks only about the Controller.
+ * @param {AssetCloseGuard|null|undefined} guard
+ * @returns {Promise<boolean>}
+ */
+export async function allowGuardedAssetChange(guard) {
   if (!guard || !dirtyNow(guard)) return true;
   const result = await resolveDirty(guard, { switching: true });
   if (result === 'discard') guard.discard?.();

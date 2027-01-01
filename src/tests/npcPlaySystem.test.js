@@ -49,6 +49,26 @@ describe('npcPlaySystem helpers', () => {
     )).toBeNull();
   });
 
+  it('pickNpcAlongCameraRay ignores a hit beyond the shot range', () => {
+    const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 100);
+    camera.position.set(0, 1, 5);
+    camera.lookAt(0, 1, 0);
+    camera.updateMatrixWorld(true);
+    const near = new THREE.Mesh(new THREE.BoxGeometry(1, 2, 1));
+    near.position.set(0, 1, 2);
+    near.updateMatrixWorld(true);
+    expect(pickNpcAlongCameraRay(
+      [{ actorId: 'near', root: near, ragdolled: false }],
+      camera,
+      1,
+    )).toBeNull();
+    expect(pickNpcAlongCameraRay(
+      [{ actorId: 'near', root: near, ragdolled: false }],
+      camera,
+      20,
+    )?.actorId).toBe('near');
+  });
+
   it('seatNpcMeshFeetOnOrigin puts feet on the origin', () => {
     // Tiny mesh so height ratio forces a rescale to targetHeightM.
     const root = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.4, 0.2));

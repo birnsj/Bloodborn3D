@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 2,
+  "id": "prefab_enemy",
+  "name": "Enemy",
+  "type": "prefab",
+  "parentId": null,
+  "overrides": {},
+  "rootTemplateIds": [
+    "tpl_342707ac-e96c-4f94-b0e1-e3af899a8100"
+  ],
+  "actors": [
+    {
+      "id": "tpl_342707ac-e96c-4f94-b0e1-e3af899a8100",
+      "name": "NPC Front",
+      "transform": {
+        "position": {
+          "x": 0,
+          "y": 20,
+          "z": -180
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "npc"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_rtr_npc1",
+          "type": "NpcCharacter",
+          "enabled": true,
+          "characterId": "",
+          "animationId": "",
+          "loop": true,
+          "materialId": "mat_enemy_flesh"
+        }
+      ]
+    }
+  ],
+  "nestedPrefabIds": [],
+  "createdAt": 1766865600000,
+  "updatedAt": 1766865600000,
+  "health": {
+    "enabled": true,
+    "health": 100,
+    "invulnerable": false,
+    "regenerationEnabled": false,
+    "regenerationRate": 1,
+    "regenerationDelay": 5
+  },
+  "enemy": {
+    "controllerAssetId": "controller_thirdPerson",
+    "characterId": "",
+    "startingWeaponPrefabId": "",
+    "weaponAttach": {
+      "position": { "x": 0, "y": 0, "z": 0 },
+      "rotation": { "x": 0, "y": 0, "z": 0 },
+      "scale": { "x": 1, "y": 1, "z": 1 }
+    }
+  }
+}

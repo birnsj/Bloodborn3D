@@ -72,6 +72,7 @@ export function usePrefabAssets({
           ...normalized,
           health: normalized.health ?? null,
           player: normalized.player ?? null,
+          enemy: normalized.enemy ?? null,
         },
       );
     } else {

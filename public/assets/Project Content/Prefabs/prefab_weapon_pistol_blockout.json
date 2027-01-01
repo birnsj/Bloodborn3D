@@ -6,6 +6,8 @@
   "parentId": "prefab_weapon",
   "overrides": {
     "weapon.damage": 25,
+    "weapon.range": 2000,
+    "weapon.fireRate": 2,
     "weapon.fireAnimationId": "anim_blockout_pistol_fire",
     "weapon.equipAnimationId": "anim_blockout_pistol_equip",
     "weapon.reloadAnimationId": "anim_blockout_pistol_reload",

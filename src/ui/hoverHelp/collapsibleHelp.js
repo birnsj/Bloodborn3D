@@ -218,6 +218,10 @@ export const COLLAPSIBLE_HELP = {
     title: 'Player',
     body: 'Controller, character, starting weapon, and weapon attachment for this player prefab.',
   },
+  'prefabEditor.enemy': {
+    title: 'Enemy',
+    body: 'Controller, character, starting weapon, and weapon attachment for this enemy prefab.',
+  },
   'prefabEditor.socket': {
     title: 'Socket',
     body: 'Location, rotation, and scale of the selected prefab socket.',

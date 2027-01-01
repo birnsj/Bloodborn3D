@@ -26,3 +26,10 @@ export async function findWeaponForClip(clipId, registry, getPrefabDefinition) {
   const defs = await loadResolvedWeaponDefinitions(registry, getPrefabDefinition);
   return findWeaponDefinitionForClip(clipId, defs);
 }
+
+export async function loadResolvedWeaponDefinition(prefabId, registry, getPrefabDefinition) {
+  const id = String(prefabId || '').trim();
+  if (!id) return null;
+  const defs = await loadResolvedWeaponDefinitions(registry, getPrefabDefinition);
+  return defs.find((def) => def.id === id) || null;
+}

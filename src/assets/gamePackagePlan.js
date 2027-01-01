@@ -7,6 +7,7 @@
  *
  * What is included, and why every file carries a reason:
  *  - entry levels (explicit `--entry`, else the Game Settings Starting Map)
+ *  - Game Settings (copied; `--entry` packaging retargets the packaged Starting Map to that entry)
  *  - the hard-reference closure of those levels (materials, textures, meshes, prefabs, characters,
  *    animations, skyboxes, particles, lensflares, audio ...). Soft references (provenance) are not shipped.
  *  - explicit includes, for content a level spawns or loads without a static reference
@@ -136,14 +137,8 @@ export function planGamePackage({
     }
     addRoot(level.id, explicitEntries ? `entry level (--entry ${ref})` : 'entry level (Game Settings Starting Map)');
   }
-  if (explicitEntries && startingMap && !findLevel(startingMap)?.id) {
-    warnings.push(`Starting Map "${startingMap}" does not exist; a player started without ?level= would fail.`);
-  } else if (explicitEntries && startingMap) {
-    const sm = findLevel(startingMap);
-    if (sm && !roots.has(sm.id)) {
-      warnings.push(`Starting Map "${startingMap}" is not packaged (not in --entry); a player started without ?level= will not find it. Add --entry ${startingMap.replace(/\.json$/, '')} to ship it.`);
-    }
-  }
+  // Packaged game-settings.json retargets Starting Map to the first --entry, so "/" boots
+  // that level. Project Game Settings stay untouched.
 
   for (const raw of includes) {
     const ref = String(raw || '').trim();

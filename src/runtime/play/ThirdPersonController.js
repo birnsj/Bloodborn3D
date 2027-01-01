@@ -34,6 +34,7 @@ export class ThirdPersonController {
     invertY = false,
     getGamepads = null,
     thirdPerson = {},
+    input = null,
   }) {
     this.pawn = pawn;
     this.physics = physics;
@@ -49,7 +50,7 @@ export class ThirdPersonController {
       collision: true,
       ...thirdPerson,
     };
-    this.input = new PlayInput({ canvas, mouseSensitivity, invertY, getGamepads });
+    this.input = input || new PlayInput({ canvas, mouseSensitivity, invertY, getGamepads });
     this.yaw = 0;
     this.pitch = THREE.MathUtils.degToRad(-12);
     this.enabled = false;

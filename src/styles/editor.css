@@ -13224,6 +13224,12 @@ body.bb-dock-drag-through .dv-resize-container {
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45);
 }
 
+.bb-animation-editor__scrub-tick.is-key {
+  background: #d7c27a;
+  width: 3px;
+  margin-left: -1.5px;
+}
+
 .bb-animation-editor__scrub-tick.is-draggable {
   pointer-events: auto;
   cursor: ew-resize;
@@ -13439,9 +13445,30 @@ body.bb-dock-drag-through .dv-resize-container {
   border-bottom: 1px solid var(--bb-border);
 }
 
+.bb-weapon-preview-hierarchy__title,
+.bb-weapon-preview-hierarchy__row {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  width: 100%;
+  margin: 0;
+  padding: 1px 4px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
 .bb-weapon-preview-hierarchy__title {
   font-weight: 600;
   margin-bottom: 4px;
+}
+
+.bb-weapon-preview-hierarchy__title.is-selected,
+.bb-weapon-preview-hierarchy__row.is-selected {
+  background: var(--bb-accent-soft, rgba(106, 162, 255, 0.18));
 }
 
 .bb-weapon-preview-hierarchy__list {
@@ -13453,8 +13480,9 @@ body.bb-dock-drag-through .dv-resize-container {
 .bb-weapon-preview-hierarchy__list li,
 .bb-weapon-preview-hierarchy__socket {
   display: flex;
-  gap: 8px;
-  align-items: baseline;
+  flex-direction: column;
+  gap: 2px;
+  align-items: stretch;
 }
 
 .bb-weapon-preview-hierarchy__socket {

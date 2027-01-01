@@ -4,7 +4,8 @@
  *
  *   npm run build && npm run package:game -- --out dist-game
  *   npm run package:game -- --dry-run                     report only, writes nothing
- *   npm run package:game -- --entry ragdoll-test-room     explicit entry level(s); default: Game Settings Starting Map
+ *   npm run package:game -- --entry ragdoll-test-room     explicit entry level(s); packaged Starting Map becomes that entry
+ *                                                        default packaging (no --entry) keeps Game Settings Starting Map
  *   npm run package:game -- --include <assetId|level>     content loaded without a static reference (repeatable)
  *   npm run package:game -- --include-folder "Project Content/Particles"   whole registry folder (repeatable)
  *   options: --out <dir> (default dist-game, must be inside the repo, not a source dir)  --dist <dir> (default dist)

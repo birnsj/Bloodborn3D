@@ -26,6 +26,7 @@ import {
 import { isSkeletalMeshAsset } from './skeletalMeshAssets.js';
 import { CharactersMeshAssetPanel } from './CharactersMeshAssetPanel.jsx';
 import { CharacterPrefabNodeInspector } from './CharacterPrefabNodeInspector.jsx';
+import { avatarsPrefabActive } from './useAvatarsActiveDocument.js';
 import { AssetSelect } from '../assets/AssetSelect.jsx';
 import { AiAuthoringPanel } from '../aiAuthoring/AiAuthoringPanel.jsx';
 import { SAVE_AS_LABEL } from '../saveAs.js';
@@ -115,6 +116,7 @@ export function CharactersInspectorPanel({
   prefabSelectedSocketId = null,
   prefabMeshes = [],
   prefabBoneNames = [],
+  getMeshUrl = null,
   onChangePrefabSocket = null,
   onChangePlay,
   onChangeControllerPlay,
@@ -128,11 +130,24 @@ export function CharactersInspectorPanel({
   onUndoPrefab = null,
   onRedoPrefab = null,
   onRevertPrefab = null,
+  onSaveController = null,
+  controllerDirty = false,
+  canUndoController = false,
+  canRedoController = false,
+  onUndoController = null,
+  onRedoController = null,
+  onRevertController = null,
+  activeDocument = 'prefab',
+  onActivatePrefab = null,
+  onActivateController = null,
+  onChangeCollision,
+  onCommitCollision = null,
+  onCollisionGestureStart = null,
+  onCollisionGestureCancel = null,
   onApplyAiAuthoring = null,
   onDeleteCharacter,
   onRenameController,
   collisionShape = null,
-  onChangeCollision,
   onOpenMetrics,
   onFindReferences = null,
   ragdoll = null,
@@ -271,20 +286,25 @@ export function CharactersInspectorPanel({
     ]);
   };
 
+  const prefabActive = avatarsPrefabActive(character, activeDocument);
+  const saveLabel = prefabActive ? 'Save Prefab' : 'Save Controller';
+  const draftDirty = prefabActive ? prefabDirty : controllerDirty;
+  const canUndoDraft = prefabActive ? canUndoPrefab : canUndoController;
+  const canRedoDraft = prefabActive ? canRedoPrefab : canRedoController;
   const characterActions = (
     <EditorActionBar
       label="Avatars actions"
       groups={[
         {
-          label: 'Character draft',
+          label: prefabActive ? 'Character draft' : 'Controller draft',
           actions: [
             {
-              label: 'Save Prefab',
-              title: 'Save Prefab',
+              label: saveLabel,
+              title: saveLabel,
               primary: true,
               large: true,
-              disabled: busy || !character || !prefabDirty,
-              onClick: () => { void onSavePrefab?.(); },
+              disabled: busy || !draftDirty || (!prefabActive && !controller),
+              onClick: () => { void (prefabActive ? onSavePrefab?.() : onSaveController?.()); },
               icon: <IconSave width={20} height={20} />,
             },
             {
@@ -297,21 +317,21 @@ export function CharactersInspectorPanel({
             {
               label: 'Undo',
               large: true,
-              disabled: busy || !character || !canUndoPrefab,
-              onClick: () => onUndoPrefab?.(),
+              disabled: busy || !canUndoDraft,
+              onClick: () => { if (prefabActive) onUndoPrefab?.(); else onUndoController?.(); },
               icon: <IconUndo width={20} height={20} />,
             },
             {
               label: 'Redo',
               large: true,
-              disabled: busy || !character || !canRedoPrefab,
-              onClick: () => onRedoPrefab?.(),
+              disabled: busy || !canRedoDraft,
+              onClick: () => { if (prefabActive) onRedoPrefab?.(); else onRedoController?.(); },
               icon: <IconRedo width={20} height={20} />,
             },
             {
               label: 'Cancel',
-              disabled: busy || !character || !prefabDirty,
-              onClick: () => { void onRevertPrefab?.(); },
+              disabled: busy || !draftDirty,
+              onClick: () => { void (prefabActive ? onRevertPrefab?.() : onRevertController?.()); },
               icon: <IconCancel />,
             },
           ],
@@ -404,6 +424,10 @@ export function CharactersInspectorPanel({
               shape={collisionShape}
               disabled={busy}
               onChange={onChangeCollision}
+              onCommit={onCommitCollision}
+              onGestureStart={onCollisionGestureStart}
+              onCancel={onCollisionGestureCancel}
+              onActivate={onActivateController}
             />
           </Collapsible>
 
@@ -537,17 +561,24 @@ export function CharactersInspectorPanel({
 
         {(prefabSelectedSocketId || prefabSelectedActorIds?.[0]) ? (
           <Collapsible title="Prefab node" storageKey="characters.prefabNode" defaultOpen>
-            <CharacterPrefabNodeInspector
-              session={prefabSession}
-              world={prefabWorld}
-              selectedActorIds={prefabSelectedActorIds}
-              sockets={prefabSockets}
-              selectedSocketId={prefabSelectedSocketId}
-              meshes={prefabMeshes}
-              boneNames={prefabBoneNames}
-              disabled={busy}
-              onChangeSocket={onChangePrefabSocket}
-            />
+            <div
+              onFocusCapture={() => onActivatePrefab?.()}
+              onPointerDown={() => onActivatePrefab?.()}
+            >
+              <CharacterPrefabNodeInspector
+                session={prefabSession}
+                world={prefabWorld}
+                selectedActorIds={prefabSelectedActorIds}
+                sockets={prefabSockets}
+                selectedSocketId={prefabSelectedSocketId}
+                meshes={prefabMeshes}
+                boneNames={prefabBoneNames}
+                bodyMeshAssetId={character?.meshAssetId || null}
+                getMeshUrl={getMeshUrl}
+                disabled={busy}
+                onChangeSocket={onChangePrefabSocket}
+              />
+            </div>
           </Collapsible>
         ) : null}
 
@@ -670,11 +701,15 @@ export function CharactersInspectorPanel({
         </Collapsible>
 
         <Collapsible title="Collision" storageKey="characters.collision" defaultOpen>
-          <CollisionShapeFields
-            shape={collisionShape}
-            disabled={busy}
-            onChange={onChangeCollision}
-          />
+            <CollisionShapeFields
+              shape={collisionShape}
+              disabled={busy}
+              onChange={onChangeCollision}
+              onCommit={onCommitCollision}
+              onGestureStart={onCollisionGestureStart}
+              onCancel={onCollisionGestureCancel}
+              onActivate={onActivateController}
+            />
         </Collapsible>
 
         <Collapsible title="Settings" storageKey="characters.settings" defaultOpen={false}>

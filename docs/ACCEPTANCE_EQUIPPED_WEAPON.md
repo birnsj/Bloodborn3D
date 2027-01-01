@@ -34,13 +34,17 @@ After the world and post-processing draw, Play, `player.html`, and the Prefab Ed
 
 The overlay is one extra scene draw of the weapon meshes. It does not allocate a render target and is not gated by quality presets, because skipping it would restore wall clipping. World post-processing (bloom, SSAO, SSR) stays on the level. Fog and atmosphere are not reapplied on top of the weapon. Planar reflectors and shadow maps do not include the viewmodel.
 
-Third-person and isometric Play do not draw the weapon yet.
+Third-person and isometric Play do not draw the Player weapon yet. The same hold / Grip / Muzzle graph can attach in world space to a Character Prefab socket; Enemy Play uses that path on the RightHand socket.
+
+Weapon `fireRate` is shots per second. Default 0 keeps unlimited Player click-to-fire. A value above 0 spaces shots with a per-instance cooldown shared by Player and Enemy. When `fireRate` is 0, Enemy AI waits 0.5 seconds between shots.
+
+Weapon `range` is editor units. Player and Enemy both convert it with `toMeters` before the meter-space hitscan. Default 200 is 2 m. Blockout Pistol range is 2000 (20 m) and fireRate is 2.
 
 ## Test content
 
 Project Content ships:
 
-- Blockout Pistol (`prefab_weapon_pistol_blockout`), a Weapon child with Pistol damage 25, Fire clip `anim_blockout_pistol_fire`, Equip clip `anim_blockout_pistol_equip`, Reload clip `anim_blockout_pistol_reload`, Holster clip `anim_blockout_pistol_holster`, Idle clip `anim_blockout_pistol_idle`, Walk clip `anim_blockout_pistol_walk`, Grip / Muzzle / Mag / Aim sockets, and a PrimitiveMesh blockout with front and two-post rear sights
+- Blockout Pistol (`prefab_weapon_pistol_blockout`), a Weapon child with Pistol damage 25, range 2000, fireRate 2, Fire clip `anim_blockout_pistol_fire`, Equip clip `anim_blockout_pistol_equip`, Reload clip `anim_blockout_pistol_reload`, Holster clip `anim_blockout_pistol_holster`, Idle clip `anim_blockout_pistol_idle`, Walk clip `anim_blockout_pistol_walk`, Grip / Muzzle / Mag / Aim sockets, and a PrimitiveMesh blockout with front and two-post rear sights
 - Weapon Test Player (`prefab_player_weapon_test`), a Player child that starts with that weapon and a visible first-person attach pose
 
 `combat-test-room` assigns Weapon Test Player on PlayerSpawn.
@@ -79,4 +83,4 @@ Manual 2026-12-30 muzzle flash on `combat-test-room`: in `player.html` a shot sh
 
 ## Out of this slice
 
-Ammo consumption, arms, Motion Shop character-plus-gun preview, sprint, crouch, gamepad aiming, and third-person weapon rendering.
+Ammo consumption, arms, Motion Shop character-plus-gun preview, sprint, crouch, gamepad aiming, and third-person Player weapon rendering.

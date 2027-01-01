@@ -1,6 +1,7 @@
 import { ASSET_FOLDERS } from '../data/sampleAssets.js';
 import { ASSET_KINDS, findAsset, folderForKind, normalizeRegistry } from './AssetRegistry.js';
-import { publicAssetUrl } from '../io/assetFileApi.js';
+import { publicAssetUrl } from './publicAssetUrl.js';
+
 import { resolvePrefabPreviewPath } from '../prefabs/prefabPreview.js';
 import { isSpriteSheetTexture } from './spriteSheet.js';
 

@@ -10,6 +10,7 @@ Health is a Prefab Editor section. It is not a new gameplay category.
 2. **Enabled** sits inside the section, with one **Health** field. Invulnerable, Regeneration Enabled, Regeneration Rate, and Regeneration Delay stay.
 3. A prefab that never had Health shows Enabled off and Health 0. Turning Enabled off keeps the other values.
 4. A child can override Enabled even when the parent has no Health. Reset restores the parent value.
+5. Enabled, Health, and the other Health fields record one Prefab Editor undo operation per committed edit. Undo restores the previous Health draft. Returning to the saved values clears dirty status.
 
 ## Migration
 
@@ -17,7 +18,7 @@ Old `maximumHealth` / `startingHealth` loads as one Health value taken from Maxi
 
 ## Play
 
-1. Open `combat-test-room` and press Play. Both Enemy instances start standing at Health 100.
+1. Open `combat-test-room` and press Play. Both Enemy instances start at Health 100 and approach the player.
 2. Three Pistol shots leave the hit instance alive at 25. The fourth shot ragdolls that instance. The other instance stays at 100.
 3. **Reset NPCs** restores both.
 4. Disabled Health, and Enabled Health 0, ignore the shot. The NPC stays standing.

@@ -107,6 +107,15 @@ export function findAimSocket(sockets) {
   return findNamedSocket(sockets, 'aim');
 }
 
+/** First socket bound to `boneName`, or named the same when no bone is set. */
+export function findSocketByBone(sockets, boneName) {
+  const want = String(boneName || '').trim();
+  if (!want) return null;
+  const list = Array.isArray(sockets) ? sockets : [];
+  return list.find((socket) => String(socket?.bone || '').trim() === want)
+    || findNamedSocket(list, want.toLowerCase());
+}
+
 export function clonePrefabSockets(sockets) {
   return normalizePrefabSockets(sockets).map((socket) => ({
     ...socket,

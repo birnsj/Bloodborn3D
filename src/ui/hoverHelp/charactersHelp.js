@@ -42,7 +42,7 @@ export const CHARACTERS_HELP = {
   },
   'characters.prefabMeshAsset': {
     title: 'Prefab mesh',
-    body: 'Assigns the mesh on the selected Character Prefab node. Skeletal nodes list skinned meshes. Static nodes list unskinned meshes.',
+    body: 'Assigns the mesh on the selected Character Prefab node. Skeletal nodes list skinned meshes. Static nodes list unskinned meshes. A compatible skeletal extra follows the body animation. An incompatible skeletal extra stays in bind pose and the inspector warns.',
   },
   'characters.prefabSocketBone': {
     title: 'Socket bone',

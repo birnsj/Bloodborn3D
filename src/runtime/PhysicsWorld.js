@@ -33,6 +33,7 @@ export class PhysicsWorld {
     this.playerBody = null;
     this.playerCollider = null;
     this.playerColliders = [];
+    this._pawns = new Map();
     /** Optional asset resolver for StaticMesh bounds (`getMeshBoundsMeters`). */
     this.assetResolver = null;
     this._accumulator = 0;
@@ -64,6 +65,18 @@ export class PhysicsWorld {
       this.world.removeRigidBody(entry.body);
     }
     this._bodies.clear();
+    this._clearPawnBodies();
+  }
+
+  _clearPawnBodies() {
+    if (this.world && this._pawns) {
+      for (const record of this._pawns.values()) {
+        if (record?.body) {
+          try { this.world.removeRigidBody(record.body); } catch { /* already gone */ }
+        }
+      }
+    }
+    this._pawns = new Map();
     this.playerBody = null;
     this.playerCollider = null;
     this.playerColliders = [];
@@ -166,19 +179,24 @@ export class PhysicsWorld {
    * Stair assist probe: a short forward+down cast must hit a ledge within ~0.28 m
    * of the feet. Tall walls fail the down-cast and do not assist.
    */
-  canStairAssist(wishX, wishZ, {
+  canStairAssist(wishX, wishZ, options = {}) {
+    return this.canPawnStairAssist('player', wishX, wishZ, options);
+  }
+
+  canPawnStairAssist(id, wishX, wishZ, {
     forwardDist = 0.35,
     maxStep = 0.28,
   } = {}) {
-    if (!this.world || !this.playerBody || !this.playerCollider || !this._playerCapsule) {
+    const record = this.getPawn?.(id);
+    if (!this.world || !record?.body || !record.collider || !record.capsule) {
       return false;
     }
     const len = Math.hypot(wishX, wishZ);
     if (len < 1e-4) return false;
     const nx = wishX / len;
     const nz = wishZ / len;
-    const t = this.playerBody.translation();
-    const feetY = t.y - this._playerCapsule.height * 0.5;
+    const t = record.body.translation();
+    const feetY = t.y - record.capsule.height * 0.5;
     // Start slightly ahead and above the feet, cast down onto a possible riser.
     const origin = {
       x: t.x + nx * forwardDist,
@@ -192,8 +210,8 @@ export class PhysicsWorld {
       true,
       undefined,
       undefined,
-      this.playerCollider,
-      this.playerBody,
+      record.collider,
+      record.body,
     );
     if (!hit) return false;
     const hitY = origin.y - hit.timeOfImpact;
@@ -272,14 +290,12 @@ export class PhysicsWorld {
     return steps;
   }
 
-  /** Remember the solved player velocity used to draw between fixed steps. */
+  /** Remember the solved pawn velocities used to draw between fixed steps. */
   _capturePlayerRenderVelocity() {
+    this._captureAllPawnRenderVelocities?.();
     if (!this.playerBody) {
       this._playerRenderVelocity = { x: 0, y: 0, z: 0 };
-      return;
     }
-    const v = this.playerBody.linvel();
-    this._playerRenderVelocity = { x: v.x, y: v.y, z: v.z };
   }
 
   /** Free the Rapier world. Safe to call repeatedly or before init(). */
@@ -288,6 +304,7 @@ export class PhysicsWorld {
     // Null first so a throwing free() can never leave a half-dead world behind.
     this.world = null;
     this._bodies.clear();
+    this._pawns = new Map();
     this.playerBody = null;
     this.playerCollider = null;
     this.playerColliders = [];

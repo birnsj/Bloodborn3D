@@ -83,7 +83,7 @@ describe('Play fire and ricochet sounds', () => {
     expect(played).toEqual([PISTOL_FIRE_SOUND_ID]);
 
     played.length = 0;
-    runtime.physics = { castPlayRay: () => ({ distance: 4, actorId: 'wall' }) };
+    runtime.physics = { castPlayRay: () => ({ distance: 1, actorId: 'wall' }) };
     runtime._firePlayShot(camera(), 0.68);
     expect(played).toEqual([PISTOL_FIRE_SOUND_ID, 'ricochet']);
   });

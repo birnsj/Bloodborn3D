@@ -97,15 +97,15 @@ function applyActorPose(object, actor) {
   object.visible = actor.visible !== false;
 }
 
-function stampWeaponVisual(root) {
+function stampWeaponVisual(root, { firstPersonLayer = true } = {}) {
   root?.traverse?.((obj) => {
-    obj.layers.set(FIRST_PERSON_WEAPON_LAYER);
+    if (firstPersonLayer) obj.layers.set(FIRST_PERSON_WEAPON_LAYER);
     if (!obj.isMesh && !obj.isPoints && !obj.isLine && !obj.isSprite) return;
     obj.userData.pickable = false;
     obj.userData.bbEquippedWeaponVisual = true;
-    obj.frustumCulled = false;
+    if (firstPersonLayer) obj.frustumCulled = false;
     obj.raycast = () => {};
-    if (obj.isMesh) {
+    if (obj.isMesh && firstPersonLayer) {
       obj.castShadow = false;
       obj.receiveShadow = false;
     }
@@ -208,7 +208,7 @@ export function createEquippedWeaponActorVisuals({ firstPersonLayer = true } = {
   root.name = 'equipped-weapon-actors';
   let generation = 0;
   const stamp = (node) => {
-    if (firstPersonLayer) stampWeaponVisual(node);
+    stampWeaponVisual(node, { firstPersonLayer });
   };
 
   return {
@@ -323,6 +323,66 @@ export function createEquippedWeaponActorVisuals({ firstPersonLayer = true } = {
   };
 }
 
+function createWeaponHoldRig({ firstPersonLayer }) {
+  const motion = new THREE.Group();
+  motion.name = WEAPON_MOTION_NAME;
+  const hold = new THREE.Group();
+  hold.name = WEAPON_HOLD_NAME;
+  motion.add(hold);
+  const gripRoot = new THREE.Group();
+  gripRoot.name = WEAPON_GRIP_NODE_NAME;
+  hold.add(gripRoot);
+  const animRoot = new THREE.Group();
+  animRoot.name = WEAPON_ANIM_ROOT_NAME;
+  gripRoot.add(animRoot);
+  const visuals = createEquippedWeaponActorVisuals({ firstPersonLayer });
+  animRoot.add(visuals.root);
+  stampWeaponVisual(motion, { firstPersonLayer });
+  const detach = () => {
+    visuals.dispose();
+    if (animRoot.parent) animRoot.parent.remove(animRoot);
+    if (gripRoot.parent) gripRoot.parent.remove(gripRoot);
+    if (hold.parent) hold.parent.remove(hold);
+    if (motion.parent) motion.parent.remove(motion);
+  };
+  return { motion, hold, gripRoot, animRoot, visuals, detach };
+}
+
+async function finishWeaponAttach({
+  parent,
+  definition,
+  weaponAttach,
+  assetResolver,
+  isCurrent,
+  firstPersonLayer,
+}) {
+  if (!parent || !definition?.actors?.length) return null;
+  const rig = createWeaponHoldRig({ firstPersonLayer });
+  applyWeaponAttachPose(rig.hold, weaponAttach);
+  parent.add(rig.motion);
+  try {
+    await rig.visuals.sync({ definition, assetResolver, isCurrent });
+    alignWeaponGripToHold(rig.hold, rig.gripRoot, definition.sockets);
+    stampWeaponVisual(rig.motion, { firstPersonLayer });
+  } catch {
+    rig.detach();
+    return null;
+  }
+  if (!isCurrent()) {
+    rig.detach();
+    return null;
+  }
+  return {
+    hold: rig.hold,
+    motion: rig.motion,
+    gripRoot: rig.gripRoot,
+    animRoot: rig.animRoot,
+    dispose() {
+      rig.detach();
+    },
+  };
+}
+
 /**
  * Parent a weapon hold node to the first-person camera and draw the resolved prefab actors.
  * @returns {Promise<{ hold: THREE.Group, dispose: Function }|null>}
@@ -334,53 +394,34 @@ export async function attachEquippedWeaponVisuals({
   assetResolver = null,
   isCurrent = () => true,
 } = {}) {
-  if (!camera || !definition?.actors?.length) return null;
-  const motion = new THREE.Group();
-  motion.name = WEAPON_MOTION_NAME;
-  stampWeaponVisual(motion);
-  camera.add(motion);
-  const hold = new THREE.Group();
-  hold.name = WEAPON_HOLD_NAME;
-  applyWeaponAttachPose(hold, weaponAttach);
-  stampWeaponVisual(hold);
-  motion.add(hold);
-  const gripRoot = new THREE.Group();
-  gripRoot.name = WEAPON_GRIP_NODE_NAME;
-  hold.add(gripRoot);
-  stampWeaponVisual(gripRoot);
-  const animRoot = new THREE.Group();
-  animRoot.name = WEAPON_ANIM_ROOT_NAME;
-  gripRoot.add(animRoot);
-  stampWeaponVisual(animRoot);
-  const visuals = createEquippedWeaponActorVisuals();
-  animRoot.add(visuals.root);
-  stampWeaponVisual(visuals.root);
-  const detach = () => {
-    visuals.dispose();
-    if (animRoot.parent) animRoot.parent.remove(animRoot);
-    if (gripRoot.parent) gripRoot.parent.remove(gripRoot);
-    if (hold.parent) hold.parent.remove(hold);
-    if (motion.parent) motion.parent.remove(motion);
-  };
-  try {
-    await visuals.sync({ definition, assetResolver, isCurrent });
-    alignWeaponGripToHold(hold, gripRoot, definition.sockets);
-    stampWeaponVisual(motion);
-  } catch {
-    detach();
-    return null;
-  }
-  if (!isCurrent()) {
-    detach();
-    return null;
-  }
-  return {
-    hold,
-    motion,
-    gripRoot,
-    animRoot,
-    dispose() {
-      detach();
-    },
-  };
+  return finishWeaponAttach({
+    parent: camera,
+    definition,
+    weaponAttach,
+    assetResolver,
+    isCurrent,
+    firstPersonLayer: true,
+  });
+}
+
+/**
+ * Parent a weapon hold node to a world object (a Character Prefab socket, later a
+ * third-person Player hand). Same Grip / Muzzle / clip graph as the camera hold,
+ * without the first-person overlay layer.
+ */
+export async function attachWorldWeaponVisuals({
+  parent,
+  definition,
+  weaponAttach = null,
+  assetResolver = null,
+  isCurrent = () => true,
+} = {}) {
+  return finishWeaponAttach({
+    parent,
+    definition,
+    weaponAttach,
+    assetResolver,
+    isCurrent,
+    firstPersonLayer: false,
+  });
 }

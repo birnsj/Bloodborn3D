@@ -2,8 +2,16 @@
  * Play shot: camera ray versus the nearest NPC and the first physics hit.
  * The shot stays hitscan. A closer wall or prop blocks an NPC behind it.
  */
+import { toMeters } from '../../core/units.js';
 
+/** Authored Weapon.range default, in editor units (100 = 1 m). */
 export const PLAY_SHOT_RANGE = 200;
+
+/** Authored Weapon.range is editor units. Player and Enemy both convert here. */
+export function weaponRangeMeters(range) {
+  const eu = Number(range) > 0 ? Number(range) : PLAY_SHOT_RANGE;
+  return toMeters(eu);
+}
 
 /** World-space origin and forward from a Three.js camera matrix. */
 export function cameraShotRay(camera) {

@@ -2,7 +2,10 @@
  * First-person Play reload and draw/holster.
  * R plays the Reload clip. H holsters, then hides the hold; H again draws with Equip.
  * Ammo is not consumed here.
+ * Fire rate uses the shared cooldown: 0 keeps unlimited click-to-fire.
  */
+
+import { createWeaponFireCooldown } from './weaponFireRate.js';
 
 function playingSlot(anim) {
   return typeof anim?.getPlayingSlot === 'function' ? anim.getPlayingSlot() : null;
@@ -15,6 +18,7 @@ function isBusy(anim) {
 export function createEquippedWeaponPlay() {
   let drawn = true;
   let holstering = false;
+  const cooldown = createWeaponFireCooldown();
 
   function holdOf(hold) {
     return hold && typeof hold === 'object' ? hold : null;
@@ -24,14 +28,21 @@ export function createEquippedWeaponPlay() {
     reset() {
       drawn = true;
       holstering = false;
+      cooldown.reset();
     },
     isDrawn() {
       return drawn && !holstering;
     },
     canFire(anim) {
-      if (!drawn || holstering) return false;
+      if (!drawn || holstering || !cooldown.canFire()) return false;
       const slot = playingSlot(anim);
       return slot !== 'reload' && slot !== 'holster';
+    },
+    noteFired(fireRate) {
+      cooldown.noteFired(fireRate);
+    },
+    cooldownRemaining() {
+      return cooldown.remaining();
     },
     canAim(anim) {
       if (!drawn || holstering || anim?.isHolstered?.()) return false;
@@ -62,7 +73,8 @@ export function createEquippedWeaponPlay() {
       anim?.playEquip?.();
       return true;
     },
-    update({ anim = null, hold = null } = {}) {
+    update({ anim = null, hold = null, dt = 0 } = {}) {
+      cooldown.update(dt);
       if (!holstering || isBusy(anim)) return;
       holstering = false;
       drawn = false;

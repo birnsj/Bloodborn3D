@@ -201,4 +201,99 @@ describe('prefab and owned-map inspector chrome', () => {
     expect(player.weaponAttach.position.x).toBe(14);
     expect(buttonByText(container, 'Remove Player')).toBeTruthy();
   });
+
+  it('commits one Weapon, Health, or Player numeric edit on blur', async () => {
+    let weapon = createDefaultWeaponBlock();
+    const weaponCommits = [];
+    function WeaponHarness() {
+      const [draft, setDraft] = useState(weapon);
+      return h(PrefabWeaponPanel, {
+        weapon: draft,
+        onChange: (next) => {
+          weapon = next;
+          setDraft(next);
+        },
+        onGestureStart: () => {},
+        onCommit: (next) => {
+          if (next) {
+            weapon = next;
+            setDraft(next);
+          }
+          weaponCommits.push(weapon.damage);
+        },
+      });
+    }
+    const weaponMount = await mount(h(WeaponHarness));
+    const damage = fieldControl(weaponMount.container, 'Damage', 'input');
+    await act(async () => { damage.focus(); });
+    await setValue(damage, 3);
+    await setValue(damage, 30);
+    expect(weapon.damage).toBe(30);
+    expect(weaponCommits).toEqual([]);
+    await act(async () => { damage.blur(); });
+    expect(weaponCommits).toEqual([30]);
+
+    let health = createDefaultHealthBlock({ health: 100 });
+    const healthCommits = [];
+    function HealthHarness() {
+      const [draft, setDraft] = useState(health);
+      return h(PrefabHealthPanel, {
+        health: draft,
+        onChange: (next) => {
+          health = next;
+          setDraft(next);
+        },
+        onGestureStart: () => {},
+        onCommit: (next) => {
+          if (next) {
+            health = next;
+            setDraft(next);
+          }
+          healthCommits.push(health.health);
+        },
+      });
+    }
+    const healthMount = await mount(h(HealthHarness));
+    const healthInput = fieldControl(healthMount.container, 'Health', 'input');
+    await act(async () => { healthInput.focus(); });
+    await setValue(healthInput, 8);
+    await setValue(healthInput, 80);
+    expect(healthCommits).toEqual([]);
+    await act(async () => { healthInput.blur(); });
+    expect(healthCommits).toEqual([80]);
+
+    let player = createDefaultPlayerBlock();
+    const playerCommits = [];
+    function PlayerHarness() {
+      const [draft, setDraft] = useState(player);
+      return h(PrefabPlayerPanel, {
+        player: draft,
+        controllers: [{ id: 'controller_firstPerson', name: 'First Person', kind: 'controller' }],
+        weapons: [{ id: 'prefab_weapon_pistol', name: 'Pistol', kind: 'prefab' }],
+        onChange: (next) => {
+          player = next;
+          setDraft(next);
+        },
+        onGestureStart: () => {},
+        onCommit: (next) => {
+          if (next) {
+            player = next;
+            setDraft(next);
+          }
+          playerCommits.push(player.weaponAttach.position.x);
+        },
+        onRemove: () => {},
+      });
+    }
+    const playerMount = await mount(h(PlayerHarness));
+    await act(async () => { await Promise.resolve(); });
+    const locationX = axisInputs(playerMount.container, 'Location')[0];
+    await act(async () => { locationX.focus(); });
+    await setValue(locationX, 2);
+    await setValue(locationX, 24);
+    expect(player.weaponAttach.position.x).toBe(24);
+    expect(playerCommits).toEqual([]);
+    await act(async () => { locationX.blur(); });
+    expect(playerCommits).toEqual([24]);
+  });
 });

@@ -24,7 +24,6 @@ import { openEncyclopedia } from '../../ui/hoverHelp/encyclopediaUiStore.js';
 import { ASSET_KINDS, listByKind } from '../../assets/AssetRegistry.js';
 import {
   DEFAULT_CONTROLLER_ASSET_ID,
-  normalizePlayControllerDefinition,
 } from '../../assets/playControllerAssets.js';
 import {
   DEFAULT_CHARACTER_RAGDOLL,
@@ -58,11 +57,15 @@ import { MeshyModelPreview } from '../meshy/MeshyModelPreview.jsx';
 import { PREVIEW_VIEWPORT_STORAGE } from '../preview/previewMultiViewport.js';
 import { PREVIEW_TEST_CLIP_META } from '../meshy/previewTestClips.js';
 import {
+  allowCharactersPrefabChange,
+  bindAvatarsControllerSwitchGuard,
+  bindAvatarsPrefabSwitchGuard,
   getCharactersUiState,
   setCharactersSelection,
   setControllersSelection,
   subscribeCharactersUi,
 } from './charactersUiStore.js';
+import { useControllerDraft } from './useControllerDraft.js';
 import { CameraViewWindow } from './CameraViewWindow.jsx';
 import { CharactersInspectorPanel } from './CharactersInspectorPanel.jsx';
 import { DefaultPawnCylinderPreview } from './DefaultPawnCylinderPreview.jsx';
@@ -80,10 +83,10 @@ import { characterMapDropFromDataTransfer } from './characterMapDrop.js';
 import { useCharacterOwnedMap } from './useCharacterOwnedMap.js';
 import { useDraftUndoHotkey } from '../useDraftUndoHotkey.js';
 import { useAssetCloseGuard } from '../useAssetCloseGuard.js';
-import { allowAssetChange } from '../persistence/assetCloseGuard.js';
 import { OwnedMapHierarchyPanel } from '../ownedMap/OwnedMapHierarchyPanel.jsx';
 import { useOwnedMapHotkeys } from '../ownedMap/useOwnedMapHotkeys.js';
 import { createPrefabSocket } from '../../prefabs/prefabSockets.js';
+import { avatarsPrefabActive, useAvatarsActiveDocument } from './useAvatarsActiveDocument.js';
 
 /**
  * Characters — controllers (default Play pawn) + body/rig library.
@@ -117,10 +120,10 @@ export function CharactersWorkspace() {
     () => getCharactersUiState().selectedControllerId,
     () => DEFAULT_CONTROLLER_ASSET_ID,
   );
+  const { activeDocument, activatePrefab, activateController } = useAvatarsActiveDocument(selectedId);
+  const prefabBarActive = avatarsPrefabActive(selectedId, activeDocument);
   const [prefabSocketId, setPrefabSocketId] = useState(null);
   const [prefabBoneNames, setPrefabBoneNames] = useState([]);
-  const [controllerDoc, setControllerDoc] = useState(null);
-  const [controllerOverride, setControllerOverride] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const [playState, setPlayState] = useState({ key: null, clip: null });
@@ -175,7 +178,6 @@ export function CharactersWorkspace() {
   const [ragdollPresetId, setRagdollPresetId] = useState('builtin:default');
   const [userRagdollPresets, setUserRagdollPresets] = useState([]);
   const ragdollPersistGenRef = useRef(0);
-  const controllerPersistGenRef = useRef(0);
   const [ragdollHitNonce, setRagdollHitNonce] = useState(0);
   const [ragdollHitSettings, setRagdollHitSettings] = useState(null);
   /** Shared between Hierarchy list and the 3D translate gizmo. */
@@ -235,47 +237,73 @@ export function CharactersWorkspace() {
     getPrefabDefinition,
     setStatus,
   });
+  const controllerDraft = useControllerDraft({
+    controllerId: selectedControllerId,
+    getControllerDefinition,
+    saveControllerDefinition,
+    refreshRegistry,
+    registry,
+    alert,
+    setStatus,
+  });
+  const activeController = controllerDraft.draftDoc;
+  const prefabDirty = Boolean(selected && characterMap.dirty);
+  const controllerDirty = Boolean(controllerDraft.dirty);
+  const prefabDirtyRef = useRef(prefabDirty);
+  const controllerDirtyRef = useRef(controllerDirty);
+  const characterMapRef = useRef(characterMap);
+  const controllerDraftRef = useRef(controllerDraft);
+  const selectedRef = useRef(selected);
+  const activeControllerRef = useRef(activeController);
+  useEffect(() => {
+    prefabDirtyRef.current = prefabDirty;
+    controllerDirtyRef.current = controllerDirty;
+    characterMapRef.current = characterMap;
+    controllerDraftRef.current = controllerDraft;
+    selectedRef.current = selected;
+    activeControllerRef.current = activeController;
+  });
+
   useAssetCloseGuard('charactersEditor', {
-    label: selected?.name ? `${selected.name} Prefab` : 'Character Prefab',
-    dirty: Boolean(selected && characterMap.dirty),
+    label: prefabDirty && controllerDirty
+      ? `${selected?.name || 'Character'} Prefab and ${activeController?.name || 'Controller'}`
+      : (prefabDirty
+        ? `${selected?.name || 'Character'} Prefab`
+        : (activeController?.name || 'Controller')),
+    dirty: prefabDirty || controllerDirty,
     save: async () => {
-      const prefab = await characterMap.save();
+      if (prefabDirty) {
+        const prefab = await characterMap.save();
+        if (!prefab) throw new Error('Could not save the character Prefab');
+      }
+      if (controllerDirty) await controllerDraft.save();
+    },
+    discard: () => {
+      if (prefabDirty) characterMap.discard();
+      if (controllerDirty) controllerDraft.discard();
+    },
+  });
+
+  useEffect(() => bindAvatarsPrefabSwitchGuard({
+    get label() {
+      const name = selectedRef.current?.name;
+      return name ? `${name} Prefab` : 'Character Prefab';
+    },
+    isDirty: () => prefabDirtyRef.current,
+    save: async () => {
+      const prefab = await characterMapRef.current.save();
       if (!prefab) throw new Error('Could not save the character Prefab');
       return prefab;
     },
-    discard: () => characterMap.discard(),
-  });
+    discard: () => characterMapRef.current.discard(),
+  }), []);
 
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      const id = selectedControllerId || DEFAULT_CONTROLLER_ASSET_ID;
-      try {
-        const def = await getControllerDefinition?.(id);
-        if (!cancelled) {
-          setControllerDoc(def ? normalizePlayControllerDefinition(def) : null);
-          setControllerOverride(null);
-        }
-      } catch {
-        if (!cancelled) {
-          setControllerDoc(null);
-          setControllerOverride(null);
-        }
-      }
-    })();
-    return () => { cancelled = true; };
-  }, [selectedControllerId, getControllerDefinition, registry]);
-
-  const activeController = useMemo(() => {
-    if (!controllerDoc && !controllerOverride) return null;
-    return normalizePlayControllerDefinition({
-      ...controllerDoc,
-      ...controllerOverride,
-      id: controllerOverride?.id || controllerDoc?.id,
-      pawn: controllerOverride?.pawn || controllerDoc?.pawn,
-      play: controllerOverride?.play || controllerDoc?.play,
-    });
-  }, [controllerDoc, controllerOverride]);
+  useEffect(() => bindAvatarsControllerSwitchGuard({
+    get label() { return activeControllerRef.current?.name || 'Controller'; },
+    isDirty: () => controllerDirtyRef.current,
+    save: () => controllerDraftRef.current.save(),
+    discard: () => controllerDraftRef.current.discard(),
+  }), []);
 
   // Controllers preview always uses the active controller hierarchy. Selecting a
   // Character only swaps the skeletal mesh on the Mesh node (acceptance).
@@ -359,7 +387,7 @@ export function CharactersWorkspace() {
       initialValue: 'Character',
     });
     if (!name) return;
-    if (!(await allowAssetChange('charactersEditor'))) return;
+    if (!(await allowCharactersPrefabChange())) return;
     const meshId = skeletalMeshes[0].id;
     setBusy(true);
     try {
@@ -705,50 +733,17 @@ export function CharactersWorkspace() {
     await patchCharacter({ play });
   };
 
-  const persistController = useCallback((patch) => {
-    const id = selectedControllerId || activeController?.id;
-    if (!id || !saveControllerDefinition) return;
-    const gen = ++controllerPersistGenRef.current;
-    void (async () => {
-      try {
-        const result = await saveControllerDefinition(id, patch);
-        if (gen === controllerPersistGenRef.current && result?.definition) {
-          setControllerDoc(normalizePlayControllerDefinition(result.definition));
-          setControllerOverride(null);
-        }
-        await refreshRegistry?.();
-      } catch (err) {
-        if (gen === controllerPersistGenRef.current) {
-          await alert(`Could not save controller: ${err.message || String(err)}`);
-        }
-      }
-    })();
-  }, [
-    selectedControllerId,
-    activeController?.id,
-    saveControllerDefinition,
-    refreshRegistry,
-    alert,
-  ]);
-
   const onChangeControllerPlay = (partial) => {
     if (!activeController) return;
-    const play = mergeWorldPlay(activeController.play, partial);
-    setControllerOverride((prev) => ({
-      ...(prev || activeController),
-      play,
-    }));
-    persistController({ play });
+    activateController();
+    controllerDraft.commitPatch({ play: mergeWorldPlay(activeController.play, partial) });
   };
 
   const onChangePawn = (pawn) => {
     const next = normalizePlayerPawnHierarchy(pawn);
     if (!activeController) return;
-    setControllerOverride((prev) => ({
-      ...(prev || activeController),
-      pawn: next,
-    }));
-    persistController({ pawn: next });
+    activateController();
+    controllerDraft.commitPatch({ pawn: next });
   };
 
   const onMovePawnNode = (nodeId, position) => {
@@ -758,9 +753,17 @@ export function CharactersWorkspace() {
 
   const onChangeCollision = (partial) => {
     if (!primaryCollision) return;
+    activateController();
     const next = updatePawnNode(activePawn, primaryCollision.id, partial);
-    onChangePawn(next);
+    controllerDraft.previewPatch({ pawn: next });
   };
+
+  const onCollisionGestureStart = () => {
+    activateController();
+    controllerDraft.beginGesture();
+  };
+  const onCommitCollision = () => controllerDraft.commitGesture();
+  const onCollisionGestureCancel = () => controllerDraft.cancelGesture();
 
   const onNewController = async () => {
     const name = await prompt('Controller name', {
@@ -789,7 +792,8 @@ export function CharactersWorkspace() {
     if (!name?.trim() || name.trim() === activeController.name) return;
     setBusy(true);
     try {
-      await saveControllerDefinition(activeController.id, { name: name.trim() });
+      const result = await saveControllerDefinition(activeController.id, { name: name.trim() });
+      controllerDraft.adoptSavedMeta(result?.definition);
       await refreshRegistry?.();
     } catch (err) {
       await alert(err.message || String(err));
@@ -857,13 +861,26 @@ export function CharactersWorkspace() {
     characterMap.commitSockets([...(characterMap.sockets || []), created]);
     characterMap.session.selectActor(null);
     setPrefabSocketId(created.id);
+    activatePrefab();
     return created;
   };
 
   useDraftUndoHotkey({
     rootRef,
-    undo: () => { if (selected && characterMap.canUndo) characterMap.undo(); },
-    redo: () => { if (selected && characterMap.canRedo) characterMap.redo(); },
+    undo: () => {
+      if (prefabBarActive) {
+        if (characterMap.canUndo) characterMap.undo();
+        return;
+      }
+      if (controllerDraft.canUndo) controllerDraft.undo();
+    },
+    redo: () => {
+      if (prefabBarActive) {
+        if (characterMap.canRedo) characterMap.redo();
+        return;
+      }
+      if (controllerDraft.canRedo) controllerDraft.redo();
+    },
   });
   useOwnedMapHotkeys({
     rootRef,
@@ -881,7 +898,11 @@ export function CharactersWorkspace() {
   return (
     <div ref={rootRef} className="bb-workspace bb-characters" {...tutorialProps('workspace.characters')}>
       <aside className="bb-characters__left">
-        <div className="bb-characters__left-pane bb-characters__left-hierarchy" {...tutorialProps('characters.pawn')}>
+        <div
+          className="bb-characters__left-pane bb-characters__left-hierarchy"
+          {...tutorialProps('characters.pawn')}
+          onPointerDown={() => { if (selected) activatePrefab(); }}
+        >
           {error && <p className="bb-muted is-bad bb-characters__left-hierarchy-empty">{error}</p>}
           {selected ? (
             <OwnedMapHierarchyPanel
@@ -895,6 +916,7 @@ export function CharactersWorkspace() {
               sockets={characterMap.sockets}
               selectedSocketId={prefabSocketId}
               onSelectSocket={(id) => {
+                activatePrefab();
                 setPrefabSocketId(id);
                 if (id) characterMap.session.selectActor(null);
               }}
@@ -923,7 +945,10 @@ export function CharactersWorkspace() {
               disabled={busy}
               onChange={onChangePawn}
               selectedId={pawnNodeId}
-              onSelectNode={setPawnNodeId}
+              onSelectNode={(id) => {
+                activateController();
+                setPawnNodeId(id);
+              }}
             />
           )}
         </div>
@@ -996,7 +1021,10 @@ export function CharactersWorkspace() {
               meshUrl={meshPreviewUrl}
               multiViewportStorageKey={PREVIEW_VIEWPORT_STORAGE.characters}
               selectedNodeId={pawnNodeId}
-              onSelectNode={setPawnNodeId}
+              onSelectNode={(id) => {
+                activateController();
+                setPawnNodeId(id);
+              }}
               onMoveNode={busy || ragdollActive ? null : onMovePawnNode}
               disabled={busy || ragdollActive}
               showScaleMarks={measuringRig.show}
@@ -1052,7 +1080,10 @@ export function CharactersWorkspace() {
 
       <CharactersInspectorPanel
         character={selected}
-        controller={selected ? null : activeController}
+        controller={activeController}
+        activeDocument={activeDocument}
+        onActivatePrefab={activatePrefab}
+        onActivateController={activateController}
         characterChoices={characterChoices}
         onSelectCharacter={(id) => { setCharactersSelection(id); }}
         onNewCharacter={() => { void onNew(); }}
@@ -1085,8 +1116,10 @@ export function CharactersWorkspace() {
         prefabSelectedSocketId={selected ? prefabSocketId : null}
         prefabMeshes={allMeshes}
         prefabBoneNames={prefabBoneNames}
+        getMeshUrl={assetResolver?.getMeshUrl}
         onChangePrefabSocket={(next) => {
           if (!next?.id) return;
+          activatePrefab();
           characterMap.commitSockets((characterMap.sockets || []).map((socket) => (
             socket.id === next.id ? next : socket
           )));
@@ -1128,6 +1161,20 @@ export function CharactersWorkspace() {
         onRenameController={() => { void onRenameController(); }}
         collisionShape={primaryCollision}
         onChangeCollision={onChangeCollision}
+        onCommitCollision={onCommitCollision}
+        onCollisionGestureStart={onCollisionGestureStart}
+        onCollisionGestureCancel={onCollisionGestureCancel}
+        controllerDirty={controllerDirty}
+        canUndoController={controllerDraft.canUndo}
+        canRedoController={controllerDraft.canRedo}
+        onUndoController={() => controllerDraft.undo()}
+        onRedoController={() => controllerDraft.redo()}
+        onSaveController={() => { void controllerDraft.save(); }}
+        onRevertController={() => {
+          if (!controllerDraft.dirty) return;
+          controllerDraft.discard();
+          setStatus?.(`Reverted ${activeController?.name || 'Controller'}.`);
+        }}
         onOpenMetrics={() => { openEncyclopedia('building-set'); }}
         onFindReferences={selected ? () => { findReferences(selected.id); } : null}
         ragdoll={ragdoll}

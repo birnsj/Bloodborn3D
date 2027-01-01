@@ -307,6 +307,7 @@ describe('architecture boundaries (C2)', () => {
     for (const file of seen) {
       const r = rel(file);
       if (/^(editor|ui|tutorials)\//.test(r)) violations.push(`player reaches ${r}`);
+      if (r === 'io/assetFileApi.js') violations.push('player reaches the editor asset API client');
       const text = fs.readFileSync(file, 'utf8');
       if (/from ['"]react(-dom)?(\/[^'"]*)?['"]/.test(text)) violations.push(`${r} imports React`);
     }

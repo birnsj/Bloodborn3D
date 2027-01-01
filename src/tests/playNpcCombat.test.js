@@ -83,7 +83,7 @@ async function setupCombat({
   runtime.world = world;
   runtime.player = { camera: cameraAtNpc() };
   runtime.physics = { castPlayRay: () => null };
-  runtime._equippedWeapon = { ...defaultPlayWeapon(), damage: weaponDamage, range: 200 };
+  runtime._equippedWeapon = { ...defaultPlayWeapon(), damage: weaponDamage, range: 2000 };
   runtime._equippedWeaponLoad = Promise.resolve(runtime._equippedWeapon);
   runtime._playAudio = { play() {} };
   runtime._hitDecals = { spawn() {} };
@@ -139,6 +139,16 @@ describe('Play NPC weapon Health', () => {
 
     await ctx.runtime._firePlayShot(ctx.camera, 0.91);
     expect(ctx.fires).toHaveLength(1);
+    ctx.playHealth.dispose();
+  });
+
+  it('misses an NPC beyond the converted Weapon range', async () => {
+    const ctx = await setupCombat({ weaponDamage: 40 });
+    ctx.runtime._equippedWeapon.range = 200;
+    await ctx.start;
+    await ctx.runtime._firePlayShot(ctx.camera, 0.68);
+    expect(ctx.playHealth.get(ctx.firstId).currentHealth).toBe(100);
+    expect(ctx.fires).toEqual([]);
     ctx.playHealth.dispose();
   });
 

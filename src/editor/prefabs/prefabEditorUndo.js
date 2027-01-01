@@ -1,8 +1,20 @@
 /**
- * Combined Prefab Editor undo: owned-map HistoryStack plus Player draft edits.
- * Map commands stay on the owned-map session. Player edits (weaponAttach and
- * the rest of the Player block) are snapshots on this stack.
+ * Combined Prefab Editor undo: owned-map HistoryStack plus draft snapshots
+ * for Player, Enemy, Weapon, and Health. Map commands stay on the owned-map session.
  */
+
+function cloneBlock(value) {
+  return value == null ? null : structuredClone(value);
+}
+
+function clearRedo(state) {
+  state.redoOrder.length = 0;
+  state.playerRedo.length = 0;
+  state.enemyRedo.length = 0;
+  state.socketRedo.length = 0;
+  state.weaponRedo.length = 0;
+  state.healthRedo.length = 0;
+}
 
 export function createPrefabEditorUndoState() {
   return {
@@ -10,33 +22,54 @@ export function createPrefabEditorUndoState() {
     redoOrder: [],
     playerUndo: [],
     playerRedo: [],
+    enemyUndo: [],
+    enemyRedo: [],
     socketUndo: [],
     socketRedo: [],
+    weaponUndo: [],
+    weaponRedo: [],
+    healthUndo: [],
+    healthRedo: [],
   };
 }
 
 export function resetPrefabEditorUndo(state) {
   state.undoOrder.length = 0;
-  state.redoOrder.length = 0;
   state.playerUndo.length = 0;
-  state.playerRedo.length = 0;
+  state.enemyUndo.length = 0;
   state.socketUndo.length = 0;
-  state.socketRedo.length = 0;
+  state.weaponUndo.length = 0;
+  state.healthUndo.length = 0;
+  clearRedo(state);
 }
 
 export function notePrefabMapEdit(state) {
   state.undoOrder.push('map');
-  state.redoOrder.length = 0;
-  state.playerRedo.length = 0;
-  state.socketRedo.length = 0;
+  clearRedo(state);
 }
 
 export function notePrefabPlayerEdit(state, before, after) {
-  state.playerUndo.push({ before, after });
+  state.playerUndo.push({ before: cloneBlock(before), after: cloneBlock(after) });
   state.undoOrder.push('player');
-  state.redoOrder.length = 0;
-  state.playerRedo.length = 0;
-  state.socketRedo.length = 0;
+  clearRedo(state);
+}
+
+export function notePrefabEnemyEdit(state, before, after) {
+  state.enemyUndo.push({ before: cloneBlock(before), after: cloneBlock(after) });
+  state.undoOrder.push('enemy');
+  clearRedo(state);
+}
+
+export function notePrefabWeaponEdit(state, before, after) {
+  state.weaponUndo.push({ before: cloneBlock(before), after: cloneBlock(after) });
+  state.undoOrder.push('weapon');
+  clearRedo(state);
+}
+
+export function notePrefabHealthEdit(state, before, after) {
+  state.healthUndo.push({ before: cloneBlock(before), after: cloneBlock(after) });
+  state.undoOrder.push('health');
+  clearRedo(state);
 }
 
 export function notePrefabSocketEdit(state, before, after) {
@@ -45,9 +78,7 @@ export function notePrefabSocketEdit(state, before, after) {
     after: Array.isArray(after) ? after.map((s) => structuredClone(s)) : [],
   });
   state.undoOrder.push('sockets');
-  state.redoOrder.length = 0;
-  state.playerRedo.length = 0;
-  state.socketRedo.length = 0;
+  clearRedo(state);
 }
 
 export function prefabEditorCanUndo(state, mapCanUndo = false) {
@@ -58,18 +89,47 @@ export function prefabEditorCanRedo(state, mapCanRedo = false) {
   return state.redoOrder.length > 0 || Boolean(mapCanRedo);
 }
 
+function undoDraftKind(state, kind, undoKey, redoKey, apply) {
+  const entry = state[undoKey].pop();
+  if (!entry) return null;
+  state[redoKey].push(entry);
+  state.redoOrder.push(kind);
+  apply?.(cloneBlock(entry.before));
+  return kind;
+}
+
+function redoDraftKind(state, kind, undoKey, redoKey, apply) {
+  const entry = state[redoKey].pop();
+  if (!entry) return null;
+  state[undoKey].push(entry);
+  state.undoOrder.push(kind);
+  apply?.(cloneBlock(entry.after));
+  return kind;
+}
+
 /**
- * @returns {'map'|'player'|null}
+ * @returns {'map'|'player'|'sockets'|'weapon'|'health'|null}
  */
-export function undoPrefabEditor(state, { undoMap, setPlayer, setSockets } = {}) {
+export function undoPrefabEditor(state, {
+  undoMap,
+  setPlayer,
+  setEnemy,
+  setSockets,
+  setWeapon,
+  setHealth,
+} = {}) {
   const kind = state.undoOrder.pop() || null;
   if (kind === 'player') {
-    const entry = state.playerUndo.pop();
-    if (!entry) return null;
-    state.playerRedo.push(entry);
-    state.redoOrder.push('player');
-    setPlayer?.(entry.before ? structuredClone(entry.before) : null);
-    return 'player';
+    return undoDraftKind(state, 'player', 'playerUndo', 'playerRedo', setPlayer);
+  }
+  if (kind === 'enemy') {
+    return undoDraftKind(state, 'enemy', 'enemyUndo', 'enemyRedo', setEnemy);
+  }
+  if (kind === 'weapon') {
+    return undoDraftKind(state, 'weapon', 'weaponUndo', 'weaponRedo', setWeapon);
+  }
+  if (kind === 'health') {
+    return undoDraftKind(state, 'health', 'healthUndo', 'healthRedo', setHealth);
   }
   if (kind === 'sockets') {
     const entry = state.socketUndo.pop();
@@ -88,17 +148,28 @@ export function undoPrefabEditor(state, { undoMap, setPlayer, setSockets } = {})
 }
 
 /**
- * @returns {'map'|'player'|null}
+ * @returns {'map'|'player'|'sockets'|'weapon'|'health'|null}
  */
-export function redoPrefabEditor(state, { redoMap, setPlayer, setSockets } = {}) {
+export function redoPrefabEditor(state, {
+  redoMap,
+  setPlayer,
+  setEnemy,
+  setSockets,
+  setWeapon,
+  setHealth,
+} = {}) {
   const kind = state.redoOrder.pop() || null;
   if (kind === 'player') {
-    const entry = state.playerRedo.pop();
-    if (!entry) return null;
-    state.playerUndo.push(entry);
-    state.undoOrder.push('player');
-    setPlayer?.(entry.after ? structuredClone(entry.after) : null);
-    return 'player';
+    return redoDraftKind(state, 'player', 'playerUndo', 'playerRedo', setPlayer);
+  }
+  if (kind === 'enemy') {
+    return redoDraftKind(state, 'enemy', 'enemyUndo', 'enemyRedo', setEnemy);
+  }
+  if (kind === 'weapon') {
+    return redoDraftKind(state, 'weapon', 'weaponUndo', 'weaponRedo', setWeapon);
+  }
+  if (kind === 'health') {
+    return redoDraftKind(state, 'health', 'healthUndo', 'healthRedo', setHealth);
   }
   if (kind === 'sockets') {
     const entry = state.socketRedo.pop();
