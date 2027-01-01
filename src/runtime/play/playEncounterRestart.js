@@ -10,7 +10,8 @@ import {
 
 export function isPlayGameplayFrozen(runtime) {
   return runtime?.mode === 'play'
-    && (runtime._playerDead === true || runtime._restartPending === true);
+    && (runtime._playerDead === true || runtime._restartPending === true
+      || runtime._startHold === true);
 }
 
 export function ensurePlayDeathOverlay(runtime) {

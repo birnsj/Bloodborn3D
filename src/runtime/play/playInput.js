@@ -44,6 +44,8 @@ export class PlayInput {
     this._onAimDown = this._onAimDown.bind(this);
     this._onAimUp = this._onAimUp.bind(this);
     this._onContextMenu = this._onContextMenu.bind(this);
+    this._releaseHeld = this._releaseHeld.bind(this);
+    this._onVisibilityChange = this._onVisibilityChange.bind(this);
   }
 
   /** Drop held keys and queued actions without removing listeners. */
@@ -64,8 +66,10 @@ export class PlayInput {
     if (typeof window !== 'undefined') {
       window.addEventListener('keydown', this._onKeyDown);
       window.addEventListener('keyup', this._onKeyUp);
+      window.addEventListener('blur', this._releaseHeld);
     }
     if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', this._onVisibilityChange);
       document.addEventListener('pointerlockchange', this._onPointerLockChange);
       // Mouse events, unlike pointer events, report a second button pressed while another is held.
       document.addEventListener('mousedown', this._onAimDown, true);
@@ -85,8 +89,10 @@ export class PlayInput {
     if (typeof window !== 'undefined') {
       window.removeEventListener('keydown', this._onKeyDown);
       window.removeEventListener('keyup', this._onKeyUp);
+      window.removeEventListener('blur', this._releaseHeld);
     }
     if (typeof document !== 'undefined') {
+      document.removeEventListener('visibilitychange', this._onVisibilityChange);
       document.removeEventListener('pointerlockchange', this._onPointerLockChange);
       document.removeEventListener('mousedown', this._onAimDown, true);
       document.removeEventListener('mouseup', this._onAimUp, true);
@@ -143,9 +149,21 @@ export class PlayInput {
     if (document.pointerLockElement === this.canvas) {
       document.addEventListener('mousemove', this._onMouseMove);
     } else {
-      this.aimHeld = false;
+      this._releaseHeld();
       document.removeEventListener('mousemove', this._onMouseMove);
     }
+  }
+
+  /** The matching keyup never arrives once the window or mouse capture is gone. */
+  _releaseHeld() {
+    // The gamepad is polled, not event-driven: keep its edge state so a held button does not re-fire.
+    const padJumpHeld = this._gamepadJumpHeld;
+    this.clearHeld();
+    this._gamepadJumpHeld = padJumpHeld;
+  }
+
+  _onVisibilityChange() {
+    if (document.visibilityState === 'hidden') this._releaseHeld();
   }
 
   isAimHeld() {

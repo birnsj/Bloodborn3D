@@ -44,6 +44,8 @@ export function createPlayerBootOverlay(doc = document) {
     startWait = new Promise((resolve) => {
       const finish = (event) => {
         if (event?.type === 'keydown' && event.repeat) return;
+        // The start press is not a game action: keep Space from jumping and R from reloading.
+        event?.stopPropagation?.();
         win.removeEventListener('pointerdown', finish, true);
         win.removeEventListener('keydown', finish, true);
         startWait = null;

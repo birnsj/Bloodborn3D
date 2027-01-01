@@ -42,6 +42,26 @@ import { playerHitVolume } from './enemyWeaponFire.js';
 
 const _look = new THREE.Vector3();
 
+/**
+ * `createPlayerCharacterAnimator` returns `{ animator, diagnostics }`; an enemy keeps only the
+ * animator. Clips are optional, so a failure leaves the static pose instead of aborting the spawn.
+ */
+async function startEnemyAnimator(options) {
+  try {
+    const result = await createPlayerCharacterAnimator(options);
+    if (!result) return null;
+    for (const message of result.diagnostics) console.warn(`[enemy animation] ${message}`);
+    if (result.animator && !options.isCurrent()) {
+      result.animator.dispose();
+      return null;
+    }
+    return result.animator;
+  } catch (err) {
+    console.warn('[enemy animation] could not start', err);
+    return null;
+  }
+}
+
 async function loadDoc(loader, id) {
   if (!id || typeof loader !== 'function') return null;
   try {
@@ -188,7 +208,7 @@ export async function createEnemyPlaySystem({
       const mesh = built.pawn.getCharacterMesh?.();
       if (attached && mesh) {
         keepNpcSkinnedMeshesVisible(mesh);
-        entry.anim = await createPlayerCharacterAnimator({
+        entry.anim = await startEnemyAnimator({
           mesh,
           characterDoc,
           resolveAnimation,
@@ -428,7 +448,7 @@ export async function createEnemyPlaySystem({
           const mesh = enemy.pawn.getCharacterMesh?.();
           if (attached && mesh) {
             keepNpcSkinnedMeshesVisible(mesh);
-            enemy.anim = await createPlayerCharacterAnimator({
+            enemy.anim = await startEnemyAnimator({
               mesh,
               characterDoc: enemy.characterDoc,
               resolveAnimation,

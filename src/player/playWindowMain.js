@@ -83,6 +83,7 @@ async function main() {
       levelData: payload.levelData,
       quality: payload.quality ?? null,
       onProgress: (progress) => bootOverlay.update(progress),
+      holdForStart: true,
     });
     enforceClientSize(targetW, targetH);
     syncFixedFrame(runtime, targetW, targetH);
@@ -93,6 +94,7 @@ async function main() {
     bootOverlay.showStart();
     await bootOverlay.waitForStart();
     runtime.resumePlayAudio();
+    runtime.setStartHold(false);
     bootOverlay.hide();
     show('Click to capture the mouse. Esc releases · close window to stop.');
     canvas.addEventListener('click', () => show(''), { once: true });

@@ -11,6 +11,7 @@
 - `/player.html` with no query loads Starting Map from `/assets/game-settings.json`. Optional `?level=` still overrides.
 - `/player.html` and the Play window show a loading bar and wait until that map’s assets, level, world, meshes, and play actors are ready. A stuck mesh releases the bar after 20 s.
 - After loading, `/player.html` and the Play window show **Ready** and **Click or press a key to start**. That click or key starts a blocked level song. The mouse-capture prompt follows.
+- **2027-01-01:** The game is held while the loading bar and Start screen show: movement, enemies, physics, health and shooting do not advance. The key or click that dismisses the screen is not passed to the game.
 - If the browser already allowed the song during loading, Start still works the same way and the song is already playing.
 - Play In Editor unchanged (current editor map / play-window payload).
 - Create Project seeds unset `game-settings.json`.

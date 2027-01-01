@@ -123,6 +123,7 @@ export class GameRuntime {
     this._playToken = 0;
     this._playerDead = false;
     this._restartPending = false;
+    this._startHold = false;
     /** @type {ReturnType<typeof import('./play/playDeathOverlay.js').createPlayDeathOverlay>|null} */
     this._deathOverlay = null;
     this._onDeathRestartKey = (e) => handleDeathRestartKey(this, e);
@@ -1405,7 +1406,11 @@ export class GameRuntime {
         console.error(err);
       }
     }
-    if (this.mode === 'play' && (this._restartPending || this._playerDead)) {
+    if (this.mode === 'play' && this._startHold) {
+      // Behind a Start screen: draw (so shaders compile) without advancing the game.
+      this.player?.syncCamera?.(dt);
+      this.sceneView.render(this.player?.camera || this.sceneView.camera);
+    } else if (this.mode === 'play' && (this._restartPending || this._playerDead)) {
       updateFrozenPlayFrame(this, dt);
     } else if (this.mode === 'play') {
       this.player?.update(dt);
@@ -1438,6 +1443,12 @@ export class GameRuntime {
 
   startEditLoop() {
     this._startLoop();
+  }
+
+  /** Set before play() by a host with a Start screen; release it when the player starts. */
+  setStartHold(held) {
+    this._startHold = held === true;
+    if (!this._startHold) this.player?.input?.clearHeld?.();
   }
 
   /** True while Player death or a restart freeze blocks gameplay input. */

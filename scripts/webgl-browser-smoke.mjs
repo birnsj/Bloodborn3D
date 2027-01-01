@@ -511,6 +511,8 @@ async function main() {
       await p2.waitFor('!!window.__bbPlayer', { label: 'player runtime', timeoutMs: STEP_TIMEOUT_MS });
       const status = await p2.evaluate(`document.getElementById('status')?.dataset.error`);
       if (status === 'true') throw new Error(`player boot error: ${await p2.evaluate(`document.getElementById('status').textContent`)}`);
+      // Release the Start hold so gameplay frames run, not just held ones.
+      await p2.evaluate(`window.__bbPlayer.setStartHold(false)`);
       await p2.sleep(2500);
       const info = await p2.evaluate(`(() => {
         const rt = window.__bbPlayer;

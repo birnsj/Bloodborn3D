@@ -47,6 +47,7 @@ async function fetchLevelJson(levelName, fetchJson) {
  *   levelData?: object,
  *   fetchJson?: Function,
  *   quality?: string|null,
+ *   holdForStart?: boolean, // keep the game frozen until runtime.setStartHold(false)
  * }} options
  * @returns {Promise<GameRuntime>} a runtime that is already in play mode
  */
@@ -57,6 +58,7 @@ export async function startPlayer({
   fetchJson = defaultFetchJson,
   quality,
   onProgress = null,
+  holdForStart = false,
 } = {}) {
   if (!levelData && (levelName == null || !String(levelName).trim())) {
     throw new Error('startPlayer requires levelName or levelData');
@@ -109,6 +111,7 @@ export async function startPlayer({
   ]);
   report({ assetsReady: true, levelReady: true, worldReady: true, meshesReady: true });
   await nextFrame();
+  runtime.setStartHold(holdForStart);
   await runtime.play();
   await waitForPlayActors(runtime);
   report({

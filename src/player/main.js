@@ -39,6 +39,7 @@ show('');
       canvas,
       levelName,
       onProgress: (progress) => bootOverlay.update(progress),
+      holdForStart: true,
     });
     window.__bbPlayer = runtime; // Handle for debugging and browser acceptance checks.
     window.__bbPlayerLevel = levelName;
@@ -46,6 +47,7 @@ show('');
     bootOverlay.showStart();
     await bootOverlay.waitForStart();
     runtime.resumePlayAudio();
+    runtime.setStartHold(false);
     bootOverlay.hide();
     show('Click to capture the mouse. WASD to move, Space to jump, Esc to release.');
     canvas.addEventListener('click', () => show(''), { once: true });

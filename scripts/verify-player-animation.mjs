@@ -115,6 +115,10 @@ async function runAgainst(origin, label) {
     if (!boot.anim || !boot.anim.clips?.length) throw new Error(`player animator did not start (${JSON.stringify(boot)})`);
     pass(`${label}: boot with mesh + animator`, boot);
 
+    // The player holds the game until Start. Release it without removing the screen: headless
+    // software WebGL stops delivering frames once the bare canvas is composited.
+    await page.evaluate(`window.__bbPlayer.setStartHold(false)`);
+
     // Idle at rest.
     await page.sleep(400);
     const animState = `(() => window.__bbPlayer.getPlayerAnimationDebug?.()?.state ?? window.__bbPlayer._playerAnim?.getDebug?.()?.state ?? null)()`;
