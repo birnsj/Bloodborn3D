@@ -36,7 +36,7 @@ The overlay is one extra scene draw of the weapon meshes. It does not allocate a
 
 Third-person and isometric Play do not draw the Player weapon yet. The same hold / Grip / Muzzle graph can attach in world space to a Character Prefab socket; Enemy Play uses that path on the RightHand socket.
 
-Weapon `fireRate` is shots per second. Default 0 keeps unlimited Player click-to-fire. A value above 0 spaces shots with a per-instance cooldown shared by Player and Enemy. When `fireRate` is 0, Enemy AI waits 0.5 seconds between shots.
+Weapon `fireRate` is shots per second. Default 0 keeps unlimited Player click-to-fire. A value above 0 spaces shots with a per-instance cooldown shared by Player and Enemy. Enemy Fire Interval is an extra AI trigger interval on top of that cooldown.
 
 Weapon `range` is editor units. Player and Enemy both convert it with `toMeters` before the meter-space hitscan. Default 200 is 2 m. Blockout Pistol range is 2000 (20 m) and fireRate is 2.
 

@@ -67,6 +67,7 @@ export class PlayHitQueryMethods {
       undefined,
       this.playerCollider,
       this.playerBody,
+      (collider) => !this.isDroppedWeaponCollider?.(collider),
     );
     if (!hit?.collider) return null;
     const point = hitPointOnRay(origin, dir, hit.timeOfImpact);
@@ -103,7 +104,7 @@ export class PlayHitQueryMethods {
       undefined,
       this.playerCollider || undefined,
       this.playerBody || undefined,
-      (collider) => !this.isPawnCollider?.(collider),
+      (collider) => !this.isPawnCollider?.(collider) && !this.isDroppedWeaponCollider?.(collider),
     );
     if (!hit?.collider) return null;
     const point = hitPointOnRay({ x: ox, y: oy, z: oz }, nd, hit.timeOfImpact);

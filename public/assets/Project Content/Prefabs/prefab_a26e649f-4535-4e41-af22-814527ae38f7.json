@@ -7,6 +7,7 @@
   "overrides": {
     "enemy.characterId": "char_5168eabbe8e0",
     "enemy.startingWeaponPrefabId": "prefab_weapon_pistol_blockout",
+    "health.health": 50,
     "actors": [
       {
         "id": "tpl_342707ac-e96c-4f94-b0e1-e3af899a8100",

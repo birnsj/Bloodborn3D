@@ -9,6 +9,7 @@ import { ArchitectureColliderMethods } from './physics/architectureColliders.js'
 import { ModularPieceColliderMethods } from './physics/modularPieceColliders.js';
 import { PlayerPhysicsMethods } from './physics/playerPhysics.js';
 import { PlayHitQueryMethods } from './physics/playHitQueries.js';
+import { DroppedWeaponPhysicsMethods } from './physics/droppedWeaponPhysics.js';
 import { snapshotStaticCollidersFromBodies } from './physics/staticColliderSnapshot.js';
 export { halfExtentsFromMeshBounds } from './physics/colliderHelpers.js';
 
@@ -66,6 +67,7 @@ export class PhysicsWorld {
     }
     this._bodies.clear();
     this._clearPawnBodies();
+    this._clearDroppedWeapons?.();
   }
 
   _clearPawnBodies() {
@@ -305,6 +307,7 @@ export class PhysicsWorld {
     this.world = null;
     this._bodies.clear();
     this._pawns = new Map();
+    this._droppedWeapons = new Map();
     this.playerBody = null;
     this.playerCollider = null;
     this.playerColliders = [];
@@ -327,4 +330,5 @@ installMethods(PhysicsWorld, [
   ModularPieceColliderMethods,
   PlayerPhysicsMethods,
   PlayHitQueryMethods,
+  DroppedWeaponPhysicsMethods,
 ]);

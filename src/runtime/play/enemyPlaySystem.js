@@ -24,6 +24,21 @@ import {
   flattenCameraLookToXZ,
 } from '../ragdoll/previewRagdoll.js';
 import { DEFAULT_ENEMY_CONTROLLER_ASSET_ID } from '../../prefabs/enemyPrefab.js';
+import {
+  enemyFireIntervalReady,
+  enemyReactionReady,
+  enemyStopDistanceMeters,
+  playerInDetectionRange,
+  playerVisibleFrom,
+  tickEnemyFireInterval,
+  updateEnemyReaction,
+} from './enemyCombatAi.js';
+import {
+  disposeDroppedWeapon,
+  dropEnemyWeapon,
+  syncDroppedWeapon,
+} from './enemyWeaponDrop.js';
+import { playerHitVolume } from './enemyWeaponFire.js';
 
 const _look = new THREE.Vector3();
 
@@ -87,6 +102,8 @@ export async function createEnemyPlaySystem({
     const characterDoc = await loadDoc(resolveCharacter, characterId);
 
     const input = new EnemyApproachInput();
+    input.speedMultiplier = Number(enemy.movementSpeedMultiplier);
+    if (!Number.isFinite(input.speedMultiplier)) input.speedMultiplier = 1;
     const pawnId = String(actor.id);
     const pawnPhysics = bindPawnPhysics(physics, pawnId);
     const built = createPlayController({
@@ -134,6 +151,16 @@ export async function createEnemyPlaySystem({
       prefabSockets: [],
       startingWeaponPrefabId: String(enemy.startingWeaponPrefabId || '').trim(),
       weaponAttach: enemy.weaponAttach || null,
+      dropWeaponOnDeath: enemy.dropWeaponOnDeath !== false,
+      accuracy: enemy.accuracy,
+      movementSpeedMultiplier: enemy.movementSpeedMultiplier,
+      reactionTime: enemy.reactionTime,
+      fireInterval: enemy.fireInterval,
+      detectionRange: enemy.detectionRange,
+      stopDistance: enemy.stopDistance,
+      reactionElapsed: 0,
+      fireIntervalRemaining: 0,
+      droppedWeapon: null,
       weaponVisuals: null,
       weaponAnim: null,
       weaponPlay: null,
@@ -213,6 +240,7 @@ export async function createEnemyPlaySystem({
   function disposeEntry(entry, physicsWorld, playScene) {
     try { entry.controller?.stop?.(); } catch { /* ignore */ }
     try { entry.anim?.dispose?.(); } catch { /* ignore */ }
+    disposeDroppedWeapon(entry, physicsWorld);
     disposeEnemyWeapon(entry);
     try { entry.prefabVisuals?.dispose?.(); } catch { /* ignore */ }
     try { entry.ragdoll?.dispose?.(); } catch { /* ignore */ }
@@ -249,6 +277,8 @@ export async function createEnemyPlaySystem({
             from,
             to: playerPos,
             currentYaw: enemy.controller.yaw,
+            stopDistance: enemyStopDistanceMeters(enemy.stopDistance),
+            detectionRange: toMeters(enemy.detectionRange),
           });
         }
         enemy.controller.update(dt);
@@ -261,14 +291,29 @@ export async function createEnemyPlaySystem({
       for (const enemy of enemies.values()) {
         if (enemy.ragdolled) {
           enemy.ragdoll?.step?.(step);
+          syncDroppedWeapon(enemy, physics);
           continue;
         }
         if (isEnemyDead(enemy)) continue;
+        tickEnemyFireInterval(enemy, step);
         enemy.controller.syncCamera?.(dt);
         if (enemy.anim) enemy.anim.update(dt, samplePlayerMotion(enemy.physics));
         enemy.prefabVisuals?.updateBoneBinds?.(enemy.pawn.getCharacterMesh?.() || null);
         updateEnemyWeapon(enemy, dt);
-        tryEnemyFire(enemy, { physics, combat, isDead: false });
+        const from = enemy.physics.getPlayerPositionMeters?.();
+        const playerVolume = typeof combat?.getPlayerHitVolume === 'function'
+          ? combat.getPlayerHitVolume()
+          : playerHitVolume(physics);
+        const playerPos = playerVolume?.center || null;
+        const cast = typeof combat?.castPlayRay === 'function'
+          ? combat.castPlayRay.bind(combat)
+          : (origin, dir, range) => physics?.castPlayRay?.(origin, dir, range) || null;
+        const acquired = playerInDetectionRange(from, playerPos, enemy.detectionRange)
+          && playerVisibleFrom(from, playerPos, cast);
+        updateEnemyReaction(enemy, step, acquired);
+        if (acquired && enemyReactionReady(enemy) && enemyFireIntervalReady(enemy)) {
+          tryEnemyFire(enemy, { physics, combat, isDead: false });
+        }
       }
     },
 
@@ -318,6 +363,9 @@ export async function createEnemyPlaySystem({
           ragdoll?.dispose?.();
           return false;
         }
+        if (enemy.dropWeaponOnDeath) {
+          dropEnemyWeapon(enemy, { scene, physics });
+        }
         enemy.ragdoll = ragdoll;
         enemy.ragdolled = true;
         try { enemy.controller?.stop?.(); } catch { /* ignore */ }
@@ -349,9 +397,13 @@ export async function createEnemyPlaySystem({
       for (const enemy of enemies.values()) {
         if (disposed || !isCurrent()) break;
         try { enemy.ragdoll?.dispose?.(); } catch { /* ignore */ }
+        disposeDroppedWeapon(enemy, physics);
+        disposeEnemyWeapon(enemy);
         enemy.ragdoll = null;
         enemy.ragdolled = false;
         enemy.ragdolling = false;
+        enemy.reactionElapsed = 0;
+        enemy.fireIntervalRemaining = 0;
         if (enemy.pawn?.root) enemy.pawn.root.visible = true;
         physics.spawnPawn({
           id: enemy.pawnId,
@@ -396,6 +448,8 @@ export async function createEnemyPlaySystem({
             /* Weapon remount failures must not abort reset */
           }
         }
+        enemy.input.speedMultiplier = Number(enemy.movementSpeedMultiplier);
+        if (!Number.isFinite(enemy.input.speedMultiplier)) enemy.input.speedMultiplier = 1;
         enemy.controller.start({ yawDegrees: enemy.spawnYaw });
         n += 1;
       }

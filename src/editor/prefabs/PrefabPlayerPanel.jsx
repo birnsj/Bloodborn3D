@@ -23,6 +23,7 @@ export function PrefabPlayerPanel({
   onCancel,
   onRemove,
   removeLabel = 'Remove Player',
+  showDropWeapon = false,
 }) {
   const [characters, setCharacters] = useState([]);
 
@@ -99,6 +100,18 @@ export function PrefabPlayerPanel({
           onChange={(startingWeaponPrefabId) => commitPatch({ startingWeaponPrefabId: startingWeaponPrefabId || '' })}
         />
       </label>
+      {showDropWeapon ? (
+        <label className="bb-field">
+          <span className="bb-field__label">Drop Weapon on Death</span>
+          <input
+            type="checkbox"
+            disabled={disabled}
+            checked={player.dropWeaponOnDeath !== false}
+            aria-label="Drop Weapon on Death"
+            onChange={(e) => commitPatch({ dropWeaponOnDeath: e.target.checked })}
+          />
+        </label>
+      ) : null}
       <div className="bb-prefab-editor__section-title">Weapon attachment</div>
       <div className="bb-field-caption">Location</div>
       <AxisInputs

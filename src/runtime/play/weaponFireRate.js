@@ -2,7 +2,7 @@
  * Shared Play fire-rate rule.
  * `fireRate` is shots per second. Default 0 means no extra cooldown, which keeps
  * current Player click-to-fire. Each weapon instance keeps its own remaining cooldown.
- * Enemy AI applies its own trigger interval when fireRate is 0.
+ * Enemy AI applies Fire Interval on top of the shared Weapon cooldown.
  */
 
 export function weaponFireIntervalSeconds(fireRate) {

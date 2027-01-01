@@ -1,6 +1,8 @@
 import { RAPIER } from './rapierModule.js';
 import { toMeters } from '../../core/units.js';
 
+const PAWN_COLLISION_GROUPS = ((0x0002 & 0xffff) << 16) | ((0x0001 | 0x0002) & 0xffff);
+
 export const PLAYER_PAWN_ID = 'player';
 
 function emptyVelocity() {
@@ -75,7 +77,7 @@ export class PlayerPhysicsMethods {
     for (const shape of list) {
       const colliderDesc = this._playerShapeColliderDesc(shape);
       if (!colliderDesc) continue;
-      colliderDesc.setFriction(0.8).setRestitution(0);
+      colliderDesc.setFriction(0.8).setRestitution(0).setCollisionGroups(PAWN_COLLISION_GROUPS);
       const created = this.world.createCollider(colliderDesc, body);
       colliders.push(created);
       if (!collider) collider = created;
@@ -84,7 +86,8 @@ export class PlayerPhysicsMethods {
     if (!collider) {
       const fallback = RAPIER.ColliderDesc.capsule(halfHeight, radiusMeters)
         .setFriction(0.8)
-        .setRestitution(0);
+        .setRestitution(0)
+        .setCollisionGroups(PAWN_COLLISION_GROUPS);
       collider = this.world.createCollider(fallback, body);
       colliders.push(collider);
     }
@@ -250,6 +253,7 @@ export class PlayerPhysicsMethods {
       undefined,
       record.collider,
       record.body,
+      (collider) => !this.isDroppedWeaponCollider?.(collider),
     );
     return Boolean(hit);
   }
@@ -273,7 +277,7 @@ export class PlayerPhysicsMethods {
       undefined,
       this.playerCollider || undefined,
       this.playerBody || undefined,
-      (collider) => !this.isPawnCollider(collider),
+      (collider) => !this.isPawnCollider(collider) && !this.isDroppedWeaponCollider?.(collider),
     );
     return hit ? hit.timeOfImpact : null;
   }

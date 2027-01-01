@@ -125,10 +125,11 @@ export function resolveEnemyShot({
   rangeMeters,
   playerVolume,
   worldHit = null,
+  direction = null,
 } = {}) {
   const from = vec3(origin);
   const to = vec3(target);
-  const dir = normalizeDir({ x: to.x - from.x, y: to.y - from.y, z: to.z - from.z });
+  const dir = normalizeDir(direction || { x: to.x - from.x, y: to.y - from.y, z: to.z - from.z });
   const range = Number(rangeMeters);
   if (!dir || !(range > 0) || !playerVolume?.center) return { kind: 'miss' };
 

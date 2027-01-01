@@ -31,7 +31,7 @@ describe('weapon fire rate and range units', () => {
     expect(weaponFireIntervalSeconds(4)).toBeCloseTo(0.25, 6);
     expect(weaponRangeMeters(200)).toBeCloseTo(2, 6);
     expect(weaponRangeMeters(2000)).toBeCloseTo(20, 6);
-    expect(enemyAiFireRate(0)).toBe(2);
+    expect(enemyAiFireRate(0)).toBe(0);
     expect(enemyAiFireRate(5)).toBe(5);
   });
 
@@ -51,10 +51,6 @@ describe('weapon fire rate and range units', () => {
     expect(unlimited.canFire()).toBe(true);
     const aiZero = createEquippedWeaponPlay();
     aiZero.noteFired(enemyAiFireRate(0));
-    expect(aiZero.canFire()).toBe(false);
-    aiZero.update({ dt: 0.4 });
-    expect(aiZero.canFire()).toBe(false);
-    aiZero.update({ dt: 0.1 });
     expect(aiZero.canFire()).toBe(true);
   });
 });

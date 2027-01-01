@@ -37,6 +37,7 @@ import { useOwnedMapHotkeys } from '../ownedMap/useOwnedMapHotkeys.js';
 import { PrefabWeaponPanel } from './PrefabWeaponPanel.jsx';
 import { PrefabHealthPanel } from './PrefabHealthPanel.jsx';
 import { PrefabPlayerPanel } from './PrefabPlayerPanel.jsx';
+import { PrefabAiPanel } from './PrefabAiPanel.jsx';
 import { createDefaultEnemyBlock, normalizeEnemyBlock } from '../../prefabs/enemyPrefab.js';
 import { PrefabParentMenu } from './PrefabParentMenu.jsx';
 import { buildPrefabEditorSaveDefinition } from './prefabEditorDraft.js';
@@ -945,6 +946,7 @@ export function PrefabEditorDockPanel({ api }) {
                   disabled={!raw}
                   controllers={controllers}
                   weapons={weaponPrefabs}
+                  showDropWeapon
                   onChange={liveEnemy}
                   onGestureStart={enemyGesture.begin}
                   onCommit={(next) => {
@@ -966,6 +968,21 @@ export function PrefabEditorDockPanel({ api }) {
                 Add Enemy
               </button>
             )}
+            {enemy ? (
+              <Collapsible title="AI" storageKey="prefabEditor.ai" defaultOpen>
+                <PrefabAiPanel
+                  enemy={enemy}
+                  disabled={!raw}
+                  onChange={liveEnemy}
+                  onGestureStart={enemyGesture.begin}
+                  onCommit={(next) => {
+                    if (next !== undefined) commitEnemy(next);
+                    else enemyGesture.commit();
+                  }}
+                  onCancel={enemyGesture.cancel}
+                />
+              </Collapsible>
+            ) : null}
             <button
               type="button"
               className="bb-btn"

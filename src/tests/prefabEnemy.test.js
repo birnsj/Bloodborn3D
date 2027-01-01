@@ -39,6 +39,13 @@ describe('prefab Enemy block', () => {
         rotation: { x: 0, y: 0, z: 0 },
         scale: { x: 1, y: 1, z: 1 },
       },
+      dropWeaponOnDeath: true,
+      accuracy: 40,
+      movementSpeedMultiplier: 0.7,
+      reactionTime: 0.5,
+      fireInterval: 1,
+      detectionRange: 2000,
+      stopDistance: 180,
     });
     const plain = normalizePrefabDefinition({ id: 'prefab_plain', name: 'Plain', actors: [] });
     expect(plain.enemy).toBeUndefined();
@@ -61,7 +68,11 @@ describe('prefab Enemy block', () => {
     const resolved = resolvePrefabInstance(child, engineEnemy).definition;
     expect(resolved.enemy.characterId).toBe('char_5168eabbe8e0');
     expect(resolved.enemy.startingWeaponPrefabId).toBe('prefab_weapon_pistol_blockout');
+    expect(resolved.enemy.accuracy).toBe(40);
+    expect(resolved.enemy.dropWeaponOnDeath).toBe(true);
+    expect(resolved.health.health).toBe(50);
     expect(engineEnemy.enemy.startingWeaponPrefabId).toBe('');
+    expect(engineEnemy.health.health).toBe(100);
     expect(resolved.actors[0].components[0].characterId).toBe('char_5168eabbe8e0');
     expect(resolved.actors[0].components[0].animationId).toBe('anim_15061e69f8f0');
     expect(resolved.actors[0].components[0].materialId).toBe('mat_enemy_flesh');
@@ -69,6 +80,7 @@ describe('prefab Enemy block', () => {
     expect(disk.enemy).toBeUndefined();
     expect(disk.overrides['enemy.characterId']).toBe('char_5168eabbe8e0');
     expect(disk.overrides['enemy.startingWeaponPrefabId']).toBe('prefab_weapon_pistol_blockout');
+    expect(disk.overrides['health.health']).toBe(50);
   });
 
   it('keeps Engine Enemy free of Project Content references', () => {
@@ -109,8 +121,16 @@ describe('prefab Enemy block', () => {
     });
     let child = createPrefabInstance(parent, { id: PROJECT_ENEMY_ID, name: 'Enemy' });
     child = setOverride(child, 'enemy.characterId', 'char_5168eabbe8e0', parent);
-    expect(child.overrides).toEqual({ 'enemy.characterId': 'char_5168eabbe8e0' });
+    child = setOverride(child, 'enemy.accuracy', 55, parent);
+    child = setOverride(child, 'enemy.dropWeaponOnDeath', false, parent);
+    expect(child.overrides).toEqual({
+      'enemy.characterId': 'char_5168eabbe8e0',
+      'enemy.accuracy': 55,
+      'enemy.dropWeaponOnDeath': false,
+    });
     expect(resolvePrefabInstance(child, parent).definition.enemy.characterId).toBe('char_5168eabbe8e0');
+    expect(resolvePrefabInstance(child, parent).definition.enemy.accuracy).toBe(55);
+    expect(resolvePrefabInstance(child, parent).definition.enemy.dropWeaponOnDeath).toBe(false);
     expect(PLAYER_PREFAB_ID).toBe('prefab_player');
   });
 });

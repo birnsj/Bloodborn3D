@@ -36,6 +36,7 @@ export class EnemyApproachInput {
     this._desiredYaw = 0;
     this._forward = false;
     this._turnRate = 6;
+    this.speedMultiplier = 1;
   }
 
   start() {
@@ -58,12 +59,19 @@ export class EnemyApproachInput {
    * Face the player and walk forward until the stop distance.
    * `from` / `to` are meter-space capsule centers.
    */
-  aimAt({ from, to, currentYaw = 0, stopDistance = ENEMY_APPROACH_STOP_METERS } = {}) {
+  aimAt({
+    from,
+    to,
+    currentYaw = 0,
+    stopDistance = ENEMY_APPROACH_STOP_METERS,
+    detectionRange = Infinity,
+  } = {}) {
     const dx = (Number(to?.x) || 0) - (Number(from?.x) || 0);
     const dz = (Number(to?.z) || 0) - (Number(from?.z) || 0);
     const dist = Math.hypot(dx, dz);
     this._desiredYaw = dist > 1e-6 ? yawTowardPoint(from, to) : currentYaw;
-    this._forward = dist > stopDistance;
+    const inRange = !(Number.isFinite(detectionRange) && dist > detectionRange);
+    this._forward = inRange && dist > stopDistance;
     const turn = wrapAngle(this._desiredYaw - currentYaw);
     const maxTurn = this._turnRate * (1 / 60);
     const applied = Math.max(-Math.abs(maxTurn) * 4, Math.min(Math.abs(maxTurn) * 4, turn));
@@ -104,7 +112,7 @@ export class EnemyApproachInput {
     const forward = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
     const wish = new THREE.Vector3();
     if (this.keys.has('KeyW')) wish.add(forward);
-    const speedMps = toMeters(moveSpeedEditorUnits);
+    const speedMps = toMeters(moveSpeedEditorUnits) * Math.max(0, Number(this.speedMultiplier) || 0);
     if (wish.lengthSq() > 0) wish.normalize().multiplyScalar(speedMps);
     return { wish, lookYaw: 0, lookPitch: 0, speedMps };
   }

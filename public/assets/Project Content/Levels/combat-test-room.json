@@ -1076,13 +1076,13 @@
       "name": "Player Start",
       "transform": {
         "position": {
-          "x": -300,
+          "x": 330,
           "y": 20,
-          "z": 280
+          "z": -108
         },
         "rotation": {
           "x": 0,
-          "y": -40.00000000000002,
+          "y": 180,
           "z": 0
         },
         "scale": {

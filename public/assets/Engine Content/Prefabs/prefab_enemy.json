@@ -67,6 +67,13 @@
       "position": { "x": 0, "y": 0, "z": 0 },
       "rotation": { "x": 0, "y": 0, "z": 0 },
       "scale": { "x": 1, "y": 1, "z": 1 }
-    }
+    },
+    "dropWeaponOnDeath": true,
+    "accuracy": 40,
+    "movementSpeedMultiplier": 0.7,
+    "reactionTime": 0.5,
+    "fireInterval": 1,
+    "detectionRange": 2000,
+    "stopDistance": 180
   }
 }

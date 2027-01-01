@@ -127,7 +127,7 @@ describe('prefab Health block', () => {
     expect(normalizePrefabDefinition(cell).health).toBeUndefined();
   });
 
-  it('ships Player and Enemy with enabled Health 100', () => {
+  it('ships Player Health 100 and Project Enemy Health 50', () => {
     const player = normalizePrefabDefinition(JSON.parse(fs.readFileSync(PLAYER_PREFAB_PATH, 'utf8')));
     const engineEnemy = normalizePrefabDefinition(JSON.parse(fs.readFileSync(ENGINE_ENEMY_PREFAB_PATH, 'utf8')));
     const enemy = resolvePrefabInstance(
@@ -136,7 +136,7 @@ describe('prefab Health block', () => {
     ).definition;
     expect(player.health).toEqual(createDefaultHealthBlock({ health: 100 }));
     expect(engineEnemy.health).toEqual(createDefaultHealthBlock({ health: 100 }));
-    expect(enemy.health).toEqual(createDefaultHealthBlock({ health: 100 }));
+    expect(enemy.health).toEqual(createDefaultHealthBlock({ health: 50 }));
   });
 
   it('inherits parent Health, stores sparse overrides, and resets to the parent value', () => {

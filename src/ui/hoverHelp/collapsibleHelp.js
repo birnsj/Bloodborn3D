@@ -220,7 +220,11 @@ export const COLLAPSIBLE_HELP = {
   },
   'prefabEditor.enemy': {
     title: 'Enemy',
-    body: 'Controller, character, starting weapon, and weapon attachment for this enemy prefab.',
+    body: 'Controller, character, starting weapon, drop on death, and weapon attachment for this enemy prefab.',
+  },
+  'prefabEditor.ai': {
+    title: 'AI',
+    body: 'Accuracy, movement speed, reaction time, fire interval, detection range, and stop distance for this enemy prefab.',
   },
   'prefabEditor.socket': {
     title: 'Socket',

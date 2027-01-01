@@ -31,6 +31,9 @@ function enemyParent(weaponId = BLOCKOUT_ID) {
     enemy: createDefaultEnemyBlock({
       characterId: 'char_keeper',
       startingWeaponPrefabId: weaponId,
+      accuracy: 100,
+      reactionTime: 0,
+      fireInterval: 0,
     }),
     actors: [{
       id: 'tpl_enemy',
@@ -92,6 +95,7 @@ function resolverFor(parent, { fireRate } = {}) {
 
 async function spawn(options = {}) {
   const { world, physics, parent } = await combatWorld(options.weaponId);
+  if (options.enemy) Object.assign(parent.enemy, options.enemy);
   const scene = new THREE.Scene();
   const hits = [];
   const sounds = [];
@@ -113,9 +117,10 @@ async function spawn(options = {}) {
       playFireSound: (id) => sounds.push(id),
       castPlayRay: options.castPlayRay || ((origin, dir, range) => physics.castPlayRay(origin, dir, range)),
       onWorldHit: () => {},
+      random: options.random,
     },
   });
-  return { sys, physics, hits, sounds, dead, scene };
+  return { sys, physics, hits, sounds, dead, scene, world };
 }
 
 function step(sys, physics, frames) {
@@ -146,7 +151,7 @@ describe('Enemy Play combat', () => {
     step(sys, physics, 120);
     expect(hits.length).toBeGreaterThan(0);
     expect(hits.every((amount) => amount === 25)).toBe(true);
-    expect(sounds.length).toBe(hits.length);
+    expect(sounds.length).toBeGreaterThanOrEqual(hits.length);
     const first = hits.length;
     step(sys, physics, 30);
     expect(hits.length).toBeGreaterThan(first);
@@ -165,11 +170,43 @@ describe('Enemy Play combat', () => {
     physics.dispose();
   });
 
-  it('uses a 0.5 s AI trigger interval when fireRate is 0', async () => {
-    const { sys, physics, hits } = await spawn({ fireRate: 0 });
-    step(sys, physics, 120);
-    expect(hits.length).toBeGreaterThan(0);
-    expect(hits.length).toBeLessThan(20);
+  it('uses Fire Interval when weapon fireRate is 0', async () => {
+    const { sys, physics, hits, sounds } = await spawn({
+      fireRate: 0,
+      enemy: { fireInterval: 1 },
+    });
+    step(sys, physics, 150);
+    expect(sounds.length).toBeGreaterThan(0);
+    expect(sounds.length).toBeLessThan(8);
+    expect(hits.length).toBe(sounds.length);
+    sys.dispose();
+    physics.dispose();
+  });
+
+  it('still fires, plays sound, and starts cooldown on a miss', async () => {
+    let calls = 0;
+    const { sys, physics, hits, sounds } = await spawn({
+      enemy: { accuracy: 0 },
+      random: () => {
+        calls += 1;
+        return calls % 2 === 1 ? 1 : 0;
+      },
+    });
+    step(sys, physics, 30);
+    expect(sounds.length).toBeGreaterThan(0);
+    expect(hits.length).toBeLessThan(sounds.length);
+    sys.dispose();
+    physics.dispose();
+  });
+
+  it('waits Reaction Time after the Player is acquired', async () => {
+    const { sys, physics, sounds } = await spawn({
+      enemy: { reactionTime: 0.5, accuracy: 100, fireInterval: 0 },
+    });
+    step(sys, physics, 20);
+    expect(sounds).toEqual([]);
+    step(sys, physics, 20);
+    expect(sounds.length).toBeGreaterThan(0);
     sys.dispose();
     physics.dispose();
   });

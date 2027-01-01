@@ -16,17 +16,16 @@ import {
   resolveEnemyShot,
   weaponRangeMeters,
 } from './enemyWeaponFire.js';
+import { deviateAimDirection } from './enemyAccuracy.js';
+import { noteEnemyFireInterval } from './enemyCombatAi.js';
 
 const _muzzle = new THREE.Vector3();
 const WEAPON_HAND_BONE = 'RightHand';
-/** AI-only trigger interval when Weapon fireRate is 0. Player clicks stay unlimited. */
-export const ENEMY_AI_FIRE_RATE_ZERO_INTERVAL_SECONDS = 0.5;
-
-/** Shared Weapon fireRate above 0 is unchanged. AI uses 2 shots/sec when fireRate is 0. */
+/** Shared Weapon fireRate. Enemy Fire Interval is applied separately by AI. */
 export function enemyAiFireRate(fireRate) {
   const rate = Number(fireRate);
   if (Number.isFinite(rate) && rate > 0) return rate;
-  return 1 / ENEMY_AI_FIRE_RATE_ZERO_INTERVAL_SECONDS;
+  return 0;
 }
 
 export function findHandSocketNode(prefabRoot, sockets) {
@@ -156,7 +155,8 @@ export function tryEnemyFire(entry, {
   if (!(dist > 1e-6) || dist > rangeMeters + playerVolume.radius) return null;
 
   entry.pawn?.root?.updateMatrixWorld?.(true);
-  const dir = { x: dx / dist, y: dy / dist, z: dz / dist };
+  const perfect = { x: dx / dist, y: dy / dist, z: dz / dist };
+  const dir = deviateAimDirection(perfect, entry.accuracy, combat?.random) || perfect;
   const worldHit = typeof combat?.castPlayRay === 'function'
     ? combat.castPlayRay(origin, dir, rangeMeters)
     : physics?.castPlayRay?.(origin, dir, rangeMeters) || null;
@@ -166,10 +166,11 @@ export function tryEnemyFire(entry, {
     rangeMeters,
     playerVolume,
     worldHit,
+    direction: dir,
   });
-  if (shot.kind === 'miss') return null;
 
   entry.weaponPlay.noteFired(enemyAiFireRate(entry.weapon.fireRate));
+  noteEnemyFireInterval(entry);
   entry.weaponFlash?.fire?.();
   entry.weaponAnim?.playFire?.();
   const fireSoundId = entry.weapon.fireSoundId;
@@ -179,6 +180,7 @@ export function tryEnemyFire(entry, {
     combat?.onWorldHit?.(shot.worldHit, entry.weapon);
     return { kind: 'world', worldHit: shot.worldHit };
   }
+  if (shot.kind !== 'player') return { kind: 'miss' };
   const damage = Number(entry.weapon.damage) || 0;
   if (damage > 0) combat?.damagePlayer?.(damage);
   return { kind: 'player', playerHit: shot.playerHit, damage };
