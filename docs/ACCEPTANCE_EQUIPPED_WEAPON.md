@@ -28,7 +28,7 @@ Weapon `muzzleFlashParticleAssetId` picks a Visual FX effect that plays once per
 
 `muzzleLightColor`, `muzzleLightIntensity` (0 = off), and `muzzleLightRange` (editor units) set a shadowless point light at the same spot. It lights the gun and the level. Flash and light start on the same frame, and the light fades to zero over the life of the effect's additive emitters (at most 0.5 s; 0.08 s with no effect). Without a Muzzle socket neither appears. Engine Content Weapon has both off. Blockout Pistol uses `fx_pistol_muzzle_flash` and brightness 15. The First Person preview Fire button plays both. Cost: `docs/perf/muzzle-flash.md`.
 
-Weapon visuals do not enter Play physics and do not participate in hitscan or NPC picking. Hitscan still uses the camera ray and the equipped Weapon damage, range, sounds, and hit decals.
+Weapon visuals do not enter Play physics and do not participate in hitscan or NPC picking. Player hitscan picks the character mesh AABB, so parked muzzle-flash Points and held weapons cannot enlarge an Enemy or NPC target. Hitscan still uses the camera ray and the equipped Weapon damage, range, sounds, and hit decals. World geometry still blocks a farther character.
 
 After the world and post-processing draw, Play, `player.html`, and the Prefab Editor First Person preview clear depth and draw the camera-held weapon on its own layer. Weapon materials keep depth testing, so weapon parts still occlude each other. Level walls and objects no longer cut through the weapon when the player stands against geometry. The overlay uses the same Play camera, FOV, lights, materials, and `weaponAttach` pose. Third-person and isometric Play still do not draw the weapon.
 
@@ -80,6 +80,8 @@ Manual 2026-12-30 Walk clip and Gun Lag on `combat-test-room`: in editor Play an
 Manual 2026-12-30 aim on `combat-test-room`: in editor Play and `player.html?level=combat-test-room`, holding aim centered the front sight between the rear posts, narrowed FOV from 60 to 49.6, hid the crosshair, and allowed firing. In `player.html`, Reload and Holster dropped out of aim and releasing restored the normal view. Prefab Editor listed the rear sights, the Aim socket, and both Aim fields, and the First Person Aim toggle reached full aim. Mouse input and pointer lock were simulated.
 
 Manual 2026-12-30 muzzle flash on `combat-test-room`: in `player.html` a shot showed the flash at the barrel tip and lit nearby characters, and the light reached zero after about 0.1 s. Editor Play and the Prefab First Person Fire button started the flash and light together. Prefab Editor showed the four flash fields on Blockout Pistol. Shots were triggered from code.
+
+Manual 2026-12-31: Prefab Editor Blockout Pistol still showed Muzzle flash Pistol Muzzle Flash, Flash light color `#ffb45a`, Flash light brightness 15, and Flash light range 600. Changing parked muzzle Points did not change Enemy hitscan bounds. Visual FX authoring was not edited.
 
 ## Out of this slice
 

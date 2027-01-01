@@ -49,6 +49,125 @@ describe('npcPlaySystem helpers', () => {
     )).toBeNull();
   });
 
+  it('pickNpcAlongCameraRay ignores parked muzzle particles and weapon meshes', () => {
+    const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 100);
+    camera.position.set(0, 1, 5);
+    camera.lookAt(0, 1, 0);
+    camera.updateMatrixWorld(true);
+
+    const pawn = new THREE.Group();
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.6, 1.7, 0.4));
+    body.position.set(0, 0.85, 2);
+    pawn.add(body);
+
+    const attachments = new THREE.Group();
+    attachments.name = 'character-prefab';
+    const weapon = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.2, 1.2));
+    weapon.position.set(0.4, 1.1, 2.6);
+    weapon.userData.bbEquippedWeaponVisual = true;
+    attachments.add(weapon);
+    const parked = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial());
+    parked.geometry.setAttribute('position', new THREE.Float32BufferAttribute([0, -9999, 0], 3));
+    attachments.add(parked);
+    pawn.add(attachments);
+    pawn.updateMatrixWorld(true);
+
+    const inflated = new THREE.Box3().setFromObject(pawn);
+    expect(inflated.min.y).toBeLessThan(-1000);
+
+    const npc = { actorId: 'armed', root: pawn, hitRoot: body, ragdolled: false };
+    const onBody = pickNpcAlongCameraRay([npc], camera, 20);
+    expect(onBody?.actorId).toBe('armed');
+    expect(onBody.distance).toBeLessThan(4);
+
+    camera.position.set(8, 1, 5);
+    camera.lookAt(8, 1, 0);
+    camera.updateMatrixWorld(true);
+    expect(pickNpcAlongCameraRay([npc], camera, 20)).toBeNull();
+
+    const otherFx = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial());
+    otherFx.geometry.setAttribute(
+      'position',
+      new THREE.Float32BufferAttribute([40, -9999, -40, -20, -9999, 12], 3),
+    );
+    attachments.add(otherFx);
+    pawn.updateMatrixWorld(true);
+    camera.position.set(0, 1, 5);
+    camera.lookAt(0, 1, 0);
+    camera.updateMatrixWorld(true);
+    expect(pickNpcAlongCameraRay([npc], camera, 20)?.actorId).toBe('armed');
+    camera.position.set(8, 1, 5);
+    camera.lookAt(8, 1, 0);
+    camera.updateMatrixWorld(true);
+    expect(pickNpcAlongCameraRay([npc], camera, 20)).toBeNull();
+  });
+
+  it('pickNpcAlongCameraRay returns the nearest overlapping character mesh', () => {
+    const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 100);
+    camera.position.set(0, 1, 5);
+    camera.lookAt(0, 1, 0);
+    camera.updateMatrixWorld(true);
+
+    const near = new THREE.Mesh(new THREE.BoxGeometry(1, 2, 1));
+    near.position.set(0, 1, 1.2);
+    near.updateMatrixWorld(true);
+    const far = new THREE.Mesh(new THREE.BoxGeometry(1, 2, 1));
+    far.position.set(0.15, 1, 0.4);
+    far.updateMatrixWorld(true);
+
+    const pick = pickNpcAlongCameraRay(
+      [
+        { actorId: 'far', root: far, hitRoot: far, ragdolled: false },
+        { actorId: 'near', root: near, hitRoot: near, ragdolled: false },
+      ],
+      camera,
+    );
+    expect(pick?.actorId).toBe('near');
+  });
+
+  it('pickNpcAlongCameraRay follows a moved character mesh', () => {
+    const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 100);
+    camera.position.set(0, 1, 5);
+    camera.lookAt(0, 1, 0);
+    camera.updateMatrixWorld(true);
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.6, 1.7, 0.4));
+    body.position.set(0, 0.85, 2);
+    body.updateMatrixWorld(true);
+    const npc = { actorId: 'walker', root: body, hitRoot: body, ragdolled: false };
+    expect(pickNpcAlongCameraRay([npc], camera, 20)?.actorId).toBe('walker');
+    body.position.set(6, 0.85, 2);
+    body.updateMatrixWorld(true);
+    expect(pickNpcAlongCameraRay([npc], camera, 20)).toBeNull();
+  });
+
+  it('pickNpcAlongCameraRay keeps Meshy armature scale from shrinking the character box', () => {
+    const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 100);
+    camera.position.set(0, 1, 5);
+    camera.lookAt(0, 1, 0);
+    camera.updateMatrixWorld(true);
+
+    const armature = new THREE.Object3D();
+    armature.scale.setScalar(0.01);
+    const geometry = new THREE.BoxGeometry(0.8, 1.7, 0.4);
+    geometry.translate(0, 0.85, 0);
+    const mesh = new THREE.SkinnedMesh(geometry, new THREE.MeshBasicMaterial());
+    armature.add(mesh);
+    const root = new THREE.Group();
+    root.position.set(0, 0, 2);
+    root.add(armature);
+    root.updateMatrixWorld(true);
+
+    geometry.computeBoundingBox();
+    const scaledHeight = (geometry.boundingBox.max.y - geometry.boundingBox.min.y)
+      * mesh.matrixWorld.getMaxScaleOnAxis();
+    expect(scaledHeight).toBeLessThan(0.05);
+    expect(pickNpcAlongCameraRay(
+      [{ actorId: 'meshy', root, hitRoot: root, ragdolled: false }],
+      camera,
+      20,
+    )?.actorId).toBe('meshy');
+  });
+
   it('pickNpcAlongCameraRay ignores a hit beyond the shot range', () => {
     const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 100);
     camera.position.set(0, 1, 5);

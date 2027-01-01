@@ -148,6 +148,9 @@ describe('Enemy drop weapon on death', () => {
     });
     expect(hold).toBeTruthy();
     hold.add(parked);
+    const otherFx = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial());
+    otherFx.geometry.setAttribute('position', new THREE.Float32BufferAttribute([30, -9999, -12], 3));
+    hold.add(otherFx);
     expect(await sys.fire(camera, { actorId: row.actorId, force: 0.68 })).toBe(true);
     const body = physics.getDroppedWeaponBody(`drop:${row.actorId}`);
     expect(body).toBeTruthy();

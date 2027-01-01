@@ -454,18 +454,25 @@ export class SceneSettingsMethods {
   _resolveLightMeshForPost(actorId) {
     const entry = this._actorMeshes.get(actorId);
     if (!entry?.group) return null;
-    if (!entry.godRaysMesh) {
-      const mesh = new THREE.Mesh(
-        new THREE.SphereGeometry(0.15, 8, 8),
-        new THREE.MeshBasicMaterial({ color: 0xffffff }),
-      );
-      mesh.name = 'GodRaysSource';
-      mesh.visible = false;
-      mesh.frustumCulled = false;
-      entry.group.add(mesh);
-      entry.godRaysMesh = mesh;
-    }
-    return entry.godRaysMesh;
+    const existing = entry.godRaysMesh;
+    if (existing && existing.parent === entry.group) return existing;
+    const mesh = new THREE.Mesh(
+      new THREE.SphereGeometry(0.15, 8, 8),
+      new THREE.MeshBasicMaterial({
+        color: 0xffffff,
+        transparent: true,
+        depthWrite: false,
+      }),
+    );
+    mesh.name = 'GodRaysSource';
+    // GodRaysEffect draws this mesh in its light pass; an invisible source produces no shafts.
+    mesh.visible = true;
+    mesh.frustumCulled = false;
+    mesh.raycast = () => {};
+    mesh.userData.pickable = false;
+    entry.group.add(mesh);
+    entry.godRaysMesh = mesh;
+    return mesh;
   }
 
   _resolveTextureForPost(assetId) {

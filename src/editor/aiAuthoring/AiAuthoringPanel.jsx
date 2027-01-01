@@ -366,9 +366,13 @@ export function AiAuthoringPanel({
       }
       // Apply immediately — Generate should change the asset (undoable via HistoryStack).
       // Use refs so a long local-LLM wait still applies into the latest draft setter.
-      onApplyRef.current(parsed.value);
+      const applied = onApplyRef.current(parsed.value);
       setRawPreview('');
-      setStatus(refine ? 'Refined and applied (Ctrl+Z to undo).' : 'Applied (Ctrl+Z to undo).');
+      setStatus(
+        typeof applied === 'string' && applied.trim()
+          ? applied
+          : (refine ? 'Refined and applied (Ctrl+Z to undo).' : 'Applied (Ctrl+Z to undo).'),
+      );
     } catch (err) {
       if (runId !== runIdRef.current) return;
       if (err?.code === 'ABORTED' || abortRef.current?.signal?.aborted) {

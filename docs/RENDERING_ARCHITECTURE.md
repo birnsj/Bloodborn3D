@@ -20,6 +20,7 @@ path (`GameRuntime` + `SceneView`); the standalone player must keep working with
 | Live reflections on one surface | **Planar Reflector** actor | An Environment actor bound to `targetActorId` + `surfaceId`. Plane and bounds come from the bound face, so nothing is placed or aligned by hand. Parented under its target. |
 | Opaque planar mirror, water, refraction | **Mirror / Water / Refractor** actors | Own passes, unchanged. |
 | Screen-space reflections | **World Settings → Post Processing → SSR** | Independent supplement. Eligibility is roughness only (`maxRoughness`, graded fade), never a material flag. Skips meshes that have a planar reflector. |
+| God Rays | **World Settings → Post Processing → God Rays** | Needs a `lightActorId`. The runtime attaches a source mesh on that light and adds the effect once the mesh exists. The source stays drawable for the light pass and is skipped by picking. A later apply with the same source updates parameters in place. |
 | Cost limits | **Quality preset** | Fixed engine data (`src/core/renderQuality.js`). Clamps runtime budgets, never changes authored data. |
 | Shadow cost | **Shadow frame gate + static cache** | One shadow update per frame, none when nothing that casts a shadow changed. |
 

@@ -120,7 +120,7 @@ export function needsComposerPipeline(settings) {
   return false;
 }
 
-function structureKey(settings, contextKey) {
+function structureKey(settings, contextKey, resolveLightMesh) {
   const s = normalizePostProcessing(settings);
   const parts = [
     s.enabled ? '1' : '0',
@@ -136,7 +136,13 @@ function structureKey(settings, contextKey) {
     if (id === 'selectiveBloom' || id === 'outline') {
       parts.push((e.actorIds || []).join(','));
     }
-    if (id === 'godRays') parts.push(String(e.lightActorId || ''));
+    if (id === 'godRays') {
+      parts.push(String(e.lightActorId || ''));
+      // Include the live source so God Rays rebuild once when the light mesh appears
+      // or is replaced, and stay put when later applies see the same mesh.
+      const mesh = typeof resolveLightMesh === 'function' ? resolveLightMesh(e.lightActorId) : null;
+      parts.push(mesh ? String(mesh.uuid || '1') : '0');
+    }
     if (id === 'lut' || id === 'textureOverlay') {
       parts.push(String(e.textureAssetId || ''));
     }
@@ -243,7 +249,11 @@ export class PostProcessingController {
   }
 
   _structureKeyFor(settings) {
-    return structureKey(settings, `${this._contextKey}|tm${this._worldTone.toneMapping}`);
+    return structureKey(
+      settings,
+      `${this._contextKey}|tm${this._worldTone.toneMapping}`,
+      this.resolveLightMesh,
+    );
   }
 
   /**

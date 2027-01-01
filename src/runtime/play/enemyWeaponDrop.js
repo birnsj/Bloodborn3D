@@ -2,12 +2,12 @@
  * Detach an Enemy weapon at its current world transform and let Play physics drop it.
  */
 import * as THREE from 'three';
+import { unionVisibleMeshWorldBounds } from './visibleMeshBounds.js';
 
 const _pos = new THREE.Vector3();
 const _quat = new THREE.Quaternion();
 const _scale = new THREE.Vector3();
 const _box = new THREE.Box3();
-const _meshBox = new THREE.Box3();
 const _size = new THREE.Vector3();
 const _center = new THREE.Vector3();
 const _bodyPos = new THREE.Vector3();
@@ -16,20 +16,7 @@ const _bodyQuat = new THREE.Quaternion();
 /** Visible weapon meshes only. Muzzle-flash Points park unused particles at y = -9999. */
 function setWeaponMeshBox(hold) {
   _box.makeEmpty();
-  hold.traverse((obj) => {
-    if (!obj?.isMesh || obj.visible === false) return;
-    let parent = obj.parent;
-    while (parent && parent !== hold) {
-      if (parent.visible === false) return;
-      parent = parent.parent;
-    }
-    const geom = obj.geometry;
-    if (!geom) return;
-    if (!geom.boundingBox) geom.computeBoundingBox?.();
-    if (!geom.boundingBox || geom.boundingBox.isEmpty()) return;
-    _meshBox.copy(geom.boundingBox).applyMatrix4(obj.matrixWorld);
-    _box.union(_meshBox);
-  });
+  unionVisibleMeshWorldBounds(hold, _box);
 }
 
 function holdOf(entry) {

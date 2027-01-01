@@ -66,7 +66,6 @@ export class ActorSyncMethods {
       this.applyWorldAmbient(world.ambient);
       this.applyWorldScene(world.scene);
       this.applyWorldRenderer(world.renderer);
-      this.applyPostProcessing(world.postProcessing);
     } else {
       // With a world, applyWorldScene already synced the sky scene and clouds.
       this._syncSkySceneTarget(null);
@@ -99,6 +98,8 @@ export class ActorSyncMethods {
     this._applyEditorOverlayVisibility();
     this.applyEditorVisibilityFilters(world);
     this.requestLevelCollisionOverlay?.();
+    // God Rays need the referenced light mesh, which exists only after actor visuals are built.
+    if (world) this.applyPostProcessing(world.postProcessing);
   }
 
   /**
@@ -237,6 +238,8 @@ export class ActorSyncMethods {
     this._applyEditorOverlayVisibility();
     this.applyEditorVisibilityFilters(world);
     this.requestLevelCollisionOverlay?.();
+    // A light that just appeared (or rebuilt) can attach God Rays without a full resync.
+    this.applyPostProcessing(world.postProcessing);
   }
 
   /** Re-parent Three groups when actor.parentId changes without mesh rebuild. */
@@ -284,6 +287,8 @@ export class ActorSyncMethods {
       entry.group.remove(child);
       disposeObject(child);
     }
+    // God Rays source lives on the actor group and is disposed with the other children.
+    entry.godRaysMesh = null;
     entry.group.userData.bbContentRoot = null;
 
     entry.visualEpoch = (entry.visualEpoch || 0) + 1;

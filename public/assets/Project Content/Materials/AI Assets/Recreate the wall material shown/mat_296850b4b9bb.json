@@ -8,23 +8,23 @@
   "baseColorMapId": "tex_9ecb1dfba8ee",
   "normalMapId": "tex_d82a99463362",
   "normalScale": 1,
-  "roughness": 1,
-  "metalness": 0.5,
+  "roughness": 0.5,
+  "metalness": 0,
   "roughnessMapId": "tex_6fe9bba0905b",
   "metalnessMapId": null,
   "reflective": true,
   "envMapIntensity": 0,
   "planarMix": 0.28,
   "aoMapId": "tex_abe2238b77e4",
-  "aoMapIntensity": 1,
+  "aoMapIntensity": 0.5,
   "bumpMapId": "tex_1ecb58aafb51",
-  "bumpScale": 1,
+  "bumpScale": -0.65,
   "displacementMapId": null,
   "displacementScale": 1,
   "displacementBias": 0,
   "alphaMapId": null,
   "lightMapId": null,
-  "lightMapIntensity": 1,
+  "lightMapIntensity": 0.2,
   "emissive": "#000000",
   "emissiveIntensity": 0,
   "emissiveMapId": null,
@@ -74,6 +74,15 @@
   "matcapMapId": null,
   "gradientMapId": null,
   "reflectivity": 1,
+  "footstepSoundId": null,
+  "bodyHitSoundId": null,
+  "objectHitSoundId": "aud_56f1a676fa97",
+  "wallSoundId": "aud_56f1a676fa97",
+  "hitDecalWeaponId": "prefab_weapon_pistol",
+  "hitDecalMaterialId": null,
+  "hitDecalVariation": "fixed",
+  "hitDecalRotation": "none",
+  "hitParticleAssetId": null,
   "uvScale": {
     "x": 1,
     "y": 1
@@ -109,8 +118,6 @@
     "matcap": 0,
     "gradient": 0
   },
-  "objectHitSoundId": "aud_56f1a676fa97",
-  "wallSoundId": "aud_56f1a676fa97",
   "previewPath": "previews/mat_296850b4b9bb_sphere.png",
   "pbrGenerator": {
     "sourceTextureId": "tex_9ecb1dfba8ee",
@@ -139,5 +146,5 @@
     "updatedAt": 1797895505559
   },
   "createdAt": 1797373313028,
-  "updatedAt": 1797901117929
+  "updatedAt": 1798774853242
 }

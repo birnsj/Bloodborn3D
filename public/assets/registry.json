@@ -11714,8 +11714,8 @@
       "tags": [],
       "meta": {
         "baseColor": "#ffffff",
-        "roughness": 1,
-        "metalness": 0.5,
+        "roughness": 0.5,
+        "metalness": 0,
         "shadingModel": "standard",
         "hasBaseMap": true,
         "hasNormalMap": true,
@@ -11724,12 +11724,12 @@
         "pbrSourceTextureId": "tex_9ecb1dfba8ee",
         "tileHorizontal": true,
         "tileVertical": false,
-        "previewBytes": 122847,
+        "previewBytes": 126344,
         "previewRenderer": "webgl",
         "previewStyle": "sphere-fill"
       },
       "createdAt": 1797373313028,
-      "updatedAt": 1797901117929
+      "updatedAt": 1798774853242
     },
     {
       "id": "tex_69acabe5210d",
@@ -17002,6 +17002,22 @@
       },
       "createdAt": 1798593600000,
       "updatedAt": 1798593532890
+    },
+    {
+      "id": "level_gameplay-test",
+      "kind": "level",
+      "name": "gameplay-test",
+      "folder": "Project Content/Levels",
+      "path": "Project Content/Levels/gameplay-test.json",
+      "originalName": "gameplay-test.json",
+      "tags": [
+        "level"
+      ],
+      "meta": {
+        "levelFile": "gameplay-test.json"
+      },
+      "createdAt": 1798773742132,
+      "updatedAt": 1798773742132
     }
   ]
 }

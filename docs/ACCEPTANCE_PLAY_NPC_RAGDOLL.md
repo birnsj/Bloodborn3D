@@ -42,7 +42,9 @@ Weapons inventory, health/death UI, AI, Visual Scripting hooks, player self-ragd
 ## Automated coverage
 
 - `npcCharacterComponent` — component JSON / factory / registry.
-- `npcPlaySystem` — hitscan pick helper; Play skinned meshes stay unculled so a ragdoll remains visible after the body leaves the spawn-feet bound.
+- `npcPlaySystem` — hitscan pick helper using character mesh bounds; parked muzzle Points and weapon meshes do not inflate the pick box; Play skinned meshes stay unculled so a ragdoll remains visible after the body leaves the spawn-feet bound.
+
+Manual 2026-12-31 hitscan bounds on `combat-test-room`: editor Play and `player.html` kept armed Enemy pick boxes at character height while muzzle Points stayed parked on the weapon. A wall shot and a near miss did not damage an Enemy. The Pillar still blocked a shot from spawn. See `ACCEPTANCE_ENEMY_PREFAB.md`.
 - `playCombatHud` — create / dispose (DOM stub-safe).
 - `ragdollWallCollision` — Play static colliders snapshot into the limp world; a shoved body stops and rebounds at a wall.
 - `ragdollCrateSlideOff` — a lighthouse limp that stalls draped on a crate or piled on a wall slides off to the floor.

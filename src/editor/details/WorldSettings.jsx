@@ -29,9 +29,11 @@ import { WorldScrubNumber, WorldSliderNumber } from './scrubFields.jsx';
 import { WorldFogNoiseFields } from './WorldFogNoiseFields.jsx';
 import { AiAuthoringPanel } from '../aiAuthoring/AiAuthoringPanel.jsx';
 import {
+  buildWorldAiContext,
   buildWorldAiMessages,
   parseAndValidateWorldAi,
 } from '../aiAuthoring/worldAiPrompt.js';
+import { applyWorldAiPatch } from '../aiAuthoring/applyWorldAiPatch.js';
 
 /** Practical slider span for fog near/far. The number box can still type a larger distance. */
 const FOG_DISTANCE_SLIDER_MAX = 20000;
@@ -61,7 +63,8 @@ export function WorldSettings() {
     updateWorldRenderer,
     updateWorldPlay,
     commitWorldPlayGesture,
-    updateWorldPostProcessing,
+    executeCommand,
+    runtimeRef,
   } = useEditor();
   const { registry, importTexture, updateTextureMeta, notify } = useAssetBrowser();
   const disabled = mode === 'play' || !world;
@@ -93,13 +96,7 @@ export function WorldSettings() {
   const mapModeHelp = world?.mapMode === 'subtractive'
     ? ' — World Solid is invisible substrate; subtract boxes carve rooms'
     : ' — place additive brushes to build';
-  const worldSummary = {
-    play,
-    ambient,
-    scene: { fog, sky, background: scene.background, groundedSkybox: grounded },
-    renderer,
-    post: world?.postProcessing || null,
-  };
+  const worldSummary = buildWorldAiContext({ world, registry });
 
   return (
     <div>
@@ -109,19 +106,22 @@ export function WorldSettings() {
         storageKey="world.aiAuthoring"
         disabled={disabled}
         contextSnapshot={worldSummary}
-        buildMessages={({ prompt, refine, contextSnapshot }) => buildWorldAiMessages({
+        buildMessages={({ prompt, refine }) => buildWorldAiMessages({
           prompt,
           refine,
-          worldSummary: contextSnapshot,
+          worldSummary: buildWorldAiContext({ world, registry, prompt }),
         })}
-        parseAndValidate={parseAndValidateWorldAi}
-        onApply={(patch) => {
-          if (patch.play) updateWorldPlay?.(patch.play);
-          if (patch.ambient) updateWorldAmbient?.(patch.ambient);
-          if (patch.scene) updateWorldScene?.(patch.scene);
-          if (patch.renderer) updateWorldRenderer?.(patch.renderer);
-          if (patch.post) updateWorldPostProcessing?.(patch.post);
-        }}
+        parseAndValidate={(raw, ctx) => parseAndValidateWorldAi(raw, {
+          ...ctx,
+          world,
+          registry,
+        })}
+        onApply={(patch) => applyWorldAiPatch({
+          world,
+          patch,
+          executeCommand,
+          sceneView: runtimeRef?.current?.sceneView,
+        })}
       />
       <Collapsible title="Play / Camera" storageKey="world.play" defaultOpen>
         <div {...tutorialProps('world.play')}>

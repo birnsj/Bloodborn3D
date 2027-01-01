@@ -152,6 +152,10 @@ describe('prefab and owned-map inspector chrome', () => {
     await act(async () => { await Promise.resolve(); });
     expect(actorSelectValue(container, 'Fire sound')).toBe(PISTOL_FIRE_SOUND_ID);
     expect(fieldControl(container, 'Fire rate', 'input')?.className).toContain('bb-input--scrub');
+    expect(fieldRow(container, 'Muzzle flash')).toBeTruthy();
+    expect(fieldControl(container, 'Flash light color', 'input')?.getAttribute('aria-label')).toBe('Flash light color');
+    expect(fieldControl(container, 'Flash light brightness', 'input')).toBeTruthy();
+    expect(fieldControl(container, 'Flash light range', 'input')).toBeTruthy();
     await setValue(fieldControl(container, 'Fire sound', 'select'), 'aud_reload');
     expect(weapon.fireSoundId).toBe('aud_reload');
     await setValue(fieldControl(container, 'Fire animation', 'select'), 'anim_fire');

@@ -9,7 +9,7 @@ import { cloneLoadedMesh } from '../meshLoader.js';
 import { assetUrl } from '../materialFactory.js';
 import { disposeObjectTree } from '../gpuResources.js';
 import { animationDocToThreeClip } from '../animation/clipThreeBridge.js';
-import { computeCharacterMeshBounds } from './characterMeshBounds.js';
+import { computeCharacterMeshBounds, computeHitscanCharacterBounds } from './characterMeshBounds.js';
 import { orientCharacterMeshForPlay } from './attachPlayerMesh.js';
 import { attachCharacterPrefabVisuals } from './characterPrefabVisuals.js';
 import {
@@ -83,8 +83,19 @@ export function seatNpcMeshFeetOnOrigin(root, targetHeightM = 1.7) {
 }
 
 /**
- * Pick first NPC whose standing AABB intersects a center-screen ray.
- * @param {Array<{ actorId: string, root: THREE.Object3D, ragdolled: boolean }>} npcs
+ * Character mesh used for hitscan. Prefer `hitRoot` so weapons and FX on the pawn stay out.
+ * @param {{ hitRoot?: THREE.Object3D|null, root?: THREE.Object3D|null }} npc
+ * @returns {THREE.Object3D|null}
+ */
+function hitscanRoot(npc) {
+  if (!npc) return null;
+  if (Object.prototype.hasOwnProperty.call(npc, 'hitRoot')) return npc.hitRoot || null;
+  return npc.root || null;
+}
+
+/**
+ * Pick first NPC whose standing character-mesh AABB intersects a center-screen ray.
+ * @param {Array<{ actorId: string, root?: THREE.Object3D, hitRoot?: THREE.Object3D|null, ragdolled: boolean }>} npcs
  * @param {THREE.Camera} camera
  * @returns {{ actorId: string, distance: number, point: { x: number, y: number, z: number }, normal: { x: number, y: number, z: number } }|null}
  */
@@ -95,8 +106,10 @@ export function pickNpcAlongCameraRay(npcs, camera, maxDistance) {
   const hasCap = Number.isFinite(cap) && cap > 0;
   let best = null;
   for (const npc of npcs) {
-    if (!npc?.root || npc.ragdolled) continue;
-    _box.setFromObject(npc.root);
+    if (npc?.ragdolled) continue;
+    const target = hitscanRoot(npc);
+    if (!target) continue;
+    _box.copy(computeHitscanCharacterBounds(target));
     if (_box.isEmpty()) continue;
     const hit = _ray.ray.intersectBox(_box, _hitPoint);
     if (!hit) continue;
@@ -376,11 +389,12 @@ export async function createNpcPlaySystem({
   }
 
   return {
-    /** @returns {Array<{ actorId: string, root: THREE.Object3D, ragdolled: boolean }>} */
+    /** @returns {Array<{ actorId: string, root: THREE.Object3D, hitRoot: THREE.Object3D|null, ragdolled: boolean }>} */
     list() {
       return [...npcs.values()].map((n) => ({
         actorId: n.actorId,
         root: n.root,
+        hitRoot: n.mesh || null,
         ragdolled: n.ragdolled,
       }));
     },

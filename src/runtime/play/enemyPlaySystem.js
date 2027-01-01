@@ -256,6 +256,7 @@ export async function createEnemyPlaySystem({
       return [...enemies.values()].map((enemy) => ({
         actorId: enemy.actorId,
         root: enemy.pawn?.root || null,
+        hitRoot: enemy.pawn?.getCharacterMesh?.() || null,
         ragdolled: enemy.ragdolled,
       }));
     },
