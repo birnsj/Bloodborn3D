@@ -10,6 +10,7 @@
 
 import * as THREE from 'three';
 import { DEFAULT_WORLD_SCENE, normalizeWorldFog } from '../../core/World.js';
+import { bindVolumetricSunUniforms } from './volumetricSun.js';
 
 const BOX_HALF = 8; // mist wrap box half-extent (meters)
 const NOISE_SHEET_COUNT = 3;
@@ -269,6 +270,7 @@ function createVolumetricMaterial() {
     depthTest: false, // raymarch handles occlusion via depth texture
     side: THREE.BackSide,
     blending: THREE.NormalBlending,
+    defines: { BB_VOLUMETRIC_SHADOW_PCF: 1 },
     uniforms: {
       uColor: { value: new THREE.Color('#6a7380') },
       uTime: { value: 0 },
@@ -289,6 +291,16 @@ function createVolumetricMaterial() {
       uCameraFar: { value: 500 },
       uSoft: { value: 0.35 },
       uUseDepth: { value: 0 },
+      uLightShafts: { value: 0 },
+      uShaftIntensity: { value: 1 },
+      uUseShadow: { value: 0 },
+      uShadowMap: { value: null },
+      uShadowMatrix: { value: new THREE.Matrix4() },
+      uShadowBias: { value: 0 },
+      uShadowMapSize: { value: new THREE.Vector2(1024, 1024) },
+      uSunDir: { value: new THREE.Vector3(0, -1, 0) },
+      uSunColor: { value: new THREE.Color(0xffffff) },
+      uSunIntensity: { value: 1 },
     },
     vertexShader: /* glsl */ `
       varying vec3 vWorldPos;
@@ -313,6 +325,20 @@ function createVolumetricMaterial() {
       uniform float uNoiseContrast;
       uniform float uNoiseCoverage;
       uniform vec3 uCameraPos;
+      uniform float uLightShafts;
+      uniform float uShaftIntensity;
+      uniform float uUseShadow;
+      #if BB_VOLUMETRIC_SHADOW_PCF
+      uniform sampler2DShadow uShadowMap;
+      #else
+      uniform sampler2D uShadowMap;
+      #endif
+      uniform mat4 uShadowMatrix;
+      uniform float uShadowBias;
+      uniform vec2 uShadowMapSize;
+      uniform vec3 uSunDir;
+      uniform vec3 uSunColor;
+      uniform float uSunIntensity;
       varying vec3 vWorldPos;
       ${NOISE_GLSL}
       ${DEPTH_SAMPLE_GLSL}
@@ -326,6 +352,22 @@ function createVolumetricMaterial() {
         float amount = clamp(uNoiseOpacity / ${DEFAULT_NOISE_OPACITY.toFixed(6)}, 0.0, 1.5);
         return mix(1.0, modulated, amount);
       }
+      float shaftVisibility(vec3 worldPos) {
+        if (uUseShadow < 0.5) return 0.0;
+        vec4 sc = uShadowMatrix * vec4(worldPos, 1.0);
+        vec3 uvz = sc.xyz / max(sc.w, 1e-6);
+        if (uvz.x <= 0.0 || uvz.x >= 1.0 || uvz.y <= 0.0 || uvz.y >= 1.0 || uvz.z <= 0.0 || uvz.z >= 1.0) {
+          return 0.0;
+        }
+        float bias = max(0.0015, -uShadowBias) + 0.001 * (1.0 - abs(dot(normalize(-uSunDir), vec3(0.0, 1.0, 0.0))));
+        #if BB_VOLUMETRIC_SHADOW_PCF
+        // Hardware PCF: LessEqual passes when the sample depth is in front of the stored occluder.
+        return texture(uShadowMap, vec3(uvz.xy, uvz.z - bias));
+        #else
+        float depth = texture2D(uShadowMap, uvz.xy).r;
+        return uvz.z - bias <= depth ? 1.0 : 0.0;
+        #endif
+      }
       void main() {
         vec3 rayDir = normalize(vWorldPos - uCameraPos);
         float maxDist = uExtent * 1.732;
@@ -334,8 +376,14 @@ function createVolumetricMaterial() {
           ? sampleSceneViewZ(gl_FragCoord.xy)
           : -uCameraFar;
 
-        vec3 pos = uCameraPos;
+        // Dither only the shaft march so existing unlit volumetric fog stays unchanged.
+        float dither = 0.0;
+        if (uLightShafts > 0.5) {
+          dither = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+        }
+        vec3 pos = uCameraPos + rayDir * stepSize * dither;
         float accum = 0.0;
+        float shaft = 0.0;
         for (int i = 0; i < 16; i++) {
           if (float(i) >= uSteps) break;
           pos += rayDir * stepSize;
@@ -354,6 +402,9 @@ function createVolumetricMaterial() {
                 dens *= volumeNoise(pos);
               }
               accum += dens * stepSize * 0.28;
+              if (uLightShafts > 0.5) {
+                shaft += dens * stepSize * shaftVisibility(pos);
+              }
             }
             break;
           }
@@ -368,11 +419,21 @@ function createVolumetricMaterial() {
             dens *= volumeNoise(pos);
           }
           accum += dens * stepSize * 0.28;
+          if (uLightShafts > 0.5) {
+            shaft += dens * stepSize * shaftVisibility(pos);
+          }
           if (accum > 1.2) break;
         }
         float a = 1.0 - exp(-accum);
-        if (a < 0.008) discard;
-        gl_FragColor = vec4(uColor, a * 0.72);
+        float shaftA = 1.0 - exp(-shaft * uShaftIntensity * max(uSunIntensity, 0.0) * 0.85);
+        if (a < 0.008 && shaftA < 0.008) discard;
+        vec3 rgb = uColor;
+        float outA = a * 0.72;
+        if (uLightShafts > 0.5 && shaftA > 0.0) {
+          rgb = mix(rgb, uSunColor, clamp(shaftA, 0.0, 1.0));
+          outA = max(outA, shaftA * 0.9);
+        }
+        gl_FragColor = vec4(rgb, outA);
       }
     `,
   });
@@ -392,6 +453,10 @@ export class AtmosphereController {
     this.scene.add(this.root);
 
     this._fog = normalizeWorldFog(null);
+    this._sunLight = null;
+    this._volumetricStepsCap = 16;
+    this._shadowMapEnabled = true;
+    this._shadowMapType = 1;
     this._perspectiveVisible = true;
     /** Pane mist visibility (always on in edit; API kept for multi-pane restore). */
     this._paneMistVisible = true;
@@ -412,6 +477,7 @@ export class AtmosphereController {
 
     this._volumeMesh = null;
     this._volumeMat = createVolumetricMaterial();
+    this._volumeCamPos = new THREE.Vector3();
 
     this._depthTarget = null;
     this._depthTexture = null;
@@ -599,7 +665,13 @@ export class AtmosphereController {
     this._volumeMat.uniforms.uColor.value.copy(color);
     this._volumeMat.uniforms.uDensity.value = f.volumetricDensity;
     this._volumeMat.uniforms.uExtent.value = f.volumetricExtent;
-    this._volumeMat.uniforms.uSteps.value = f.volumetricSteps;
+    const shaftsOn = volumeOn && Boolean(f.volumetricLight);
+    const stepsCap = Number.isFinite(this._volumetricStepsCap) ? this._volumetricStepsCap : 16;
+    this._volumeMat.uniforms.uSteps.value = shaftsOn
+      ? Math.min(f.volumetricSteps, stepsCap)
+      : f.volumetricSteps;
+    this._volumeMat.uniforms.uLightShafts.value = shaftsOn ? 1 : 0;
+    this._volumeMat.uniforms.uShaftIntensity.value = f.volumetricLightIntensity;
     this._volumeMat.uniforms.uNoise.value = noiseOn ? 1 : 0;
     this._volumeMat.uniforms.uNoiseStrength.value = f.noiseStrength;
     this._volumeMat.uniforms.uNoiseScale.value = f.noiseScale;
@@ -614,6 +686,23 @@ export class AtmosphereController {
   setPerspectiveVisible(visible) {
     this._perspectiveVisible = Boolean(visible);
     this._syncRootVisibility();
+  }
+
+  /** Directional Sun used for volumetric light shafts. */
+  setSunLight(light) {
+    this._sunLight = light || null;
+  }
+
+  /** Quality-preset cap on Volume Steps while light shafts are on. */
+  setVolumetricStepsCap(maxSteps) {
+    const n = Number(maxSteps);
+    this._volumetricStepsCap = Number.isFinite(n) ? Math.max(8, n) : 16;
+    this.applyFogSettings(this._fog);
+  }
+
+  setShadowState({ enabled = true, type = 1 } = {}) {
+    this._shadowMapEnabled = Boolean(enabled);
+    this._shadowMapType = type;
   }
 
   /**
@@ -654,9 +743,19 @@ export class AtmosphereController {
     }
 
     if (f.volumetric && this._volumeMesh) {
-      this._volumeMesh.position.copy(camera.position);
+      // Play cameras are parented to the pawn, so local position is not world space.
+      camera.getWorldPosition(this._volumeCamPos);
+      this._volumeMesh.position.copy(this._volumeCamPos);
       this._volumeMat.uniforms.uTime.value = this._time;
-      this._volumeMat.uniforms.uCameraPos.value.copy(camera.position);
+      this._volumeMat.uniforms.uCameraPos.value.copy(this._volumeCamPos);
+      if (f.volumetricLight) {
+        bindVolumetricSunUniforms(this._volumeMat, this._sunLight, {
+          shadowMapEnabled: this._shadowMapEnabled,
+          shadowMapType: this._shadowMapType,
+        });
+      } else if (this._volumeMat.uniforms.uUseShadow) {
+        this._volumeMat.uniforms.uUseShadow.value = 0;
+      }
     }
   }
 

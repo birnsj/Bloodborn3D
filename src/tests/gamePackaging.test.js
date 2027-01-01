@@ -237,13 +237,17 @@ describe('collectBuildClosure', () => {
 });
 
 describe('output directory safety', () => {
-  it('refuses source, build and out-of-repo targets but accepts a dedicated folder', () => {
-    // `D:/…` is another drive on Windows but an ordinary folder name on Linux, where CI runs.
-    const elsewhere = [path.join(os.tmpdir(), 'elsewhere'), ...(process.platform === 'win32' ? ['D:/elsewhere'] : [])];
-    for (const bad of ['.', 'src', 'public', 'public/x', 'dist', 'docs', 'scripts', 'node_modules', '../outside', ...elsewhere]) {
+  it('refuses source, build, system and drive-root targets but accepts a dedicated folder anywhere safe', () => {
+    const driveRoot = path.parse(ROOT).root;
+    for (const bad of ['.', 'src', 'public', 'public/x', 'dist', 'docs', 'scripts', 'node_modules', driveRoot]) {
       expect(() => assertSafeOutDir(ROOT, bad), bad).toThrow();
     }
     expect(assertSafeOutDir(ROOT, 'dist-game')).toBe(path.join(ROOT, 'dist-game'));
+    const outside = path.join(os.tmpdir(), 'bb-package-elsewhere');
+    expect(assertSafeOutDir(ROOT, outside)).toBe(path.resolve(outside));
+    if (process.platform === 'win32') {
+      expect(assertSafeOutDir(ROOT, 'D:/elsewhere-package')).toBe(path.resolve('D:/elsewhere-package'));
+    }
   });
 
   it('only cleans a directory that is empty or was produced by the packager', () => {
@@ -287,6 +291,42 @@ describe('output directory safety', () => {
       });
       expect(JSON.parse(fs.readFileSync(path.join(out, 'assets', 'game-settings.json'), 'utf8')).startingMap).toBe('combat-test-room.json');
       expect(fs.readFileSync(path.join(publicDir, 'assets', 'game-settings.json'), 'utf8')).toBe(projectSettings);
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it('keeps the previous package when a later write fails', () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'bb-pkg-keep-'));
+    const publicDir = path.join(tmp, 'public');
+    const dist = path.join(tmp, 'dist');
+    const out = path.join(tmp, 'out');
+    try {
+      fs.mkdirSync(path.join(publicDir, 'assets'), { recursive: true });
+      fs.mkdirSync(path.join(dist, 'assets'), { recursive: true });
+      fs.writeFileSync(path.join(publicDir, 'assets', 'game-settings.json'), `${JSON.stringify({ schemaVersion: 1, startingMap: 'test-room.json', defaultQuality: null }, null, 2)}\n`);
+      fs.writeFileSync(path.join(dist, 'player.html'), '<html>ok</html>');
+      fs.writeFileSync(path.join(dist, 'assets', 'player.js'), 'export {};');
+      const prepared = {
+        plan: { files: [{ path: 'assets/game-settings.json', kind: 'settings', reason: 'runtime config', assetIds: [] }], registryIds: [], roots: [], counts: {}, warnings: [] },
+        project: { registryRaw: { assets: [] } },
+        buildFiles: ['assets/player.js'],
+        dist,
+        publicDir,
+        assetsDir: path.join(publicDir, 'assets'),
+        packagedStartingMap: null,
+      };
+      writePackage({ prepared, out });
+      fs.writeFileSync(path.join(out, 'kept.txt'), 'previous');
+      // A previous package may contain extra files; rewrite the manifest so the folder still counts as ours.
+      fs.writeFileSync(path.join(out, 'package-manifest.json'), `${JSON.stringify({ schemaVersion: 1, files: [] })}\n`);
+      const broken = {
+        ...prepared,
+        plan: { ...prepared.plan, files: [{ path: 'assets/missing.json', kind: 'settings', reason: 'runtime config', assetIds: [] }] },
+      };
+      expect(() => writePackage({ prepared: broken, out })).toThrow();
+      expect(fs.readFileSync(path.join(out, 'player.html'), 'utf8')).toBe('<html>ok</html>');
+      expect(fs.existsSync(path.join(out, 'kept.txt'))).toBe(true);
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }

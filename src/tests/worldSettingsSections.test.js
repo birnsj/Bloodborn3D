@@ -81,6 +81,17 @@ describe('World Settings sections', () => {
     expect(labels(lighting)).not.toContain('Noise');
   });
 
+  it('shows light shaft controls inside the Fog dropdown when volumetric is on', async () => {
+    editor.world = new World({ name: 'test' });
+    editor.world.scene.fog.type = 'linear';
+    editor.world.scene.fog.volumetric = true;
+    editor.world.scene.fog.volumetricLight = true;
+    const { container } = await mount(h(WorldSettings));
+    const fog = section(container, 'Fog');
+    expect(labels(fog)).toContain('Light shafts');
+    expect(labels(fog)).toContain('Shaft intensity');
+  });
+
   it('shows fog noise sliders inside the Fog dropdown', async () => {
     editor.world = new World({ name: 'test' });
     editor.world.scene.fog.type = 'linear';

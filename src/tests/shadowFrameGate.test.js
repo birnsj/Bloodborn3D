@@ -12,9 +12,14 @@ function fakeRenderer({ autoUpdate = true } = {}) {
     autoUpdate,
     needsUpdate: false,
     calls: 0,
-    render() {
+    render(lights) {
       this.calls += 1;
       this.needsUpdate = false;
+      for (const light of lights || []) {
+        if (light?.castShadow && light.shadow && !light.shadow.map) {
+          light.shadow.map = { stub: true };
+        }
+      }
     },
   };
   return { shadowMap };
@@ -25,7 +30,7 @@ describe('shadow frame gate', () => {
     const r = fakeRenderer();
     installShadowFrameGate(r);
     runInShadowFrame(r, () => {
-      for (let i = 0; i < 16; i += 1) r.shadowMap.render();
+      for (let i = 0; i < 16; i += 1) r.shadowMap.render([{ castShadow: false }]);
     });
     expect(r.shadowMap.calls).toBe(1);
     expect(getShadowFrameGate(r).stats).toEqual({ executed: 1, skipped: 15, cached: 0 });
@@ -35,7 +40,7 @@ describe('shadow frame gate', () => {
     const r = fakeRenderer();
     installShadowFrameGate(r);
     for (let f = 0; f < 3; f += 1) {
-      runInShadowFrame(r, () => { r.shadowMap.render(); r.shadowMap.render(); });
+      runInShadowFrame(r, () => { r.shadowMap.render([{ castShadow: false }]); r.shadowMap.render([{ castShadow: false }]); });
     }
     expect(r.shadowMap.calls).toBe(3);
   });
@@ -43,8 +48,8 @@ describe('shadow frame gate', () => {
   it('does not gate renders outside a frame', () => {
     const r = fakeRenderer();
     installShadowFrameGate(r);
-    r.shadowMap.render();
-    r.shadowMap.render();
+    r.shadowMap.render([{ castShadow: false }]);
+    r.shadowMap.render([{ castShadow: false }]);
     expect(r.shadowMap.calls).toBe(2);
   });
 
@@ -52,8 +57,8 @@ describe('shadow frame gate', () => {
     const r = fakeRenderer();
     installShadowFrameGate(r);
     runInShadowFrame(r, () => {
-      r.shadowMap.render();
-      runInShadowFrame(r, () => r.shadowMap.render());
+      r.shadowMap.render([{ castShadow: false }]);
+      runInShadowFrame(r, () => r.shadowMap.render([{ castShadow: false }]));
     });
     expect(r.shadowMap.calls).toBe(1);
   });
@@ -62,11 +67,11 @@ describe('shadow frame gate', () => {
     const r = fakeRenderer({ autoUpdate: false });
     installShadowFrameGate(r);
     runInShadowFrame(r, () => {
-      r.shadowMap.render(); // autoUpdate off, nothing requested: not a refresh
+      r.shadowMap.render([{ castShadow: false }]); // autoUpdate off, nothing requested: not a refresh
       r.shadowMap.needsUpdate = true;
-      r.shadowMap.render(); // the requested refresh still runs
+      r.shadowMap.render([{ castShadow: false }]); // the requested refresh still runs
       r.shadowMap.needsUpdate = true;
-      r.shadowMap.render(); // a second request in the same frame waits for the next frame
+      r.shadowMap.render([{ castShadow: false }]); // a second request in the same frame waits for the next frame
     });
     expect(getShadowFrameGate(r).stats.executed).toBe(1);
     expect(r.shadowMap.needsUpdate).toBe(true);
@@ -106,9 +111,27 @@ describe('shadow static cache', () => {
     installShadowFrameGate(r);
     const { scene, light } = sceneWithCaster();
     for (let i = 0; i < 5; i += 1) frame(r, scene, light);
-    // The first frame draws; the second still sees shadow.map go from missing to allocated (fake: always null).
-    expect(r.shadowMap.calls).toBe(1);
-    expect(getShadowFrameGate(r).stats.cached).toBe(4);
+    // Frame 1 allocates the map; frame 2 records that the map now exists; later frames cache.
+    expect(r.shadowMap.calls).toBe(2);
+    expect(getShadowFrameGate(r).stats.cached).toBe(3);
+  });
+
+  it('redraws when a shadow map is missing so Play/Stop can allocate it again', () => {
+    const r = fakeRenderer();
+    installShadowFrameGate(r);
+    const { scene, light } = sceneWithCaster();
+    frame(r, scene, light);
+    frame(r, scene, light);
+    frame(r, scene, light);
+    expect(r.shadowMap.calls).toBe(2);
+    light.shadow.map = null;
+    frame(r, scene, light);
+    expect(r.shadowMap.calls).toBe(3);
+    expect(light.shadow.map).toBeTruthy();
+    frame(r, scene, light);
+    expect(r.shadowMap.calls).toBe(4);
+    frame(r, scene, light);
+    expect(r.shadowMap.calls).toBe(4);
   });
 
   it('draws again when a caster moves, a caster is hidden, or the light moves', () => {
@@ -154,12 +177,13 @@ describe('shadow static cache', () => {
     const receiver = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial());
     scene.add(receiver);
     frame(r, scene, light);
+    frame(r, scene, light);
     receiver.position.set(3, 0, 0);
     frame(r, scene, light);
-    expect(r.shadowMap.calls).toBe(1);
+    expect(r.shadowMap.calls).toBe(2);
     r.shadowMap.needsUpdate = true;
     frame(r, scene, light);
-    expect(r.shadowMap.calls).toBe(2);
+    expect(r.shadowMap.calls).toBe(3);
   });
 
   it('never caches a scene with a skinned caster', () => {
@@ -180,5 +204,18 @@ describe('shadow static cache', () => {
     const { scene, light } = sceneWithCaster();
     for (let i = 0; i < 3; i += 1) frame(r, scene, light);
     expect(r.shadowMap.calls).toBe(3);
+  });
+
+  it('does not let an empty light list consume the frame update', () => {
+    const r = fakeRenderer();
+    installShadowFrameGate(r);
+    const { scene, light } = sceneWithCaster();
+    light.shadow.map = null;
+    runInShadowFrame(r, () => {
+      r.shadowMap.render([], scene, null);
+      r.shadowMap.render([light], scene, null);
+    });
+    expect(r.shadowMap.calls).toBe(2);
+    expect(light.shadow.map).toBeTruthy();
   });
 });

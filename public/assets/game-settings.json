@@ -1,5 +1,5 @@
 {
   "schemaVersion": 1,
-  "startingMap": "test-room.json",
-  "defaultQuality": null
+  "startingMap": "gameplay-test.json",
+  "defaultQuality": "high"
 }

@@ -36,6 +36,7 @@ export const DEFAULT_EDIT_QUALITY = 'ultra';
  * @property {number} multisamplingMax  Highest post-processing multisampling (0, 2, 4 or 8).
  * @property {number} particleMax       Highest total live particles across one effect visual.
  * @property {number} particleEmitterMax Highest enabled emitters drawn per Particle Emitter actor.
+ * @property {number} volumetricStepsMax Highest volumetric / light-shaft march steps when shafts are on.
  */
 
 /** @type {Readonly<Record<RenderQualityId, Readonly<RenderQualityBudget>>>} */
@@ -54,6 +55,7 @@ export const RENDER_QUALITY_PRESETS = Object.freeze({
     multisamplingMax: 0,
     particleMax: 256,
     particleEmitterMax: 2,
+    volumetricStepsMax: 8,
   }),
   medium: Object.freeze({
     id: 'medium',
@@ -69,6 +71,7 @@ export const RENDER_QUALITY_PRESETS = Object.freeze({
     multisamplingMax: 2,
     particleMax: 768,
     particleEmitterMax: 4,
+    volumetricStepsMax: 12,
   }),
   high: Object.freeze({
     id: 'high',
@@ -84,6 +87,7 @@ export const RENDER_QUALITY_PRESETS = Object.freeze({
     multisamplingMax: 8,
     particleMax: 2048,
     particleEmitterMax: 8,
+    volumetricStepsMax: 16,
   }),
   ultra: Object.freeze({
     id: 'ultra',
@@ -99,6 +103,7 @@ export const RENDER_QUALITY_PRESETS = Object.freeze({
     multisamplingMax: 8,
     particleMax: 4096,
     particleEmitterMax: 16,
+    volumetricStepsMax: 16,
   }),
 });
 

@@ -20,7 +20,8 @@ path (`GameRuntime` + `SceneView`); the standalone player must keep working with
 | Live reflections on one surface | **Planar Reflector** actor | An Environment actor bound to `targetActorId` + `surfaceId`. Plane and bounds come from the bound face, so nothing is placed or aligned by hand. Parented under its target. |
 | Opaque planar mirror, water, refraction | **Mirror / Water / Refractor** actors | Own passes, unchanged. |
 | Screen-space reflections | **World Settings → Post Processing → SSR** | Independent supplement. Eligibility is roughness only (`maxRoughness`, graded fade), never a material flag. Skips meshes that have a planar reflector. |
-| God Rays | **World Settings → Post Processing → God Rays** | Needs a `lightActorId`. The runtime attaches a source mesh on that light and adds the effect once the mesh exists. The source stays drawable for the light pass and is skipped by picking. A later apply with the same source updates parameters in place. |
+| God Rays | **World Settings → Post Processing → God Rays** | Needs a `lightActorId`. The runtime attaches a source mesh on that light and adds the effect once the mesh exists. The source stays drawable for the light pass and is skipped by picking. A later apply with the same source updates parameters in place. Screen-space glow when looking toward the sun. |
+| Light shafts | **World Settings → Fog → Volumetric → Light shafts** | Shadow-aware sun scattering inside the existing volumetric raymarch. Off by default. Uses the God Rays directional when that light casts shadows, otherwise the first shadow-casting Directional Sun. Volume Steps set quality. PCF and Basic shadows only. The volume follows the camera world position so Play and the player stay aligned with a pawn-parented camera. |
 | Cost limits | **Quality preset** | Fixed engine data (`src/core/renderQuality.js`). Clamps runtime budgets, never changes authored data. |
 | Shadow cost | **Shadow frame gate + static cache** | One shadow update per frame, none when nothing that casts a shadow changed. |
 
@@ -90,6 +91,7 @@ refraction keep their hide lists and depth-recursion guard.
 | SSR resolution scale | off | 0.5 | 1 | 1 |
 | Realtime probe captures per tick (0 = realtime probes capture once) | 0 | 1 | 1 | 1 |
 | MSAA max | 0 | 2 | 8 | 8 |
+| Volumetric shaft steps max | 8 | 12 | 16 | 16 |
 
 High equals the budget Play had before presets existed; Ultra equals the old editor budget. The editor
 viewport uses Ultra, Play and the player use High, unless the player gets `?quality=`, Game Settings →
@@ -101,7 +103,9 @@ preset's cap. Low and Medium numbers are estimates until measured on the referen
 Three.js redraws shadow maps inside every `renderer.render` call. A frame with the composer, SSR and planar
 reflectors makes about 16 of them, so `shadowFrameGate.js` lets only the first real update in a frame run.
 `shadowSignature.js` then skips it when the lights and visible shadow casters are unchanged since the last
-frame. Skinned, batched and morphing casters count as dynamic, so a scene with a moving character redraws
+frame. An empty light list does not count as that frame update, and a missing shadow map is never treated
+as unchanged, so Play/Stop can allocate maps again.
+Skinned, batched and morphing casters count as dynamic, so a scene with a moving character redraws
 every frame. Do not set `shadowMap.needsUpdate` unconditionally: a forced update always draws and would
 defeat the cache.
 

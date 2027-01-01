@@ -33,6 +33,7 @@ describe('render quality presets', () => {
       for (const key of [
         'pixelRatioCap', 'shadowMapMax', 'planarMax', 'planarRtMax', 'planarScale', 'planarMinInterval',
         'ssrScale', 'realtimeProbeCaptures', 'multisamplingMax', 'particleMax', 'particleEmitterMax',
+        'volumetricStepsMax',
       ]) {
         expect(Number.isFinite(b[key]), `${id}.${key}`).toBe(true);
       }
@@ -43,6 +44,7 @@ describe('render quality presets', () => {
     const keys = [
       'pixelRatioCap', 'shadowMapMax', 'planarMax', 'planarRtMax', 'planarScale',
       'ssrScale', 'realtimeProbeCaptures', 'multisamplingMax', 'particleMax', 'particleEmitterMax',
+      'volumetricStepsMax',
     ];
     for (let i = 1; i < RENDER_QUALITY_IDS.length; i += 1) {
       const lower = RENDER_QUALITY_PRESETS[RENDER_QUALITY_IDS[i - 1]];
@@ -65,6 +67,10 @@ describe('render quality presets', () => {
     expect([ultra.planarMax, ultra.planarRtMax, ultra.planarScale]).toEqual([6, 1024, 0.5]);
     expect(high.ssrScale).toBe(1);
     expect(ultra.ssrScale).toBe(1);
+    expect(RENDER_QUALITY_PRESETS.low.volumetricStepsMax).toBe(8);
+    expect(RENDER_QUALITY_PRESETS.medium.volumetricStepsMax).toBe(12);
+    expect(high.volumetricStepsMax).toBe(16);
+    expect(ultra.volumetricStepsMax).toBe(16);
   });
 
   it('is frozen so a caller cannot edit a preset', () => {

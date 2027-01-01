@@ -5,6 +5,8 @@ import { EditorSettingsDialog } from '../EditorSettingsDialog.jsx';
 import { GameSettingsDialog } from '../GameSettingsDialog.jsx';
 import { RenderingSettingsDialog } from '../RenderingSettingsDialog.jsx';
 import { launchGameFromEditor } from '../play/launchGameAction.js';
+import { PackageGameDialog } from '../packageGame/PackageGameDialog.jsx';
+import { isPackageGameRunning, packageGameFromEditor } from '../packageGame/packageGameAction.js';
 import { useEditorSettings } from '../EditorSettingsContext.jsx';
 import { useLayout } from './LayoutContext.jsx';
 import { ColorThemeDialog } from './ColorThemeDialog.jsx';
@@ -297,6 +299,7 @@ export function AppMenuBar() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [customThemeOpen, setCustomThemeOpen] = useState(false);
   const [gameSettingsOpen, setGameSettingsOpen] = useState(false);
+  const [packageGameUi, setPackageGameUi] = useState(null);
   const [askFloatVisible, setAskFloatVisible] = useState(() => getAskFloatVisibleSync());
   const closeSettings = useCallback(() => setSettingsOpen(false), []);
   const closeGameSettings = useCallback(() => setGameSettingsOpen(false), []);
@@ -325,6 +328,18 @@ export function AppMenuBar() {
     setDirty,
     isPlay: mode === 'play',
   });
+
+  const onPackageGame = useCallback(async () => {
+    await packageGameFromEditor({
+      isPlay: mode === 'play',
+      isDirty,
+      saveAll,
+      confirm,
+      alert,
+      notify,
+      onUi: setPackageGameUi,
+    });
+  }, [alert, confirm, isDirty, mode, notify, saveAll]);
 
   const onLaunchGame = useCallback(async () => {
     try {
@@ -695,6 +710,14 @@ export function AppMenuBar() {
               onClick={() => setSettingsOpen(true)}
               helpId="settings.dialog"
             />
+            <Item
+              label="Game Settings…"
+              disabled={isPlay}
+              close={close}
+              onClick={() => setGameSettingsOpen(true)}
+              helpId="menu.gameSettings"
+              disabledReason="Unavailable during Play mode."
+            />
           </>
         )}
       </Menu>
@@ -774,14 +797,6 @@ export function AppMenuBar() {
               helpId="workspace.animation"
             />
             <Sep />
-            <Item
-              label="Game Settings…"
-              disabled={isPlay}
-              close={close}
-              onClick={() => setGameSettingsOpen(true)}
-              helpId="menu.gameSettings"
-              disabledReason="Unavailable during Play mode."
-            />
             <Item
               label="Rendering Settings…"
               disabled={isPlay}
@@ -951,6 +966,14 @@ export function AppMenuBar() {
               close={close}
               onClick={() => setLineProducerOpen(true)}
               helpId="tools.lineProducer"
+            />
+            <Item
+              label="Package Game"
+              disabled={isPlay || isPackageGameRunning() || packageGameUi?.state === 'running'}
+              close={close}
+              onClick={() => { void onPackageGame(); }}
+              helpId="tools.packageGame"
+              disabledReason={isPlay ? 'Unavailable during Play mode.' : 'A package is already being built.'}
             />
           </>
         )}
@@ -1182,6 +1205,15 @@ export function AppMenuBar() {
           onClose={() => setCustomThemeOpen(false)}
         />
       ) : null}
+      <PackageGameDialog
+        open={!!packageGameUi?.open}
+        state={packageGameUi?.state || null}
+        stage={packageGameUi?.stage || null}
+        message={packageGameUi?.message || ''}
+        percent={packageGameUi?.percent ?? null}
+        outDir={packageGameUi?.outDir || null}
+        onClose={() => setPackageGameUi(null)}
+      />
     </div>
   );
 }

@@ -52,10 +52,19 @@ export function installShadowFrameGate(renderer) {
     }
     const willDraw = Boolean(this.enabled && (this.autoUpdate || this.needsUpdate));
     const [lights, scene] = args;
+    // Composer / empty passes call shadowMap.render with no lights. That is not the
+    // frame's shadow update: treating it as one lets the static cache skip the later
+    // call that actually has the Directional Sun, so disposed maps never come back.
+    if (!lights?.length) {
+      return original.apply(this, args);
+    }
     if (willDraw && gate.enabled && gate.cacheEnabled && gate.depth > 0 && scene && lights) {
       const unchanged = signature.sample(scene, lights, this);
+      // A missing map is not a stable cache hit: Play/Stop disposes maps, and caching that
+      // empty state would skip the redraw that allocates them again.
+      const mapsReady = lights.every((light) => !light?.castShadow || light.shadow?.map);
       // A forced update draws even when nothing changed; the sample above has still recorded it.
-      if (unchanged && !this.needsUpdate) {
+      if (unchanged && mapsReady && !this.needsUpdate) {
         gate.renderedThisFrame = true;
         gate.stats.cached += 1;
         return undefined;

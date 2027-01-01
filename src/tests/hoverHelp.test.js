@@ -127,6 +127,8 @@ describe('hover help content', () => {
       'world.scene.noiseSheetSize',
       'world.scene.noiseFollowLag',
       'world.scene.volumetric',
+      'world.scene.volumetricLight',
+      'world.scene.volumetricLightIntensity',
       'world.scene.environment',
       'world.scene.backgroundType',
       'world.scene.sky',

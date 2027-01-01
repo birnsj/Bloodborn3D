@@ -77,6 +77,7 @@ describe('world AI edit', () => {
     expect(blob).toContain('godRays');
     expect(blob).toContain('bloom');
     expect(blob).toContain('volumetric');
+    expect(blob).toContain('volumetricLight');
     expect(blob).toContain('skyboxAssetId');
     expect(blob).toContain('light shafts');
     expect(blob).toContain('Atmospheric haze');
@@ -140,6 +141,21 @@ describe('world AI edit', () => {
     expect(after.post.effects.bloom.radius).toBe(world.postProcessing.effects.bloom.radius);
     expect(after.post.effects.ssao.enabled).toBe(true);
     expect(Object.keys(after.post.effects)).toEqual(Object.keys(world.postProcessing.effects));
+  });
+
+  it('maps volumetric light shafts onto fog and keeps god rays separate', () => {
+    const world = sampleWorld();
+    const parsed = parseAndValidateWorldAi(JSON.stringify({
+      scene: { fog: { volumetricLight: true, volumetricLightIntensity: 9 } },
+    }), { world, registry, prompt: 'add light shafts through the ceiling openings' });
+    expect(parsed.ok).toBe(true);
+    expect(parsed.value.scene.fog.volumetricLight).toBe(true);
+    expect(parsed.value.scene.fog.volumetric).toBe(true);
+    const { after } = planWorldAiApply(world, parsed.value);
+    expect(after.scene.fog.volumetric).toBe(true);
+    expect(after.scene.fog.volumetricLight).toBe(true);
+    expect(after.scene.fog.volumetricLightIntensity).toBe(4);
+    expect(after.post.effects.godRays.enabled).toBe(world.postProcessing.effects.godRays.enabled);
   });
 
   it('reports truncated replies and actor-light requests', () => {

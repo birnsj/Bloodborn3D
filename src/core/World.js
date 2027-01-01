@@ -238,6 +238,9 @@ export const DEFAULT_WORLD_SCENE = Object.freeze({
     volumetricDensity: 0.35,
     volumetricExtent: 12,
     volumetricSteps: 12,
+    /** Shadow-aware sun shafts inside the volumetric volume. Off keeps the unlit haze. */
+    volumetricLight: false,
+    volumetricLightIntensity: 1,
   }),
 });
 
@@ -301,6 +304,8 @@ export function normalizeWorldFog(value) {
     volumetricDensity: d.volumetricDensity,
     volumetricExtent: d.volumetricExtent,
     volumetricSteps: d.volumetricSteps,
+    volumetricLight: d.volumetricLight,
+    volumetricLightIntensity: d.volumetricLightIntensity,
   };
   if (!value || typeof value !== 'object') return out;
   if (WORLD_FOG_TYPES.includes(value.type)) out.type = value.type;
@@ -334,6 +339,13 @@ export function normalizeWorldFog(value) {
   out.volumetricExtent = clampRange(value.volumetricExtent, 1, 80, out.volumetricExtent);
   const steps = Math.round(Number(value.volumetricSteps));
   if (WORLD_FOG_VOLUMETRIC_STEPS.includes(steps)) out.volumetricSteps = steps;
+  if (typeof value.volumetricLight === 'boolean') out.volumetricLight = value.volumetricLight;
+  out.volumetricLightIntensity = clampRange(
+    value.volumetricLightIntensity,
+    0,
+    4,
+    out.volumetricLightIntensity,
+  );
 
   return out;
 }

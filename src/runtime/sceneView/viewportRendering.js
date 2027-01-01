@@ -508,7 +508,10 @@ export class ViewportRenderingMethods {
           this._syncPlaceableSkyPrecedence();
           lastPerspectiveVisible = perspectiveVisible;
         }
-        if (showAtmosphere) this.atmosphere?.update?.(cam, dt);
+        if (showAtmosphere) {
+          this._bindVolumetricSun?.();
+          this.atmosphere?.update?.(cam, dt);
+        }
 
         const updateShadows = !shadowsDrawn;
         try {
@@ -591,7 +594,10 @@ export class ViewportRenderingMethods {
     if (!ortho) applyLensflareWallOcclusion(this.scene, camera);
     setEnvironmentSurfacesPerspectiveVisible(this.scene, !ortho);
     this._syncPlaceableSkyPrecedence();
-    if (showAtmosphere) this.atmosphere?.update?.(camera, dt);
+    if (showAtmosphere) {
+      this._bindVolumetricSun?.();
+      this.atmosphere?.update?.(camera, dt);
+    }
     this.renderer.setScissorTest(false);
     const fullW = Math.max(1, Math.round(this._size.width || 1));
     const fullH = Math.max(1, Math.round(this._size.height || 1));

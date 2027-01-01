@@ -137,7 +137,16 @@ export const WORLD_SCENE_HELP = {
   'world.scene.volumetric': {
     title: 'Volumetric Fog',
     body: 'Local raymarched fog volume with soft depth against geometry. Heavier than Mist or Noise alone.',
-    tips: 'Density and steps trade look for cost. Combine with Noise for animated density inside the volume.',
+    tips: 'Density and steps trade look for cost. Combine with Noise for animated density inside the volume. Light shafts use this same volume.',
+  },
+  'world.scene.volumetricLight': {
+    title: 'Light Shafts',
+    body: 'Adds sun shafts inside the volumetric volume. Each march sample reads the Directional Sun shadow map, so openings can throw beams even when the sun is off screen. Volume Steps set the shaft quality.',
+    tips: 'Needs Volumetric on, Fog on, shadows on, and a shadow-casting Directional Sun. God Rays stay the look-at-sun glow.',
+  },
+  'world.scene.volumetricLightIntensity': {
+    title: 'Shaft Intensity',
+    body: 'How strongly sunlit fog samples brighten. 0 hides the shafts and leaves the unlit volume. Saved with the map.',
   },
 
   'world.renderer': {

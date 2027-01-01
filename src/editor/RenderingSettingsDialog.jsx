@@ -25,6 +25,7 @@ const BUDGET_ROWS = [
   ['Screen-space reflections', (b) => fmtScale(b.ssrScale)],
   ['Realtime probe captures / tick', (b) => (b.realtimeProbeCaptures > 0 ? String(b.realtimeProbeCaptures) : 'Once only')],
   ['Anti-aliasing (MSAA) max', (b) => (b.multisamplingMax > 0 ? `${b.multisamplingMax}x` : 'Off')],
+  ['Volumetric shaft steps max', (b) => String(b.volumetricStepsMax)],
 ];
 
 /**
@@ -122,7 +123,7 @@ function RenderingSettingsBody({ onClose }) {
             </tbody>
           </table>
           <p className="bb-settings__intro">
-            The game&apos;s own default is set under Level → Game Settings → Default Quality. The
+            The game&apos;s own default is set under Edit → Game Settings → Default Quality. The
             player also accepts <code>?quality=low|medium|high|ultra</code> in its URL.
           </p>
         </div>

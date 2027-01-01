@@ -47,6 +47,7 @@ export class RenderQualityMethods {
       if (size?.width > 0) this.postProcessingController?.setSize?.(size.width, size.height);
     }
     this._applyShadowMapQuality(budget);
+    this.atmosphere?.setVolumetricStepsCap?.(budget.volumetricStepsMax);
     this.postProcessingController?.setQualityBudget?.({
       ssrScale: budget.ssrScale,
       multisamplingMax: budget.multisamplingMax,

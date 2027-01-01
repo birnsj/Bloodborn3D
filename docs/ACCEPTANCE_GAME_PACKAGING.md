@@ -2,6 +2,8 @@
 
 `npm run package:game` turns the production build plus the asset dependency graph into a folder that holds one game and nothing else. `npm run package:verify` runs that folder the way a player would.
 
+**Editor (2027-01-01):** Tools → **Package Game** runs the same production build and packager. Unsaved level or Save All content asks **Save** or **Cancel**. The existing folder picker chooses any safe folder on this PC. The Package Game window shows a progress bar for building the player, collecting files, and writing the package, plus errors and the output path. A failed build leaves the previous package in that folder.
+
 ## What a package is
 
 ```
@@ -14,10 +16,11 @@ dist-game/
   characters/<id>.json  characters/prefabs/<prefabId>.json  animations/<id>.json
   vendor/draco|basis|meshopt/    decoders the engine fetches by fixed URL
   assets/fonts/                  3D text font
+  Play.bat, play-server.mjs        Windows launcher: local static server, then opens the game
   package-manifest.json          entries, counts, totals, and for every file: path, bytes, sha256, kind, reason
 ```
 
-Serve the folder from the **site root** (the player uses root-absolute `/assets`, `/characters`, `/animations`, `/vendor` URLs). Any static HTTP server works; no dev API is needed or shipped.
+Serve the folder from the **site root** (the player uses root-absolute `/assets`, `/characters`, `/animations`, `/vendor` URLs). On Windows, double-click **Play.bat**. It starts `play-server.mjs` on `127.0.0.1` (port 8080, or the next free port) and opens the game. Node.js must be installed. Any other static HTTP server also works; no dev API is needed or shipped.
 
 ## Commands
 
@@ -44,7 +47,7 @@ Content that is loaded by a name at runtime with no stored reference (for exampl
 ## Safety
 
 - Source assets, the source registry, `public/` and `dist/` are only read. Copies go to the output folder.
-- `--out` must be inside the repo and not `public/`, `src/`, `dist/`, `docs/`, `scripts/` and similar. An existing non-empty output folder is cleaned only when it contains a `package-manifest.json` from this tool.
+- `--out` (and the editor destination) may be any safe folder on this PC. Drive roots, system folders, the home folder itself, `public/`, `src/`, `dist/`, `docs/`, `scripts/`, the active project, and similar source trees are refused. An existing non-empty output folder is replaced only when it contains a `package-manifest.json` from this tool, and only after the new package is fully written.
 - Every path is checked (`checkPackagePath`): traversal (`..`), absolute and drive paths, NUL bytes, dev folders, credential-like names (`token`, `secret`, `.env`, `.pem`, `api_key` ...), staging, temp and log files are rejected. A reference that lands on one is an **error**, not a silent skip.
 - A missing reference, a registry asset whose file is missing, an unknown `--include` and an empty `--include-folder` are errors. The report names the referencing asset and the key.
 
@@ -65,7 +68,7 @@ Automated, `npm run package:verify -- --dir dist-game --compare dist` (plain sta
 - Manifest: 61 files listed, present, sha256 match, nothing on disk that is not listed, no forbidden or editor files, no editor entry chunk.
 - `ragdoll-test-room`, `test-room` and the site root (Starting Map): player boots, renders frames, zero failed requests, zero console errors, zero exceptions.
 - Equivalence to the full build served the same way: identical content URL set, actor count (14 / 18), draw calls (101 / 1) and triangle count (126,788 / 1). The one difference is that the full build also fetches the 5 prefab documents no level references; the player prefetches every prefab in the registry, and the package registry lists only reachable ones.
-- Unit tests: `src/tests/gamePackaging.test.js` (16 tests).
+- Unit tests: `src/tests/gamePackaging.test.js` and `src/tests/packagePlayLauncher.test.js` (package copies Play.bat; the local server serves `/` and refuses paths outside the folder).
 
 (`test-room` reports 1 draw call and 1 triangle in `renderer.info` after boot, in the full build as well; `info.render` reflects the last render call of the frame, a full-screen post-processing pass. It is an equal-to-baseline figure, not evidence of scene complexity.)
 

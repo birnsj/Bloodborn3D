@@ -89,6 +89,8 @@ describe('normalizeWorldScene / fog', () => {
       volumetric: true,
       volumetricSteps: 12,
       volumetricExtent: 0.5,
+      volumetricLight: true,
+      volumetricLightIntensity: 9,
     });
     expect(fog.mist).toBe(true);
     expect(fog.mistCount).toBe(4000);
@@ -107,6 +109,10 @@ describe('normalizeWorldScene / fog', () => {
     expect(fog.volumetric).toBe(true);
     expect(fog.volumetricSteps).toBe(12);
     expect(fog.volumetricExtent).toBe(1);
+    expect(fog.volumetricLight).toBe(true);
+    expect(fog.volumetricLightIntensity).toBe(4);
+    expect(normalizeWorldFog({}).volumetricLight).toBe(false);
+    expect(normalizeWorldFog({}).volumetricLightIntensity).toBe(1);
   });
 
   it('migrates first-pass meter fog defaults to room-scale editor units', () => {

@@ -6,7 +6,7 @@
 ## Done
 
 - Project `assets/game-settings.json` holds `startingMap` (Levels-list short name with `.json`).
-- Level → **Game Settings…** selector; Save persists via localhost `/api/game-settings`.
+- **Edit → Game Settings…** selector; Save persists via localhost `/api/game-settings`.
 - Toolbar **Launch Game** and Level → **Launch Game** open `/player.html` in a separate window after validating Starting Map (unset / missing named in the error; no substitute map).
 - `/player.html` with no query loads Starting Map from `/assets/game-settings.json`. Optional `?level=` still overrides.
 - Play In Editor unchanged (current editor map / play-window payload).

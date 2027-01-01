@@ -149,6 +149,23 @@ describe('AtmosphereController', () => {
     expect(atmosphere._noiseSheets.every((s) => !s.visible)).toBe(true);
   });
 
+  it('keeps unlit volumetric defaults until light shafts are enabled', () => {
+    atmosphere.applyFogSettings({ type: 'linear', volumetric: true, volumetricSteps: 12 });
+    expect(atmosphere._volumeMat.uniforms.uLightShafts.value).toBe(0);
+    expect(atmosphere._volumeMat.uniforms.uSteps.value).toBe(12);
+    atmosphere.setVolumetricStepsCap(8);
+    atmosphere.applyFogSettings({
+      type: 'linear',
+      volumetric: true,
+      volumetricSteps: 16,
+      volumetricLight: true,
+      volumetricLightIntensity: 1.5,
+    });
+    expect(atmosphere._volumeMat.uniforms.uLightShafts.value).toBe(1);
+    expect(atmosphere._volumeMat.uniforms.uShaftIntensity.value).toBe(1.5);
+    expect(atmosphere._volumeMat.uniforms.uSteps.value).toBe(8);
+  });
+
   it('update early-outs when root is hidden', () => {
     const cam = new THREE.PerspectiveCamera(60, 1, 0.1, 100);
     atmosphere.applyFogSettings({ type: 'none' });

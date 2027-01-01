@@ -20,12 +20,12 @@ export const WORLD_PLAY_HELP = {
   'toolbar.launchGame': {
     title: 'Launch Game',
     body: 'Opens a separate game-only window at player.html and loads the project Starting Map from Game Settings — not the map open in the editor. Play In Editor still tests the current map.',
-    tips: 'Set Starting Map under Level → Game Settings… · Same URL works with the editor closed while the dev server runs.',
+    tips: 'Set Starting Map under Edit → Game Settings… · Same URL works with the editor closed while the dev server runs.',
   },
   'toolbar.renderQuality': {
     title: 'Render Quality',
     body: 'Preview quality for the editor viewport and Play: Low, Medium, High or Ultra. Auto is Ultra while editing and High in Play. It only caps what the renderer spends; the level is never changed. Same setting as Level → Rendering Settings.',
-    tips: 'The game’s own default is Level → Game Settings → Default Quality.',
+    tips: 'The game’s own default is Edit → Game Settings → Default Quality.',
   },
   'menu.gameSettings': {
     title: 'Game Settings',

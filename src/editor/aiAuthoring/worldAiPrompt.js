@@ -161,7 +161,7 @@ Return ONE JSON object only (no markdown) with optional sparse patches and an op
   "unsupported": ["plain-language requests this panel cannot do"]
 }
 Use only these saved keys. Fog on/off is scene.fog.type none|linear|exp2. Fog distances are editor units (100 = 1 m). Exposure is renderer.toneMappingExposure 0..4. Ambient Edit/Play intensity 0..4. Shadows are renderer.shadowMapEnabled and shadowMapType Basic|PCF|VSM.
-Terminology: light shafts / sun shafts / volumetric rays = post.effects.godRays. Atmospheric haze = scene.fog (and mist when the request asks for visible haze). Darker = lower exposure, ambient, environment/background intensity as needed. Maintain shadowed visibility = keep or raise ambient play/edit fill rather than crushing it to black.
+Terminology: light shafts / sun shafts through openings = scene.fog volumetric on plus volumetricLight on, with volumetricLightIntensity. God rays / volumetric rays looking at the sun = post.effects.godRays. Atmospheric haze = scene.fog (and mist when the request asks for visible haze). Darker = lower exposure, ambient, environment/background intensity as needed. Maintain shadowed visibility = keep or raise ambient play/edit fill rather than crushing it to black.
 God rays need post.enabled true and an existing directional/spot/point lightActorId from catalogs.lights. Do not create or move actors. Omit unchanged fields, including Play / Camera and Song unless the request is about movement, camera, or music. List actor lights, file import, other panels, and read-only Level/Editor fields in unsupported.
 Post effects: ${effectSchemaLines()}
 `.trim();
@@ -415,6 +415,12 @@ function applyPanelLimits(after) {
   after.scene.environmentIntensity = clamp(after.scene.environmentIntensity, 0, 8, after.scene.environmentIntensity);
   after.scene.lightProbeIntensity = clamp(after.scene.lightProbeIntensity, 0, 8, after.scene.lightProbeIntensity);
   after.scene.fog.density = clamp(after.scene.fog.density, 0, 1, after.scene.fog.density);
+  after.scene.fog.volumetricLightIntensity = clamp(
+    after.scene.fog.volumetricLightIntensity,
+    0,
+    4,
+    after.scene.fog.volumetricLightIntensity,
+  );
   after.renderer.toneMappingExposure = clamp(after.renderer.toneMappingExposure, 0, 4, after.renderer.toneMappingExposure);
   return after;
 }
@@ -575,6 +581,14 @@ export function parseAndValidateWorldAi(rawText, ctx = {}) {
   if (value.post && Object.values(value.post.effects || {}).some((state) => state?.enabled === true)) {
     value.post.enabled = true;
   }
+  if (value.scene?.fog?.volumetricLight === true) {
+    value.scene.fog.volumetric = true;
+    const currentFogType = ctx.world?.scene?.fog?.type;
+    if (value.scene.fog.type == null && (!currentFogType || currentFogType === 'none')) {
+      value.scene.fog.type = 'linear';
+    }
+  }
+
   const godRays = value.post?.effects?.godRays;
   if (godRays?.enabled === true || (godRays && Object.keys(godRays).some((key) => key !== 'enabled'))) {
     if (!godRays.lightActorId) {

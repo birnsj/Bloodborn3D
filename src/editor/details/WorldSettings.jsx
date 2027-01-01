@@ -844,7 +844,29 @@ export function WorldSettings() {
                     ))}
                   </select>
                 </label>
-                <p className="bb-muted">Higher steps look denser but cost more GPU.</p>
+                <p className="bb-muted">Higher steps look denser but cost more GPU. Light shafts use the same Volume Steps.</p>
+                <label className="bb-field" {...helpProps('world.scene.volumetricLight')}>
+                  <span className="bb-field__label">Light shafts</span>
+                  <input
+                    type="checkbox"
+                    disabled={disabled}
+                    checked={Boolean(fog.volumetricLight)}
+                    onChange={(e) => updateWorldScene?.({ fog: { volumetricLight: e.target.checked } })}
+                  />
+                </label>
+                {fog.volumetricLight && (
+                  <WorldSliderField
+                    label="Shaft intensity"
+                    helpId="world.scene.volumetricLightIntensity"
+                    patch={(v) => ({ fog: { volumetricLightIntensity: v } })}
+                    fieldKey="scene.fog.volumetricLightIntensity"
+                    step={0.01}
+                    min={0}
+                    max={4}
+                    disabled={disabled}
+                    value={fog.volumetricLightIntensity}
+                  />
+                )}
               </>
             )}
           </>

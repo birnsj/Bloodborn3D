@@ -30,6 +30,7 @@ import { animationsApiPlugin } from './vite-plugins/animationsApi.js';
 import { openaiApiPlugin } from './vite-plugins/openaiApi.js';
 import { llmApiPlugin } from './vite-plugins/llmApi.js';
 import { hdriApiPlugin } from './vite-plugins/hdriApi.js';
+import { packageGameApiPlugin } from './vite-plugins/packageGameApi.js';
 import { DEV_SERVER_FS_DENY } from './vite-plugins/devServerFsDeny.js';
 
 // Folders under public/ that are for development only. The dev server still serves them from public/;
@@ -90,6 +91,7 @@ export default defineConfig({
     openaiApiPlugin(),
     llmApiPlugin(),
     hdriApiPlugin(),
+    packageGameApiPlugin(),
   ],
   build: {
     // Three pages: editor, standalone player, and fixed-size Play window popup.

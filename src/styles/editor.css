@@ -7626,6 +7626,26 @@ body.bb-dock-drag-through .dv-resize-container {
   max-height: min(90vh, 720px);
 }
 
+.bb-package-game__track {
+  height: 8px;
+  margin: 0 0 12px;
+  overflow: hidden;
+  background: #0d1117;
+  border: 1px solid var(--bb-overlay-line, #2a3340);
+}
+
+.bb-package-game__fill {
+  height: 100%;
+  background: #3d8fd1;
+}
+
+.bb-package-game__detail {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--bb-text-muted, #9aa6b2);
+  overflow-wrap: anywhere;
+}
+
 .bb-settings {
   padding-top: 2px;
 }

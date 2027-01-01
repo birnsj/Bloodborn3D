@@ -8,13 +8,14 @@
  *                                                        default packaging (no --entry) keeps Game Settings Starting Map
  *   npm run package:game -- --include <assetId|level>     content loaded without a static reference (repeatable)
  *   npm run package:game -- --include-folder "Project Content/Particles"   whole registry folder (repeatable)
- *   options: --out <dir> (default dist-game, must be inside the repo, not a source dir)  --dist <dir> (default dist)
+ *   options: --out <dir> (default dist-game; any safe folder, not a source / project / system dir)  --dist <dir> (default dist)
  *            --json  --report <file>  --allow-missing (downgrade missing references to warnings)
  *
  * The package holds the standalone player (no editor), the assets reachable from the entry levels through
  * hard references (src/assets/assetDependencies.js), a registry filtered to those assets, and the runtime
  * decoders/fonts. Source assets, the source registry and dist/ are only read. Serve the output from a site
- * root with any static HTTP server. See docs/ACCEPTANCE_GAME_PACKAGING.md.
+ * root with any static HTTP server, or double-click Play.bat on Windows.
+ * See docs/ACCEPTANCE_GAME_PACKAGING.md.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -31,7 +32,9 @@ const mb = (n) => `${(n / 1048576).toFixed(1)} MB`;
 
 async function main() {
   const dryRun = flag('dry-run');
-  const outDir = assertSafeOutDir(root, value('out', 'dist-game'));
+  const outDir = assertSafeOutDir(root, value('out', 'dist-game'), {
+    assetsDir: path.join(root, 'public', 'assets'),
+  });
   const prepared = await preparePackage({
     root,
     entries: values('entry'),
@@ -56,7 +59,9 @@ async function main() {
 
   const report = {
     dryRun,
-    out: path.relative(root, outDir).replace(/\\/g, '/'),
+    out: path.relative(root, outDir).startsWith('..') || path.isAbsolute(path.relative(root, outDir))
+      ? outDir
+      : path.relative(root, outDir).replace(/\\/g, '/'),
     entries: plan.roots,
     counts: plan.counts,
     assetFiles: plan.files.length,
@@ -95,7 +100,10 @@ async function main() {
     console.log(`by kind: ${Object.entries(plan.counts).map(([k, n]) => `${k} ${n}`).join(', ')}`);
     console.log(`left out: ${Object.values(excluded).reduce((a, b) => a + b, 0)} registry assets, ${mb(excludedBytes)} (${Object.entries(excluded).map(([k, n]) => `${k} ${n}`).join(', ')})`);
     console.log(`full production build (dist/): ${mb(full.bytes)} in ${full.files} files`);
-    if (report.written) console.log(`package written: ${report.written.files} files, ${mb(report.written.bytes)} (${(100 - (report.written.bytes / full.bytes) * 100).toFixed(1)}% smaller than dist/)`);
+    if (report.written) {
+      console.log(`package written: ${report.written.files} files, ${mb(report.written.bytes)} (${(100 - (report.written.bytes / full.bytes) * 100).toFixed(1)}% smaller than dist/)`);
+      console.log('To play: double-click Play.bat in the package folder.');
+    }
     for (const w of report.warnings) console.log(`WARNING: ${w}`);
     for (const e of report.errors) console.log(`ERROR: ${e}`);
     if (!report.ok) console.log('Nothing was written.');

@@ -10,6 +10,7 @@ import { DEFAULT_WORLD_AMBIENT, WORLD_AMBIENT_LIGHT_RATIO, migrateLegacyWorldAmb
 import { PostProcessingController } from '../postprocessing/PostProcessingController.js';
 import { normalizePostProcessing } from '../postprocessing/postProcessingState.js';
 import { syncCameraAtmosphereLayer } from '../atmosphere/AtmosphereController.js';
+import { resolveVolumetricSunLight } from '../atmosphere/volumetricSun.js';
 import { drawFirstPersonWeaponOverlay } from '../play/firstPersonWeaponOverlay.js';
 import { tickEnvironmentVisuals } from '../createThreeEnvironment.js';
 import { gridPlaneForCameraMode } from '../viewport/viewportCameras.js';
@@ -395,6 +396,22 @@ export class SceneSettingsMethods {
       this._toneMappingFromName(r.toneMapping),
       r.toneMappingExposure,
     );
+  }
+
+  /** Bind the intended Directional Sun and current shadow state for volumetric shafts. */
+  _bindVolumetricSun() {
+    if (!this.atmosphere) return;
+    const light = resolveVolumetricSunLight({
+      scene: this.scene,
+      world: this.world,
+      actorMeshes: this._actorMeshes,
+      excludeLights: [this.editFill, this.editFill2],
+    });
+    this.atmosphere.setSunLight?.(light);
+    this.atmosphere.setShadowState?.({
+      enabled: this.renderer?.shadowMap?.enabled !== false,
+      type: this.renderer?.shadowMap?.type,
+    });
   }
 
   /** Map-authored post-processing settings (live apply). */
