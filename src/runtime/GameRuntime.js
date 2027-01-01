@@ -549,6 +549,11 @@ export class GameRuntime {
     }
   }
 
+  /** Start a blocked looping song after a click or key. Play already tries this at start. */
+  resumePlayAudio() {
+    return Boolean(this._playAudio?.resume?.());
+  }
+
   _beginPlaySession(characterDoc = null, controllerDoc = null, possession = null) {
     this._playerDead = false;
     this._deathOverlay?.hide?.();

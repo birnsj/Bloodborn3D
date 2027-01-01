@@ -55,8 +55,12 @@ const playerAssets = fs.readdirSync(path.join(DIST, 'assets'))
 if (!playerAssets.length) fail('no player-*.js chunk in dist/assets');
 
 const startPlayerAssets = fs.readdirSync(path.join(DIST, 'assets'))
-  .filter((n) => n.startsWith('startPlayer-') && n.endsWith('.js'));
-if (!startPlayerAssets.length) fail('no startPlayer-*.js chunk in dist/assets');
+  .filter((n) => (
+    n.startsWith('startPlayer-')
+    || n.startsWith('playerBootOverlay-')
+    || n.startsWith('shared~player~playWindow-')
+  ) && n.endsWith('.js'));
+if (!startPlayerAssets.length) fail('no startPlayer or player boot chunk in dist/assets');
 
 const lensflareLevel = path.join(
   ROOT,
@@ -77,5 +81,5 @@ console.log(JSON.stringify({
   ok: true,
   kind: 'software',
   note: 'No WebGL / Play / GPU validation performed',
-  checked: ['index.html', 'player.html', 'play-window.html', 'player chunk', 'startPlayer chunk', 'lensflare acceptance level'],
+  checked: ['index.html', 'player.html', 'play-window.html', 'player chunk', 'player boot chunk', 'lensflare acceptance level'],
 }, null, 2));

@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -83,5 +84,111 @@ describe('play audio loop', () => {
     expect(clips[1].loop).toBe(true);
     audio.dispose();
     expect(clips[1].paused).toBe(true);
+  });
+
+  it('keeps a blocked song and starts it again on resume', async () => {
+    const clips = [];
+    globalThis.Audio = class FakeAudio {
+      constructor(url) {
+        this.url = url;
+        this.loop = false;
+        this.paused = true;
+        this.playCalls = 0;
+        clips.push(this);
+      }
+      addEventListener() {}
+      play() {
+        this.playCalls += 1;
+        if (this.loop && this.playCalls === 1) {
+          const err = new Error('blocked');
+          err.name = 'NotAllowedError';
+          return Promise.reject(err);
+        }
+        this.paused = false;
+        return Promise.resolve();
+      }
+      pause() { this.paused = true; }
+    };
+    const audio = createPlayAudio({
+      getAudioUrl: (id) => (id ? `/assets/${id}.mp3` : null),
+    });
+    expect(audio.playLoop(LEVEL_SONG_ID)).toBe(true);
+    await Promise.resolve();
+    expect(clips[0].playCalls).toBe(1);
+    expect(clips[0].paused).toBe(true);
+    expect(audio.resume()).toBe(true);
+    expect(clips[0].playCalls).toBe(2);
+    expect(clips[0].paused).toBe(false);
+    audio.dispose();
+  });
+
+  it('does not resume a blocked one-shot', async () => {
+    const clips = [];
+    globalThis.Audio = class FakeAudio {
+      constructor() {
+        this.loop = false;
+        this.paused = true;
+        this.playCalls = 0;
+        clips.push(this);
+      }
+      addEventListener() {}
+      play() {
+        this.playCalls += 1;
+        const err = new Error('blocked');
+        err.name = 'NotAllowedError';
+        return Promise.reject(err);
+      }
+      pause() { this.paused = true; }
+    };
+    const audio = createPlayAudio({
+      getAudioUrl: (id) => (id ? `/assets/${id}.mp3` : null),
+    });
+    expect(audio.play('aud_shot')).toBe(true);
+    await Promise.resolve();
+    expect(audio.resume()).toBe(false);
+    expect(clips[0].playCalls).toBe(1);
+    audio.dispose();
+  });
+});
+
+describe('play audio unlock', () => {
+  const OriginalAudio = globalThis.Audio;
+
+  afterEach(() => {
+    if (OriginalAudio) globalThis.Audio = OriginalAudio;
+    else delete globalThis.Audio;
+  });
+
+  it('starts a blocked song on the first pointer press', async () => {
+    const clips = [];
+    globalThis.Audio = class FakeAudio {
+      constructor() {
+        this.loop = false;
+        this.paused = true;
+        this.playCalls = 0;
+        clips.push(this);
+      }
+      addEventListener() {}
+      play() {
+        this.playCalls += 1;
+        if (this.playCalls === 1) {
+          const err = new Error('blocked');
+          err.name = 'NotAllowedError';
+          return Promise.reject(err);
+        }
+        this.paused = false;
+        return Promise.resolve();
+      }
+      pause() { this.paused = true; }
+    };
+    const audio = createPlayAudio({
+      getAudioUrl: (id) => (id ? `/assets/${id}.mp3` : null),
+    });
+    expect(audio.playLoop(LEVEL_SONG_ID)).toBe(true);
+    await Promise.resolve();
+    window.dispatchEvent(new Event('pointerdown'));
+    expect(clips[0].playCalls).toBe(2);
+    expect(clips[0].paused).toBe(false);
+    audio.dispose();
   });
 });

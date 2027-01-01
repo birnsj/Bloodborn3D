@@ -2,6 +2,8 @@ import './staticRapier.js';
 import { installSuppressNativeContextMenu } from '../core/suppressNativeContextMenu.js';
 import { startPlayer } from './startPlayer.js';
 import { PlayerBootError, resolvePlayerBootLevel } from './resolvePlayerBootLevel.js';
+import { createPlayerBootOverlay } from './playerBootOverlay.js';
+import { playerBootProgress } from './playerBootProgress.js';
 
 installSuppressNativeContextMenu();
 
@@ -24,22 +26,32 @@ function formatBootError(err, levelName) {
   return `Could not start "${label}": ${detail}`;
 }
 
-show('Loading…');
+const bootOverlay = createPlayerBootOverlay();
+bootOverlay.update(playerBootProgress({}));
+show('');
 
 (async () => {
   let levelName = null;
   try {
     const boot = await resolvePlayerBootLevel();
     levelName = boot.levelName;
-    show(`Loading ${levelName}…`);
-    const runtime = await startPlayer({ canvas, levelName });
-    show('Click to capture the mouse. WASD to move, Space to jump, Esc to release.');
-    canvas.addEventListener('click', () => show(''), { once: true });
-    window.addEventListener('resize', () => runtime.setSize(window.innerWidth, window.innerHeight));
+    const runtime = await startPlayer({
+      canvas,
+      levelName,
+      onProgress: (progress) => bootOverlay.update(progress),
+    });
     window.__bbPlayer = runtime; // Handle for debugging and browser acceptance checks.
     window.__bbPlayerLevel = levelName;
+    window.addEventListener('resize', () => runtime.setSize(window.innerWidth, window.innerHeight));
+    bootOverlay.showStart();
+    await bootOverlay.waitForStart();
+    runtime.resumePlayAudio();
+    bootOverlay.hide();
+    show('Click to capture the mouse. WASD to move, Space to jump, Esc to release.');
+    canvas.addEventListener('click', () => show(''), { once: true });
   } catch (err) {
     console.error(err);
+    bootOverlay.hide();
     show(formatBootError(err, levelName), true);
   }
 })();

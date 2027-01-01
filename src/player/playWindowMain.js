@@ -7,6 +7,8 @@ import './staticRapier.js';
 import { installSuppressNativeContextMenu } from '../core/suppressNativeContextMenu.js';
 import { startPlayer } from './startPlayer.js';
 import { takePlayWindowPayload } from './playWindowPayload.js';
+import { createPlayerBootOverlay } from './playerBootOverlay.js';
+import { playerBootProgress } from './playerBootProgress.js';
 import {
   applyPlayWindowCanvasFrame,
   layoutPlayWindowFrame,
@@ -46,12 +48,15 @@ function syncFixedFrame(runtime, targetW, targetH) {
 }
 
 async function main() {
+  const bootOverlayEarly = createPlayerBootOverlay();
   if (!payloadId) {
+    bootOverlayEarly.hide();
     show('Missing Play window id.', true);
     return;
   }
   const payload = takePlayWindowPayload(payloadId);
   if (!payload?.levelData) {
+    bootOverlayEarly.hide();
     show('Play payload missing or expired. Start Play again from the editor.', true);
     return;
   }
@@ -67,7 +72,9 @@ async function main() {
   enforceClientSize(targetW, targetH);
   requestAnimationFrame(() => enforceClientSize(targetW, targetH));
 
-  show(`Starting ${payload.levelName || 'level'}…`);
+  const bootOverlay = createPlayerBootOverlay();
+  bootOverlay.update(playerBootProgress({}));
+  show('');
 
   try {
     const runtime = await startPlayer({
@@ -75,22 +82,28 @@ async function main() {
       levelName: payload.levelName || 'untitled',
       levelData: payload.levelData,
       quality: payload.quality ?? null,
+      onProgress: (progress) => bootOverlay.update(progress),
     });
     enforceClientSize(targetW, targetH);
     syncFixedFrame(runtime, targetW, targetH);
-    show('Click to capture the mouse. Esc releases · close window to stop.');
-    canvas.addEventListener('click', () => show(''), { once: true });
+    window.__bbPlayer = runtime;
     window.addEventListener('resize', () => {
       syncFixedFrame(runtime, targetW, targetH);
     });
+    bootOverlay.showStart();
+    await bootOverlay.waitForStart();
+    runtime.resumePlayAudio();
+    bootOverlay.hide();
+    show('Click to capture the mouse. Esc releases · close window to stop.');
+    canvas.addEventListener('click', () => show(''), { once: true });
     // Chrome metrics settle after first paint — nudge once more.
     window.setTimeout(() => {
       enforceClientSize(targetW, targetH);
       syncFixedFrame(runtime, targetW, targetH);
     }, 120);
-    window.__bbPlayer = runtime;
   } catch (err) {
     console.error(err);
+    bootOverlay.hide();
     show(`Could not start Play window: ${err.message || err}`, true);
   }
 }

@@ -12,6 +12,12 @@ import { loadCharacterDoc, loadCharacterPrefabDoc } from './loadCharacter.js';
 import { loadAnimationDoc } from './loadAnimation.js';
 import { loadControllerDoc } from './loadController.js';
 import { resolvePlayerQuality } from './resolvePlayerQuality.js';
+import {
+  nextFrame,
+  playerBootProgress,
+  waitForLevelMeshes,
+  waitForPlayActors,
+} from './playerBootProgress.js';
 
 import { levelPublicUrl } from '../assets/levelAssets.js';
 import { levelPublicUrlCandidates } from '../assets/levelRoots.js';
@@ -50,25 +56,38 @@ export async function startPlayer({
   levelData = null,
   fetchJson = defaultFetchJson,
   quality,
+  onProgress = null,
 } = {}) {
   if (!levelData && (levelName == null || !String(levelName).trim())) {
     throw new Error('startPlayer requires levelName or levelData');
   }
+  const report = (state) => {
+    if (typeof onProgress === 'function') onProgress(playerBootProgress(state));
+  };
+  report({});
   // Rapier is a dynamic chunk now; start it together with the level fetch so it is not a waterfall.
   // A failure here is reported by physics.init() below, which awaits the same promise.
-  ensureRapier().catch(() => {});
+  const rapierReady = ensureRapier().catch(() => {});
   const [resolvedLevel, assets] = await Promise.all([
     levelData
       ? Promise.resolve(levelData)
       : fetchLevelJson(levelName, fetchJson),
     createStaticAssetResolver({ fetchJson }),
   ]);
+  report({ assetsReady: true });
   // Throws with a specific message for unsupported schema versions or invalid geometry.
   const world = deserializeLevel(resolvedLevel);
 
   // An explicit quality (including null = engine default) wins; otherwise ?quality= or the
   // project's Default Quality from game-settings.json.
   const qualityId = quality === undefined ? await resolvePlayerQuality({ fetchJson }) : quality;
+  const songId = world?.play?.songAssetId;
+  const songUrl = songId ? assets.getAudioUrl?.(songId) : null;
+  const songReady = songUrl && typeof fetch === 'function'
+    ? fetch(songUrl).catch(() => {})
+    : Promise.resolve();
+  report({ assetsReady: true, levelReady: true });
+  await nextFrame();
   const runtime = new GameRuntime({ canvas });
   runtime.setRenderQuality(qualityId);
   // Edit-only collision wireframes: don't build a second physics world the player never shows.
@@ -82,6 +101,22 @@ export async function startPlayer({
   runtime.setAssetResolver(assets);
   runtime.setWorld(world);
   runtime.setSize(window.innerWidth, window.innerHeight);
+  report({ assetsReady: true, levelReady: true, worldReady: true });
+  await Promise.all([
+    rapierReady,
+    songReady,
+    waitForLevelMeshes(runtime.sceneView?.scene),
+  ]);
+  report({ assetsReady: true, levelReady: true, worldReady: true, meshesReady: true });
+  await nextFrame();
   await runtime.play();
+  await waitForPlayActors(runtime);
+  report({
+    assetsReady: true,
+    levelReady: true,
+    worldReady: true,
+    meshesReady: true,
+    playReady: true,
+  });
   return runtime;
 }
