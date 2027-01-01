@@ -73,10 +73,12 @@
       "noiseCoverage": 0.5,
       "noiseSheetSize": 16,
       "noiseFollowLag": 0.29,
-      "volumetric": false,
+      "volumetric": true,
       "volumetricDensity": 0.3,
       "volumetricExtent": 12,
-      "volumetricSteps": 8
+      "volumetricSteps": 16,
+      "volumetricLight": true,
+      "volumetricLightIntensity": 0.22
     }
   },
   "renderer": {
@@ -1723,7 +1725,7 @@
           },
           "color": "#5a6270",
           "collidable": true,
-          "materialId": "mat_296850b4b9bb",
+          "materialId": "mat_813aa2140ee7",
           "faceMaterials": null,
           "faceUVs": {
             "py": {
@@ -1743,8 +1745,8 @@
           "miterEnd": 0,
           "uv": {
             "scale": {
-              "x": 1,
-              "y": 1
+              "x": 2,
+              "y": 2
             },
             "offset": {
               "x": 0,
@@ -11001,11 +11003,8 @@
           },
           "color": "#5a6270",
           "collidable": true,
-          "materialId": "mat_296850b4b9bb",
-          "faceMaterials": {
-            "py": "mat_296850b4b9bb",
-            "ny": "mat_296850b4b9bb"
-          },
+          "materialId": "mat_5dddb0c015e7",
+          "faceMaterials": null,
           "faceUVs": {
             "py": {
               "scale": {
@@ -15633,7 +15632,7 @@
           "zenithColor": "#ffffff",
           "tintStrength": 0,
           "sunSize": 1,
-          "skyboxAssetId": "sky_784d44e3fe3f",
+          "skyboxAssetId": "sky_ph_starry_night",
           "influenceRadius": 200,
           "updateMode": "once",
           "perspectiveOnly": true,
