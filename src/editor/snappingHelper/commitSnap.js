@@ -6,6 +6,7 @@ import {
   AddActorsCommand,
   CompositeCommand,
   SetTransformsCommand,
+  takeInstanceSockets,
 } from '../history/commands.js';
 import { planVertexSnap } from './vertexSnap.js';
 
@@ -77,6 +78,7 @@ export function commitDuplicateAndSnap({
     isLocked,
   });
   if (!plan.ok) {
+    takeInstanceSockets(world, copyIds);
     for (const id of copyIds) world.removeActor(id);
     setStatus?.(plan.message);
     return plan;
@@ -91,6 +93,7 @@ export function commitDuplicateAndSnap({
     .map((id) => world.getActor(id)?.toJSON())
     .filter(Boolean);
   // History owns the add: remove live copies so AddActorsCommand.do inserts them.
+  const sockets = takeInstanceSockets(world, copyIds).map((entry) => entry.socket);
   for (const id of copyIds) world.removeActor(id);
 
   executeCommand?.(
@@ -99,6 +102,7 @@ export function commitDuplicateAndSnap({
         new AddActorsCommand({
           world,
           actorsJson,
+          sockets,
           label: 'Duplicate and snap',
         }),
         new SetTransformsCommand({

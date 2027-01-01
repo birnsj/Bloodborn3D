@@ -3,6 +3,7 @@ import { Transform } from '../core/Transform.js';
 import { BrushComponent } from '../components/BrushComponent.js';
 import { createComponentFromJSON } from '../components/componentRegistry.js';
 import { createId } from '../core/ids.js';
+import { planDuplicatedSockets } from '../prefabs/prefabSocketParenting.js';
 import {
   snapToGrid,
   WALL_MODULE_SIZE,
@@ -135,8 +136,14 @@ export function createBrushFromBounds({
  * on the other axes, so a duplicate does not jump off the original grid alignment.
  * Remaps parentId among the set and assigns fresh prefab instanceIds so
  * copies do not alias the source instance (Phase 2F.7E).
+ * Pass `world` to handle socket parents; sockets the copies need go to `onSockets`.
  */
-export function duplicateActors(actors, { offset = { x: 25, y: 0, z: 0 }, gridSize = 25 } = {}) {
+export function duplicateActors(actors, {
+  offset = { x: 25, y: 0, z: 0 },
+  gridSize = 25,
+  world = null,
+  onSockets,
+} = {}) {
   const g = Math.max(1, gridSize || 25);
   const idMap = new Map();
   for (const actor of actors) {
@@ -154,6 +161,8 @@ export function duplicateActors(actors, { offset = { x: 25, y: 0, z: 0 }, gridSi
     if (p.instanceId) ensureInstanceId(p.instanceId);
     if (p.ownerInstanceId) ensureInstanceId(p.ownerInstanceId);
   }
+  const plan = planDuplicatedSockets(world, idMap, instanceRemap, () => createId('pinst'));
+  if (plan.sockets.length) onSockets?.(plan.sockets);
 
   return actors.map((actor) => {
     const data = structuredClone(actor.toJSON());
@@ -177,11 +186,7 @@ export function duplicateActors(actors, { offset = { x: 25, y: 0, z: 0 }, gridSi
       }
     }
     if (socketParent) {
-      const split = String(socketParent).indexOf('::');
-      const oldInstance = String(socketParent).slice(0, split);
-      const socketId = String(socketParent).slice(split + 2);
-      const nextInstance = instanceRemap.get(oldInstance);
-      data.parentId = nextInstance && socketId ? `${nextInstance}::${socketId}` : socketParent;
+      data.parentId = plan.remapParent(socketParent);
     } else {
       data.transform.position = {
         x: data.transform.position.x + snapToGrid(offset.x, g),

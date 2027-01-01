@@ -124,3 +124,15 @@ export function clonePrefabSockets(sockets) {
     scale: { ...socket.scale },
   }));
 }
+
+/** Ids an actor's parentId may name: other actors and sockets. */
+export function validPrefabParentIds(actors, sockets) {
+  const ids = new Set();
+  for (const actor of actors || []) {
+    if (actor?.id) ids.add(String(actor.id));
+  }
+  for (const socket of sockets || []) {
+    if (socket?.id) ids.add(String(socket.id));
+  }
+  return ids;
+}

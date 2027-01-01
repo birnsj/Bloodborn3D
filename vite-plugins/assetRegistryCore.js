@@ -5,6 +5,7 @@ import { readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { atomicWriteJson, createAsyncMutex, resolveContainedPath } from './fsSafety.js';
+import { followLevelFolderMove } from './gameSettingsLevelRefs.js';
 import {
   applyDiskFolderChanges,
   FOLDER_OP_JOURNAL,
@@ -332,6 +333,10 @@ export async function applyFolderOpWithDisk(body) {
       await writeRegistry(registry);
       registryPersisted = true;
       await disk.commit();
+      if (body?.type === 'rename' || body?.type === 'move') {
+        // Best effort: the folder has already moved, so a settings problem must not fail it.
+        await followLevelFolderMove(ASSETS_DIR, body.path, applied.path).catch(() => {});
+      }
     } catch (err) {
       if (disk && !registryPersisted) {
         try { await disk.rollback(); } catch { /* journal recover on next op */ }

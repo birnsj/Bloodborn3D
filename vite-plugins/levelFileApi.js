@@ -270,7 +270,9 @@ async function handleLevelPathPick(req, res) {
       sendJson(res, 400, { ok: false, error: mismatch, code: 'LEVEL_LOCATION_MISMATCH' });
       return;
     }
-    sendJson(res, 200, { ok: true, cancelled: false, name, path: target });
+    // The client asks before writing over a level.
+    const exists = await pathExists(target);
+    sendJson(res, 200, { ok: true, cancelled: false, name, path: target, exists });
     return;
   }
 
@@ -279,6 +281,15 @@ async function handleLevelPathPick(req, res) {
 
 /** One path segment of a level file name: no dots-only, no separators, no trailing dot/space. */
 const LEVEL_SEGMENT_RE = /^[\w][\w .+-]*$/;
+
+function isValidLevelRel(filename) {
+  try {
+    assertValidLevelRel(filename);
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 function assertValidLevelRel(filename) {
   if (!filename || typeof filename !== 'string') {
@@ -368,35 +379,20 @@ async function handleListOrRead(req, res) {
   }
 
   if (!name) {
-    // Default stays top-level only (File ▸ Open); ?recursive=1 includes Levels/tutorials/….
+    // Names are paths inside Levels/, so same-named maps in different folders stay distinct.
+    // The default list (menus, Starting Map, Launch Game, restore) leaves Academy
+    // tutorials/ out; ?recursive=1 lists every file.
     const recursive = url.searchParams.get('recursive') === '1';
-    if (OVERRIDE_LEVELS_DIR) {
-      const levels = recursive
-        ? (await listLevelFiles(OVERRIDE_LEVELS_DIR)).sort()
-        : (await fs.readdir(OVERRIDE_LEVELS_DIR)).filter((f) => f.endsWith('.json'));
-      sendJson(res, 200, { levels });
-      return;
-    }
+    const dirs = OVERRIDE_LEVELS_DIR
+      ? [OVERRIDE_LEVELS_DIR]
+      : LEVEL_SEARCH_FOLDERS.map((folder) => path.join(ASSETS_DIR, ...folder.split('/')));
     const seen = new Set();
-    const levels = [];
-    for (const folder of LEVEL_SEARCH_FOLDERS) {
-      const dir = path.join(ASSETS_DIR, ...folder.split('/'));
-      let files = [];
-      try {
-        files = recursive
-          ? await listLevelFiles(dir)
-          : (await fs.readdir(dir)).filter((f) => f.endsWith('.json'));
-      } catch {
-        files = [];
-      }
-      for (const f of files) {
-        if (seen.has(f)) continue;
-        seen.add(f);
-        levels.push(f);
+    for (const dir of dirs) {
+      for (const f of await listLevelFiles(dir)) {
+        if (recursive || (!isProtectedLevelName(f) && isValidLevelRel(f))) seen.add(f);
       }
     }
-    levels.sort();
-    sendJson(res, 200, { levels });
+    sendJson(res, 200, { levels: [...seen].sort() });
     return;
   }
 

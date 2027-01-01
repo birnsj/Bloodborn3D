@@ -37,13 +37,14 @@ export function boundsWithShell(innerMin, innerMax, shell = WORLD_SOLID_SHELL) {
 }
 
 /**
- * Normalize a user-entered level filename to `*.json` (basename only).
+ * Normalize a level filename to `*.json`, keeping its Levels subfolder.
+ * The level API validates every path segment, so `..` is refused there.
  */
 export function normalizeLevelFileName(raw) {
-  let name = String(raw || '').trim();
+  let name = String(raw || '').trim().replace(/\\/g, '/').replace(/^\/+/, '');
   if (!name) return null;
   if (!name.toLowerCase().endsWith('.json')) name = `${name}.json`;
-  return name.split(/[/\\]/).pop() || null;
+  return name;
 }
 
 /**

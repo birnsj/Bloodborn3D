@@ -635,13 +635,18 @@ export class World {
     return this.actors.find((a) => a.name === name) || null;
   }
 
-  clear() {
+  /** Remove every actor but keep sockets, for callers that add the actors straight back. */
+  clearActors() {
     // O(n): detach in one pass. removeActor() would re-filter actors[] each time (O(n²)).
     for (const actor of this.actors) {
       actor.world = null;
     }
     this.actors = [];
     this._byId.clear();
+  }
+
+  clear() {
+    this.clearActors();
     this.sockets = [];
   }
 

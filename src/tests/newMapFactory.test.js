@@ -30,7 +30,9 @@ describe('mapMode helpers', () => {
   it('normalizes level filenames', () => {
     expect(normalizeLevelFileName('My Room')).toBe('My Room.json');
     expect(normalizeLevelFileName('room.json')).toBe('room.json');
-    expect(normalizeLevelFileName('  path/evil.json  ')).toBe('evil.json');
+    // A Levels subfolder is kept; the level API refuses unsafe segments such as "..".
+    expect(normalizeLevelFileName('  Dungeons\\crypt  ')).toBe('Dungeons/crypt.json');
+    expect(normalizeLevelFileName('/Dungeons/crypt.json')).toBe('Dungeons/crypt.json');
     expect(normalizeLevelFileName('')).toBeNull();
   });
 });

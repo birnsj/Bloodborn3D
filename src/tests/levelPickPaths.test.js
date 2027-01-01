@@ -7,10 +7,12 @@ import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   __testSetLevelsDir,
+  levelFileApiPlugin,
   levelNameFromAbsolutePath,
   levelPickMismatch,
   setLevelsAssetsRoot,
 } from '../../vite-plugins/levelFileApi.js';
+import { startDevApi } from './helpers/devApiHarness.js';
 
 describe('level pick paths', () => {
   it('levelNameFromAbsolutePath maps assets Levels paths to short names', () => {
@@ -63,6 +65,24 @@ describe('level pick paths', () => {
       const target = path.join(engine, 'hall.json');
       const message = await levelPickMismatch(levelNameFromAbsolutePath(target), target);
       expect(message).toContain('Project Content/Levels');
+    });
+
+    it('pick-save keeps the subfolder and reports whether the file exists', async () => {
+      const { project } = await makeAssets();
+      const api = await startDevApi(levelFileApiPlugin());
+      const target = path.join(project, 'Dungeons', 'crypt.json');
+      const pick = () => api.request('/api/levels?action=pick-save', {
+        method: 'POST',
+        body: { path: target },
+      });
+      try {
+        expect((await pick()).json).toMatchObject({ name: 'Dungeons/crypt.json', exists: false });
+        await fs.mkdir(path.dirname(target), { recursive: true });
+        await fs.writeFile(target, '{}');
+        expect((await pick()).json).toMatchObject({ name: 'Dungeons/crypt.json', exists: true });
+      } finally {
+        await api.close();
+      }
     });
 
     it('accepts an existing file where it lives, and refuses a shadowed same-named copy', async () => {

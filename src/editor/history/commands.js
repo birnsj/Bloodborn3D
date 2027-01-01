@@ -19,13 +19,56 @@ function restoreActorFromJson(data) {
 }
 
 /**
+ * Remove the prefab instance sockets that go with these actors: those they own (a
+ * socket left behind names a missing parent and the level refuses to save), and an
+ * ownerless one once nothing of its instance remains or hangs on it. Authored
+ * sockets stay. Returns what was removed, with positions, for restoreSockets.
+ */
+export function takeInstanceSockets(world, actorIds) {
+  const owners = new Set(actorIds);
+  const remaining = (world.actors || []).filter((actor) => !owners.has(actor.id));
+  const attached = new Set(remaining.map((actor) => actor.parentId));
+  const alive = new Set(remaining.map((actor) => actor.prefab?.instanceId));
+  for (const socket of world.sockets || []) {
+    if (socket.parentId && !owners.has(socket.parentId)) alive.add(socket.instanceId);
+  }
+  const taken = [];
+  const kept = [];
+  (world.sockets || []).forEach((socket, index) => {
+    const goes = socket.parentId
+      ? owners.has(socket.parentId)
+      : !alive.has(socket.instanceId) && !attached.has(socket.id);
+    if (socket.instanceId && goes) {
+      taken.push({ index, socket: structuredClone(socket) });
+    } else {
+      kept.push(socket);
+    }
+  });
+  if (taken.length) world.sockets = kept;
+  return taken;
+}
+
+function restoreSockets(world, taken) {
+  if (!taken.length) return;
+  const sockets = [...(world.sockets || [])];
+  for (const { index, socket } of taken) {
+    // A scene sync may already have derived it again from the prefab definition.
+    if (sockets.some((entry) => entry.id === socket.id)) continue;
+    sockets.splice(Math.min(index, sockets.length), 0, structuredClone(socket));
+  }
+  world.sockets = sockets;
+}
+
+/**
  * Insert one or more actors (create / duplicate).
  */
 export class AddActorsCommand {
-  constructor({ world, actorsJson, label = 'Add actors' }) {
+  /** `sockets`: instance sockets that arrive with the actors and have no prefab to derive from. */
+  constructor({ world, actorsJson, sockets = [], label = 'Add actors' }) {
     this.world = world;
     this.actorsJson = actorsJson.map((a) => structuredClone(a));
     this.label = label;
+    this.sockets = sockets.map((socket) => ({ index: Infinity, socket: structuredClone(socket) }));
   }
 
   do() {
@@ -33,9 +76,12 @@ export class AddActorsCommand {
       if (this.world.getActor(data.id)) continue;
       this.world.addActor(restoreActorFromJson(data));
     }
+    restoreSockets(this.world, this.sockets);
   }
 
   undo() {
+    // Placement and duplication add sockets outside this command; take them back with the actors.
+    this.sockets = takeInstanceSockets(this.world, this.actorsJson.map((a) => a.id));
     for (const data of this.actorsJson) {
       this.world.removeActor(data.id);
     }
@@ -69,9 +115,11 @@ export class RemoveActorsCommand {
     });
     this.actorIds = this.entries.map((e) => e.id);
     this.actorsJson = this.entries.map((e) => e.json);
+    this.sockets = [];
   }
 
   do() {
+    this.sockets = takeInstanceSockets(this.world, this.actorIds);
     for (const id of this.actorIds) {
       this.world.removeActor(id);
     }
@@ -83,6 +131,7 @@ export class RemoveActorsCommand {
       if (this.world.getActor(entry.id)) continue;
       this.world.addActor(restoreActorFromJson(entry.json), entry.index);
     }
+    restoreSockets(this.world, this.sockets);
   }
 }
 

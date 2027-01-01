@@ -4,14 +4,18 @@ import { deserializeLevel } from '../../serialization/LevelDeserializer.js';
 import { serializeLevel } from '../../serialization/LevelSerializer.js';
 import { LEVELS_FOLDER_SOURCE } from './levelSources.js';
 import { levelFingerprint } from '../dirtyTracking.js';
-import { copyLevelChecklist } from '../checklists/levelChecklistApi.js';
+import { copyLevelChecklist, resetLevelChecklist } from '../checklists/levelChecklistApi.js';
 import { runSaveAll } from '../saveAllRegistry.js';
-import { createNewMapLevelData, normalizeLevelFileName as normalizeNewMapFileName } from '../newMapFactory.js';
+import { createNewMapLevelData, normalizeLevelFileName } from '../newMapFactory.js';
+import { confirmReplaceLevel } from '../confirmReplaceLevel.js';
 import { rememberRecentLevel } from '../recentLevels.js';
 import { pickSaveLevelFile } from '../../io/levelFileApi.js';
 import { DEFAULT_GRID_EDITOR_UNITS, GRID_INCREMENTS } from '../../core/units.js';
 import { emptyGeometrySelection } from '../geometryEditing/geometrySelection.js';
 import { levelPublicUrlCandidates } from '../../assets/levelRoots.js';
+
+/** File name without folder or extension, for a level's display name. */
+const baseLevelName = (name) => name.split('/').pop().replace(/\.json$/i, '');
 
 async function fetchTutorialStarterJson(starterPath) {
   // Static public path (supports tutorials/ under Engine or legacy Levels); not the file API.
@@ -157,6 +161,7 @@ const persistGridPrefs = useCallback((partial) => {
         readOnlyDisk: false,
         lessonId: null,
         displayName: name,
+        onDisk: true,
       },
       statusMessage: `Loaded ${name}`,
     });
@@ -286,13 +291,10 @@ const persistGridPrefs = useCallback((partial) => {
       notify('Stop Play before saving');
       return null;
     }
-    let name = String(fileName || '').trim();
+    const name = normalizeLevelFileName(fileName);
     if (!name) return null;
-    if (!name.endsWith('.json')) name = `${name}.json`;
-    // Basename only — matches level file API safety rules.
-    name = name.split(/[/\\]/).pop();
     const data = serializeLevel(world);
-    data.name = data.name || name.replace(/\.json$/i, '');
+    data.name = data.name || baseLevelName(name);
     // Fingerprint what is being written, so edits made during the request stay dirty.
     const writtenFingerprint = levelFingerprint(world);
     try {
@@ -311,6 +313,7 @@ const persistGridPrefs = useCallback((partial) => {
       readOnlyDisk: false,
       lessonId: null,
       displayName: name,
+      onDisk: true,
     });
     if (levelSourceRef.current === LEVELS_FOLDER_SOURCE) await copyLevelChecklist(levelNameRef.current, name);
     setLevelName(name);
@@ -320,22 +323,12 @@ const persistGridPrefs = useCallback((partial) => {
     return name;
   }, [world, notify, refreshLevels, refreshRegistry, levelSourceRef]);
 
-  const normalizeLevelFileName = useCallback((fileName) => {
-    let name = String(fileName || '').trim();
-    if (!name) return null;
-    if (!name.endsWith('.json')) name = `${name}.json`;
-    // Basename only — matches level file API safety rules.
-    return name.split(/[/\\]/).pop() || null;
-  }, []);
-
   const writeLevelFile = useCallback(async (fileName) => {
     if (!world) return null;
-    // Saving the open project level keeps its folder (Levels/Sub/).
-    const keepsFolder = fileName === levelNameRef.current && String(fileName).includes('/');
-    const name = keepsFolder ? String(fileName) : normalizeLevelFileName(fileName);
+    const name = normalizeLevelFileName(fileName);
     if (!name) return null;
     const data = serializeLevel(world);
-    data.name = data.name || name.replace(/\.json$/i, '');
+    data.name = data.name || baseLevelName(name);
     const writtenFingerprint = levelFingerprint(world);
     const source = levelSourceRef.current;
     try {
@@ -348,66 +341,19 @@ const persistGridPrefs = useCallback((partial) => {
     setDirty(savedStateRef.current.isDirty(worldRef.current));
     if (source === LEVELS_FOLDER_SOURCE) await copyLevelChecklist(levelNameRef.current, name);
     setLevelName(name);
+    setLevelSession((session) => ({ ...session, displayName: name, onDisk: true }));
     notify(`Saved ${name}`);
     await refreshLevels();
     void refreshRegistry?.();
     return name;
-  }, [world, normalizeLevelFileName, notify, refreshLevels, refreshRegistry, levelSourceRef]);
+  }, [world, notify, refreshLevels, refreshRegistry, levelSourceRef]);
 
-  const saveLevel = useCallback(async () => {
-    if (!world) return;
-    if (runtimeRef.current?.mode === 'play') {
-      notify('Stop Play before saving');
-      return;
-    }
-    if (levelSession.readOnlyDisk || levelSession.kind === 'tutorial') {
-      let picked;
-      try {
-        picked = await pickSaveLevelFile({
-          title: 'Save tutorial work as…',
-          fileName: 'my-tutorial-room.json',
-        });
-      } catch (err) {
-        notify(err.message || 'Save dialog failed');
-        return;
-      }
-      if (picked?.cancelled || !picked?.name) return;
-      await saveTutorialWorkAs(picked.name);
-      return;
-    }
-    return writeLevelFile(levelName);
-  }, [world, levelName, notify, levelSession, saveTutorialWorkAs, writeLevelFile]);
-
-  /** Unreal-style Save All: dirty content modules only (level + registered assets). Not layout. */
-  const saveAll = useCallback(async () => {
-    if (runtimeRef.current?.mode === 'play') {
-      notify('Stop Play before saving');
-      return { saved: [], skipped: [], errors: [] };
-    }
-    const levelMod = {
-      id: 'level',
-      label: levelName || 'Level',
-      isDirty: () => savedStateRef.current.isDirty(worldRef.current),
-      save: async () => {
-        await saveLevel();
-      },
-    };
-    const result = await runSaveAll([levelMod]);
-    if (result.errors.length) {
-      notify(`Save All: ${result.errors.map((e) => `${e.label} (${e.error})`).join('; ')}`);
-    } else if (result.saved.length) {
-      notify(`Saved ${result.saved.join(', ')}`);
-    } else {
-      notify('Nothing to save');
-    }
-    return result;
-  }, [levelName, notify, saveLevel]);
-
+  /** Resolves to the file name written, or null when nothing was saved. */
   const saveLevelAs = useCallback(async () => {
     if (!world) return;
     if (runtimeRef.current?.mode === 'play') {
       notify('Stop Play before saving');
-      return;
+      return null;
     }
     const suggested = (levelSession.readOnlyDisk || levelSession.kind === 'tutorial')
       ? 'my-tutorial-room.json'
@@ -422,15 +368,67 @@ const persistGridPrefs = useCallback((partial) => {
       });
     } catch (err) {
       notify(err.message || 'Save dialog failed');
-      return;
+      return null;
     }
-    if (picked?.cancelled || !picked?.name) return;
+    if (picked?.cancelled || !picked?.name) return null;
+    const tutorial = levelSession.readOnlyDisk || levelSession.kind === 'tutorial';
+    const openName = !tutorial && levelSession.onDisk ? levelName : null;
+    if (!(await confirmReplaceLevel(dialogs.confirm, picked, { openName }))) return null;
+    return tutorial ? saveTutorialWorkAs(picked.name) : writeLevelFile(picked.name);
+  }, [world, levelName, notify, levelSession, dialogs, saveTutorialWorkAs, writeLevelFile]);
+
+  /** Resolves to the file name written, or null when nothing was saved. */
+  const saveLevel = useCallback(async () => {
+    if (!world) return null;
+    if (runtimeRef.current?.mode === 'play') {
+      notify('Stop Play before saving');
+      return null;
+    }
     if (levelSession.readOnlyDisk || levelSession.kind === 'tutorial') {
-      await saveTutorialWorkAs(picked.name);
-      return;
+      let picked;
+      try {
+        picked = await pickSaveLevelFile({
+          title: 'Save tutorial work as…',
+          fileName: 'my-tutorial-room.json',
+        });
+      } catch (err) {
+        notify(err.message || 'Save dialog failed');
+        return null;
+      }
+      if (picked?.cancelled || !picked?.name) return null;
+      if (!(await confirmReplaceLevel(dialogs.confirm, picked))) return null;
+      return saveTutorialWorkAs(picked.name);
     }
-    await writeLevelFile(picked.name);
-  }, [world, levelName, notify, levelSession, saveTutorialWorkAs, writeLevelFile]);
+    // Never loaded or saved: the name is only a placeholder and may belong to another level.
+    if (!levelSession.onDisk) return saveLevelAs();
+    return writeLevelFile(levelName);
+  }, [world, levelName, notify, levelSession, dialogs, saveTutorialWorkAs, writeLevelFile, saveLevelAs]);
+
+  /** Unreal-style Save All: dirty content modules only (level + registered assets). Not layout. */
+  const saveAll = useCallback(async () => {
+    if (runtimeRef.current?.mode === 'play') {
+      notify('Stop Play before saving');
+      return { saved: [], skipped: [], errors: [] };
+    }
+    const levelMod = {
+      id: 'level',
+      label: levelName || 'Level',
+      isDirty: () => savedStateRef.current.isDirty(worldRef.current),
+      save: async () => {
+        // A cancelled or failed save must not be reported as saved (Package Game relies on it).
+        if (!(await saveLevel())) throw new Error('not saved');
+      },
+    };
+    const result = await runSaveAll([levelMod]);
+    if (result.errors.length) {
+      notify(`Save All: ${result.errors.map((e) => `${e.label} (${e.error})`).join('; ')}`);
+    } else if (result.saved.length) {
+      notify(`Saved ${result.saved.join(', ')}`);
+    } else {
+      notify('Nothing to save');
+    }
+    return result;
+  }, [levelName, notify, saveLevel]);
 
   /**
    * File → New Level… — create additive (empty) or subtractive (World Solid) level,
@@ -448,14 +446,13 @@ const persistGridPrefs = useCallback((partial) => {
     }
     if (!skipDiscardConfirm && !(await confirmDiscardChanges('Create a new level'))) return null;
 
-    const name = normalizeNewMapFileName(fileName)
-      || normalizeLevelFileName(fileName);
+    const name = normalizeLevelFileName(fileName);
     if (!name) {
       notify('Enter a level filename.');
       return null;
     }
 
-    const displayName = name.replace(/\.json$/i, '') || 'Untitled Level';
+    const displayName = baseLevelName(name) || 'Untitled Level';
     const data = createNewMapLevelData({
       name: displayName,
       mapMode,
@@ -470,6 +467,7 @@ const persistGridPrefs = useCallback((partial) => {
       notify(`Create map failed: ${err.message}`);
       return null;
     }
+    if (levelSourceRef.current === LEVELS_FOLDER_SOURCE) resetLevelChecklist(name);
 
     sessionStackRef.current = [];
     applyLevelData(data, {
@@ -479,6 +477,7 @@ const persistGridPrefs = useCallback((partial) => {
         readOnlyDisk: false,
         lessonId: null,
         displayName: name,
+        onDisk: true,
       },
       statusMessage: `New ${mapMode === 'subtractive' ? 'subtractive' : 'additive'} map: ${name}`,
     });
@@ -488,7 +487,6 @@ const persistGridPrefs = useCallback((partial) => {
     return name;
   }, [
     confirmDiscardChanges,
-    normalizeLevelFileName,
     applyLevelData,
     refreshLevels,
     refreshRegistry,

@@ -6,6 +6,7 @@ import { GameSettingsDialog } from '../GameSettingsDialog.jsx';
 import { RenderingSettingsDialog } from '../RenderingSettingsDialog.jsx';
 import { launchGameFromEditor } from '../play/launchGameAction.js';
 import { PackageGameDialog } from '../packageGame/PackageGameDialog.jsx';
+import { confirmReplaceLevel } from '../confirmReplaceLevel.js';
 import { isPackageGameRunning, packageGameFromEditor } from '../packageGame/packageGameAction.js';
 import { useEditorSettings } from '../EditorSettingsContext.jsx';
 import { useLayout } from './LayoutContext.jsx';
@@ -594,6 +595,9 @@ export function AppMenuBar() {
                   return;
                 }
                 if (picked?.cancelled || !picked?.name) return;
+                if (!(await confirmReplaceLevel(confirm, picked, {
+                  note: 'Its checklist tasks will be cleared.',
+                }))) return;
                 await createNewMap({
                   fileName: picked.name,
                   mapMode: setup.mapMode,

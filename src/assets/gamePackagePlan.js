@@ -115,9 +115,13 @@ export function planGamePackage({
   const levels = index.nodes().filter((n) => n.kind === 'level');
 
   const findLevel = (ref) => {
-    const want = String(ref || '').trim().toLowerCase().replace(/\.json$/, '');
+    const key = (v) => String(v || '').trim().toLowerCase().replace(/\.json$/, '');
+    const want = key(ref);
     if (!want) return null;
-    return levels.find((n) => [n.id, n.name, n.file].some((v) => String(v || '').toLowerCase().replace(/\.json$/, '') === want)) || null;
+    // The path inside Levels/ first: a bare name can belong to maps in several folders.
+    return levels.find((n) => key(n.file) === want)
+      || levels.find((n) => key(n.id) === want || key(n.name) === want)
+      || null;
   };
 
   // ---- Roots ---------------------------------------------------------------------------------

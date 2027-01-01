@@ -11,8 +11,7 @@ import { normalizeWeaponBlock } from './weaponPrefab.js';
 import { migrateHealthOverrides, normalizeHealthBlock } from './healthPrefab.js';
 import { normalizePlayerBlock } from './playerPrefab.js';
 import { normalizeEnemyBlock } from './enemyPrefab.js';
-import { clonePrefabSockets, normalizePrefabSockets } from './prefabSockets.js';
-import { validPrefabParentIds } from './prefabSocketParenting.js';
+import { clonePrefabSockets, normalizePrefabSockets, validPrefabParentIds } from './prefabSockets.js';
 
 export const PREFAB_SCHEMA_VERSION = 4;
 export const MIN_SUPPORTED_PREFAB_SCHEMA_VERSION = 1;

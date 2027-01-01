@@ -11,8 +11,7 @@ import {
   createEmptyPrefabDefinition,
   normalizePrefabDefinition,
 } from '../prefabs/PrefabDefinition.js';
-import { clonePrefabSockets } from '../prefabs/prefabSockets.js';
-import { validPrefabParentIds } from '../prefabs/prefabSocketParenting.js';
+import { clonePrefabSockets, validPrefabParentIds } from '../prefabs/prefabSockets.js';
 
 export function ownedCharacterPrefabId(characterId) {
   const id = String(characterId || '').trim();

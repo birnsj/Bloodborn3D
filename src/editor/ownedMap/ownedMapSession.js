@@ -30,7 +30,7 @@ import {
   detachActorsFromSocket,
   getWorldSocket,
   IDENTITY_LOCAL_TRANSFORM,
-  remapDuplicatedParentId,
+  planDuplicatedSockets,
 } from '../../prefabs/prefabSocketParenting.js';
 import { instantiatePrefab } from '../../prefabs/prefabOps.js';
 import { deserializeLevel } from '../../serialization/LevelDeserializer.js';
@@ -308,13 +308,18 @@ export function createOwnedMapSession({ allowSkyboxActor = false } = {}) {
         if (!instanceIds.has(oldId)) instanceIds.set(oldId, createId('pinst'));
         return instanceIds.get(oldId);
       };
+      for (const actor of sources) {
+        if (actor.prefab?.instanceId) instanceId(actor.prefab.instanceId);
+        if (actor.prefab?.ownerInstanceId) instanceId(actor.prefab.ownerInstanceId);
+      }
+      const plan = planDuplicatedSockets(world, idMap, instanceIds, () => createId('pinst'));
       const copies = sources.map((actor) => {
         const json = structuredClone(actor.toJSON());
         json.id = idMap.get(actor.id);
         json.name = `${actor.name || 'Actor'} Copy`;
         if (json.prefab?.instanceId) json.prefab.instanceId = instanceId(json.prefab.instanceId);
         if (json.prefab?.ownerInstanceId) json.prefab.ownerInstanceId = instanceId(json.prefab.ownerInstanceId);
-        const nextParent = remapDuplicatedParentId(json.parentId, idMap, instanceIds);
+        const nextParent = plan.remapParent(json.parentId);
         const keepParent = nextParent && (idMap.has(json.parentId) || getWorldSocket(world, json.parentId) || String(json.parentId || '').includes('::'));
         if (keepParent) {
           json.parentId = nextParent;
@@ -331,7 +336,7 @@ export function createOwnedMapSession({ allowSkyboxActor = false } = {}) {
       });
       if (!copies.length) return [];
       const ids = copies.map((c) => c.id);
-      execute(new AddActorsCommand({ world, actorsJson: copies, label }), ids);
+      execute(new AddActorsCommand({ world, actorsJson: copies, sockets: plan.sockets, label }), ids);
       return ids;
     },
     deleteSelected() {

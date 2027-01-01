@@ -21,6 +21,7 @@ import {
   fetchLevelChecklist,
   flushLevelChecklists,
   setLevelChecklist,
+  subscribeLevelChecklistReset,
 } from './levelChecklistApi.js';
 import { WindowChromeButtons } from '../../ui/WindowChromeButtons.jsx';
 import { useFloatingWindowChrome } from '../../ui/useFloatingWindowChrome.js';
@@ -78,6 +79,11 @@ export function ChecklistPanel() {
       cancelled = true;
     };
   }, [levelKey]);
+
+  // New Level can replace the open level under the same name, which does not change levelKey.
+  useEffect(() => subscribeLevelChecklistReset((key) => {
+    if (key === levelKey) setLevelList({ key, items: [], error: false });
+  }), [levelKey]);
 
   useEffect(() => {
     let cancelled = false;

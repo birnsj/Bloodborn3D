@@ -6,6 +6,7 @@ import { AddActorsCommand, RemoveActorsCommand, SetPrefabOverridesCommand } from
 import { stampAuthoringLayer } from '../authoringLayerStamp.js';
 import { nextGeometrySelectionAfterActorChange } from '../geometryEditing/geometrySelection.js';
 import { createBrushFromBounds, duplicateActors } from '../brushFactory.js';
+import { addWorldSockets } from '../../prefabs/prefabSocketParenting.js';
 import { createRampFromBounds } from '../rampFactory.js';
 import { createStairFromBounds } from '../stairFactory.js';
 import { createColumnFromBounds } from '../columnFactory.js';
@@ -290,7 +291,10 @@ const selectActors = useCallback((ids, { additive = false } = {}) => {
       if (skyboxRefused) setStatus(SKYBOX_DUPLICATE_REFUSED);
       return [];
     }
+    let sockets = [];
     const copies = duplicateActors(actors, {
+      world,
+      onSockets: (planned) => { sockets = planned; },
       // Alt+gizmo drag uses zero offset — the drag places the copies.
       offset: offset || { x: gridRef.current, y: 0, z: 0 },
       gridSize: gridRef.current,
@@ -304,6 +308,7 @@ const selectActors = useCallback((ids, { additive = false } = {}) => {
     }
     const ids = copies.map((a) => a.id);
     if (!recordHistory) {
+      addWorldSockets(world, sockets);
       runtimeRef.current?.resyncWorld();
       selectedRef.current = ids;
       setSelectedActorIds(ids);
@@ -316,6 +321,7 @@ const selectActors = useCallback((ids, { additive = false } = {}) => {
       new AddActorsCommand({
         world,
         actorsJson: copies.map((a) => a.toJSON()),
+        sockets,
         label,
       }),
       { selectIds: ids },

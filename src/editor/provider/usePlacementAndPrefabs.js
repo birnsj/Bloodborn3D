@@ -379,7 +379,8 @@ const placeMeshAsset = useCallback((asset, position, options = {}) => {
     });
     const afterJson = world.actors.map((a) => a.toJSON());
     // Revert to before so history command owns the mutation
-    world.clear();
+    // Not clear(): it drops sockets, and an unpacked instance's sockets cannot be derived again.
+    world.clearActors();
     for (const data of beforeJson) {
       world.addActor(Actor.fromJSON(data, createComponentFromJSON));
     }

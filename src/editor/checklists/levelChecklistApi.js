@@ -22,6 +22,7 @@ export const LEVEL_CHECKLIST_UNSAVED_PREFIX = 'bloodbound.editor.levelChecklist.
 
 /** levelKey (e.g. `subractive.json`) → items for this session. */
 const cache = new Map();
+const resetListeners = new Set();
 
 function endpointFor(levelKey) {
   return `/api/level-checklist?level=${encodeURIComponent(levelKey)}`;
@@ -91,6 +92,18 @@ export function setLevelChecklist(levelKey, items) {
     delayMs: WRITE_DELAY_MS,
   });
   return next;
+}
+
+/** Calls `listener(levelKey)` when a level's tasks are cleared. Returns unsubscribe. */
+export function subscribeLevelChecklistReset(listener) {
+  resetListeners.add(listener);
+  return () => resetListeners.delete(listener);
+}
+
+/** A new level took this name: the old tasks go, on disk and in an open panel. */
+export function resetLevelChecklist(levelKey) {
+  setLevelChecklist(levelKey, []);
+  for (const listener of resetListeners) listener(levelKey);
 }
 
 /**

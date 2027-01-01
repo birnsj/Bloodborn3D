@@ -17,7 +17,7 @@ Editor-only to-do lists. Project tasks are workspace data. Level tasks are saved
 - Files are **tracked in git** with the project — **commit/push** syncs project tasks and level sidecars to another machine.
 - Switching levels changes only the Level tab list; Project tab stays the same.
 - Not undoable (Ctrl+Z does not revert checklist edits).
-- Rename moves the sidecar with the level (server). Delete removes it. Save As copies the tasks to the new name (Levels folder only; saving under the same name is a no-op). Pending task writes are flushed before rename/delete, and the old name's session copy is dropped, so a late write cannot recreate a sidecar.
+- Rename moves the sidecar with the level (server). Delete removes it. Save As copies the tasks to the new name (Levels folder only; saving under the same name is a no-op). New Level starts with no tasks, clearing any left by a level it replaces. Pending task writes are flushed before rename/delete, and the old name's session copy is dropped, so a late write cannot recreate a sidecar.
 - Hidden in Play. Not present in the standalone player.
 - Today there is one project (this workspace); File lists levels inside it. Multi-project can namespace later.
 - Save path: edits update memory + localStorage immediately; disk PUT is debounced and flushed on panel unmount / tab hide. Checklist toolbar toggle uses the session cache (does not re-GET) so it cannot wipe in-flight typed tasks.
