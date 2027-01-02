@@ -3,7 +3,8 @@
  * Actors use stable template IDs; parentId on an actor references another actor or a socket.
  * Schema 2 adds prefab parent/child inheritance (`parentId` + sparse `overrides`) and optional
  * `weapon`, `health` and `player` blocks plus `sockets`. Schema 3 lets an actor parent to a socket.
- * Schema 4 lets a Character Prefab socket name a body bone. Schema 1–3 files migrate on load.
+ * Schema 4 lets a Character Prefab socket name a body bone. Schema 5 stores a child's actor
+ * changes per actor and field (see prefabActorOverrides.js). Schema 1–4 files migrate on load.
  * Health and Player are configuration only.
  */
 
@@ -13,7 +14,7 @@ import { normalizePlayerBlock } from './playerPrefab.js';
 import { normalizeEnemyBlock } from './enemyPrefab.js';
 import { clonePrefabSockets, normalizePrefabSockets, validPrefabParentIds } from './prefabSockets.js';
 
-export const PREFAB_SCHEMA_VERSION = 4;
+export const PREFAB_SCHEMA_VERSION = 5;
 export const MIN_SUPPORTED_PREFAB_SCHEMA_VERSION = 1;
 
 export function assertSupportedPrefabSchemaVersion(version) {

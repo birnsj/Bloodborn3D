@@ -120,7 +120,7 @@ describe('character Prefab bone bind', () => {
       name: 'Guard',
       sockets: [socket],
     });
-    expect(prefab.schemaVersion).toBe(4);
+    expect(prefab.schemaVersion).toBe(5);
     expect(prefab.sockets[0].bone).toBe('RightHand');
     const loaded = characterPrefabEditState(prefab, 'Guard');
     expect(loaded.sockets[0].bone).toBe('RightHand');

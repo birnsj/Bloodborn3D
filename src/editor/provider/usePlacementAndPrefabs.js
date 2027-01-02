@@ -17,6 +17,7 @@ import { findAsset } from '../../assets/AssetRegistry.js';
 import { createPrefabFromActors, instantiatePrefab, syncPrefabInstances, unpackPrefabInstance, getInstanceActors, findInstanceRoot, clearOverride, recordActorPrefabOverride, getOverrides as getPrefabOverrides } from '../../prefabs/prefabOps.js';
 import { Actor } from '../../core/Actor.js';
 import { createComponentFromJSON } from '../../components/componentRegistry.js';
+import { planPrefabSourceUpdate } from '../../prefabs/prefabUpdateSource.js';
 
 export function usePlacementAndPrefabs({
   assetRegistry,
@@ -356,7 +357,8 @@ const placeMeshAsset = useCallback((asset, position, options = {}) => {
     return placed;
   }, [world, worldRef, mode, executeCommand, getPrefabDefinition, getPrefabDefinitionSync, notify, rejectIfActiveLayerLocked]);
 
-  const applyPrefabSourceUpdate = useCallback(async (prefabId) => {
+  /** `prepare` edits the level just before the sync; undo restores the level from before it. */
+  const applyPrefabSourceUpdate = useCallback(async (prefabId, { prepare = null } = {}) => {
     if (!world || mode === 'play' || !prefabId) return;
     let definition = getPrefabDefinitionSync(prefabId);
     if (!definition) definition = await getPrefabDefinition(prefabId);
@@ -374,6 +376,7 @@ const placeMeshAsset = useCallback((asset, position, options = {}) => {
       }
     }
     const beforeJson = world.actors.map((a) => a.toJSON());
+    prepare?.(world);
     syncPrefabInstances(world, definition, {
       getDefinition: (id) => getPrefabDefinitionSync(id),
     });
@@ -398,30 +401,29 @@ const placeMeshAsset = useCallback((asset, position, options = {}) => {
   const updatePrefabAssetFromSelection = useCallback(async () => {
     if (!world || mode === 'play' || selectedRef.current.length === 0) return null;
     const actor = world.getActor(selectedRef.current[selectedRef.current.length - 1]);
-    const prefabId = actor?.prefab?.prefabId || actor?.prefab?.ownerPrefabId;
-    if (!prefabId) {
+    const prefabId = actor?.prefab?.prefabId;
+    const instanceId = actor?.prefab?.instanceId;
+    if (!prefabId || !instanceId) {
       notify('Selection is not a prefab instance');
       return null;
     }
-    const root = findInstanceRoot(world, actor.prefab.instanceId)
-      || findInstanceRoot(world, actor.prefab.ownerInstanceId);
-    const instanceId = root?.prefab?.instanceId || actor.prefab.instanceId;
-    const members = getInstanceActors(world, instanceId);
-    const ids = members.length ? members.map((m) => m.id) : selectedRef.current;
-    const existing = getPrefabDefinitionSync(prefabId);
-    const result = createPrefabFromActors(world, ids, {
-      id: prefabId,
-      name: existing?.name || actor.name || 'Prefab',
-      getDefinition: (id) => getPrefabDefinitionSync(id),
-    });
-    if (!result.ok) {
-      notify(result.error || 'Update prefab failed');
-      return null;
-    }
     try {
-      const saved = await savePrefabDefinition(result.definition);
+      const raw = getPrefabDefinitionSync(prefabId) || await getPrefabDefinition(prefabId);
+      const parent = raw?.parentId
+        ? getPrefabDefinitionSync(raw.parentId) || await getPrefabDefinition(raw.parentId)
+        : null;
+      const plan = planPrefabSourceUpdate(world, instanceId, {
+        raw,
+        parent,
+        getDefinition: (id) => getPrefabDefinitionSync(id),
+      });
+      if (!plan.ok) {
+        notify(plan.error || 'Update prefab failed');
+        return null;
+      }
+      const saved = await savePrefabDefinition(plan.definition);
       // Propagate to other instances
-      await applyPrefabSourceUpdate(prefabId);
+      await applyPrefabSourceUpdate(prefabId, { prepare: plan.apply });
       notify(`Updated prefab ${saved.asset.name}`);
       return saved;
     } catch (err) {
@@ -432,6 +434,7 @@ const placeMeshAsset = useCallback((asset, position, options = {}) => {
     world,
     mode,
     savePrefabDefinition,
+    getPrefabDefinition,
     getPrefabDefinitionSync,
     applyPrefabSourceUpdate,
     notify,

@@ -69,13 +69,14 @@ function weaponPrefab(partial = {}) {
 }
 
 describe('prefab socket parenting', () => {
-  it('accepts schema 4, migrates schema 1–3, and rejects schema 5', () => {
-    expect(PREFAB_SCHEMA_VERSION).toBe(4);
+  it('accepts schema 5, migrates schema 1–4, and rejects schema 6', () => {
+    expect(PREFAB_SCHEMA_VERSION).toBe(5);
     expect(assertSupportedPrefabSchemaVersion(1)).toBe(1);
     expect(assertSupportedPrefabSchemaVersion(2)).toBe(2);
     expect(assertSupportedPrefabSchemaVersion(3)).toBe(3);
     expect(assertSupportedPrefabSchemaVersion(4)).toBe(4);
-    expect(() => assertSupportedPrefabSchemaVersion(5)).toThrow(/supports versions 1–4/);
+    expect(assertSupportedPrefabSchemaVersion(5)).toBe(5);
+    expect(() => assertSupportedPrefabSchemaVersion(6)).toThrow(/supports versions 1–5/);
     const migrated = normalizePrefabDefinition({
       schemaVersion: 2,
       id: 'prefab_old',
@@ -83,10 +84,10 @@ describe('prefab socket parenting', () => {
       actors: [{ id: 'tpl_a', name: 'A', parentId: null, components: [] }],
       sockets: [{ id: 'sock_a', name: 'Grip', parentId: 'tpl_a' }],
     });
-    expect(migrated.schemaVersion).toBe(4);
+    expect(migrated.schemaVersion).toBe(5);
     expect(migrated.sockets[0].id).toBe('sock_a');
     expect(normalizePrefabDefinition({
-      schemaVersion: 5,
+      schemaVersion: 6,
       id: 'prefab_future',
       actors: [],
     })).toBeNull();

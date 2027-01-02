@@ -1,7 +1,9 @@
 import { createId } from '../core/ids.js';
 import { Actor } from '../core/Actor.js';
+import { Transform } from '../core/Transform.js';
 import { createComponentFromJSON } from '../components/componentRegistry.js';
 import { getDescendants, getWorldTransform, setWorldTransform } from '../core/hierarchy.js';
+import { matrixToTransform, mat4Invert, mat4Multiply, transformToMatrix } from '../core/math3d.js';
 import {
   createEmptyPrefabDefinition,
   normalizePrefabDefinition,
@@ -182,6 +184,74 @@ function groupNestedInstances(templateActors) {
   return { groups, groupOf };
 }
 
+const NO_ROTATION = Object.freeze({ x: 0, y: 0, z: 0 });
+const ONE = Object.freeze({ x: 1, y: 1, z: 1 });
+
+const isUnrotated = (r) => !r?.x && !r?.y && !r?.z;
+const isYawOnly = (r) => !r?.x && !r?.z;
+
+const compose = (outer, inner) => matrixToTransform(mat4Multiply(
+  transformToMatrix(outer),
+  transformToMatrix(inner),
+));
+
+// Plain yaw is added directly: matrix math would report 180° as X 180 / Z 180.
+function composedRotation(outer, inner) {
+  if (isUnrotated(inner)) return { ...outer };
+  if (isUnrotated(outer)) return { ...inner };
+  if (isYawOnly(outer) && isYawOnly(inner)) return { x: 0, y: outer.y + inner.y, z: 0 };
+  const at = { x: 0, y: 0, z: 0 };
+  return compose(
+    { position: at, rotation: outer, scale: ONE },
+    { position: at, rotation: inner, scale: ONE },
+  ).rotation;
+}
+
+/** A root's world transform, keeping the typed numbers when nothing is above it. */
+export function readRootTransform(actor, world) {
+  return actor.parentId ? getWorldTransform(actor, world) : actor.transform.toJSON();
+}
+
+/**
+ * World transform of one prefab root. `rotation` turns the whole layout around the first root,
+ * and each root keeps its authored rotation. `scale` is the first root's world scale.
+ */
+function placedRootTransform(root, primary, { position, rotation, scale }) {
+  const offset = {
+    x: root.position.x - primary.position.x,
+    y: root.position.y - primary.position.y,
+    z: root.position.z - primary.position.z,
+  };
+  const ratio = (axis) => (primary.scale[axis] ? scale[axis] / primary.scale[axis] : 1);
+  const placedScale = scale
+    ? { x: root.scale.x * ratio('x'), y: root.scale.y * ratio('y'), z: root.scale.z * ratio('z') }
+    : { ...root.scale };
+  const placedPosition = isUnrotated(rotation)
+    ? { x: position.x + offset.x, y: position.y + offset.y, z: position.z + offset.z }
+    : compose(
+      { position, rotation, scale: ONE },
+      { position: offset, rotation: NO_ROTATION, scale: ONE },
+    ).position;
+  return {
+    position: placedPosition,
+    rotation: composedRotation(rotation, root.rotation),
+    scale: placedScale,
+  };
+}
+
+/** The layout rotation of an existing instance: its first root's rotation minus the authored one. */
+export function instanceRotation(rootWorldRotation, authoredRotation) {
+  if (isUnrotated(authoredRotation)) return rootWorldRotation;
+  if (isYawOnly(rootWorldRotation) && isYawOnly(authoredRotation)) {
+    return { x: 0, y: rootWorldRotation.y - authoredRotation.y, z: 0 };
+  }
+  const at = { x: 0, y: 0, z: 0 };
+  return matrixToTransform(mat4Multiply(
+    transformToMatrix({ position: at, rotation: rootWorldRotation, scale: ONE }),
+    mat4Invert(transformToMatrix({ position: at, rotation: authoredRotation || NO_ROTATION, scale: ONE })),
+  )).rotation;
+}
+
 /**
  * Instantiate a prefab into the world at a world transform.
  * Returns { actors, rootActorIds, instanceId }.
@@ -307,24 +377,19 @@ export function instantiatePrefab(definition, world, {
     .map((tid) => world.getActor(idMap.get(tid)))
     .filter(Boolean);
 
-  if (placedRoots.length > 0) {
-    const firstLocal = { ...placedRoots[0].transform.position };
-    for (const root of placedRoots) {
-      const dx = root.transform.position.x - firstLocal.x;
-      const dy = root.transform.position.y - firstLocal.y;
-      const dz = root.transform.position.z - firstLocal.z;
-      const worldXform = {
-        position: {
-          x: position.x + dx,
-          y: position.y + dy,
-          z: position.z + dz,
-        },
-        rotation: { ...rotation },
-        scale: scale ? { ...scale } : { ...root.transform.scale },
-      };
-      root.parentId = parentId || null;
-      setWorldTransform(root, worldXform, world);
-    }
+  // The layout comes from the template, not from instance overrides, which hold world transforms.
+  const layout = rootTemplateIds.map((tid) => byTplId.get(tid)).filter(Boolean);
+  const primary = layout[0] ? Transform.fromJSON(layout[0].transform) : null;
+  for (const tpl of layout) {
+    const root = world.getActor(idMap.get(tpl.id));
+    if (!root) continue;
+    const worldXform = placedRootTransform(Transform.fromJSON(tpl.transform), primary, {
+      position,
+      rotation,
+      scale,
+    });
+    root.parentId = parentId || null;
+    setWorldTransform(root, worldXform, world);
   }
 
   const sockets = remapPrefabSockets(def.sockets, idMap, { instanceId }).map((socket) => ({
@@ -590,10 +655,21 @@ function syncOneInstance(world, def, instanceId, options = {}) {
   const all = [...new Map([...members, ...owned].map((a) => [a.id, a])).values()];
   if (all.length === 0) return null;
 
-  const root = members.find((a) => a.prefab?.isRoot) || members[0] || all[0];
-  const overrides = getOverrides(root);
-  const rootWorld = getWorldTransform(root, world);
+  // Record Override writes to the first root in the world; placement follows the prefab's first root.
+  const recordRoot = members.find((a) => a.prefab?.isRoot) || members[0] || all[0];
+  const primaryId = def.rootTemplateIds[0];
+  const root = members.find((a) => a.prefab?.isRoot && a.prefab.templateId === primaryId)
+    || recordRoot;
+  const overrides = getOverrides(recordRoot);
+  const rootWorld = readRootTransform(root, world);
   const rootParent = root.parentId;
+  const authoredRoot = def.actors.find((t) => t.id === primaryId)?.transform;
+
+  // A secondary root with its own transform override stays where it is.
+  const heldRoots = members
+    .filter((a) => a !== root && a.prefab?.isRoot && overrides[a.prefab.templateId]?.transform)
+    .map((a) => ({ id: a.id, xform: readRootTransform(a, world) }));
+  const layers = new Map(all.map((a) => [a.id, a.authoringLayerId]));
 
   const idMap = {};
   for (const m of members) {
@@ -639,9 +715,9 @@ function syncOneInstance(world, def, instanceId, options = {}) {
 
   const skipNestedCascade = options._syncingNestedFrom?.has(def.id);
 
-  const { rootActorIds } = instantiatePrefab(def, world, {
+  const { actors: rebuilt, rootActorIds } = instantiatePrefab(def, world, {
     position: rootWorld.position,
-    rotation: rootWorld.rotation,
+    rotation: instanceRotation(rootWorld.rotation, authoredRoot?.rotation),
     scale: rootWorld.scale,
     parentId: rootParent,
     existingIdMap: idMap,
@@ -657,6 +733,15 @@ function syncOneInstance(world, def, instanceId, options = {}) {
   if (newRoot) {
     setWorldTransform(newRoot, rootWorld, world);
     newRoot.prefab.overrides = overrides;
+  }
+  for (const held of heldRoots) {
+    const actor = world.getActor(held.id);
+    if (actor) setWorldTransform(actor, held.xform, world);
+  }
+  for (const actor of rebuilt) {
+    actor.authoringLayerId = layers.has(actor.id)
+      ? layers.get(actor.id)
+      : (layers.get(root.id) || null);
   }
 
   return {

@@ -52,6 +52,7 @@ import {
 import { createPrefab } from '../../io/assetFileApi.js';
 import { prefabInstanceFolder } from '../../assets/prefabInstanceFolder.js';
 import { createDefaultWeaponBlock } from '../../prefabs/weaponPrefab.js';
+import { prefabOverrideLabel } from '../../prefabs/prefabActorOverrides.js';
 import { editorHealthDraft, normalizeHealthBlock } from '../../prefabs/healthPrefab.js';
 import { createDefaultPlayerBlock, normalizePlayerBlock } from '../../prefabs/playerPrefab.js';
 import { useSnapshotGesture } from '../details/useSnapshotGesture.js';
@@ -846,7 +847,7 @@ export function PrefabEditorDockPanel({ api }) {
                 {overrides.length === 0 ? <div className="bb-muted">No overrides</div> : null}
                 {overrides.map((row) => (
                   <div key={row.key} className="bb-prefab-editor__override">
-                    <span>{row.key}</span>
+                    <span>{prefabOverrideLabel(row.key, effective?.actors || [], parentDef?.actors || [])}</span>
                     <button
                       type="button"
                       className="bb-btn"

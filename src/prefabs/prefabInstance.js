@@ -30,6 +30,12 @@ import {
   writeEnemyField,
 } from './enemyPrefab.js';
 import { clonePrefabSockets } from './prefabSockets.js';
+import {
+  applyPrefabActorOverrides,
+  diffPrefabActors,
+  isActorOverrideKey,
+  mergedRootTemplateIds,
+} from './prefabActorOverrides.js';
 
 export const PREFAB_INSTANCE_DIAGNOSTICS = Object.freeze({
   MISSING_PARENT: 'MISSING_PARENT',
@@ -38,7 +44,9 @@ export const PREFAB_INSTANCE_DIAGNOSTICS = Object.freeze({
   OVERRIDE_IGNORED: 'OVERRIDE_IGNORED',
 });
 
-const STRUCTURAL_KEYS = Object.freeze(['actors', 'rootTemplateIds', 'nestedPrefabIds', 'sockets']);
+/** Whole-list actor overrides: still read from older files, rewritten as per-actor keys on save. */
+const LEGACY_ACTOR_KEYS = Object.freeze(['actors', 'rootTemplateIds', 'nestedPrefabIds']);
+const STRUCTURAL_KEYS = Object.freeze([...LEGACY_ACTOR_KEYS, 'sockets']);
 
 export function isPrefabInstance(def) {
   return Boolean(def && typeof def === 'object' && def.parentId);
@@ -147,7 +155,7 @@ export function resolvePrefabInstance(instanceDef, parentDef) {
   const applied = {};
   const ignored = [];
   for (const [key, value] of Object.entries(instance.overrides || {})) {
-    if (allowed.has(key)) applied[key] = value;
+    if (allowed.has(key) || isActorOverrideKey(key)) applied[key] = value;
     else ignored.push(key);
   }
   if (ignored.length) {
@@ -158,13 +166,17 @@ export function resolvePrefabInstance(instanceDef, parentDef) {
     ));
   }
 
-  const actors = Object.prototype.hasOwnProperty.call(applied, 'actors')
-    ? structuredClone(applied.actors)
-    : structuredClone(base.actors || []);
+  const actors = applyPrefabActorOverrides(
+    Object.prototype.hasOwnProperty.call(applied, 'actors') ? applied.actors : (base.actors || []),
+    applied,
+  );
   const actorIds = new Set((actors || []).filter((a) => a?.id).map((a) => String(a.id)));
-  const rootTemplateIds = Object.prototype.hasOwnProperty.call(applied, 'rootTemplateIds')
-    ? applied.rootTemplateIds.map(String).filter((tid) => actorIds.has(tid))
-    : (base.rootTemplateIds || []).map(String);
+  let rootTemplateIds = (base.rootTemplateIds || []).map(String);
+  if (Object.prototype.hasOwnProperty.call(applied, 'rootTemplateIds')) {
+    rootTemplateIds = applied.rootTemplateIds.map(String).filter((tid) => actorIds.has(tid));
+  } else if (Object.keys(applied).some(isActorOverrideKey)) {
+    rootTemplateIds = mergedRootTemplateIds(rootTemplateIds, actors);
+  }
   const nestedPrefabIds = Object.prototype.hasOwnProperty.call(applied, 'nestedPrefabIds')
     ? [...applied.nestedPrefabIds.map(String)]
     : [...(base.nestedPrefabIds || [])];
@@ -259,7 +271,7 @@ export function createPrefabInstance(parentDef, { name, overrides = {}, id } = {
   const allowed = new Set(overridablePrefabKeys(parent));
   const kept = {};
   for (const [key, value] of Object.entries(overrides)) {
-    if (allowed.has(key)) kept[key] = value;
+    if (allowed.has(key) || isActorOverrideKey(key)) kept[key] = value;
   }
   return normalizePrefabDefinition({
     id: id || `${parent.id}_instance`,
@@ -310,9 +322,19 @@ export function setOverride(instanceDef, key, value, parentDef) {
   return { ...instanceDef, overrides: { ...(instanceDef.overrides || {}), [key]: value } };
 }
 
+/** Replace every actor override on `instanceDef` with what `actors` changes from the parent. */
+function withActorOverrides(instanceDef, actors, parent) {
+  const kept = Object.entries(instanceDef.overrides || {})
+    .filter(([key]) => !isActorOverrideKey(key) && !LEGACY_ACTOR_KEYS.includes(key));
+  return {
+    ...instanceDef,
+    overrides: { ...Object.fromEntries(kept), ...diffPrefabActors(parent.actors, actors) },
+  };
+}
+
 /**
  * Turn an edit on the effective draft back into sparse overrides.
- * Name stays on the child. Actors compare as a whole list.
+ * Name stays on the child. Actors compare one by one against the parent.
  */
 export function applyInstanceEdit(prev, next, parentDef) {
   if (!isPrefabInstance(prev) || !next) return next;
@@ -322,10 +344,14 @@ export function applyInstanceEdit(prev, next, parentDef) {
     overrides: { ...(prev.overrides || {}) },
   };
   for (const key of overridablePrefabKeys(parentDef)) {
+    if (LEGACY_ACTOR_KEYS.includes(key)) continue;
     if (!sameValue(effectiveValueForKey(prev, key), effectiveValueForKey(next, key))) {
       out = setOverride(out, key, effectiveValueForKey(next, key), parentDef);
     }
   }
+  const parent = parentDef ? normalizePrefabDefinition(parentDef) : null;
+  // Without the parent there is nothing to compare with; keep the stored actor overrides.
+  if (parent && Array.isArray(next.actors)) out = withActorOverrides(out, next.actors, parent);
   return out;
 }
 
