@@ -437,7 +437,7 @@ export const HELP_CONTENT = {
   'toolbar.play': {
     title: 'Play In Editor',
     body: 'Snapshots the authored level, builds Rapier collision, and starts Play from the Player Spawn. Use Play ▾ for size: In Editor · Full, or a fixed resolution that opens its own window.',
-    tips: 'Click the play window to capture the mouse · WASD or left stick move · mouse / right stick look · Space or A/South jump · Stop or close the window to end Play.',
+    tips: 'Click the play window to capture the mouse · WASD or left stick move · mouse / right stick look · Space or A/South jump · Stop or close the window to end Play. Isometric keeps the cursor: click shoots toward it, right-drag turns the camera.',
   },
   'toolbar.stop': {
     title: 'Stop',

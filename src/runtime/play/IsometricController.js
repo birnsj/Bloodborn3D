@@ -26,6 +26,9 @@ export class IsometricController {
   }) {
     this.pawn = pawn;
     this.physics = physics;
+    /** The mouse cursor aims; the character faces it (playAim.js). */
+    this.aimMode = 'cursor';
+    this.facingYaw = null;
     this.moveSpeed = moveSpeed;
     this.aspect = aspect;
     this.iso = {
@@ -37,7 +40,8 @@ export class IsometricController {
       yawOrbit: true,
       ...isometric,
     };
-    this.input = input || new PlayInput({ canvas, mouseSensitivity, invertY, getGamepads });
+    this.input = input
+      || new PlayInput({ canvas, mouseSensitivity, invertY, getGamepads, pointerLock: false });
     this.yaw = THREE.MathUtils.degToRad(this.iso.yawDegrees);
     this.pitch = THREE.MathUtils.degToRad(this.iso.pitchDegrees);
     this.enabled = false;
@@ -50,6 +54,7 @@ export class IsometricController {
   start() {
     this.yaw = THREE.MathUtils.degToRad(this.iso.yawDegrees);
     this.pitch = THREE.MathUtils.degToRad(this.iso.pitchDegrees);
+    this.facingYaw = null;
     this.enabled = true;
     this._applyProjection();
     this.input.start();
@@ -108,8 +113,8 @@ export class IsometricController {
     const pos = this.physics.getPlayerPositionMeters();
     this.pawn.syncFromCapsule(pos);
     this.pawn.root.rotation.set(0, 0, 0);
-    // Body faces camera-relative forward (same yaw as view).
-    this.pawn.setBodyYaw(this.yaw);
+    // Body faces the cursor; camera-relative forward until the cursor gives a direction.
+    this.pawn.setBodyYaw(this.facingYaw ?? this.yaw);
 
     const dist = toMeters(this.iso.distance);
     _offset.set(0, 0, dist);

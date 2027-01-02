@@ -348,8 +348,8 @@ export async function createEnemyPlaySystem({
       if (!mesh) return false;
       enemy.ragdolling = true;
       try {
-        camera.getWorldDirection(_look);
-        const flat = flattenCameraLookToXZ({ x: _look.x, z: _look.z });
+        const look = opts.direction || camera.getWorldDirection(_look);
+        const flat = flattenCameraLookToXZ({ x: look.x, z: look.z });
         const force = THREE.MathUtils.clamp(
           Number.isFinite(opts.force) ? Number(opts.force) : 0.68,
           0,

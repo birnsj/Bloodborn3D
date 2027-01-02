@@ -6,6 +6,7 @@ import './staticRapier.js';
 
 import { installSuppressNativeContextMenu } from '../core/suppressNativeContextMenu.js';
 import { startPlayer } from './startPlayer.js';
+import { playControlsPrompt } from '../runtime/play/playAim.js';
 import { takePlayWindowPayload } from './playWindowPayload.js';
 import { createPlayerBootOverlay } from './playerBootOverlay.js';
 import { playerBootProgress } from './playerBootProgress.js';
@@ -96,7 +97,7 @@ async function main() {
     runtime.resumePlayAudio();
     runtime.setStartHold(false);
     bootOverlay.hide();
-    show('Click to capture the mouse. Esc releases · close window to stop.');
+    show(`${playControlsPrompt(runtime.player)} Close the window to stop.`);
     canvas.addEventListener('click', () => show(''), { once: true });
     // Chrome metrics settle after first paint — nudge once more.
     window.setTimeout(() => {

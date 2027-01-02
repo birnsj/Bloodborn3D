@@ -102,6 +102,18 @@ function hitscanRoot(npc) {
 export function pickNpcAlongCameraRay(npcs, camera, maxDistance) {
   if (!camera || !npcs?.length) return null;
   _ray.setFromCamera(_ndc, camera);
+  return pickAlongCurrentRay(npcs, maxDistance);
+}
+
+/** Same pick along any world ray, for shots that start at the shooter or the cursor. */
+export function pickNpcAlongRay(npcs, origin, dir, maxDistance) {
+  if (!origin || !dir || !npcs?.length) return null;
+  _ray.ray.origin.set(origin.x, origin.y, origin.z);
+  _ray.ray.direction.set(dir.x, dir.y, dir.z).normalize();
+  return pickAlongCurrentRay(npcs, maxDistance);
+}
+
+function pickAlongCurrentRay(npcs, maxDistance) {
   const cap = Number(maxDistance);
   const hasCap = Number.isFinite(cap) && cap > 0;
   let best = null;
@@ -420,7 +432,8 @@ export async function createNpcPlaySystem({
      * Hitscan from camera center; first standing NPC goes limp along look.
      * Pass `actorId` to ragdoll the NPC already chosen by the Play shot.
      * @param {THREE.Camera} camera
-     * @param {{ force?: number, actorId?: string }} [opts]
+     * @param {{ force?: number, actorId?: string, direction?: {x: number, z: number} }} [opts]
+     *   `direction` is the shot direction when the shot did not come from the camera.
      * @returns {Promise<boolean>}
      */
     async fire(camera, opts = {}) {
@@ -431,8 +444,8 @@ export async function createNpcPlaySystem({
       if (!npc || npc.ragdolled || npc.ragdolling || !npc.mesh) return false;
       npc.ragdolling = true;
       try {
-        camera.getWorldDirection(_look);
-        const flat = flattenCameraLookToXZ({ x: _look.x, z: _look.z });
+        const look = opts.direction || camera.getWorldDirection(_look);
+        const flat = flattenCameraLookToXZ({ x: look.x, z: look.z });
         const force = THREE.MathUtils.clamp(
           Number.isFinite(opts.force) ? Number(opts.force) : 0.68,
           0,

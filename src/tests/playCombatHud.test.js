@@ -33,4 +33,13 @@ describe('createPlayCombatHud', () => {
     expect(hud.isVisible()).toBe(false);
     parent.remove();
   });
+
+  it('lets go of the Force slider after a drag, so Esc still stops Play', () => {
+    hud = createPlayCombatHud({ parent: document.body });
+    const slider = document.querySelector('input[type="range"]');
+    slider.focus();
+    expect(document.activeElement).toBe(slider);
+    slider.dispatchEvent(new Event('pointerup', { bubbles: true }));
+    expect(document.activeElement).not.toBe(slider);
+  });
 });

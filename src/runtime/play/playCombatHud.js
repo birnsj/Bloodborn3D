@@ -145,6 +145,7 @@ export function createPlayCombatHud({
   };
 
   range.addEventListener('input', () => applyForce(range.value));
+  range.addEventListener('pointerup', () => range.blur()); // A focused field would swallow Esc.
   // Keep pointer lock: do not let chrome clicks bubble to canvas unlock flows.
   const stopChromeBubble = (e) => e.stopPropagation();
   range.addEventListener('mousedown', stopChromeBubble);
@@ -164,6 +165,7 @@ export function createPlayCombatHud({
   resetBtn.addEventListener('click', (e) => {
     e.preventDefault();
     e.stopPropagation();
+    resetBtn.blur?.(); // Space is jump: it must not press Reset again.
     try { onReset?.(); } catch { /* ignore */ }
   });
 

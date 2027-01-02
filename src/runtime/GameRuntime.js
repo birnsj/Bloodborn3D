@@ -8,9 +8,10 @@ import { createPlayController } from './play/createPlayController.js';
 import { attachPlayerMesh } from './play/attachPlayerMesh.js';
 import { attachCharacterPrefabVisuals } from './play/characterPrefabVisuals.js';
 import { hideCharacterPrefabMeshes } from './play/characterPrefabHierarchy.js';
-import { createNpcPlaySystem, pickNpcAlongCameraRay } from './play/npcPlaySystem.js';
+import { createNpcPlaySystem, pickNpcAlongRay } from './play/npcPlaySystem.js';
+import { playShotRay, updatePlayFacing } from './play/playAim.js';
 import { createEnemyPlaySystem } from './play/enemyPlaySystem.js';
-import { cameraShotRay, resolvePlayShot, weaponRangeMeters } from './play/playShot.js';
+import { resolvePlayShot, weaponRangeMeters } from './play/playShot.js';
 import { createPlayerCharacterAnimator, samplePlayerMotion } from './play/playerCharacterAnimator.js';
 import { createPlayCombatHud } from './play/playCombatHud.js';
 import {
@@ -867,7 +868,7 @@ export class GameRuntime {
     }
   }
 
-  async _applyPlayNpcHit(pick, camera, force) {
+  async _applyPlayNpcHit(pick, camera, force, direction) {
     const actorId = pick?.actorId;
     if (!actorId || !camera) return;
     const playToken = this._playToken;
@@ -882,10 +883,17 @@ export class GameRuntime {
     if (!result.ragdoll) return;
     if (this.mode !== 'play' || playToken !== this._playToken) return;
     if (this._enemyPlay?.has?.(actorId)) {
-      void this._enemyPlay.fire?.(camera, { force, actorId });
+      void this._enemyPlay.fire?.(camera, { force, actorId, direction });
       return;
     }
-    void this._npcPlay?.fire?.(camera, { force, actorId });
+    void this._npcPlay?.fire?.(camera, { force, actorId, direction });
+  }
+
+  _combatTargets() {
+    return [
+      ...(this._npcPlay?.list?.() || []),
+      ...(this._enemyPlay?.list?.() || []),
+    ];
   }
 
   _startMaterialSounds() {
@@ -989,6 +997,8 @@ export class GameRuntime {
         });
       },
     });
+    // A cursor-aimed controller shows the mouse cursor in place of the centre crosshair.
+    if (this.player?.aimMode === 'cursor') this._combatHud.setCrosshairVisible(false);
     if (typeof document !== 'undefined') {
       document.addEventListener('pointerdown', this._onPlayFirePointerDown, true);
       // A left press while the right (aim) button is held arrives as a pointermove.
@@ -1055,7 +1065,10 @@ export class GameRuntime {
     if (this.mode !== 'play' || isPlayGameplayFrozen(this)) return;
     if (e.button !== 0) return;
     if (e.type === 'pointermove' && (e.buttons & 3) !== 3) return;
-    if (typeof document !== 'undefined' && document.pointerLockElement !== this.canvas) {
+    // Cursor aim never captures the mouse, so the press itself has to be on the Play canvas.
+    const cursorAim = this.player?.aimMode === 'cursor';
+    if (cursorAim && (e.target !== this.canvas || this.isPlayConsoleOpen())) return;
+    if (!cursorAim && typeof document !== 'undefined' && document.pointerLockElement !== this.canvas) {
       return;
     }
     // Force / Reset chrome is pointer-events:auto — ignore clicks that hit it.
@@ -1066,7 +1079,7 @@ export class GameRuntime {
     this._firePlayShot(cam, force);
   }
 
-  /** Hitscan from the camera: fire sound, then nearer NPC Health hit or world hit. */
+  /** Hitscan along the controller's aim: fire sound, then nearer NPC Health hit or world hit. */
   _firePlayShot(camera, force) {
     if (!camera || isPlayGameplayFrozen(this)) return;
     if (this._equippedWeaponPlay && !this._equippedWeaponPlay.canFire(this._equippedWeaponAnim)) {
@@ -1074,21 +1087,16 @@ export class GameRuntime {
     }
     this._equippedWeaponPlay?.noteFired?.(this._equippedWeapon?.fireRate);
     this._playEquippedWeaponFire();
-    const ray = cameraShotRay(camera);
+    const combatTargets = this._combatTargets();
+    const ray = playShotRay({ player: this.player, camera, physics: this.physics, targets: combatTargets });
     const range = weaponRangeMeters(this._equippedWeapon?.range);
     const worldHit = this.physics?.castPlayRay?.(ray.origin, ray.dir, range) || null;
-    const combatTargets = [
-      ...(this._npcPlay?.list?.() || []),
-      ...(this._enemyPlay?.list?.() || []),
-    ];
-    const npcPick = combatTargets.length
-      ? pickNpcAlongCameraRay(combatTargets, camera, range)
-      : null;
+    const npcPick = pickNpcAlongRay(combatTargets, ray.origin, ray.dir, range);
     const shot = resolvePlayShot({ npcPick, worldHit });
     const fireSoundId = this._equippedWeapon?.fireSoundId;
     if (fireSoundId) this._playAudio?.play?.(fireSoundId);
     if (shot.kind === 'npc') {
-      const pending = this._applyPlayNpcHit(shot.npcPick, camera, force);
+      const pending = this._applyPlayNpcHit(shot.npcPick, camera, force, ray.dir);
       const pick = shot.npcPick;
       const actor = pick?.actorId ? this.world?.getActor?.(pick.actorId) : null;
       if (actor && pick?.point) {
@@ -1430,6 +1438,9 @@ export class GameRuntime {
         hold: this._equippedWeaponVisuals?.hold || null,
         dt,
       });
+      if (this.player?.aimMode === 'cursor') {
+        updatePlayFacing({ player: this.player, physics: this.physics, targets: this._combatTargets() });
+      }
       this.player?.syncCamera?.(dt);
       this._firstPersonMotion?.update?.(dt);
       this._equippedWeaponFlash?.update(dt);

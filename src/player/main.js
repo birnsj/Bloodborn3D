@@ -4,6 +4,7 @@ import { startPlayer } from './startPlayer.js';
 import { PlayerBootError, resolvePlayerBootLevel } from './resolvePlayerBootLevel.js';
 import { createPlayerBootOverlay } from './playerBootOverlay.js';
 import { playerBootProgress } from './playerBootProgress.js';
+import { playControlsPrompt } from '../runtime/play/playAim.js';
 
 installSuppressNativeContextMenu();
 
@@ -49,7 +50,7 @@ show('');
     runtime.resumePlayAudio();
     runtime.setStartHold(false);
     bootOverlay.hide();
-    show('Click to capture the mouse. WASD to move, Space to jump, Esc to release.');
+    show(playControlsPrompt(runtime.player));
     canvas.addEventListener('click', () => show(''), { once: true });
   } catch (err) {
     console.error(err);

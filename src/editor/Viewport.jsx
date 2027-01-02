@@ -502,7 +502,8 @@ export function Viewport() {
   const onPointerDown = (e) => {
     // LMB / MMB / RMB all activate the pane under the cursor (overlays are
     // pointer-events:none, so this canvas handler owns multi-view focus).
-    if (e.button === 0 || e.button === 1 || e.button === 2) {
+    // Play fills the view, so a gameplay click must not switch to a hidden pane.
+    if (runtimeRef.current?.mode !== 'play' && (e.button === 0 || e.button === 1 || e.button === 2)) {
       pointerNorm(e, { activate: true });
     }
 
@@ -835,7 +836,7 @@ export function Viewport() {
           onResetCamera={(paneId) => resetCameraView(paneId)}
         />
       ) : (
-        <PlayViewportChrome />
+        <PlayViewportChrome cursorAim={runtimeRef.current?.player?.aimMode === 'cursor'} />
       )}
     </div>
   );

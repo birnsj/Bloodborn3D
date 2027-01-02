@@ -57,6 +57,9 @@ export function usePlayControl({
       setPlayStarting(true);
       try {
         await runtime.play();
+        if (runtime.player?.aimMode === 'cursor') {
+          setStatus('Play mode — click in the viewport to shoot toward the cursor');
+        }
       } finally {
         setPlayStarting(false);
       }

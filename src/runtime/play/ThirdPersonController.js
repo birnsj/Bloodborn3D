@@ -38,6 +38,8 @@ export class ThirdPersonController {
   }) {
     this.pawn = pawn;
     this.physics = physics;
+    /** Shots go from the character toward the crosshair (playAim.js). */
+    this.aimMode = 'crosshair';
     this.moveSpeed = moveSpeed;
     this.tp = {
       boomLength: 350,
@@ -106,10 +108,30 @@ export class ThirdPersonController {
     applyCapsuleLocomotion(this.physics, { wish, speedMps, jumpQueued });
   }
 
-  _desiredBoomLocal() {
+  /** Point beside the head that the camera looks at, so the character sits off the crosshair. */
+  _focusAt(shoulder) {
+    return _focusLocal.set(
+      shoulder * Math.cos(this.yaw),
+      toMeters(this.tp.boomHeight) * 0.45,
+      -shoulder * Math.sin(this.yaw),
+    );
+  }
+
+  /** Shoulder offset in meters, shortened beside a wall so the view cannot look through it. */
+  _shoulderMeters() {
+    const shoulder = toMeters(this.tp.shoulderOffset);
+    if (!this.tp.collision || !shoulder) return shoulder;
+    this.pawn.root.localToWorld(_focusWorld.copy(this._focusAt(0)));
+    _dir.set(Math.cos(this.yaw), 0, -Math.sin(this.yaw)).multiplyScalar(Math.sign(shoulder));
+    const reach = Math.abs(shoulder);
+    const hit = this.physics.castRayDistance?.(_focusWorld, _dir, reach + 0.15);
+    if (hit == null) return shoulder;
+    return Math.sign(shoulder) * Math.max(0, Math.min(reach, hit - 0.15));
+  }
+
+  _desiredBoomLocal(shoulder) {
     const length = toMeters(this.tp.boomLength);
     const height = toMeters(this.tp.boomHeight);
-    const shoulder = toMeters(this.tp.shoulderOffset);
     _offset.set(shoulder, 0, length);
     _offset.applyAxisAngle(_AXIS_X, -this.pitch);
     _offset.applyAxisAngle(_AXIS_Y, this.yaw);
@@ -128,9 +150,10 @@ export class ThirdPersonController {
     this.pawn.root.rotation.set(0, 0, 0);
     this.pawn.setBodyYaw(this.yaw);
 
-    const desired = this._desiredBoomLocal();
+    const shoulder = this._shoulderMeters();
+    const desired = this._desiredBoomLocal(shoulder);
     if (this.tp.collision) {
-      this._applyBoomCollision(desired);
+      this._applyBoomCollision(desired, shoulder);
     }
 
     const lag = Math.max(0, Number(this.tp.boomLag) || 0);
@@ -146,16 +169,14 @@ export class ThirdPersonController {
     this.pawn.slots.boom.position.copy(this._boomPos).add(boomOff);
     this.pawn.camera.position.set(camOff.x, camOff.y, camOff.z);
 
-    _focusLocal.set(0, toMeters(this.tp.boomHeight) * 0.45, 0);
-    this.pawn.root.localToWorld(_focusWorld.copy(_focusLocal));
+    this.pawn.root.localToWorld(_focusWorld.copy(this._focusAt(shoulder)));
     this.pawn.camera.getWorldPosition(_camWorld);
     this.pawn.camera.up.set(0, 1, 0);
     this.pawn.camera.lookAt(_focusWorld);
   }
 
-  _applyBoomCollision(desiredLocal) {
-    _focusLocal.set(0, toMeters(this.tp.boomHeight) * 0.45, 0);
-    this.pawn.root.localToWorld(_focusWorld.copy(_focusLocal));
+  _applyBoomCollision(desiredLocal, shoulder) {
+    this.pawn.root.localToWorld(_focusWorld.copy(this._focusAt(shoulder)));
     this.pawn.root.localToWorld(_camWorld.copy(desiredLocal));
     _dir.subVectors(_camWorld, _focusWorld);
     const dist = _dir.length();

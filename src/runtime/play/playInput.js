@@ -16,8 +16,14 @@ export class PlayInput {
     mouseSensitivity = 0.002,
     invertY = false,
     getGamepads = null,
+    pointerLock = true,
   }) {
     this.canvas = canvas;
+    /** False leaves the mouse free: the cursor aims and a right-drag turns the camera. */
+    this.pointerLock = pointerLock !== false;
+    this.cursor = null;
+    this._orbitDrag = false;
+    this._canvasCursorStyle = '';
     this.mouseSensitivity = mouseSensitivity;
     this.invertY = Boolean(invertY);
     this._getGamepads = typeof getGamepads === 'function'
@@ -44,6 +50,7 @@ export class PlayInput {
     this._onAimDown = this._onAimDown.bind(this);
     this._onAimUp = this._onAimUp.bind(this);
     this._onContextMenu = this._onContextMenu.bind(this);
+    this._onCursorPointer = this._onCursorPointer.bind(this);
     this._releaseHeld = this._releaseHeld.bind(this);
     this._onVisibilityChange = this._onVisibilityChange.bind(this);
   }
@@ -59,10 +66,12 @@ export class PlayInput {
     this._gamepadJumpHeld = false;
     this._lookDeltaX = 0;
     this._lookDeltaY = 0;
+    this._orbitDrag = false;
   }
 
   start() {
     this.clearHeld();
+    this.cursor = null;
     if (typeof window !== 'undefined') {
       window.addEventListener('keydown', this._onKeyDown);
       window.addEventListener('keyup', this._onKeyUp);
@@ -76,7 +85,20 @@ export class PlayInput {
       document.addEventListener('mouseup', this._onAimUp, true);
       document.addEventListener('contextmenu', this._onContextMenu, true);
     }
-    this.canvas?.addEventListener?.('click', this._onClick);
+    if (this.pointerLock) {
+      this.canvas?.addEventListener?.('click', this._onClick);
+      return;
+    }
+    // Pointer events keep arriving after the fire handler cancels a press; mouse events do not.
+    if (typeof document !== 'undefined') {
+      document.addEventListener('pointerdown', this._onCursorPointer, true);
+      document.addEventListener('pointermove', this._onCursorPointer, true);
+      document.addEventListener('pointerup', this._onCursorPointer, true);
+    }
+    if (this.canvas?.style) {
+      this._canvasCursorStyle = this.canvas.style.cursor;
+      this.canvas.style.cursor = 'crosshair';
+    }
   }
 
   stop() {
@@ -98,11 +120,41 @@ export class PlayInput {
       document.removeEventListener('mouseup', this._onAimUp, true);
       document.removeEventListener('contextmenu', this._onContextMenu, true);
       document.removeEventListener('mousemove', this._onMouseMove);
+      document.removeEventListener('pointerdown', this._onCursorPointer, true);
+      document.removeEventListener('pointermove', this._onCursorPointer, true);
+      document.removeEventListener('pointerup', this._onCursorPointer, true);
       if (document.pointerLockElement === this.canvas) {
         document.exitPointerLock?.();
       }
     }
     this.canvas?.removeEventListener?.('click', this._onClick);
+    if (!this.pointerLock && this.canvas?.style) {
+      this.canvas.style.cursor = this._canvasCursorStyle;
+    }
+    this._orbitDrag = false;
+  }
+
+  /** Mouse position over the canvas in -1..1 device coordinates, or null before it moves there. */
+  getCursorNdc() {
+    return this.cursor;
+  }
+
+  _onCursorPointer(e) {
+    const onCanvas = e.target === this.canvas;
+    if (!(e.buttons & 2)) this._orbitDrag = false;
+    else if (e.button === 2 && onCanvas) this._orbitDrag = true;
+    if (this._orbitDrag && e.type === 'pointermove') {
+      this._lookDeltaX -= (e.movementX || 0) * this.mouseSensitivity * this.lookScale;
+    }
+    if (!onCanvas && !this._orbitDrag) return;
+    // A focused toolbar or HUD button would otherwise take the next Space (jump).
+    if (e.type === 'pointerdown') globalThis.document?.activeElement?.blur?.();
+    const rect = this.canvas?.getBoundingClientRect?.();
+    if (!rect?.width || !rect?.height) return;
+    this.cursor = {
+      x: ((e.clientX - rect.left) / rect.width) * 2 - 1,
+      y: 1 - ((e.clientY - rect.top) / rect.height) * 2,
+    };
   }
 
   setLookOptions({ mouseSensitivity, invertY } = {}) {
@@ -179,7 +231,8 @@ export class PlayInput {
   }
 
   _onContextMenu(e) {
-    if (document.pointerLockElement === this.canvas) e.preventDefault();
+    const ours = this.pointerLock ? document.pointerLockElement === this.canvas : e.target === this.canvas;
+    if (ours) e.preventDefault();
   }
 
   _onMouseMove(e) {
