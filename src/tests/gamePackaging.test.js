@@ -12,7 +12,7 @@ import { describe, expect, it } from 'vitest';
 import { buildDependencyGraph, createDependencyIndex } from '../assets/assetDependencies.js';
 import { checkPackagePath, filterRegistryForPackage, planGamePackage } from '../assets/gamePackagePlan.js';
 import { normalizeStartingMapRef } from '../core/gameSettings.js';
-import { assertSafeOutDir, collectBuildClosure, loadProject, packagedGameSettingsJson, prepareOutDir, writePackage } from '../../scripts/lib/gamePackage.mjs';
+import { assertSafeOutDir, collectBuildClosure, loadProject, packagedGameSettingsJson, prepareOutDir, unreferencedPrefabFetches, writePackage } from '../../scripts/lib/gamePackage.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -376,5 +376,20 @@ describe('planGamePackage on the real project', () => {
     const entryRoot = entryPlan.roots.find((r) => r.reason === 'entry level (--entry combat-test-room)');
     expect(normalizeStartingMapRef(project.index.node(entryRoot.id)?.file || entryRoot.name)).toBe('combat-test-room.json');
     expect(fs.readFileSync(path.join(publicDir, 'assets', 'game-settings.json'), 'utf8')).toBe(before);
+  });
+});
+
+describe('package verification: full-build comparison', () => {
+  it('excuses unused prefabs in any folder, and nothing else', () => {
+    const asset = (kind, assetPath) => ({ kind, path: assetPath });
+    const full = { assets: [
+      asset('prefab', 'Project Content/Prefabs/prefab_used.json'),
+      asset('prefab', 'Engine Content/Modular Pieces/prefab_starter_wall_1m.json'),
+      asset('material', 'Project Content/Materials/mat_a.json'),
+    ] };
+    const packaged = { assets: [full.assets[0]] };
+    const url = (a) => `/assets/${encodeURI(a.path)}`;
+    const urls = [...full.assets.map(url), '/animations/anim_a.json'];
+    expect(unreferencedPrefabFetches(urls, full, packaged)).toEqual([url(full.assets[1])]);
   });
 });

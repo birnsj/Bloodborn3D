@@ -17,7 +17,7 @@ import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkPackagePath } from '../src/assets/gamePackagePlan.js';
-import { MANIFEST_NAME } from './lib/gamePackage.mjs';
+import { MANIFEST_NAME, unreferencedPrefabFetches } from './lib/gamePackage.mjs';
 import { findBrowser, launchBrowser, SOFTWARE_WEBGL_FLAGS } from './lib/cdpBrowser.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -87,12 +87,26 @@ const contentUrls = (urls) => [...new Set(urls
   .map((u) => new URL(u).pathname)
   .filter((p) => /^\/(?:assets|characters|animations|vendor)\//.test(p) && !/^\/assets\/[^/]+\.(?:js|css|wasm)$/.test(p)))].sort();
 
+/** Lazy textures, meshes and clips keep arriving after the first frames; wait until no request is new for a while. */
+async function waitForQuietRequests(page, { quietMs = 2500, timeoutMs = 30000 } = {}) {
+  const end = Date.now() + timeoutMs;
+  let count = -1;
+  let since = Date.now();
+  while (Date.now() < end) {
+    const now = await page.evaluate(`performance.getEntriesByType('resource').length`);
+    if (now !== count) { count = now; since = Date.now(); } else if (Date.now() - since >= quietMs) return;
+    await page.sleep(250);
+  }
+}
+
 async function runLevel(browser, origin, url, label) {
   const page = await browser.newPage();
+  // The default resource log holds 250 entries; a full build requests more, which hid its later files.
+  await page.onEvaluateOnNewDocument('performance.setResourceTimingBufferSize(10000)');
   try {
     await page.navigate(`${origin}${url}`);
     await page.waitFor('(() => { const p = window.__bbPlayer; return !!p && p.sceneView.renderer.info.render.frame > 5; })()', { label: `${label} renders frames`, timeoutMs: 90000 });
-    await page.sleep(2500); // let lazy textures, meshes and characters finish requesting
+    await waitForQuietRequests(page);
     const status = await page.evaluate(`document.getElementById('status')?.dataset.error === 'true' ? document.getElementById('status').textContent : null`);
     const stats = await page.evaluate(`(() => { const p = window.__bbPlayer; const r = p.sceneView.renderer; return { actors: p.world?.actors?.length ?? null, calls: r.info.render.calls, triangles: r.info.render.triangles, frameError: p._frameErrorMessage || null, level: window.__bbPlayerLevel }; })()`);
     const requested = await page.evaluate(`performance.getEntriesByType('resource').map((e) => e.name)`);
@@ -116,7 +130,9 @@ async function main() {
   if (!levels.length) manifestProblems.push('no entry levels to verify (pass --level)');
 
   const browser = await launchBrowser({ browserPath: findBrowser(), flags: SOFTWARE_WEBGL_FLAGS });
-  const pkgRegistryPaths = new Set(JSON.parse(fs.readFileSync(path.join(dir, 'assets', 'registry.json'), 'utf8')).assets.map((a) => a.path));
+  const readRegistry = (base) => JSON.parse(fs.readFileSync(path.join(base, 'assets', 'registry.json'), 'utf8'));
+  const pkgRegistry = readRegistry(dir);
+  const fullRegistry = compareDir ? readRegistry(compareDir) : null;
   const pkg = await serve(dir);
   const full = compareDir ? await serve(compareDir) : null;
   try {
@@ -132,9 +148,7 @@ async function main() {
       if (full && !bad && t.label !== '(site root, Starting Map)') {
         const f = await runLevel(browser, full.origin, t.url, `${t.label} (full build)`).catch((e) => ({ error: String(e.message || e) }));
         const notInPkg = (f.requested || []).filter((u) => !r.requested.includes(u));
-        // The player fetches every prefab document the registry lists, whether or not the level uses one. The package
-        // registry lists only reachable prefabs, so fetches of unreferenced prefabs legitimately disappear.
-        const eagerOnly = notInPkg.filter((u) => /\/Prefabs\/prefab_[^/]+\.json$/.test(u) && !pkgRegistryPaths.has(decodeURIComponent(u).replace(/^\/assets\//, '')));
+        const eagerOnly = unreferencedPrefabFetches(notInPkg, fullRegistry, pkgRegistry);
         const missingInPkg = notInPkg.filter((u) => !eagerOnly.includes(u));
         const extraInPkg = r.requested.filter((u) => !(f.requested || []).includes(u));
         const same = !f.error && !missingInPkg.length && !extraInPkg.length && f.stats?.actors === r.stats.actors;

@@ -34,9 +34,20 @@ npm run package:game -- --include-folder "Project Content/Particles"
 npm run package:game -- --json --report test-results/pkg.json
 npm run package:game -- --allow-missing                   downgrade unresolved references to warnings
 npm run package:verify -- --dir dist-game --compare dist  run the package; compare with the full build
+npm run smoke:package                                     build, package, then start and play (see below)
 ```
 
 Exit code 0 = ok, 1 = plan or verification errors (nothing written on a plan error), 2 = tool failure.
+
+## Start-and-play smoke (2027-01-01)
+
+`npm run smoke:package` builds the player once, packages each level into a temporary folder, serves it with the package's own `play-server.mjs` and plays it in a headless browser. Default levels: `gameplay-test` and `isometric-test`. Options: `--level <name>` (repeatable), `--gpu`, `--skip-build`, `--keep`. Project settings and content are not written.
+
+Per level: Start screen; the first press only leaves the Start screen; movement and jump; look (mouse, or right-drag orbit in isometric); an enemy damages the player; shooting kills it and it ragdolls; player death; Enter restarts; no console errors, failed requests, dev API requests or requests outside the package. A level with no enemies fails. Report and screenshots: `test-results/package-smoke/`.
+
+Test aids, applied from outside the game: pointer lock is stubbed (headless Chrome cannot capture the mouse), the player is healed and moved next to an enemy, first-person aim is set on it, and enemy AI is paused for the movement and look checks. It does not cover real mouse capture, `Play.bat`, audio, or frame rate.
+
+Result 2027-01-01 (software WebGL, Windows): both levels PASS. `gameplay-test` 103 files, 53.0 MiB; `isometric-test` 95 files, 38.8 MiB. `package:verify --compare dist` on `gameplay-test` PASS (276 requests for 56 files).
 
 ## What decides inclusion
 
@@ -71,6 +82,14 @@ Automated, `npm run package:verify -- --dir dist-game --compare dist` (plain sta
 - Unit tests: `src/tests/gamePackaging.test.js` and `src/tests/packagePlayLauncher.test.js` (package copies Play.bat; the local server serves `/` and refuses paths outside the folder).
 
 (`test-room` reports 1 draw call and 1 triangle in `renderer.info` after boot, in the full build as well; `info.render` reflects the last render call of the frame, a full-screen post-processing pass. It is an equal-to-baseline figure, not evidence of scene complexity.)
+
+Since 2027-01-01 the comparison excuses unused prefabs by registry kind, so the starter pieces in `Engine Content/Modular Pieces` no longer fail it. It also reads the whole resource log (the browser keeps 250 entries by default) and waits until requests stop.
+
+## Measured (2027-01-01, Windows)
+
+- Editor Package Game: about 7 s.
+- Start screen on an RTX 5070 Ti laptop: about 4.6 s (`gameplay-test`), 2.8–3.4 s (`isometric-test`). In a 4.9 s profiled cold start, about 2.6 s was waiting for shader programs to link.
+- `gameplay-test` fetches some material and character documents many times (one material 81 times). The extra bytes are small (46.2 MB against 45.6 MB unique).
 
 ## Not verified / manual checks
 

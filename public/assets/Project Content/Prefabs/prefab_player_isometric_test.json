@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 5,
+  "id": "prefab_player_isometric_test",
+  "name": "Isometric Test Player",
+  "type": "prefab",
+  "parentId": "prefab_player",
+  "overrides": {
+    "player.startingWeaponPrefabId": "prefab_weapon_pistol_blockout",
+    "player.weaponAttach.position.x": 14,
+    "player.weaponAttach.position.y": -11,
+    "player.weaponAttach.position.z": -32,
+    "player.weaponAttach.rotation.x": 0,
+    "player.weaponAttach.rotation.y": 0,
+    "player.weaponAttach.rotation.z": 0,
+    "player.controllerAssetId": "controller_isometric"
+  },
+  "rootTemplateIds": [],
+  "actors": [],
+  "sockets": [],
+  "nestedPrefabIds": [],
+  "createdAt": 1798861529835,
+  "updatedAt": 1798861529835
+}

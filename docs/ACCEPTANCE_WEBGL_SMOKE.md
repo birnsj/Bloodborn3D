@@ -36,4 +36,4 @@ Any first-party console error, uncaught exception or HTTP 4xx/5xx during a step 
 
 ## Result (2026-12-29, local, Chrome 159, SwiftShader)
 
-11/11 steps pass twice in about 130 s. `hardwareGpuVerified=false`. `asset-editor-previews` waits for the Sky Works owned-map sky scene canvas, then the look preview.
+11/11 steps pass twice in about 130 s. **2027-01-01:** the two player steps each run in a fresh browser after the editor browser is closed. Sharing one browser, the second player page had stalled for 48–65 s (main thread blocked, not network); the run passed 11/11 in 95 s afterwards. Why the editor tab stays busy after the preview steps is not known. `hardwareGpuVerified=false`. `asset-editor-previews` waits for the Sky Works owned-map sky scene canvas, then the look preview.

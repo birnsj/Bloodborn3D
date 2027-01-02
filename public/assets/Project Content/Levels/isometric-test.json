@@ -1,0 +1,2020 @@
+{
+  "schemaVersion": 2,
+  "name": "isometric-test",
+  "mapMode": "additive",
+  "ambient": {
+    "color": "#8aa0b8",
+    "intensity": 0.35,
+    "playIntensity": 0.32
+  },
+  "scene": {
+    "background": "#87b5e0",
+    "backgroundIntensity": 1,
+    "backgroundBlurriness": 0,
+    "backgroundType": "environment",
+    "backgroundRotation": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "environmentAssetId": "tex_ph_qwantani_dawn",
+    "skyboxAssetId": "sky_ph_outdoor_day",
+    "skyboxRotation": 0,
+    "skyboxOffset": -440,
+    "skyboxSkyOffset": 0,
+    "skyboxTopFade": 0.33,
+    "skyboxBottomFade": 0.24,
+    "environmentIntensity": 1,
+    "environmentRotation": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "lightProbeEnabled": false,
+    "lightProbeIntensity": 1,
+    "sky": {
+      "turbidity": 4,
+      "rayleigh": 1.2,
+      "mieCoefficient": 0.005,
+      "mieDirectionalG": 0.8,
+      "elevation": 18,
+      "azimuth": 140,
+      "scale": 450000,
+      "horizonColor": "#ffffff",
+      "zenithColor": "#ffffff",
+      "tintStrength": 0,
+      "sunSize": 1
+    },
+    "groundedSkybox": {
+      "enabled": false,
+      "height": 15,
+      "radius": 100
+    },
+    "fog": {
+      "type": "linear",
+      "color": "#55576d",
+      "near": 1800,
+      "far": 6000,
+      "density": 0.02,
+      "drift": false,
+      "driftSpeed": 0.15000000000000002,
+      "driftAmount": 0.1,
+      "mist": false,
+      "mistCount": 750,
+      "mistSpeed": 0.36,
+      "mistOpacity": 0.26,
+      "mistSize": 0.7000000000000001,
+      "noise": false,
+      "noiseStrength": 0.38,
+      "noiseScale": 0.44,
+      "noiseSpeed": 0.16,
+      "noiseOpacity": 0.74,
+      "noiseContrast": 2.35,
+      "noiseCoverage": 0.5,
+      "noiseSheetSize": 16,
+      "noiseFollowLag": 0.29,
+      "volumetric": false,
+      "volumetricDensity": 0.3,
+      "volumetricExtent": 12,
+      "volumetricSteps": 8
+    }
+  },
+  "renderer": {
+    "toneMapping": "ACESFilmic",
+    "toneMappingExposure": 1,
+    "shadowMapEnabled": true,
+    "shadowMapType": "PCF",
+    "outputColorSpace": "srgb"
+  },
+  "play": {
+    "controller": "isometric",
+    "songAssetId": null,
+    "songLoop": true,
+    "moveSpeed": 450,
+    "lookSensitivity": 1,
+    "invertY": false,
+    "firstPerson": {
+      "eyeHeight": 160,
+      "fov": 60
+    },
+    "thirdPerson": {
+      "boomLength": 350,
+      "boomHeight": 120,
+      "shoulderOffset": 40,
+      "boomLag": 0,
+      "pitchMin": -40,
+      "pitchMax": 60,
+      "fov": 60,
+      "collision": true
+    },
+    "isometric": {
+      "distance": 1200,
+      "pitchDegrees": 45,
+      "yawDegrees": 45,
+      "orthographic": true,
+      "orthoSize": 800,
+      "yawOrbit": true
+    }
+  },
+  "postProcessing": {
+    "version": 1,
+    "enabled": true,
+    "multisampling": 0,
+    "exposure": 0.95,
+    "effects": {
+      "ssao": {
+        "enabled": true,
+        "samples": 9,
+        "rings": 7,
+        "radius": 0.1825,
+        "intensity": 1,
+        "luminanceInfluence": 0.7,
+        "distanceScaling": true,
+        "depthAwareUpsampling": true,
+        "color": "#000000"
+      },
+      "ssr": {
+        "enabled": true,
+        "opacity": 0.35,
+        "maxDistance": 40,
+        "thickness": 0.18,
+        "maxRoughness": 0.3,
+        "bouncing": false,
+        "fresnel": true,
+        "infiniteThick": false
+      },
+      "bloom": {
+        "enabled": false,
+        "intensity": 1,
+        "luminanceThreshold": 1,
+        "luminanceSmoothing": 0.03,
+        "kernelSize": "LARGE",
+        "mipmapBlur": true,
+        "radius": 0.85
+      },
+      "selectiveBloom": {
+        "enabled": false,
+        "intensity": 1,
+        "luminanceThreshold": 0.1,
+        "luminanceSmoothing": 0.025,
+        "kernelSize": "LARGE",
+        "inverted": false,
+        "ignoreBackground": false,
+        "actorIds": []
+      },
+      "godRays": {
+        "enabled": true,
+        "lightActorId": "actor_05e0611a-2ff9-42c6-bb7e-96d50f47458b",
+        "density": 0.96,
+        "decay": 0.9,
+        "weight": 0.4,
+        "exposure": 0.6,
+        "clampMax": 1,
+        "samples": 60,
+        "blur": true,
+        "kernelSize": "SMALL"
+      },
+      "depthOfField": {
+        "enabled": false,
+        "focusDistance": 0.1,
+        "focalLength": 0.1,
+        "bokehScale": 1,
+        "resolutionScale": 0.5
+      },
+      "realisticBokeh": {
+        "enabled": false,
+        "focus": 1,
+        "focalLength": 24,
+        "fStop": 0.9,
+        "luminanceThreshold": 0.5,
+        "luminanceGain": 2,
+        "bias": 0.5,
+        "fringe": 0.7,
+        "maxBlur": 1,
+        "rings": 3,
+        "samples": 2,
+        "showFocus": false,
+        "manualDoF": false,
+        "pentagon": false
+      },
+      "tiltShift": {
+        "enabled": false,
+        "offset": 0,
+        "rotation": 0,
+        "focusArea": 0.4,
+        "feather": 0.3,
+        "kernelSize": "MEDIUM",
+        "resolutionScale": 0.5
+      },
+      "brightnessContrast": {
+        "enabled": false,
+        "brightness": 0,
+        "contrast": 0
+      },
+      "hueSaturation": {
+        "enabled": false,
+        "hue": 0,
+        "saturation": 0
+      },
+      "gammaCorrection": {
+        "enabled": false,
+        "gamma": 2
+      },
+      "colorAverage": {
+        "enabled": false
+      },
+      "sepia": {
+        "enabled": false,
+        "intensity": 1
+      },
+      "colorDepth": {
+        "enabled": false,
+        "bitDepth": 16
+      },
+      "lut": {
+        "enabled": false,
+        "textureAssetId": null,
+        "tetrahedralInterpolation": false
+      },
+      "vignette": {
+        "enabled": false,
+        "technique": "DEFAULT",
+        "offset": 0.5,
+        "darkness": 0.5
+      },
+      "chromaticAberration": {
+        "enabled": false,
+        "offsetX": 0.002,
+        "offsetY": 0.002,
+        "radialModulation": false,
+        "modulationOffset": 0.15
+      },
+      "lensDistortion": {
+        "enabled": false,
+        "distortionX": 0,
+        "distortionY": 0,
+        "principalPointX": 0,
+        "principalPointY": 0,
+        "focalLengthX": 1,
+        "focalLengthY": 1,
+        "skew": 0
+      },
+      "noise": {
+        "enabled": false,
+        "premultiply": false,
+        "opacity": 0.2
+      },
+      "pixelation": {
+        "enabled": false,
+        "granularity": 30
+      },
+      "dotScreen": {
+        "enabled": false,
+        "angle": 1.57,
+        "scale": 1
+      },
+      "scanlines": {
+        "enabled": false,
+        "density": 1.25,
+        "scrollSpeed": 0
+      },
+      "grid": {
+        "enabled": false,
+        "scale": 1,
+        "lineWidth": 0
+      },
+      "glitch": {
+        "enabled": false,
+        "mode": "SPORADIC",
+        "minDelay": 0.5,
+        "maxDelay": 1,
+        "minDuration": 0.05,
+        "maxDuration": 0.2,
+        "minStrength": 0.05,
+        "maxStrength": 0.2,
+        "columns": 0.05,
+        "ratio": 0.85
+      },
+      "outline": {
+        "enabled": false,
+        "actorIds": [],
+        "edgeStrength": 3,
+        "visibleEdgeColor": "#ffffff",
+        "hiddenEdgeColor": "#22090a",
+        "pulseSpeed": 0,
+        "xRay": true,
+        "blur": false,
+        "kernelSize": "VERY_SMALL",
+        "multisampling": 0,
+        "resolutionScale": 0.5
+      },
+      "textureOverlay": {
+        "enabled": false,
+        "textureAssetId": null,
+        "aspectCorrection": false
+      },
+      "shockWave": {
+        "enabled": false,
+        "epicenter": {
+          "x": 0,
+          "y": 100,
+          "z": 0
+        },
+        "speed": 2,
+        "maxRadius": 1,
+        "waveSize": 0.2,
+        "amplitude": 0.05
+      },
+      "toneMapping": {
+        "enabled": true,
+        "mode": "ACES_FILMIC",
+        "resolution": 256,
+        "whitePoint": 4,
+        "middleGrey": 0.6,
+        "averageLuminance": 1,
+        "minLuminance": 0.01,
+        "adaptationRate": 1
+      },
+      "fxaa": {
+        "enabled": false,
+        "minEdgeThreshold": 0.0312,
+        "maxEdgeThreshold": 0.125,
+        "subpixelQuality": 0.75,
+        "samples": 12
+      },
+      "smaa": {
+        "enabled": true
+      }
+    }
+  },
+  "authoringLayers": {
+    "schemaVersion": 1,
+    "layers": [
+      {
+        "id": "layer_iso_architecture",
+        "name": "Architecture",
+        "parentId": null,
+        "color": "#6b8cae",
+        "sortIndex": 0
+      },
+      {
+        "id": "layer_iso_props",
+        "name": "Props",
+        "parentId": null,
+        "color": "#c4a35a",
+        "sortIndex": 1
+      },
+      {
+        "id": "layer_iso_lighting",
+        "name": "Lighting",
+        "parentId": null,
+        "color": "#e0c35a",
+        "sortIndex": 2
+      },
+      {
+        "id": "layer_iso_gameplay",
+        "name": "Gameplay",
+        "parentId": null,
+        "color": "#c45a6b",
+        "sortIndex": 3
+      },
+      {
+        "id": "layer_iso_characters",
+        "name": "Characters",
+        "parentId": null,
+        "color": "#8a6bb0",
+        "sortIndex": 4
+      }
+    ]
+  },
+  "actors": [
+    {
+      "id": "actor_iso_floor",
+      "name": "Floor",
+      "transform": {
+        "position": {
+          "x": 0,
+          "y": 10,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "structure",
+        "brush"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_actor_iso_floor",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 4800,
+            "y": 20,
+            "z": 4800
+          },
+          "color": "#6a7382",
+          "collidable": true,
+          "materialId": "mat_296850b4b9bb",
+          "faceMaterials": null,
+          "faceUVs": {
+            "py": {
+              "scale": {
+                "x": 0.25,
+                "y": 0.25
+              },
+              "offset": {
+                "x": 0,
+                "y": 0
+              },
+              "rotation": 0
+            }
+          },
+          "operation": "add",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ],
+      "authoringLayerId": "layer_iso_architecture"
+    },
+    {
+      "id": "actor_iso_wall_n",
+      "name": "Wall N",
+      "transform": {
+        "position": {
+          "x": 0,
+          "y": 180,
+          "z": -1200
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "structure",
+        "brush",
+        "wall"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_actor_iso_wall_n",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 2424,
+            "y": 320,
+            "z": 24
+          },
+          "color": "#6a7382",
+          "collidable": true,
+          "materialId": "mat_e39735621bc1",
+          "faceMaterials": null,
+          "faceUVs": {
+            "py": {
+              "scale": {
+                "x": 0.25,
+                "y": 0.25
+              },
+              "offset": {
+                "x": 0,
+                "y": 0
+              },
+              "rotation": 0
+            }
+          },
+          "operation": "add",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ],
+      "authoringLayerId": "layer_iso_architecture"
+    },
+    {
+      "id": "actor_iso_wall_s",
+      "name": "Wall S",
+      "transform": {
+        "position": {
+          "x": 0,
+          "y": 180,
+          "z": 1200
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "structure",
+        "brush",
+        "wall"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_actor_iso_wall_s",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 2424,
+            "y": 320,
+            "z": 24
+          },
+          "color": "#6a7382",
+          "collidable": true,
+          "materialId": "mat_e39735621bc1",
+          "faceMaterials": null,
+          "faceUVs": {
+            "py": {
+              "scale": {
+                "x": 0.25,
+                "y": 0.25
+              },
+              "offset": {
+                "x": 0,
+                "y": 0
+              },
+              "rotation": 0
+            }
+          },
+          "operation": "add",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ],
+      "authoringLayerId": "layer_iso_architecture"
+    },
+    {
+      "id": "actor_iso_wall_w",
+      "name": "Wall W",
+      "transform": {
+        "position": {
+          "x": -1200,
+          "y": 180,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "structure",
+        "brush",
+        "wall"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_actor_iso_wall_w",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 24,
+            "y": 320,
+            "z": 2400
+          },
+          "color": "#6a7382",
+          "collidable": true,
+          "materialId": "mat_e39735621bc1",
+          "faceMaterials": null,
+          "faceUVs": {
+            "py": {
+              "scale": {
+                "x": 0.25,
+                "y": 0.25
+              },
+              "offset": {
+                "x": 0,
+                "y": 0
+              },
+              "rotation": 0
+            }
+          },
+          "operation": "add",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ],
+      "authoringLayerId": "layer_iso_architecture"
+    },
+    {
+      "id": "actor_iso_wall_e",
+      "name": "Wall E",
+      "transform": {
+        "position": {
+          "x": 1200,
+          "y": 180,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "structure",
+        "brush",
+        "wall"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_actor_iso_wall_e",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 24,
+            "y": 320,
+            "z": 2400
+          },
+          "color": "#6a7382",
+          "collidable": true,
+          "materialId": "mat_e39735621bc1",
+          "faceMaterials": null,
+          "faceUVs": {
+            "py": {
+              "scale": {
+                "x": 0.25,
+                "y": 0.25
+              },
+              "offset": {
+                "x": 0,
+                "y": 0
+              },
+              "rotation": 0
+            }
+          },
+          "operation": "add",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ],
+      "authoringLayerId": "layer_iso_architecture"
+    },
+    {
+      "id": "actor_iso_pillar_w1",
+      "name": "Pillar W1",
+      "transform": {
+        "position": {
+          "x": -550,
+          "y": 120,
+          "z": 250
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "prop",
+        "brush"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_actor_iso_pillar_w1",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 40,
+            "y": 200,
+            "z": 40
+          },
+          "color": "#6a7382",
+          "collidable": true,
+          "materialId": "mat_706dc22eb794",
+          "faceMaterials": null,
+          "faceUVs": {
+            "py": {
+              "scale": {
+                "x": 0.25,
+                "y": 0.25
+              },
+              "offset": {
+                "x": 0,
+                "y": 0
+              },
+              "rotation": 0
+            }
+          },
+          "operation": "add",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ],
+      "authoringLayerId": "layer_iso_props"
+    },
+    {
+      "id": "actor_iso_pillar_w2",
+      "name": "Pillar W2",
+      "transform": {
+        "position": {
+          "x": -550,
+          "y": 120,
+          "z": -350
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "prop",
+        "brush"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_actor_iso_pillar_w2",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 40,
+            "y": 200,
+            "z": 40
+          },
+          "color": "#6a7382",
+          "collidable": true,
+          "materialId": "mat_706dc22eb794",
+          "faceMaterials": null,
+          "faceUVs": {
+            "py": {
+              "scale": {
+                "x": 0.25,
+                "y": 0.25
+              },
+              "offset": {
+                "x": 0,
+                "y": 0
+              },
+              "rotation": 0
+            }
+          },
+          "operation": "add",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ],
+      "authoringLayerId": "layer_iso_props"
+    },
+    {
+      "id": "actor_iso_pillar_e1",
+      "name": "Pillar E1",
+      "transform": {
+        "position": {
+          "x": 550,
+          "y": 120,
+          "z": 100
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "prop",
+        "brush"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_actor_iso_pillar_e1",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 40,
+            "y": 200,
+            "z": 40
+          },
+          "color": "#6a7382",
+          "collidable": true,
+          "materialId": "mat_706dc22eb794",
+          "faceMaterials": null,
+          "faceUVs": {
+            "py": {
+              "scale": {
+                "x": 0.25,
+                "y": 0.25
+              },
+              "offset": {
+                "x": 0,
+                "y": 0
+              },
+              "rotation": 0
+            }
+          },
+          "operation": "add",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ],
+      "authoringLayerId": "layer_iso_props"
+    },
+    {
+      "id": "actor_iso_pillar_e2",
+      "name": "Pillar E2",
+      "transform": {
+        "position": {
+          "x": 550,
+          "y": 120,
+          "z": -500
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "prop",
+        "brush"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_actor_iso_pillar_e2",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 40,
+            "y": 200,
+            "z": 40
+          },
+          "color": "#6a7382",
+          "collidable": true,
+          "materialId": "mat_706dc22eb794",
+          "faceMaterials": null,
+          "faceUVs": {
+            "py": {
+              "scale": {
+                "x": 0.25,
+                "y": 0.25
+              },
+              "offset": {
+                "x": 0,
+                "y": 0
+              },
+              "rotation": 0
+            }
+          },
+          "operation": "add",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ],
+      "authoringLayerId": "layer_iso_props"
+    },
+    {
+      "id": "actor_iso_barrier_w",
+      "name": "Low Barrier W",
+      "transform": {
+        "position": {
+          "x": -320,
+          "y": 44,
+          "z": 350
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "prop",
+        "brush"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_actor_iso_barrier_w",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 180,
+            "y": 48,
+            "z": 32
+          },
+          "color": "#6a7382",
+          "collidable": true,
+          "materialId": "mat_5dddb0c015e7",
+          "faceMaterials": null,
+          "faceUVs": {
+            "py": {
+              "scale": {
+                "x": 0.25,
+                "y": 0.25
+              },
+              "offset": {
+                "x": 0,
+                "y": 0
+              },
+              "rotation": 0
+            }
+          },
+          "operation": "add",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ],
+      "authoringLayerId": "layer_iso_props"
+    },
+    {
+      "id": "actor_iso_barrier_e",
+      "name": "Low Barrier E",
+      "transform": {
+        "position": {
+          "x": 320,
+          "y": 44,
+          "z": -80
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "prop",
+        "brush"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_actor_iso_barrier_e",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 180,
+            "y": 48,
+            "z": 32
+          },
+          "color": "#6a7382",
+          "collidable": true,
+          "materialId": "mat_5dddb0c015e7",
+          "faceMaterials": null,
+          "faceUVs": {
+            "py": {
+              "scale": {
+                "x": 0.25,
+                "y": 0.25
+              },
+              "offset": {
+                "x": 0,
+                "y": 0
+              },
+              "rotation": 0
+            }
+          },
+          "operation": "add",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ],
+      "authoringLayerId": "layer_iso_props"
+    },
+    {
+      "id": "actor_iso_crate_w",
+      "name": "Crate W",
+      "transform": {
+        "position": {
+          "x": -820,
+          "y": 55,
+          "z": 420
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "prop",
+        "brush"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_actor_iso_crate_w",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 70,
+            "y": 70,
+            "z": 70
+          },
+          "color": "#6a7382",
+          "collidable": true,
+          "materialId": "mat_706dc22eb794",
+          "faceMaterials": null,
+          "faceUVs": {
+            "py": {
+              "scale": {
+                "x": 0.25,
+                "y": 0.25
+              },
+              "offset": {
+                "x": 0,
+                "y": 0
+              },
+              "rotation": 0
+            }
+          },
+          "operation": "add",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ],
+      "authoringLayerId": "layer_iso_props"
+    },
+    {
+      "id": "actor_iso_crate_e",
+      "name": "Crate E",
+      "transform": {
+        "position": {
+          "x": 820,
+          "y": 55,
+          "z": -180
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "prop",
+        "brush"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_actor_iso_crate_e",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 70,
+            "y": 70,
+            "z": 70
+          },
+          "color": "#6a7382",
+          "collidable": true,
+          "materialId": "mat_706dc22eb794",
+          "faceMaterials": null,
+          "faceUVs": {
+            "py": {
+              "scale": {
+                "x": 0.25,
+                "y": 0.25
+              },
+              "offset": {
+                "x": 0,
+                "y": 0
+              },
+              "rotation": 0
+            }
+          },
+          "operation": "add",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ],
+      "authoringLayerId": "layer_iso_props"
+    },
+    {
+      "id": "actor_iso_block_w",
+      "name": "Corner Block W",
+      "transform": {
+        "position": {
+          "x": -820,
+          "y": 48,
+          "z": -200
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "prop",
+        "brush"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_actor_iso_block_w",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 90,
+            "y": 56,
+            "z": 90
+          },
+          "color": "#6a7382",
+          "collidable": true,
+          "materialId": "mat_706dc22eb794",
+          "faceMaterials": null,
+          "faceUVs": {
+            "py": {
+              "scale": {
+                "x": 0.25,
+                "y": 0.25
+              },
+              "offset": {
+                "x": 0,
+                "y": 0
+              },
+              "rotation": 0
+            }
+          },
+          "operation": "add",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ],
+      "authoringLayerId": "layer_iso_props"
+    },
+    {
+      "id": "actor_iso_block_e",
+      "name": "Corner Block E",
+      "transform": {
+        "position": {
+          "x": 820,
+          "y": 48,
+          "z": 280
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "prop",
+        "brush"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_actor_iso_block_e",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 90,
+            "y": 56,
+            "z": 90
+          },
+          "color": "#6a7382",
+          "collidable": true,
+          "materialId": "mat_706dc22eb794",
+          "faceMaterials": null,
+          "faceUVs": {
+            "py": {
+              "scale": {
+                "x": 0.25,
+                "y": 0.25
+              },
+              "offset": {
+                "x": 0,
+                "y": 0
+              },
+              "rotation": 0
+            }
+          },
+          "operation": "add",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ],
+      "authoringLayerId": "layer_iso_props"
+    },
+    {
+      "id": "actor_iso_spawn",
+      "name": "Player Start",
+      "transform": {
+        "position": {
+          "x": 0,
+          "y": 20,
+          "z": 900
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "spawn",
+        "gameplay"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_iso_spawn",
+          "type": "PlayerSpawn",
+          "enabled": true,
+          "eyeHeight": 160,
+          "moveSpeed": 450,
+          "characterId": null,
+          "playerPrefabId": "prefab_player_isometric_test"
+        }
+      ],
+      "authoringLayerId": "layer_iso_gameplay"
+    },
+    {
+      "id": "actor_iso_light_rig",
+      "name": "Lighting Rig",
+      "transform": {
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "cell",
+        "lighting-rig",
+        "outliner-folder"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_iso_light_rig",
+          "type": "Cell",
+          "enabled": true,
+          "color": "#4d7ea8"
+        }
+      ],
+      "authoringLayerId": "layer_iso_lighting"
+    },
+    {
+      "id": "actor_iso_sun",
+      "name": "Directional Sun",
+      "transform": {
+        "position": {
+          "x": 400,
+          "y": 500,
+          "z": 300
+        },
+        "rotation": {
+          "x": -50,
+          "y": -30,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "light",
+        "directional",
+        "lighting-rig"
+      ],
+      "parentId": "actor_iso_light_rig",
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_iso_sun",
+          "type": "Light",
+          "enabled": true,
+          "lightType": "directional",
+          "color": "#fff8f0",
+          "groundColor": "#444444",
+          "intensity": 1.1,
+          "range": 0,
+          "decay": 2,
+          "power": null,
+          "castShadow": true,
+          "shadowMapSize": 1024,
+          "shadowBias": 0,
+          "shadowNormalBias": 0,
+          "shadowRadius": 2,
+          "shadowBlurSamples": 8,
+          "shadowCameraNear": 0.5,
+          "shadowCameraFar": 100,
+          "shadowCameraSize": 32,
+          "spotAngle": 45,
+          "spotPenumbra": 0.25,
+          "spotMapId": null,
+          "targetActorId": null,
+          "width": 200,
+          "height": 200,
+          "lensflareEnabled": false,
+          "lensflarePreset": "soft",
+          "lensflareAssetId": null,
+          "lensflareElements": [],
+          "lensflareSpread": 1,
+          "showHelper": false
+        }
+      ],
+      "authoringLayerId": "layer_iso_lighting"
+    },
+    {
+      "id": "actor_iso_hemi",
+      "name": "Hemisphere Fill",
+      "transform": {
+        "position": {
+          "x": 0,
+          "y": 400,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "light",
+        "hemisphere",
+        "lighting-rig"
+      ],
+      "parentId": "actor_iso_light_rig",
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_iso_hemi",
+          "type": "Light",
+          "enabled": true,
+          "lightType": "hemisphere",
+          "color": "#b8c8e8",
+          "groundColor": "#4a4035",
+          "intensity": 0.7,
+          "range": 0,
+          "decay": 2,
+          "power": null,
+          "castShadow": false,
+          "shadowMapSize": 1024,
+          "shadowBias": -0.0005,
+          "shadowNormalBias": 0.04,
+          "shadowRadius": 2,
+          "shadowBlurSamples": 8,
+          "shadowCameraNear": 0.5,
+          "shadowCameraFar": 80,
+          "shadowCameraSize": 20,
+          "spotAngle": 45,
+          "spotPenumbra": 0.25,
+          "spotMapId": null,
+          "targetActorId": null,
+          "width": 200,
+          "height": 200,
+          "lensflareEnabled": false,
+          "lensflarePreset": "soft",
+          "lensflareAssetId": null,
+          "lensflareElements": [],
+          "lensflareSpread": 1,
+          "showHelper": false
+        }
+      ],
+      "authoringLayerId": "layer_iso_lighting"
+    },
+    {
+      "id": "actor_iso_enemy_1",
+      "name": "Enemy 1",
+      "transform": {
+        "position": {
+          "x": 0,
+          "y": 25,
+          "z": 500
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "npc"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_iso_enemy_1",
+          "type": "NpcCharacter",
+          "enabled": true,
+          "characterId": "char_5168eabbe8e0",
+          "animationId": "anim_15061e69f8f0",
+          "loop": true,
+          "materialId": "mat_enemy_flesh"
+        }
+      ],
+      "authoringLayerId": "layer_iso_characters",
+      "prefab": {
+        "prefabId": "prefab_a26e649f-4535-4e41-af22-814527ae38f7",
+        "instanceId": "pinst_iso_enemy_1",
+        "templateId": "tpl_342707ac-e96c-4f94-b0e1-e3af899a8100",
+        "isRoot": true,
+        "overrides": {
+          "tpl_342707ac-e96c-4f94-b0e1-e3af899a8100": {
+            "name": "Enemy 1",
+            "transform": {
+              "position": {
+                "x": 0,
+                "y": 25,
+                "z": 500
+              },
+              "rotation": {
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              "scale": {
+                "x": 1,
+                "y": 1,
+                "z": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "actor_iso_enemy_2",
+      "name": "Enemy 2",
+      "transform": {
+        "position": {
+          "x": -350,
+          "y": 25,
+          "z": 150
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "npc"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_iso_enemy_2",
+          "type": "NpcCharacter",
+          "enabled": true,
+          "characterId": "char_5168eabbe8e0",
+          "animationId": "anim_15061e69f8f0",
+          "loop": true,
+          "materialId": "mat_enemy_flesh"
+        }
+      ],
+      "authoringLayerId": "layer_iso_characters",
+      "prefab": {
+        "prefabId": "prefab_a26e649f-4535-4e41-af22-814527ae38f7",
+        "instanceId": "pinst_iso_enemy_2",
+        "templateId": "tpl_342707ac-e96c-4f94-b0e1-e3af899a8100",
+        "isRoot": true,
+        "overrides": {
+          "tpl_342707ac-e96c-4f94-b0e1-e3af899a8100": {
+            "name": "Enemy 2",
+            "transform": {
+              "position": {
+                "x": -350,
+                "y": 25,
+                "z": 150
+              },
+              "rotation": {
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              "scale": {
+                "x": 1,
+                "y": 1,
+                "z": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "actor_iso_enemy_3",
+      "name": "Enemy 3",
+      "transform": {
+        "position": {
+          "x": 400,
+          "y": 25,
+          "z": -250
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "npc"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_iso_enemy_3",
+          "type": "NpcCharacter",
+          "enabled": true,
+          "characterId": "char_5168eabbe8e0",
+          "animationId": "anim_15061e69f8f0",
+          "loop": true,
+          "materialId": "mat_enemy_flesh"
+        }
+      ],
+      "authoringLayerId": "layer_iso_characters",
+      "prefab": {
+        "prefabId": "prefab_a26e649f-4535-4e41-af22-814527ae38f7",
+        "instanceId": "pinst_iso_enemy_3",
+        "templateId": "tpl_342707ac-e96c-4f94-b0e1-e3af899a8100",
+        "isRoot": true,
+        "overrides": {
+          "tpl_342707ac-e96c-4f94-b0e1-e3af899a8100": {
+            "name": "Enemy 3",
+            "transform": {
+              "position": {
+                "x": 400,
+                "y": 25,
+                "z": -250
+              },
+              "rotation": {
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              "scale": {
+                "x": 1,
+                "y": 1,
+                "z": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "actor_iso_enemy_4",
+      "name": "Enemy 4",
+      "transform": {
+        "position": {
+          "x": -500,
+          "y": 25,
+          "z": -650
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "npc"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_iso_enemy_4",
+          "type": "NpcCharacter",
+          "enabled": true,
+          "characterId": "char_5168eabbe8e0",
+          "animationId": "anim_15061e69f8f0",
+          "loop": true,
+          "materialId": "mat_enemy_flesh"
+        }
+      ],
+      "authoringLayerId": "layer_iso_characters",
+      "prefab": {
+        "prefabId": "prefab_a26e649f-4535-4e41-af22-814527ae38f7",
+        "instanceId": "pinst_iso_enemy_4",
+        "templateId": "tpl_342707ac-e96c-4f94-b0e1-e3af899a8100",
+        "isRoot": true,
+        "overrides": {
+          "tpl_342707ac-e96c-4f94-b0e1-e3af899a8100": {
+            "name": "Enemy 4",
+            "transform": {
+              "position": {
+                "x": -500,
+                "y": 25,
+                "z": -650
+              },
+              "rotation": {
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              "scale": {
+                "x": 1,
+                "y": 1,
+                "z": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "actor_iso_enemy_5",
+      "name": "Enemy 5",
+      "transform": {
+        "position": {
+          "x": 0,
+          "y": 25,
+          "z": -1000
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "npc"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_iso_enemy_5",
+          "type": "NpcCharacter",
+          "enabled": true,
+          "characterId": "char_5168eabbe8e0",
+          "animationId": "anim_15061e69f8f0",
+          "loop": true,
+          "materialId": "mat_enemy_flesh"
+        }
+      ],
+      "authoringLayerId": "layer_iso_characters",
+      "prefab": {
+        "prefabId": "prefab_a26e649f-4535-4e41-af22-814527ae38f7",
+        "instanceId": "pinst_iso_enemy_5",
+        "templateId": "tpl_342707ac-e96c-4f94-b0e1-e3af899a8100",
+        "isRoot": true,
+        "overrides": {
+          "tpl_342707ac-e96c-4f94-b0e1-e3af899a8100": {
+            "name": "Enemy 5",
+            "transform": {
+              "position": {
+                "x": 0,
+                "y": 25,
+                "z": -1000
+              },
+              "rotation": {
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              "scale": {
+                "x": 1,
+                "y": 1,
+                "z": 1
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "legacyPlanarMigrated": true
+}

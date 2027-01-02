@@ -107,7 +107,7 @@ async function startDistServer() {
 }
 
 /** Runs one named step with a bounded timeout and records timing + diagnostics. */
-async function step(name, fn, { fatal = false } = {}) {
+async function step(name, fn, { fatal = false, screenshot = true } = {}) {
   const t0 = Date.now();
   const mark = page?.mark();
   const rec = { name, ok: false, ms: 0 };
@@ -121,7 +121,7 @@ async function step(name, fn, { fatal = false } = {}) {
     rec.ok = true;
   } catch (err) {
     rec.error = err.message;
-    try { if (page) rec.screenshot = path.relative(ROOT, await page.screenshot(path.join(OUT, `${name}.png`))); } catch { /* page gone */ }
+    try { if (screenshot && page) rec.screenshot = path.relative(ROOT, await page.screenshot(path.join(OUT, `${name}.png`))); } catch { /* page gone */ }
   }
   if (page && mark) {
     const seen = page.since(mark);
@@ -269,10 +269,11 @@ async function main() {
 
   const exe = opt('--browser-path') || findBrowser();
   const software = !flag('--gpu');
-  browser = await launchBrowser({
+  const launchOptions = {
     browserPath: exe,
     flags: software ? SOFTWARE_WEBGL_FLAGS : ['--ignore-gpu-blocklist', '--enable-webgl'],
-  });
+  };
+  browser = await launchBrowser(launchOptions);
   page = await browser.newPage();
   await page.onEvaluateOnNewDocument(CONTEXT_TRACKER);
 
@@ -501,10 +502,15 @@ async function main() {
   });
 
   // ---- Standalone player (dev server) -----------------------------------------------------
+  // The editor checks are done. A software-rendered editor tab stays busy after the preview steps and stalled the
+  // next page load by about a minute, so close that browser and give each player check a fresh one. `editorPage`
+  // stays as the collector for console output.
+  await browser.close();
+  const editorPage = page;
   const playerStep = (name, origin) => step(name, async () => {
+    browser = await launchBrowser(launchOptions);
     const p2 = await browser.newPage();
     await p2.onEvaluateOnNewDocument(CONTEXT_TRACKER);
-    const prev = page;
     page = p2;
     try {
       await p2.navigate(`${origin}/player.html?level=${encodeURIComponent(LEVEL)}`);
@@ -533,16 +539,17 @@ async function main() {
       if (!(info.calls > 0 && info.triangles > 0)) throw new Error(`player drew nothing: ${JSON.stringify(info)}`);
       return info;
     } finally {
-      if (prev !== p2) { await p2.screenshot(path.join(OUT, `${name}-final.png`)).catch(() => {}); }
-      // Fold this page's diagnostics into the step before restoring the editor page.
+      await p2.screenshot(path.join(OUT, `${name}-final.png`)).catch(() => {});
+      // Fold this page's diagnostics into the step before restoring the editor collector.
       const seen = p2.since({ console: 0, exceptions: 0, failed: 0 });
-      prev.consoleLog.push(...seen.console);
-      prev.exceptions.push(...seen.exceptions);
-      prev.failedRequests.push(...seen.failedRequests);
+      editorPage.consoleLog.push(...seen.console);
+      editorPage.exceptions.push(...seen.exceptions);
+      editorPage.failedRequests.push(...seen.failedRequests);
       p2.close();
-      page = prev;
+      await browser.close();
+      page = editorPage;
     }
-  });
+  }, { screenshot: false });
 
   await playerStep('standalone-player-startup-dev', base);
 

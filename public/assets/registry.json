@@ -17018,6 +17018,40 @@
       },
       "createdAt": 1798773742132,
       "updatedAt": 1798773742132
+    },
+    {
+      "id": "prefab_player_isometric_test",
+      "kind": "prefab",
+      "name": "Isometric Test Player",
+      "folder": "Project Content/Prefabs",
+      "path": "Project Content/Prefabs/prefab_player_isometric_test.json",
+      "originalName": "prefab_player_isometric_test.json",
+      "tags": [],
+      "meta": {
+        "actorCount": 0,
+        "nestedCount": 0,
+        "rootCount": 0,
+        "previewPath": "previews/prefab_player_isometric_test_prefab.png",
+        "previewBytes": 6287
+      },
+      "createdAt": 1798861529835,
+      "updatedAt": 1798861548119
+    },
+    {
+      "id": "level_isometric-test",
+      "kind": "level",
+      "name": "isometric-test",
+      "folder": "Project Content/Levels",
+      "path": "Project Content/Levels/isometric-test.json",
+      "originalName": "isometric-test.json",
+      "tags": [
+        "level"
+      ],
+      "meta": {
+        "levelFile": "isometric-test.json"
+      },
+      "createdAt": 1798861540632,
+      "updatedAt": 1798861540632
     }
   ]
 }

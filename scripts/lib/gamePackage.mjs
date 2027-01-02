@@ -168,6 +168,19 @@ export function prepareOutDir(out) {
   fs.mkdirSync(out, { recursive: true });
 }
 
+/**
+ * Content URLs a full build requests and a correct package does not. The player loads every prefab document its
+ * registry lists, and the packaged registry lists only the reachable ones. Decided by registry kind, not folder.
+ */
+export function unreferencedPrefabFetches(urls, fullRegistry, packageRegistry) {
+  const shipped = new Set(packageRegistry.assets.map((a) => a.path));
+  const prefabs = new Set(fullRegistry.assets.filter((a) => a.kind === 'prefab').map((a) => a.path));
+  return urls.filter((url) => {
+    const rel = decodeURIComponent(url).replace(/^\/assets\//, '');
+    return prefabs.has(rel) && !shipped.has(rel);
+  });
+}
+
 export function dirBytes(dir) {
   let total = 0;
   let count = 0;

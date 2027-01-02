@@ -27,6 +27,7 @@
     "assets:particle-icon": "node scripts/generate-particle-icon.mjs",
     "package:game": "node scripts/package-game.mjs",
     "package:verify": "node scripts/verify-game-package.mjs",
+    "smoke:package": "node scripts/package-smoke.mjs",
     "verify:player-anim": "node scripts/verify-player-animation.mjs"
   },
   "dependencies": {
