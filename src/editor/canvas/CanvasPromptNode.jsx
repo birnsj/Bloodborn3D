@@ -50,6 +50,7 @@ import {
   toggleObjectListSelection,
 } from './canvasPromptSheet.js';
 import { generateCanvasTextPrompt } from './canvasPromptText.js';
+import { trackProjectWork } from '../persistence/projectWork.js';
 import {
   openCanvasAiWizard,
   wizardTargetForCanvasPurpose,
@@ -187,7 +188,7 @@ export function CanvasPromptNode({
       // Tripo / Meshy: seamless mesh generate → whiteboard preview cards (Save later).
       if (isCanvasMeshProvider(providerId)) {
         setSheetProgress({ phase: 'start', percent: 5, label: 'Starting 3D…' });
-        const res = await runCanvasMeshGenerate({
+        const res = await trackProjectWork('Canvas 3D generation', () => runCanvasMeshGenerate({
           providerId,
           meshScopeId,
           text,
@@ -198,7 +199,7 @@ export function CanvasPromptNode({
           aiItem: item,
           confirm,
           onProgress: setSheetProgress,
-        });
+        }));
         if (res?.cancelled) {
           setCanvasMessage('3D generate cancelled.');
           return;
@@ -362,14 +363,14 @@ export function CanvasPromptNode({
     setCanvasMessage(null);
     setSheetProgress({ phase: 'seed', percent: 5, label: 'Starting…' });
     try {
-      const res = await runOpenArtObjectListSheetFromCanvas({
+      const res = await trackProjectWork('Canvas object sheet', () => runOpenArtObjectListSheetFromCanvas({
         items: picked,
         linkedImages,
         registry,
         aiItem: item,
         confirm,
         onProgress: setSheetProgress,
-      });
+      }));
       if (res?.cancelled) {
         setCanvasMessage('Sheet cancelled.');
         return;

@@ -271,6 +271,7 @@ export function CharactersWorkspace() {
         ? `${selected?.name || 'Character'} Prefab`
         : (activeController?.name || 'Controller')),
     dirty: prefabDirty || controllerDirty,
+    saveAll: true,
     save: async () => {
       if (prefabDirty) {
         const prefab = await characterMap.save();

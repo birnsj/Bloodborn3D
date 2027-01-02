@@ -127,7 +127,7 @@ export function useOwnedMapHotkeys({ rootRef, session, enabled = true, onDelete 
   });
 
   useEffect(() => {
-    const { scope, release } = registerOwnedMapKeyScope(rootRef);
+    const { scope, release } = registerOwnedMapKeyScope(rootRef, { ownsSave: true });
     const onFocus = (e) => noteOwnedMapKeyFocus(e.target);
     const onKey = (e) => {
       if (ownedMapKeyScopeFor(e.target) !== scope) return;

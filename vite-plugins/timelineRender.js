@@ -54,9 +54,14 @@ async function resolveUsedAssets(seq) {
   return assets;
 }
 
+/** A running render still has its mp4 to add to the project. */
+export function isTimelineRenderRunning() {
+  return [...jobs.values()].some((j) => j.state === 'running');
+}
+
 /** Validate, then start rendering in the background. Throws before a job exists if it cannot render. */
 export async function startTimelineRender({ sequence }) {
-  if ([...jobs.values()].some((j) => j.state === 'running')) {
+  if (isTimelineRenderRunning()) {
     throw Object.assign(new Error('Another render is already running'), { code: 'RENDER_BUSY' });
   }
   let seq;

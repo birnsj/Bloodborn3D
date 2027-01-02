@@ -593,6 +593,50 @@ describe('dirty tracking (H2)', () => {
     expect(editor().isDirty).toBe(true);
   });
 
+  const startTutorial = async () => {
+    await act(async () => {
+      await editor().beginTutorialSession({ lessonId: 'lesson', levelData: makeLevel('Tutorial', ['t']) });
+    });
+    await settle();
+  };
+
+  it('keeps a level opened during a tutorial when the tutorial ends', async () => {
+    await mount();
+    await startTutorial();
+
+    await act(async () => { await editor().loadLevel('test-room.json'); });
+    await settle();
+    await deleteActor('a');
+    await act(async () => { editor().endAllTutorialSessions(); });
+    await settle();
+
+    expect(actorIds()).toEqual(['b', 'c']);
+    expect(editor().isDirty).toBe(true);
+    expect(editor().levelSession.kind).toBe('project');
+  });
+
+  it('asks before dropping unsaved work set aside by a tutorial, and counts it as unsaved', async () => {
+    await mount();
+    await deleteActor('a');
+    await startTutorial();
+    const closing = new Event('beforeunload', { cancelable: true });
+    const { hasUnsavedWork } = await import('../editor/persistence/unsavedWork.js');
+    expect(hasUnsavedWork()).toBe(true);
+    window.dispatchEvent(closing);
+
+    let result;
+    await act(async () => { result = editor().loadLevel('test-room.json'); });
+    await settle();
+    expect(dialogRoot()?.textContent).toContain('before the tutorial started');
+    await clickDialogButton('Cancel');
+    expect(await result).toBeNull();
+
+    await act(async () => { editor().endTutorialSession(); });
+    await settle();
+    expect(actorIds()).toEqual(['b', 'c']);
+    expect(editor().isDirty).toBe(true);
+  });
+
   it('does not clear tutorial work when saving it fails', async () => {
     await mount();
     await act(async () => {

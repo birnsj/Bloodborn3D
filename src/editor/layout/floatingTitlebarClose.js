@@ -22,6 +22,7 @@ import {
   allowCloseAssetEditor,
   assetEditorNeedsClosePrompt,
 } from '../persistence/assetCloseGuard.js';
+import { holdKeysForDockEditor, noteDockEditorWindows } from './editorWindowKeys.js';
 import { windowChromeIconMarkup } from '../../ui/windowChromeIcons.js';
 import { parseCssPx } from '../../ui/uiScale.js';
 
@@ -183,6 +184,8 @@ function syncOverlayTray(api, overlay) {
       } catch {
         /* ignore */
       }
+      const group = owner?.groups?.find((g) => g.element && overlay.contains(g.element));
+      holdKeysForDockEditor(owner, group?.activePanel);
     },
     close: () => {
       const header = overlay.querySelector?.(FLOAT_HEADER_SELECTOR)
@@ -385,6 +388,7 @@ function scanLive() {
   rootEl.querySelectorAll(FLOAT_HEADER_SELECTOR).forEach((el) => {
     ensureChromeButtons(api, el);
   });
+  noteDockEditorWindows(api);
   // A float that docks takes its tab bar back into the grid. Drop the window buttons.
   rootEl.querySelectorAll('.bb-floating-tabbar').forEach((el) => {
     if (!el.closest?.('.dv-resize-container')) stripChrome(el);

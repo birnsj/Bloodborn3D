@@ -1,10 +1,10 @@
 import { useEffect, useRef } from 'react';
+import { useEditorKeyScope } from './useEditorKeyScope.js';
 
 const TEXT_INPUT_TYPES = new Set([
   'text', 'search', 'email', 'url', 'tel', 'password', 'number',
-  'date', 'time', 'datetime-local', 'month', 'week',
+  '  date', 'time', 'datetime-local', 'month', 'week',
 ]);
-const FOCUSABLE = 'input, textarea, select, button, a[href], [contenteditable], [tabindex]';
 
 /** A field where the browser's own undo of typed text should win. */
 function keepsNativeUndo(element) {
@@ -19,6 +19,8 @@ function keepsNativeUndo(element) {
  * even when there is nothing left to undo.
  */
 export function useDraftUndoHotkey({ rootRef, undo, redo }) {
+  // The other Level shortcuts (Delete, Ctrl+D, Space…) stay out of this editor too.
+  useEditorKeyScope(rootRef);
   const handlersRef = useRef({ undo, redo });
   useEffect(() => {
     handlersRef.current = { undo, redo };
@@ -43,16 +45,7 @@ export function useDraftUndoHotkey({ rootRef, undo, redo }) {
       if (key === 'y' || e.shiftKey) handlersRef.current.redo?.();
       else handlersRef.current.undo?.();
     };
-    // Clicking a picture or empty space must leave focus in the editor, or the next Ctrl+Z is the Level's.
-    const onPointerDown = (e) => {
-      usedLast = inRoot(e.target);
-      if (!usedLast) return;
-      const root = rootRef.current;
-      const control = e.target.closest?.(FOCUSABLE);
-      if (control && control !== root && root.contains(control)) return;
-      if (!root.hasAttribute('tabindex')) root.setAttribute('tabindex', '-1');
-      root.focus({ preventScroll: true });
-    };
+    const onPointerDown = (e) => { usedLast = inRoot(e.target); };
     document.addEventListener('keydown', onKey);
     document.addEventListener('pointerdown', onPointerDown, true);
     document.addEventListener('focusin', onFocusIn, true);

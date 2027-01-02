@@ -741,7 +741,7 @@ export function ParticleAiGenerateStrip({
     setStatus('OpenArt generation submitted…');
     try {
       const applyHint = refining ? openArtRefinePrompt : openArtPrompt;
-      const result = await runParticleOpenArtGenerate({
+      const result = await trackProjectWork('Particle art generation', () => runParticleOpenArtGenerate({
         estimates: openArtEstimate.estimates,
         confirmSpend: true,
         hint: applyHint,
@@ -750,7 +750,7 @@ export function ParticleAiGenerateStrip({
           const nextPhase = particleOpenArtPhaseFromProgress(message);
           if (nextPhase) setOpenArtPhase(nextPhase);
         },
-      });
+      }));
       await refreshRegistry?.();
       setOpenArtEstimate(null);
       if (!result.assemble) {

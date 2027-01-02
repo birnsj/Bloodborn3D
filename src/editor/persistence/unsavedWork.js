@@ -3,6 +3,7 @@
  * (useDirtyTracking). Sources: Save All modules, plus probes registered by stores that are not one.
  */
 import { listDirtySaveAllModules } from '../saveAllRegistry.js';
+import { listDirtyAssetGuards } from './assetCloseGuard.js';
 
 const probes = new Set();
 
@@ -15,8 +16,8 @@ export function registerUnsavedProbe(probe) {
   return () => { probes.delete(probe); };
 }
 
-export function hasUnsavedWork() {
-  if (listDirtySaveAllModules().length > 0) return true;
+/** True when a probe reports work that neither Save All nor an editor window tracks. */
+export function hasUnsavedProbeWork() {
   return [...probes].some((probe) => {
     try {
       return !!probe();
@@ -24,6 +25,12 @@ export function hasUnsavedWork() {
       return false;
     }
   });
+}
+
+export function hasUnsavedWork() {
+  return listDirtySaveAllModules().length > 0
+    || listDirtyAssetGuards().length > 0
+    || hasUnsavedProbeWork();
 }
 
 /**

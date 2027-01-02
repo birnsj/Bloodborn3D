@@ -22,6 +22,7 @@ import { useFloatingWindowChrome } from '../../ui/useFloatingWindowChrome.js';
 import { WindowChromeButtons } from '../../ui/WindowChromeButtons.jsx';
 import { EditorActionBar } from '../layout/EditorActionBar.jsx';
 import { editorIdentity } from '../layout/editorIdentity.js';
+import { holdKeysForEditorWindow } from '../ownedMap/ownedMapKeyboardScope.js';
 import { EditorIdentityBar } from '../layout/EditorIdentityBar.jsx';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
 import { useAssetReferences } from '../assets/useAssetReferences.js';
@@ -184,6 +185,12 @@ export default function LineProducerWindow({ onFoldersRemoved }) {
     allowResize: chrome.allowResize,
     ...GEOMETRY,
   });
+
+  const minimized = chrome.isMinimized;
+  useEffect(
+    () => (minimized ? undefined : holdKeysForEditorWindow('line-producer', () => rootRef.current)),
+    [minimized],
+  );
 
   const loadRules = useCallback(async () => {
     try {

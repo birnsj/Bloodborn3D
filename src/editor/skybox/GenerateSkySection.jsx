@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { estimateOpenAiImage, generateOpenAiImage } from '../../io/openaiClient.js';
+import { trackProjectWork } from '../persistence/projectWork.js';
 import { Collapsible } from '../../ui/Collapsible.jsx';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
 import { generatedSkyFileName, pngBase64ToFile } from './generatedSkyFile.js';
@@ -129,7 +130,7 @@ export function GenerateSkySection({ onGenerated }) {
           type="button"
           className="bb-btn bb-btn--primary"
           disabled={busy || !estimate || !approved}
-          onClick={() => void onGenerate()}
+          onClick={() => void trackProjectWork('Sky image generation', onGenerate)}
         >
           Generate sky
         </button>

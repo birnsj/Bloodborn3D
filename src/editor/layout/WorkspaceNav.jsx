@@ -14,6 +14,7 @@ import {
   isFloatingPanelFrontmost,
 } from './dockLayout.js';
 import { requestPanelOpen } from './panelOpenRequest.js';
+import { holdKeysForRemainingWindows } from '../ownedMap/ownedMapKeyboardScope.js';
 import { dockablePanelForWorkspace, isDockableWorkspace, isToolDockWorkspace } from './workspaceToolDock.js';
 import { useOpenDockableEditor } from './useOpenDockableEditor.js';
 import { useOpenMenuScroll } from '../../ui/useOpenMenuScroll.js';
@@ -183,6 +184,7 @@ export function WorkspaceNav() {
         if (ok === false) return;
         if (layout.workspace === 'level') activateViewportPanel(api);
         else activateWorkspaceMainPanel(api);
+        holdKeysForRemainingWindows();
         if (visibleKey) patch({ [visibleKey]: false });
       });
       return;
@@ -214,6 +216,7 @@ export function WorkspaceNav() {
         if (ok === false) return;
         if (layout.workspace === 'level') activateViewportPanel(api);
         else activateWorkspaceMainPanel(api);
+        holdKeysForRemainingWindows();
         const visibleKey = TOOL_VISIBLE_KEY[panelKey];
         if (visibleKey) patch({ [visibleKey]: false });
       });

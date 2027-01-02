@@ -7,6 +7,7 @@ import {
   saveTimelineToProject,
   startTimelineRenderJob,
 } from '../../io/videoToolsClient.js';
+import { registerSaveAllModule } from '../saveAllRegistry.js';
 import { pause, runEdit } from './videoEditorActions.js';
 import {
   getVideoEditorState,
@@ -61,6 +62,15 @@ export async function saveSequence({ refreshRegistry } = {}) {
     return null;
   }
 }
+
+registerSaveAllModule({
+  id: 'videoEditor',
+  label: 'Movie Works sequence',
+  isDirty: () => sequenceDoc.dirty,
+  save: async () => {
+    if (!(await saveSequence())) throw new Error('not saved');
+  },
+});
 
 /**
  * Save as a new timeline asset under `name`. The rename is an undoable edit; the timeline it was

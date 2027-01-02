@@ -2,7 +2,11 @@ import { restorePivotState } from '../../core/contentOffset.js';
 import { cameraBookmarkSlotFromEvent } from './cameraBookmarks.js';
 import { handleUvModeKey } from './viewportUvEdit.js';
 import { handleTabModeCycle } from './viewportModeCycle.js';
-import { isOwnedMapKeyEvent } from '../ownedMap/ownedMapKeyboardScope.js';
+import {
+  editorWindowHoldsKeys,
+  isOwnedMapKeyEvent,
+  ownedMapKeyScopeFor,
+} from '../ownedMap/ownedMapKeyboardScope.js';
 
 /**
  * Level Editor viewport keyboard shortcuts (Escape, Enter, Tab, W/E/P/R/F/G, [ ], Space, Ctrl+S/Z/Y/D/A,
@@ -72,13 +76,20 @@ export function handleViewportKeyDown(e, ctx) {
 
   if (mode !== 'edit') return;
 
-  // Sky Works and the Prefab Editor run their own shortcuts; only Save All is shared.
-  if (isOwnedMapKeyEvent(e)) {
-    if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 's') {
+  // Editor windows run their own shortcuts; only saving is shared.
+  const editorScope = isOwnedMapKeyEvent(e) ? ownedMapKeyScopeFor(e.target) : null;
+  if (editorScope || editorWindowHoldsKeys()) {
+    const ctrl = e.ctrlKey || e.metaKey;
+    // Left alone, the browser would offer to bookmark the page.
+    if (ctrl && e.key.toLowerCase() === 'd') e.preventDefault();
+    const saveKey = ctrl && e.key.toLowerCase() === 's';
+    if (saveKey && e.shiftKey) {
       e.preventDefault();
       saveAll();
+      return;
     }
-    return;
+    // Some editors have always let plain Ctrl+S through to the Level.
+    if (!saveKey || editorScope?.savers > 0) return;
   }
 
   // Ctrl+1–9 store / 1–9 recall (level-persisted). Blocks browser tab switches.

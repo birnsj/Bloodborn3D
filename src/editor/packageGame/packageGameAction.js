@@ -4,6 +4,9 @@
 import { pickFsPath } from '../../io/fsBrowserPick.js';
 import { runPackageGame } from '../../io/packageGameClient.js';
 import { listDirtySaveAllModules } from '../saveAllRegistry.js';
+import { listDirtyAssetGuards } from '../persistence/assetCloseGuard.js';
+import { hasUnsavedProbeWork } from '../persistence/unsavedWork.js';
+import { flushDiskSaves } from '../persistence/diskSaveQueue.js';
 
 let packagingInFlight = false;
 
@@ -11,10 +14,18 @@ export function isPackageGameRunning() {
   return packagingInFlight;
 }
 
-export function hasUnsavedPackageContent({ isDirty, listDirty = listDirtySaveAllModules } = {}) {
+export function hasUnsavedPackageContent({
+  isDirty,
+  listDirty = listDirtySaveAllModules,
+  listEditors = listDirtyAssetGuards,
+  hasOtherUnsaved = hasUnsavedProbeWork,
+} = {}) {
   if (typeof isDirty === 'function' ? isDirty() : !!isDirty) return true;
-  return listDirty().length > 0;
+  return listDirty().length > 0 || listEditors().length > 0 || hasOtherUnsaved();
 }
+
+/** Saved drafts report clean only after React has re-rendered. */
+const settleEditors = () => new Promise((resolve) => { setTimeout(resolve, 50); });
 
 /**
  * @returns {Promise<boolean>} true when content is saved and packaging may continue
@@ -25,8 +36,15 @@ export async function ensureSavedForPackage({
   confirm,
   alert,
   listDirty = listDirtySaveAllModules,
+  listEditors = listDirtyAssetGuards,
+  hasOtherUnsaved = hasUnsavedProbeWork,
+  flush = flushDiskSaves,
+  settle = settleEditors,
 } = {}) {
-  if (!hasUnsavedPackageContent({ isDirty, listDirty })) return true;
+  // Checklist and note saves still waiting on their delay are simply written now.
+  await flush();
+  const pending = { isDirty, listDirty, listEditors, hasOtherUnsaved };
+  if (!hasUnsavedPackageContent(pending)) return true;
   const save = await confirm?.(
     'Unsaved work must be saved before packaging. Save now?',
     { title: 'Unsaved Changes', confirmLabel: 'Save', cancelLabel: 'Cancel', tone: 'warning' },
@@ -40,9 +58,13 @@ export async function ensureSavedForPackage({
     );
     return false;
   }
-  if (listDirty().length > 0) {
+  await settle();
+  const open = [...new Set([...listDirty(), ...listEditors()].map((item) => item.label || item.id))];
+  if (open.length || hasOtherUnsaved()) {
     await alert?.(
-      'Packaging stopped because unsaved work is still open.',
+      open.length
+        ? `Packaging stopped because unsaved work is still open: ${open.join(', ')}.`
+        : 'Packaging stopped because unsaved work is still open.',
       { title: 'Package Game', tone: 'warning' },
     );
     return false;

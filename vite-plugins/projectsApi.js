@@ -9,6 +9,7 @@ import { switchProjectRoots } from './assetRegistryCore.js';
 import { setLevelsAssetsRoot } from './levelFileApi.js';
 import { setActiveProjectArtDir } from './projectArtApi.js';
 import { setSkySceneAssetsRoot } from './skySceneFileApi.js';
+import { listProjectBusyReasons, switchWhenIdle } from './projectSessionGuard.js';
 import {
   DEFAULT_PROJECT_ID,
   createProject,
@@ -188,6 +189,11 @@ export function projectsApiPlugin() {
             return;
           }
 
+          if (req.method === 'GET' && action === 'busy') {
+            sendJson(res, 200, { ok: true, busy: await listProjectBusyReasons() });
+            return;
+          }
+
           if (req.method === 'GET' && action === 'list') {
             sendJson(res, 200, {
               ok: true,
@@ -217,23 +223,23 @@ export function projectsApiPlugin() {
 
           if (req.method === 'POST' && action === 'create') {
             const body = JSON.parse(await readBodyLimited(req, DEFAULT_JSON_BODY_LIMIT));
-            const project = await switchProjectRoots(() => createProject({
+            const project = await switchWhenIdle(() => switchProjectRoots(() => createProject({
               name: body?.name,
               parentDir: body?.parentDir,
-            }));
+            })));
             sendJson(res, 200, { ok: true, project: publicProject(project) });
             return;
           }
 
           if (req.method === 'POST' && action === 'open') {
             const body = JSON.parse(await readBodyLimited(req, DEFAULT_JSON_BODY_LIMIT));
-            const project = await switchProjectRoots(() => {
+            const project = await switchWhenIdle(() => switchProjectRoots(() => {
               if (body?.isDefault === true) return setActiveDefaultProject();
               if (body?.projectDir) return setActiveProjectByDir(body.projectDir);
               const slug = slugifyProjectName(body?.slug || body?.id || '');
               if (!slug || slug === DEFAULT_PROJECT_ID) return setActiveDefaultProject();
               return setActiveProjectBySlug(slug);
-            });
+            }));
             sendJson(res, 200, { ok: true, project: publicProject(project) });
             return;
           }
@@ -249,7 +255,7 @@ export function projectsApiPlugin() {
             return;
           }
           const code = err?.code || 'PROJECT_ERROR';
-          const status = code === 'NAME_REQUIRED' || code === 'INVALID_NAME' || code === 'NAME_RESERVED'
+          const status = code === 'PROJECT_BUSY' ? 409 : code === 'NAME_REQUIRED' || code === 'INVALID_NAME' || code === 'NAME_RESERVED'
             || code === 'PROJECT_EXISTS' || code === 'INVALID_PROJECT'
             || code === 'INVALID_PARENT' || code === 'PARENT_NOT_FOUND'
             ? 400

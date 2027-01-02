@@ -64,6 +64,7 @@ import { extractClipFromGltf } from './extractClipFromGltf.js';
 import { AnimationEditorPanel } from './AnimationEditorPanel.jsx';
 import { AnimationInspectorPanel } from './AnimationInspectorPanel.jsx';
 import { meshyAutoRigForCharacter } from './meshyAutoRigForCharacter.js';
+import { trackProjectWork } from '../persistence/projectWork.js';
 import { SAVE_AS_LABEL } from '../saveAs.js';
 import {
   getAnimationUiState,
@@ -464,12 +465,12 @@ export function AnimationWorkspace() {
     }
     setMotionBusy(true);
     try {
-      const result = await meshyAutoRigForCharacter({
+      const result = await trackProjectWork('Meshy auto-rig', () => meshyAutoRigForCharacter({
         character: targetCharacter,
         meshAsset,
         confirm,
         onStatus: setMotionStatus,
-      });
+      }));
       if (!result) return;
       await refreshCharacters();
       await refreshRegistry?.();

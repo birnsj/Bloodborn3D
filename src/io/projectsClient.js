@@ -2,6 +2,7 @@
  * Browser client for the local-dev projects API (`/api/projects`).
  * Create Project / Open Project switch the active assets + project-art roots.
  */
+import { setTabProject } from './tabProject.js';
 
 async function parseJson(res) {
   const data = await res.json().catch(() => ({}));
@@ -63,12 +64,23 @@ export async function pickOpenProjectFolder(initialDir = '') {
   return pickProjectParentFolder(initialDir, 'Open project folder');
 }
 
+/** Why the dev server cannot switch projects right now (empty when it can). */
+export async function fetchProjectBusy() {
+  const data = await parseJson(await fetch('/api/projects?action=busy'));
+  return data.busy || [];
+}
+
+function adoptProject(data) {
+  setTabProject(data?.project);
+  return data;
+}
+
 export async function createEditorProject(name, parentDir) {
-  return parseJson(await fetch('/api/projects?action=create', {
+  return adoptProject(await parseJson(await fetch('/api/projects?action=create', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ name, parentDir }),
-  }));
+  })));
 }
 
 export async function openEditorProject({
@@ -76,9 +88,9 @@ export async function openEditorProject({
   isDefault = false,
   projectDir = null,
 } = {}) {
-  return parseJson(await fetch('/api/projects?action=open', {
+  return adoptProject(await parseJson(await fetch('/api/projects?action=open', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ slug, isDefault, projectDir }),
-  }));
+  })));
 }

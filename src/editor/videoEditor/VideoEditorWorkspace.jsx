@@ -12,6 +12,8 @@ import { handleVideoEditorKey } from './videoEditorKeys.js';
 import { saveSequence } from './sequenceFiles.js';
 import { getVideoEditorState, sequenceDoc, setMessage, useVideoEditor } from './videoEditorStore.js';
 import { useAssetCloseGuard } from '../useAssetCloseGuard.js';
+import { useEditorKeyScope } from '../useEditorKeyScope.js';
+import { ownedMapKeyScopeFor } from '../ownedMap/ownedMapKeyboardScope.js';
 
 const SPLIT_MIN = 28;
 const SPLIT_MAX = 75;
@@ -50,8 +52,12 @@ export function VideoEditorWorkspace() {
   // Leaving the workspace stops playback so media elements are not left running unseen.
   useEffect(() => () => pause(), []);
 
+  useEditorKeyScope(rootRef, { focusOnMount: true });
+
   useEffect(() => {
     const onKey = (event) => {
+      // Delete or Space pressed in the Level (or another editor) is not for the timeline.
+      if (ownedMapKeyScopeFor(event.target)?.rootRef !== rootRef) return;
       const handled = handleVideoEditorKey(event, {
         placeSelectedSource: (mode) => {
           const entry = latest.current.selectedEntry;

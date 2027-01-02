@@ -34,6 +34,7 @@ import {
   normalizeRoughnessParams,
 } from './pbrGeneratorState.js';
 import { applyGeneratedPbrMaps } from './applyPbrMaps.js';
+import { trackProjectWork } from '../persistence/projectWork.js';
 import {
   loadCurrentPbrMaps,
   materialHasCurrentPbrMaps,
@@ -341,7 +342,7 @@ export function PbrGeneratorPanel({
     setError(null);
     try {
       setStatus('Applying PBR maps…');
-      const result = await applyGeneratedPbrMaps({
+      const result = await trackProjectWork('Applying PBR maps', () => applyGeneratedPbrMaps({
         baseline: material,
         normalImage: maps.normal,
         roughnessImage: maps.roughness,
@@ -352,7 +353,7 @@ export function PbrGeneratorPanel({
         replaceTexture,
         saveMaterialDefinition,
         registry,
-      });
+      }));
       notify(`Applied PBR maps to ${result.definition.name}`);
       setStatus(`Applied PBR maps (${Math.round(genMs || 0)} ms generate).`);
       onApplied?.(result.definition);

@@ -515,7 +515,7 @@ export function PrefabEditorDockPanel({ api }) {
     void loadPrefab(prefabId);
   }, [loadPrefab, prefabId]);
 
-  useAssetCloseGuard('prefabEditor', { label: 'Prefab', dirty, save, discard });
+  useAssetCloseGuard('prefabEditor', { label: 'Prefab', dirty, save, discard, saveAll: true });
   useDraftSaveHotkey({ rootRef, dirty, saving, save });
   const undo = useCallback(() => {
     applyingHistoryRef.current = true;

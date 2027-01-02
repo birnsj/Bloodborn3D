@@ -49,6 +49,11 @@ function dirtyNow(guard) {
   }
 }
 
+/** Editors holding unsaved work right now, for tab close and Package Game. */
+export function listDirtyAssetGuards() {
+  return [...guards.values()].filter(dirtyNow);
+}
+
 /** Sync check so a clean close stays immediate. */
 export function assetEditorNeedsClosePrompt(id) {
   const guard = guards.get(id);
@@ -121,6 +126,11 @@ export async function allowAssetChanges(ids) {
   }
   for (const guard of discards) guard.discard?.();
   return true;
+}
+
+/** Ask every editor before a change that replaces all their assets (a project switch). */
+export function allowAllAssetChanges() {
+  return allowAssetChanges([...guards.keys()]);
 }
 
 /**

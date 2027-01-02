@@ -1,3 +1,4 @@
+import { holdKeysForDockEditor } from './editorWindowKeys.js';
 import { forceFloatingOverlayLeftTop } from './floatingDragGrab.js';
 import { restoreFloatingOverlayFrame, scanFloatingTitlebarChrome } from './floatingTitlebarClose.js';
 import { WORKSPACE_TOOL_PANEL_IDS } from './workspaceToolDock.js';
@@ -471,9 +472,12 @@ function closeAllWorkspaceToolPanelsNow(api) {
   return true;
 }
 
-export function closeAllWorkspaceToolPanels(api) {
+/** `skipPrompt`: the caller has already asked about every unsaved editor. */
+export function closeAllWorkspaceToolPanels(api, { skipPrompt = false } = {}) {
   if (!api?.getPanel) return false;
-  const dirtyIds = WORKSPACE_TOOL_PANEL_IDS.filter((id) => api.getPanel(id) && assetEditorNeedsClosePrompt(id));
+  const dirtyIds = skipPrompt
+    ? []
+    : WORKSPACE_TOOL_PANEL_IDS.filter((id) => api.getPanel(id) && assetEditorNeedsClosePrompt(id));
   if (!dirtyIds.length) return closeAllWorkspaceToolPanelsNow(api);
   return (async () => {
     for (const id of dirtyIds) {
@@ -1050,7 +1054,13 @@ export function openFloatingEditorByKey(api, panelKey, options = {}) {
   return openFloatingAssetEditorPanel(api, panelKey, null, options);
 }
 
-function openFloatingAssetEditorPanel(api, panelKey, asset, { scale = 1, openAlreadyTabbed = false } = {}) {
+function openFloatingAssetEditorPanel(api, panelKey, asset, options) {
+  const panel = placeAssetEditorPanel(api, panelKey, asset, options);
+  holdKeysForDockEditor(api, panel);
+  return panel;
+}
+
+function placeAssetEditorPanel(api, panelKey, asset, { scale = 1, openAlreadyTabbed = false } = {}) {
   if (!api) return null;
   const def = DOCK_PANELS[panelKey];
   const title = asset?.name
@@ -1234,7 +1244,13 @@ export function fitOpenImageEditorWindow(api, scale = 1) {
  * With the setting on: dock tab beside the Viewport (and redock a floating one on open).
  * Same preference as Texture / Material; Layers always floats and ignores it.
  */
-export function openImageEditorPanel(api, { scale = 1, openAlreadyTabbed = false } = {}) {
+export function openImageEditorPanel(api, options) {
+  const panel = placeImageEditorPanel(api, options);
+  holdKeysForDockEditor(api, panel);
+  return panel;
+}
+
+function placeImageEditorPanel(api, { scale = 1, openAlreadyTabbed = false } = {}) {
   if (!api) return null;
   const def = DOCK_PANELS.imageEditor;
   const size = imageEditorFloatSize(viewportSize(), scale, dockAreaSize(api));

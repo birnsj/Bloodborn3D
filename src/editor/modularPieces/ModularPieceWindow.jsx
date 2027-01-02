@@ -6,6 +6,7 @@ import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { useFloatingWindowChrome } from '../../ui/useFloatingWindowChrome.js';
 import { WindowChromeButtons } from '../../ui/WindowChromeButtons.jsx';
 import { EditorActionBar } from '../layout/EditorActionBar.jsx';
+import { holdKeysForEditorWindow } from '../ownedMap/ownedMapKeyboardScope.js';
 import {
   IconCopy,
   IconDelete,
@@ -105,6 +106,11 @@ function PieceEditorBody({ storageKey }) {
     if (minimized) renderer.release();
     return () => renderer.release();
   }, [minimized, renderer]);
+
+  useEffect(
+    () => (minimized ? undefined : holdKeysForEditorWindow('modular-pieces', () => rootRef.current)),
+    [minimized],
+  );
 
   // Take the keys on open, and back when a preview or dialog closes, so they never fall to the level.
   const modalOpen = Boolean(previewRow || exportRows);

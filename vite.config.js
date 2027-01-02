@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { projectSessionGuardPlugin } from './vite-plugins/projectSessionGuard.js';
 import { levelFileApiPlugin } from './vite-plugins/levelFileApi.js';
 import { skySceneFileApiPlugin } from './vite-plugins/skySceneFileApi.js';
 import { assetFileApiPlugin } from './vite-plugins/assetFileApi.js';
@@ -64,6 +65,8 @@ export default defineConfig({
   plugins: [
     react(),
     pruneDevOnlyPublicFiles(),
+    // First, so it sees every write before an API handles it.
+    projectSessionGuardPlugin(),
     levelFileApiPlugin(),
     skySceneFileApiPlugin(),
     assetFileApiPlugin(),

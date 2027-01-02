@@ -18,6 +18,12 @@ import {
   isMaterialDraftDirty,
   materialDraftToSavePayload,
 } from '../materials/materialDraft.js';
+import {
+  dropMaterialDraft,
+  getMaterialDraft,
+  keepMaterialDraft,
+  useKeptMaterialDraft,
+} from './materialDraftStore.js';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
 import { SAVE_AS_LABEL, promptSaveAsName, saveAsPayload } from '../saveAs.js';
@@ -33,41 +39,54 @@ export function MaterialDefinitionEditor({
   const openMaterialEditor = useOpenMaterialEditor();
   const { createNewMaterial, notify } = useAssetBrowser();
   const { prompt } = useEditorDialogs();
-  const [baseline, setBaseline] = useState(null);
-  const [draft, setDraft] = useState(null);
+  /** The material on disk, with the id it was read for. */
+  const [loaded, setLoaded] = useState(null);
   const [saving, setSaving] = useState(false);
   // Raw parent when the shared material is an instance; its form edits become overrides.
   const [parent, setParent] = useState(null);
+  const kept = useKeptMaterialDraft(materialId);
 
   useEffect(() => {
     let cancelled = false;
-    setBaseline(null);
-    setDraft(null);
-    setParent(null);
     (async () => {
       const raw = await getMaterialDefinition(materialId);
       const parentDef = isMaterialInstance(raw) ? await getMaterialDefinition(raw.parentId) : null;
       return { raw, parentDef };
     })().then(({ raw, parentDef }) => {
       if (cancelled || !raw) return;
-      const d = resolveMaterialInstance(raw, parentDef).definition;
       setParent(parentDef);
-      setBaseline(cloneMaterialDraft(d));
-      setDraft(cloneMaterialDraft(d));
+      setLoaded({
+        id: materialId,
+        definition: cloneMaterialDraft(resolveMaterialInstance(raw, parentDef).definition),
+      });
     });
     return () => { cancelled = true; };
   }, [materialId, getMaterialDefinition]);
+
+  const baseline = loaded?.id === materialId ? loaded.definition : null;
+  const draft = baseline ? (kept?.draft ?? baseline) : null;
 
   if (!draft) {
     return <p className="bb-muted">Loading material…</p>;
   }
 
   const dirty = isMaterialDraftDirty(baseline, draft);
+  const savedElsewhere = Boolean(kept) && isMaterialDraftDirty(kept.saved, baseline);
 
-  const onCancel = () => {
-    if (!baseline) return;
-    setDraft(cloneMaterialDraft(baseline));
+  const setDraft = (next) => {
+    if (!next || !isMaterialDraftDirty(baseline, next)) {
+      dropMaterialDraft(materialId);
+      return;
+    }
+    keepMaterialDraft(materialId, {
+      draft: next,
+      saved: kept?.saved ?? baseline,
+      load: getMaterialDefinition,
+      persist: saveMaterialDefinition,
+    });
   };
+
+  const onCancel = () => dropMaterialDraft(materialId);
 
   const onSave = async () => {
     if (!dirty || disabled) return;
@@ -76,9 +95,8 @@ export function MaterialDefinitionEditor({
     setSaving(true);
     try {
       const saved = resolveMaterialInstance(await saveMaterialDefinition(materialId, payload), parent).definition;
-      const cloned = cloneMaterialDraft(saved);
-      setBaseline(cloned);
-      setDraft(cloneMaterialDraft(saved));
+      setLoaded({ id: materialId, definition: cloneMaterialDraft(saved) });
+      dropMaterialDraft(materialId);
     } finally {
       setSaving(false);
     }
@@ -92,7 +110,11 @@ export function MaterialDefinitionEditor({
     setSaving(true);
     try {
       const result = await createNewMaterial(saveAsPayload(materialDraftToSavePayload(draft), name));
-      if (result?.asset?.id) onSavedAs?.(result.asset.id);
+      if (result?.asset?.id) {
+        // The edits now live in the new material; the original keeps its last save.
+        dropMaterialDraft(materialId);
+        onSavedAs?.(result.asset.id);
+      }
     } catch (err) {
       notify?.(err.message || 'Save As failed');
     } finally {
@@ -100,9 +122,11 @@ export function MaterialDefinitionEditor({
     }
   };
 
-  const onFormChange = (next) => setDraft((prev) => (
-    prev && isMaterialInstance(prev) ? applyInstanceEdit(prev, next, parent) : next
-  ));
+  const onFormChange = (next) => {
+    // Read the store, so two changes before a re-render build on each other.
+    const prev = getMaterialDraft(materialId)?.draft ?? baseline;
+    setDraft(isMaterialInstance(prev) ? applyInstanceEdit(prev, next, parent) : next);
+  };
   const instance = isMaterialInstance(draft)
     ? {
       parent,
@@ -120,6 +144,11 @@ export function MaterialDefinitionEditor({
         {instance ? 'Material instance' : 'Shared material asset'}
         {dirty ? ' • unsaved' : ''}
       </div>
+      {savedElsewhere ? (
+        <p className="bb-muted">
+          Saved elsewhere since you started editing. Save replaces that; Cancel takes it.
+        </p>
+      ) : null}
       <div className="bb-field-row" style={{ gap: 6, marginBottom: 6 }}>
         <button
           type="button"

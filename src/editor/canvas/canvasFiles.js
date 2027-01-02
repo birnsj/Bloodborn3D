@@ -5,6 +5,7 @@ import {
   loadCanvasAsset,
   saveCanvasToProject,
 } from '../../io/canvasClient.js';
+import { registerSaveAllModule } from '../saveAllRegistry.js';
 import {
   canvasDoc,
   getCanvasEditorState,
@@ -92,6 +93,15 @@ export async function saveCanvas({ refreshRegistry } = {}) {
     return null;
   }
 }
+
+registerSaveAllModule({
+  id: 'canvas',
+  label: 'Canvas',
+  isDirty: () => canvasDoc.dirty,
+  save: async () => {
+    if (!(await saveCanvas())) throw new Error('not saved');
+  },
+});
 
 /** Save As: always create a new asset (optionally rename first). */
 export async function saveCanvasAs({ name, refreshRegistry } = {}) {

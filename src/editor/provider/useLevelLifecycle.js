@@ -1,5 +1,6 @@
 // Part of EditorProvider, grouped by concern. Called once from EditorContext.jsx.
-import { useCallback } from 'react';
+import { useCallback, useEffect } from 'react';
+import { registerUnsavedProbe } from '../persistence/unsavedWork.js';
 import { deserializeLevel } from '../../serialization/LevelDeserializer.js';
 import { serializeLevel } from '../../serialization/LevelSerializer.js';
 import { LEVELS_FOLDER_SOURCE } from './levelSources.js';
@@ -154,6 +155,8 @@ const persistGridPrefs = useCallback((partial) => {
     })();
     const dataPromise = levelSourceRef.current.load(name);
     const [, data] = await Promise.all([refreshPromise, dataPromise]);
+    // This level replaces whatever a tutorial was going to hand back.
+    sessionStackRef.current = [];
     const world = applyLevelData(data, {
       fileName: name,
       session: {
@@ -175,14 +178,38 @@ const persistGridPrefs = useCallback((partial) => {
     [],
   );
 
-  /** Resolves true when it is safe to replace the world (clean, or user agreed). */
-  const confirmDiscardChanges = useCallback(async (actionLabel = 'Continue') => {
-    if (!isDirtyNow()) return true;
+  /** A level with unsaved changes that a running tutorial has set aside. */
+  const confirmDropSetAside = useCallback(async (actionLabel) => {
+    const frame = sessionStackRef.current.find((item) => item.dirty);
+    if (!frame) return true;
     return dialogs.confirm(
-      `“${levelNameRef.current}” has unsaved changes. ${actionLabel} and discard them?`,
+      `“${frame.levelName}” had unsaved changes before the tutorial started. ${actionLabel} and discard them?`,
       { title: 'Unsaved Changes', confirmLabel: 'Discard Changes', tone: 'warning' },
     );
-  }, [dialogs, isDirtyNow]);
+  }, [dialogs, sessionStackRef]);
+
+  // Closing the tab or packaging would lose a set-aside level too.
+  useEffect(
+    () => registerUnsavedProbe(() => sessionStackRef.current.some((frame) => frame.dirty)),
+    [sessionStackRef],
+  );
+
+  /** Resolves true when it is safe to replace the world (clean, or user agreed). */
+  const confirmDiscardChanges = useCallback(async (actionLabel = 'Continue') => {
+    if (isDirtyNow()) {
+      const ok = await dialogs.confirm(
+        `“${levelNameRef.current}” has unsaved changes. ${actionLabel} and discard them?`,
+        { title: 'Unsaved Changes', confirmLabel: 'Discard Changes', tone: 'warning' },
+      );
+      if (!ok) return false;
+    }
+    return confirmDropSetAside(actionLabel);
+  }, [dialogs, isDirtyNow, confirmDropSetAside]);
+
+  /** A project switch leaves nothing for a tutorial to hand back. */
+  const forgetTutorialReturn = useCallback(() => {
+    sessionStackRef.current = [];
+  }, [sessionStackRef]);
 
   /** User-facing load (menus): confirms before discarding edits, reports errors. */
   const loadLevel = useCallback(async (name) => {
@@ -209,6 +236,7 @@ const persistGridPrefs = useCallback((partial) => {
         session: { ...levelSession },
         // Keep the clean baseline so unsaved edits are still "dirty" after restore.
         savedFingerprint: savedStateRef.current.savedFingerprint,
+        dirty: isDirtyNow(),
       });
     }
     let data = levelData;
@@ -226,7 +254,7 @@ const persistGridPrefs = useCallback((partial) => {
       },
       statusMessage: `Tutorial: ${lessonId}`,
     });
-  }, [applyLevelData, levelName, levelSession]);
+  }, [applyLevelData, isDirtyNow, levelName, levelSession]);
 
   const endTutorialSession = useCallback(() => {
     const prev = sessionStackRef.current.pop();
@@ -293,6 +321,7 @@ const persistGridPrefs = useCallback((partial) => {
     }
     const name = normalizeLevelFileName(fileName);
     if (!name) return null;
+    if (!(await confirmDropSetAside('Save the tutorial work and leave the tutorial'))) return null;
     const data = serializeLevel(world);
     data.name = data.name || baseLevelName(name);
     // Fingerprint what is being written, so edits made during the request stay dirty.
@@ -321,7 +350,7 @@ const persistGridPrefs = useCallback((partial) => {
     await refreshLevels();
     void refreshRegistry?.();
     return name;
-  }, [world, notify, refreshLevels, refreshRegistry, levelSourceRef]);
+  }, [world, notify, refreshLevels, refreshRegistry, levelSourceRef, confirmDropSetAside]);
 
   const writeLevelFile = useCallback(async (fileName) => {
     if (!world) return null;
@@ -427,8 +456,10 @@ const persistGridPrefs = useCallback((partial) => {
     } else {
       notify('Nothing to save');
     }
+    // A canvas or sequence saved from outside its workspace may be a new asset.
+    if (result.saved.length) void refreshRegistry?.();
     return result;
-  }, [levelName, notify, saveLevel]);
+  }, [levelName, notify, saveLevel, refreshRegistry]);
 
   /**
    * File → New Level… — create additive (empty) or subtractive (World Solid) level,
@@ -501,6 +532,7 @@ const persistGridPrefs = useCallback((partial) => {
     createNewMap,
     endAllTutorialSessions,
     endTutorialSession,
+    forgetTutorialReturn,
     loadLevel,
     loadLevelUnchecked,
     refreshLevels,

@@ -58,6 +58,7 @@ import {
 import { TOOL_DISPLAY_NAME, TOOL_LOGO_URL } from '../productIdentity.js';
 import { cascadeFloatingWindows } from './cascadeFloatingWindows.js';
 import { getLiveToolDockApi } from './liveToolDockApi.js';
+import { allowProjectSwitch, resetEditorsForNewProject } from '../persistence/projectSwitch.js';
 import { isToolDockWorkspace } from './workspaceToolDock.js';
 import {
   applyLegacyPlanarConversion,
@@ -67,8 +68,9 @@ import {
   worldHasMigratedPlanarReflector,
 } from '../legacyPlanarConversion.js';
 import { useLegacyPlanarAutoConvert } from '../useLegacyPlanarAutoConvert.js';
-import { setModularPieceEditorOpen } from '../modularPieces/windowStore.js';
-import { setLineProducerOpen } from '../lineProducer/windowStore.js';
+import { isModularPieceEditorOpen, setModularPieceEditorOpen } from '../modularPieces/windowStore.js';
+import { isLineProducerOpen, setLineProducerOpen } from '../lineProducer/windowStore.js';
+import { holdKeysForOpenWindow } from '../ownedMap/ownedMapKeyboardScope.js';
 import { placeOpenMenuFlyout } from '../../ui/openMenuScroll.js';
 import { useOpenMenuScroll } from '../../ui/useOpenMenuScroll.js';
 
@@ -217,6 +219,7 @@ export function AppMenuBar() {
     loadLevelUnchecked,
     isDirty,
     confirmDiscardChanges,
+    forgetTutorialReturn,
     notify,
     refreshLevels,
     undo,
@@ -278,7 +281,7 @@ export function AppMenuBar() {
     stopAcademyTour,
     tourActive,
   } = useTutorials();
-  const { alert, confirm, prompt, newMapSetup, createProjectSetup } = useEditorDialogs();
+  const { alert, confirm, prompt, unsavedClose, newMapSetup, createProjectSetup } = useEditorDialogs();
   const { refreshRegistry, selectAsset, clearSelection, resetProjectAssetCaches } = useAssetBrowser();
   const [activeProjectName, setActiveProjectName] = useState('BloodBound');
   const recentLevelEntries = useSyncExternalStore(
@@ -393,6 +396,21 @@ export function AppMenuBar() {
 
   const afterProjectSwitch = useCallback(async (project, { statusMessage } = {}) => {
     setActiveProjectName(String(project?.name || 'BloodBound'));
+    forgetTutorialReturn?.();
+    resetEditorsForNewProject([dockApiRef?.current, toolDockApiRef?.current, getLiveToolDockApi()]);
+    // group.api.close() can leave the dock flags behind.
+    patch({
+      materialEditorVisible: false,
+      prefabEditorVisible: false,
+      textureEditorVisible: false,
+      particleEditorVisible: false,
+      skyboxEditorVisible: false,
+      lensflareEditorVisible: false,
+      imageEditorVisible: false,
+      charactersEditorVisible: false,
+      animationEditorVisible: false,
+      videoEditorVisible: false,
+    });
     // Drop the previous project's level so shared GPU objects have no live borrowers.
     // Previews unmount after the selection clears; dispose only after that and after
     // the starter session has replaced the previous level.
@@ -444,7 +462,14 @@ export function AppMenuBar() {
       onLoadFailed: (err) => notify(`Load failed: ${err.message}`),
     });
     if (restored.kind === 'loaded') notify(readyMsg);
-  }, [applyLevelData, clearSelection, gridSize, loadLevelUnchecked, notify, refreshLevels, refreshRegistry, resetProjectAssetCaches, selectAsset]);
+  }, [applyLevelData, clearSelection, dockApiRef, forgetTutorialReturn, gridSize, loadLevelUnchecked, notify, patch, refreshLevels, refreshRegistry, resetProjectAssetCaches, selectAsset, toolDockApiRef]);
+
+  const mayLeaveProject = useCallback((actionLabel) => allowProjectSwitch({
+    actionLabel,
+    confirmDiscardChanges,
+    alert,
+    unsavedClose,
+  }), [alert, confirmDiscardChanges, unsavedClose]);
 
   const onOpenLevel = useCallback(async () => {
     let picked;
@@ -460,9 +485,10 @@ export function AppMenuBar() {
   }, [alert, loadLevel, refreshLevels]);
 
   const onCreateProject = useCallback(async () => {
-    if (!(await confirmDiscardChanges('Create a new project'))) return;
     const setup = await createProjectSetup();
     if (!setup?.name?.trim() || !setup?.parentDir?.trim()) return;
+    // Asked after the choices, so cancelling them never drops anything.
+    if (!(await mayLeaveProject('Create a new project'))) return;
     try {
       const data = await createEditorProject(setup.name.trim(), setup.parentDir.trim());
       const where = data.project?.projectDir || setup.parentDir;
@@ -473,10 +499,9 @@ export function AppMenuBar() {
     } catch (err) {
       await alert(err.message || String(err), { title: 'Create Project failed', tone: 'warning' });
     }
-  }, [afterProjectSwitch, alert, confirmDiscardChanges, createProjectSetup, notify]);
+  }, [afterProjectSwitch, alert, createProjectSetup, mayLeaveProject, notify]);
 
   const onOpenProject = useCallback(async () => {
-    if (!(await confirmDiscardChanges('Open another project'))) return;
     let picked;
     try {
       picked = await pickOpenProjectFolder();
@@ -485,6 +510,7 @@ export function AppMenuBar() {
       return;
     }
     if (picked?.cancelled || !picked?.path) return;
+    if (!(await mayLeaveProject('Open another project'))) return;
     try {
       const data = await openEditorProject({ projectDir: picked.path });
       await afterProjectSwitch(data.project, {
@@ -494,7 +520,7 @@ export function AppMenuBar() {
     } catch (err) {
       await alert(err.message || String(err), { title: 'Open Project failed', tone: 'warning' });
     }
-  }, [afterProjectSwitch, alert, confirmDiscardChanges, notify]);
+  }, [afterProjectSwitch, alert, mayLeaveProject, notify]);
 
   const isPlay = mode === 'play';
   const hasSelection = selectedActorIds.length > 0;
@@ -962,13 +988,21 @@ export function AppMenuBar() {
             <Item
               label="Modular Piece Editor"
               close={close}
-              onClick={() => setModularPieceEditorOpen(true)}
+              onClick={() => {
+                const opening = !isModularPieceEditorOpen();
+                setModularPieceEditorOpen(true);
+                holdKeysForOpenWindow('modular-pieces', { opening });
+              }}
               helpId="tools.modularPieces"
             />
             <Item
               label="Line Producer"
               close={close}
-              onClick={() => setLineProducerOpen(true)}
+              onClick={() => {
+                const opening = !isLineProducerOpen();
+                setLineProducerOpen(true);
+                holdKeysForOpenWindow('line-producer', { opening });
+              }}
               helpId="tools.lineProducer"
             />
             <Item

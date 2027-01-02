@@ -10,6 +10,7 @@ import {
 } from './canvasFiles.js';
 import { canvasDoc, useCanvasEditor } from './canvasStore.js';
 import { useAssetCloseGuard } from '../useAssetCloseGuard.js';
+import { useEditorKeyScope } from '../useEditorKeyScope.js';
 
 /**
  * Canvas work board (full workspace): Project Art thumbs on the left, infinite mindmap in the
@@ -22,6 +23,9 @@ export function CanvasWorkspace() {
   const { prompt } = useEditorDialogs();
   const { dirty, ui } = useCanvasEditor();
   const booted = useRef(false);
+  const rootRef = useRef(null);
+  // Delete on the board must not also delete the Level selection.
+  useEditorKeyScope(rootRef);
   const refreshRef = useRef(refreshRegistry);
 
   useEffect(() => {
@@ -51,7 +55,7 @@ export function CanvasWorkspace() {
   }, [registry, refreshRegistry]);
 
   return (
-    <div className="bb-workspace bb-workspace--canvas">
+    <div className="bb-workspace bb-workspace--canvas" ref={rootRef}>
       <CanvasToolbar registry={registry} refreshRegistry={refreshRegistry} prompt={prompt} />
       <div className="bb-canvas-body">
         <CanvasArtRail />

@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import 'dockview-react/dist/styles/dockview.css';
 import App from './App.jsx';
+import { installProjectHeader } from './io/tabProject.js';
 import { AppErrorBoundary } from './ui/AppErrorBoundary.jsx';
 import './styles/editor.css';
 import './styles/videoEditor.css';
@@ -78,6 +79,7 @@ function scrubDockOverlayLayout() {
   }
 }
 
+installProjectHeader(window);
 scrubDockOverlayLayout();
 
 createRoot(document.getElementById('root')).render(
