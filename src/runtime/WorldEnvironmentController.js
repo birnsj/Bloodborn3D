@@ -58,6 +58,8 @@ export class WorldEnvironmentController {
     this._sky = null;
     this._grounded = null;
     this._probe = null;
+    this._probeSource = null;
+    this._probeBake = 0;
     this._settings = normalizeWorldScene(null);
     this._ambient = { ...DEFAULT_WORLD_AMBIENT };
     this._editMode = true;
@@ -266,10 +268,10 @@ export class WorldEnvironmentController {
       this._removeGrounded();
       return;
     }
-    // Only an authored HDRI/EXR — never the studio RoomEnvironment fallback.
-    // Sampling the studio cubemap as a GroundedSkybox looks like a huge
-    // pixelated green dome (broken "sky" on new maps without an env asset).
-    const map = this._authoredPmrem?.texture || null;
+    // Only an authored HDRI/EXR — never the studio RoomEnvironment fallback (broken
+    // "sky" on new maps without an env asset). The mesh samples a flat panorama, so
+    // it takes the displayed one; the PMREM is a cube map and cannot be bound here.
+    const map = this._offsetEquirect?.texture || this._authoredEquirect || null;
     const gs = this._settings.groundedSkybox || {};
     const height = Math.max(0.1, Number(gs.height) || 15);
     const radius = Math.max(1, Number(gs.radius) || 100);
@@ -406,38 +408,52 @@ export class WorldEnvironmentController {
     this._offsetKey = key;
   }
 
+  _probeIntensity() {
+    return Math.max(0, Number(this._settings.lightProbeIntensity) || 0);
+  }
+
   _syncProbe() {
-    const enabled = Boolean(this._settings.lightProbeEnabled);
-    if (!enabled) {
-      this._removeProbe();
-      return;
-    }
-    const intensity = Math.max(0, Number(this._settings.lightProbeIntensity) || 0);
     // Prefer async bake from PMREM RT when authored; otherwise skip (studio is fromScene).
     const rt = this._authoredPmrem;
-    if (!rt || !this.renderer) {
+    if (!this._settings.lightProbeEnabled || !rt || !this.renderer) {
       this._removeProbe();
       return;
     }
-    const token = this._loadToken;
+    // Every world edit re-applies the settings. A bake reads the whole cube back to the CPU,
+    // so only a new environment image starts one.
+    if (this._probeSource === rt) {
+      if (this._probe) this._probe.intensity = this._probeIntensity();
+      return;
+    }
+    this._probeSource = rt;
+    const bake = ++this._probeBake;
     LightProbeGenerator.fromCubeRenderTarget(this.renderer, rt)
       .then((probe) => {
-        if (token !== this._loadToken) {
+        if (bake !== this._probeBake) {
           probe?.dispose?.();
           return;
         }
-        this._removeProbe();
-        probe.intensity = intensity;
+        this._detachProbe();
+        probe.intensity = this._probeIntensity();
         probe.name = 'WorldLightProbe';
         this.scene.add(probe);
         this._probe = probe;
       })
       .catch((err) => {
+        if (bake !== this._probeBake) return;
+        this._probeSource = null;
         console.warn('[BloodBound] LightProbe bake failed', err);
       });
   }
 
+  /** Drop the probe and any bake still running for it. */
   _removeProbe() {
+    this._probeBake += 1;
+    this._probeSource = null;
+    this._detachProbe();
+  }
+
+  _detachProbe() {
     if (!this._probe) return;
     this.scene?.remove(this._probe);
     this._probe = null;

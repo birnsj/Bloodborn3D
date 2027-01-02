@@ -508,8 +508,12 @@ export function planarFacingUp(quaternion) {
 function wrapPlanarPass(reflector, getHideList) {
   if (!reflector?.onBeforeRender) return;
   const prior = reflector.onBeforeRender.bind(reflector);
+  const ownMaterial = reflector.material;
   reflector.onBeforeRender = function wrappedPlanarPass(renderer, scene, camera) {
     if (planarPassDepth > 0) return;
+    // Atmosphere depth and SSR normal/mask passes redraw the scene with substitute materials.
+    // Redrawing here would leave that pass in the RT for the frames an update interval skips.
+    if (scene?.overrideMaterial || reflector.material !== ownMaterial) return;
     if (camera?.isOrthographicCamera) return;
     // Near-invisible mix: skip the full-scene re-render.
     const opacity = reflector.material?.uniforms?.opacity?.value;

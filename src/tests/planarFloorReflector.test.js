@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import * as THREE from 'three';
 
 // The material-driven allocation is off by default; these tests exercise it explicitly.
@@ -280,6 +280,47 @@ describe('planarFloorReflector', () => {
     expect(mgr.entries.length).toBeLessThanOrEqual(MAX_PLANAR_REFLECTORS_PLAY);
     expect(mgr._rtSize).toBeLessThanOrEqual(PLANAR_RT_MAX_PLAY);
     expect(MAX_PLANAR_REFLECTORS_PLAY).toBeLessThan(MAX_PLANAR_REFLECTORS);
+    mgr.dispose();
+  });
+
+  it('does not redraw the reflection inside depth, normal or mask passes', () => {
+    const scene = new THREE.Scene();
+    const floor = makeSlabMesh({ size: [4, 0.1, 4] });
+    floor.material.userData.bbPlanarMix = 1;
+    scene.add(floor);
+    const renderer = {
+      autoClear: true,
+      xr: { enabled: false },
+      shadowMap: { autoUpdate: true },
+      state: { buffers: { depth: { setMask() {} } }, viewport() {} },
+      getDrawingBufferSize: (v) => v.set(512, 512),
+      getRenderTarget: () => null,
+      setRenderTarget() {},
+      render: vi.fn(),
+    };
+    const mgr = new PlanarFloorReflectorManager(scene);
+    mgr.sync(renderer, LEGACY);
+    const { reflector } = mgr;
+    const camera = new THREE.PerspectiveCamera();
+    camera.position.set(0, 3, 3);
+    camera.lookAt(0, 0, 0);
+    camera.updateMatrixWorld(true);
+    scene.updateMatrixWorld(true);
+    const draw = () => reflector.onBeforeRender(renderer, scene, camera);
+
+    // Atmosphere depth and SSR normals.
+    scene.overrideMaterial = new THREE.MeshDepthMaterial();
+    draw();
+    scene.overrideMaterial = null;
+    // SSR metalness mask swaps each mesh material instead.
+    const own = reflector.material;
+    reflector.material = new THREE.MeshBasicMaterial();
+    draw();
+    reflector.material = own;
+    expect(renderer.render).not.toHaveBeenCalled();
+
+    draw();
+    expect(renderer.render).toHaveBeenCalledTimes(1);
     mgr.dispose();
   });
 

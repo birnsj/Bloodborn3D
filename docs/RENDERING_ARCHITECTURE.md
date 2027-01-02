@@ -70,7 +70,15 @@ refraction keep their hide lists and depth-recursion guard.
   after the conversion for that to stick. Zero mix or disabled means no pass.
   Orthographic cameras skip it. Each reflector re-renders the scene once per camera pass, so it is the
   largest single cost where it is in view. Editor helpers stay out of that pass. NpcCharacter edit
-  previews stay in it, so characters show in the floor reflection while editing.
+  previews stay in it, so characters show in the floor reflection while editing. A reflection only
+  redraws in a normal pass: the atmosphere depth pass and SSR's normal and mask passes draw substitute
+  materials, and the reflector keeps its last image during them. A new scene pass that swaps materials
+  must set `scene.overrideMaterial` or replace the mesh's material, as those do.
+- **Light probe (World Settings).** Baked from the environment's cube PMREM when the environment image
+  changes, not on other world edits; intensity applies to the existing probe. Cost note:
+  `docs/perf/light-probe-bake.md`.
+- **Grounded skybox (World Settings).** Samples the flat panorama the background shows (with Sky offset
+  and fades), not the cube lighting map.
 - **Probes.** Assigned to meshes by influence; the nearest wins, no blending. Assignment is cached rather
   than re-traversed each tick. Realtime probes share one capture budget per tick, set by the preset.
 - **SSR.** A receiver mesh must have roughness at or below `maxRoughness` on every material slot; the
